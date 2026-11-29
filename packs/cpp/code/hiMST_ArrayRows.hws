@@ -1,5 +1,5 @@
 include('qtMstClient')
 
 func Strings()
-  return('([](HiasmMstTable *table) { return table ? table->rowSnapshot() : QVariantList(); }(' && MstTarget() && '))')
+  return('qt_mst_rows(' && MstTarget() && ')')
 end

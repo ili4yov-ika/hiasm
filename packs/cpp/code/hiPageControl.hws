@@ -3,7 +3,7 @@ func PageWidget()
 end
 
 func doStart
-  fvar(i, pageSdk, panel, className, caption, icon)
+  fvar(i, pageSdk, panel, className, caption, icon, port)
   println('{')
   println('class HiasmPageControl', _id_, ' : public QTabWidget {')
   println('public:')
@@ -46,6 +46,16 @@ func doStart
   println('    const QSignalBlocker blocker(this);')
   println('    setCurrentIndex(index);')
   println('  }')
+  println('  void dispatch(const QString &name, const QString &payload) {')
+  println('    if (!selected) return;')
+  println('    const auto callback = selected->property((QByteArray("polyIn:") + name.toUtf8()).constData()).value<std::function<void(QString)>>();')
+  println('    if (callback) callback(payload);')
+  println('  }')
+  println('  QString read(const QString &name) const {')
+  println('    if (!selected) return {};')
+  println('    const auto callback = selected->property((QByteArray("polyIn:") + name.toUtf8()).constData()).value<std::function<QString()>>();')
+  println('    return callback ? callback() : QString();')
+  println('  }')
   println('  void selectName(const QString &name) {')
   // Delphi selects the last matching instance without switching the visible tab.
   println('    setSelected(nullptr);')
@@ -69,6 +79,9 @@ func doStart
   println('};')
   println('auto *pages = new HiasmPageControl', _id_, '(widgetParent);')
   println('pages->setObjectName(QStringLiteral("PageControl', _id_, '"));')
+  if(isndef(Color))
+    println('HiasmColors::applyBackground(pages, qt_text(', cstr(get('Color')), '));')
+  end
   println('pages->setGeometry(', Left, ', ', Top, ', ', Width, ', ', Height, ');')
   println('pages->setDocumentMode(', get('Buttons') == 'True', ');')
   println('pages->setEnabled(', get('Enabled') == 'True', ');')
@@ -84,6 +97,23 @@ func doStart
   println('    case 4: pages->selectName(value); break;')
   println('  }')
   println('})));')
+  println('pages->setProperty("pageDispatch", QVariant::fromValue(std::function<void(QString, QString)>([pages](const QString &port, const QString &value) { pages->dispatch(port, value); })));')
+  println('pages->setProperty("pageRead", QVariant::fromValue(std::function<QString(QString)>([pages](const QString &port) { return pages->read(port); })));')
+  println('pages->setProperty("pageIconsChanged", QVariant::fromValue(std::function<void()>([pages] { pages->refreshIcons(); })));')
+  for(i = 0; i < this.numevents; i++)
+    port = this.pt_event(i).name
+    if(linked(port))
+      println('pages->setProperty("polyEvent:" ', cstr(lower(port)), ', QVariant::fromValue(std::function<void(QWidget *, QString)>([&form](QWidget *, const QString &payload) {')
+      event(port, code('payload'))
+      println('})));')
+    end
+  end
+  for(i = 0; i < this.numdatas; i++)
+    port = this.pt_data(i).name
+    if(linked(port))
+      println('pages->setProperty("polyData:" ', cstr(lower(port)), ', QVariant::fromValue(std::function<QString(QWidget *)>([&form](QWidget *) { return qt_text(', d(port), '); })));')
+    end
+  end
   for(i = 1; i <= get('qtPageClassCount'); i++)
     pageSdk = this.get_sdk(i)
     panel = pageSdk.child(1)
@@ -91,14 +121,19 @@ func doStart
     caption = panel.props('Caption').value
     icon = number(panel.props('ImageIndex'))
     if(len(caption) == 0)
-      caption = 'tab'
+      println('pages->classes.append({qt_text(', cstr(className), '), QStringLiteral("tab"), static_cast<int>(', icon, '), [](QWidget *owner) {')
+    else
+      println('pages->classes.append({qt_text(', cstr(className), '), qt_text(', cstr(caption), '), static_cast<int>(', icon, '), [](QWidget *owner) {')
     end
-    println('pages->classes.append({qt_text(', cstr(className), '), qt_text(', cstr(caption), '), static_cast<int>(', icon, '), [](QWidget *owner) {')
     block.inclvl()
     // Scope widget lookups in generated work handlers to this page instance.
     println('auto *widgetParent = new HiasmForm(owner);')
     println('auto &form = *widgetParent;')
+    println('auto *root = widgetParent;')
+    println('root->setProperty("polyBridge", QVariant::fromValue(static_cast<QObject *>(owner)));')
     pageSdk.run_all('dostart')
+    pageSdk.run_child(0, 'polyBind')
+    pageSdk.run_child(1, 'pageBind')
     println('return widgetParent;')
     block.declvl()
     println('}});')
@@ -115,6 +150,25 @@ func doStart
     println('});')
   end
   println('}')
+end
+
+func pageDispatch(pointIndex, payload)
+  fvar(port, value)
+  port = lower(this.pt_work(pointIndex).name)
+  value = 'QString()'
+  if(len(payload) > 0)
+    value = 'qt_text(' && payload && ')'
+  end
+  println('if (auto *pages = ', PageWidget(), ') {')
+  println('  const auto call = pages->property("pageDispatch").value<std::function<void(QString, QString)>>();')
+  println('  if (call) call(qt_text(', cstr(port), '), ', value, ');')
+  println('}')
+end
+
+func pageRead(pointIndex)
+  return('([&] { auto *pages = ' && PageWidget() &&
+    '; if (!pages) return QString(); const auto call = pages->property("pageRead").value<std::function<QString(QString)>>();' &&
+    ' return call ? call(qt_text(' && cstr(lower(this.pt_var(pointIndex).name)) && ')) : QString(); }())')
 end
 
 func PageWork(operation, value)

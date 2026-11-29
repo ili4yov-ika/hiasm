@@ -86,10 +86,38 @@
    <widget class="QMenu" name="fileMenu"><property name="title"><string>File</string></property>
     <addaction name="actionNew"/><addaction name="actionOpen"/><addaction name="actionSave"/><addaction name="actionSaveAs"/><addaction name="actionClose"/><addaction name="separatorFile1"/><addaction name="actionProjectManager"/><addaction name="separatorFile2"/><addaction name="actionExit"/>
    </widget>
+   <widget class="QMenu" name="editMenu">
+    <property name="title"><string>Edit</string></property>
+    <widget class="QMenu" name="replaceMenu"><property name="title"><string>Replace with</string></property><addaction name="actionChooseReplacement"/></widget>
+    <addaction name="actionUndo"/><addaction name="actionRedo"/><addaction name="separator"/>
+    <addaction name="actionCut"/>
+    <addaction name="actionPaste"/>
+    <addaction name="actionCopy"/>
+    <addaction name="actionDelete"/>
+    <addaction name="separator"/>
+    <addaction name="actionFreeze"/>
+    <addaction name="actionCopyLink"/>
+    <addaction name="actionComment"/>
+    <addaction name="actionColor"/>
+    <addaction name="separator"/>
+    <addaction name="actionBringToFront"/>
+    <addaction name="actionSendToBack"/>
+    <addaction name="separator"/>
+    <addaction name="actionGroup"/>
+    <addaction name="actionUngroup"/>
+    <addaction name="separator"/>
+    <addaction name="actionClearLinks"/>
+    <addaction name="actionConnectElements"/>
+    <addaction name="separator"/>
+    <addaction name="actionMoveTo"/>
+    <addaction name="actionSaveTemplate"/>
+    <addaction name="actionCreateElement"/>
+    <addaction name="replaceMenu"/>
+   </widget>
    <widget class="QMenu" name="buildMenu"><property name="title"><string>Build</string></property><addaction name="actionBuild"/><addaction name="actionRun"/><addaction name="actionStop"/></widget>
    <widget class="QMenu" name="viewMenu"><property name="title"><string>View</string></property><addaction name="actionFormEdit"/></widget>
    <widget class="QMenu" name="helpMenu"><property name="title"><string>Help</string></property><addaction name="actionAbout"/></widget>
-   <addaction name="fileMenu"/><addaction name="buildMenu"/><addaction name="viewMenu"/><addaction name="helpMenu"/>
+   <addaction name="fileMenu"/><addaction name="editMenu"/><addaction name="buildMenu"/><addaction name="viewMenu"/><addaction name="helpMenu"/>
   </widget>
   <widget class="QToolBar" name="mainToolbar"><property name="windowTitle"><string>Main toolbar</string></property><addaction name="actionNew"/><addaction name="actionOpen"/><addaction name="actionSave"/><addaction name="actionFormEdit"/><addaction name="separatorTool1"/><addaction name="actionBuild"/><addaction name="actionRun"/><addaction name="actionStop"/></widget>
   <widget class="QStatusBar" name="statusBar"/>
@@ -100,6 +128,26 @@
   <action name="actionClose"><property name="text"><string>Close</string></property><property name="shortcut"><string>Ctrl+W</string></property></action>
   <action name="actionProjectManager"><property name="text"><string>Project manager...</string></property></action>
   <action name="actionExit"><property name="text"><string>Exit</string></property><property name="shortcut"><string>Ctrl+Q</string></property></action>
+  <action name="actionUndo"><property name="text"><string>Undo</string></property><property name="enabled"><bool>false</bool></property></action>
+  <action name="actionRedo"><property name="text"><string>Redo</string></property><property name="enabled"><bool>false</bool></property></action>
+  <action name="actionCut"><property name="text"><string>Cut</string></property><property name="icon"><iconset><normaloff>:/hiasm/actions/cut.png</normaloff>:/hiasm/actions/cut.png</iconset></property></action>
+  <action name="actionPaste"><property name="text"><string>Paste</string></property><property name="icon"><iconset><normaloff>:/hiasm/actions/paste.png</normaloff>:/hiasm/actions/paste.png</iconset></property></action>
+  <action name="actionCopy"><property name="text"><string>Copy</string></property><property name="icon"><iconset><normaloff>:/hiasm/actions/copy.png</normaloff>:/hiasm/actions/copy.png</iconset></property></action>
+  <action name="actionDelete"><property name="text"><string>Delete</string></property><property name="icon"><iconset><normaloff>:/hiasm/actions/delete.png</normaloff>:/hiasm/actions/delete.png</iconset></property></action>
+  <action name="actionFreeze"><property name="text"><string>Freeze</string></property><property name="icon"><iconset><normaloff>:/hiasm/actions/freez.png</normaloff>:/hiasm/actions/freez.png</iconset></property><property name="checkable"><bool>true</bool></property></action>
+  <action name="actionCopyLink"><property name="text"><string>Copy link</string></property><property name="icon"><iconset><normaloff>:/hiasm/actions/copy_link.png</normaloff>:/hiasm/actions/copy_link.png</iconset></property></action>
+  <action name="actionComment"><property name="text"><string>Comment</string></property><property name="icon"><iconset><normaloff>:/hiasm/actions/editor.png</normaloff>:/hiasm/actions/editor.png</iconset></property></action>
+  <action name="actionColor"><property name="text"><string>Color</string></property><property name="icon"><iconset><normaloff>:/hiasm/actions/linecolor.png</normaloff>:/hiasm/actions/linecolor.png</iconset></property></action>
+  <action name="actionBringToFront"><property name="text"><string>Bring to front</string></property><property name="icon"><iconset><normaloff>:/hiasm/actions/bringtofront.png</normaloff>:/hiasm/actions/bringtofront.png</iconset></property></action>
+  <action name="actionSendToBack"><property name="text"><string>Send to back</string></property><property name="icon"><iconset><normaloff>:/hiasm/actions/sendtoback.png</normaloff>:/hiasm/actions/sendtoback.png</iconset></property></action>
+  <action name="actionGroup"><property name="text"><string>Create group</string></property><property name="icon"><iconset><normaloff>:/hiasm/actions/group.png</normaloff>:/hiasm/actions/group.png</iconset></property></action>
+  <action name="actionUngroup"><property name="text"><string>Remove group</string></property></action>
+  <action name="actionClearLinks"><property name="text"><string>Clear links</string></property><property name="icon"><iconset><normaloff>:/hiasm/actions/erase.png</normaloff>:/hiasm/actions/erase.png</iconset></property></action>
+  <action name="actionConnectElements"><property name="text"><string>Connect elements</string></property><property name="icon"><iconset><normaloff>:/hiasm/actions/connectpoint.png</normaloff>:/hiasm/actions/connectpoint.png</iconset></property></action>
+  <action name="actionMoveTo"><property name="text"><string>Move to…</string></property></action>
+  <action name="actionSaveTemplate"><property name="text"><string>Add template</string></property></action>
+  <action name="actionCreateElement"><property name="text"><string>Create element</string></property></action>
+  <action name="actionChooseReplacement"><property name="text"><string>Choose element…</string></property></action>
   <action name="actionFormEdit"><property name="text"><string>Form editor</string></property><property name="checkable"><bool>true</bool></property></action>
   <action name="actionBuild"><property name="text"><string>Build</string></property><property name="shortcut"><string>F7</string></property></action>
   <action name="actionRun"><property name="text"><string>Run</string></property><property name="shortcut"><string>F9</string></property></action>

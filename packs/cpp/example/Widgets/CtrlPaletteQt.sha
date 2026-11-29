@@ -15,6 +15,9 @@ Add(CtrlPalette,2,140,84)
  Strings=#5:First|6:Second|
  CollapseOnSelect=0
  BoxDrawManager="selection"
+ SelectedFont=[Arial,9,1,-16777208,1]
+ BColor=#5C7894
+ BColor.Dark=#5F8FB8
  link(onClick,3:doText,[])
 }
 Add(Label,3,250,84)
@@ -28,5 +31,7 @@ Add(BoxDrawManager,7,140,196)
  Name="selection"
  Horizontal=0
  LightColor=#cfe8ff
+ LightColor.Dark=#345B86
  DarkColor=#3983bf
+ DarkColor.Dark=#213C58
 }

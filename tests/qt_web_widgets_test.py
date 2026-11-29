@@ -43,13 +43,18 @@ Add(Flash,3,160,80)
 """
 
 
-def sample_movie():
-    """One SWF frame with a 200 by 100 pixel stage and a background color."""
+def sample_movie(timeline=False):
+    """A SWF with a 200 by 100 pixel stage and a background color."""
     rectangle = "01110" + "".join(f"{coordinate:014b}" for coordinate in (0, 4000, 0, 2000))
     rectangle = rectangle.ljust(64, "0")
-    frame = int(rectangle, 2).to_bytes(8, "big") + struct.pack("<HH", 24 * 256, 1)
+    count = 3 if timeline else 1
+    frame = int(rectangle, 2).to_bytes(8, "big") + struct.pack("<HH", 24 * 256, count)
     frame += struct.pack("<H", 9 * 64 + 3) + b"\x20\x79\xae"  # SetBackgroundColor
-    frame += struct.pack("<HH", 64, 0)  # ShowFrame and End
+    for _ in range(count):
+        if timeline:
+            frame += struct.pack("<H", 12 * 64 + 2) + b"\x07\x00"  # DoAction: Stop
+        frame += struct.pack("<H", 64)  # ShowFrame
+    frame += b"\x00\x00"  # End
     return b"FWS\x06" + struct.pack("<I", 8 + len(frame)) + frame
 
 
@@ -97,12 +102,44 @@ class Page:
         self.connection.close()
 
 
-def verify(app, movie, artifacts):
+def verify(app, movie, artifacts, timeline=False):
     # On Windows the browser subprocess may release its profile just after its Qt host exits.
     with TemporaryDirectory(prefix="hiasm-web-widgets-", ignore_cleanup_errors=True) as directory:
         workspace = Path(directory)
         scheme = workspace / "WebWidgets.sha"
-        scheme.write_text(SCHEME, encoding="utf-8")
+        timeline_scheme = """Add(Timer,4,0,0)
+{
+ Interval=1500
+ AutoStop=1
+ link(onTimer,5:doData,[])
+}
+Add(DoData,5,0,0)
+{
+ Data=Integer(1)
+ link(onEventData,3:doGoToFrame,[])
+}
+Add(Timer,6,0,0)
+{
+ Interval=250
+ link(onTimer,7:doEvent1,[])
+}
+Add(Hub,7,0,0)
+{
+ link(onEvent1,8:doData,[])
+ link(onEvent2,9:doSave,[])
+}
+Add(DoData,8,0,0)
+{
+ link(Data,3:CurrentFrame,[])
+ link(onEventData,9:doText,[])
+}
+Add(Memo,9,0,0)
+{
+ Visible=1
+ FileName="frame.txt"
+}
+"""
+        scheme.write_text(SCHEME + (timeline_scheme if timeline else ""), encoding="utf-8")
         (workspace / "page.html").write_text(
             '<title>HiAsm Browser</title><p>Chromium ready</p><a id="next" href="next.html">Next</a>',
             encoding="utf-8",
@@ -111,7 +148,7 @@ def verify(app, movie, artifacts):
         if movie:
             shutil.copyfile(movie, workspace / "movie.swf")
         else:
-            (workspace / "movie.swf").write_bytes(sample_movie())
+            (workspace / "movie.swf").write_bytes(sample_movie(timeline))
         output = workspace / "run"
         output.mkdir()
         executable = output / ("web-widgets.exe" if os.name == "nt" else "web-widgets")
@@ -172,6 +209,10 @@ def verify(app, movie, artifacts):
 
                 movie_state = until(flash_playing, "rendered SWF playback")
                 assert movie_state.get("frames", 0) > 0, movie_state
+                if timeline:
+                    assert movie_state["frames"] == 3
+                    until(lambda: flash.evaluate("readMovieFrame() === 1"), "seek to SWF frame 1")
+                    until(lambda: (workspace / "frame.txt").read_text().strip() == "1", "CurrentFrame on the scheme")
                 flash_image = flash.screenshot()
                 flash.evaluate("togglePlayback()")
                 until(lambda: flash.evaluate("document.querySelector('ruffle-player').ruffle(1).suspended"),
@@ -198,5 +239,8 @@ if __name__ == "__main__":
     parser.add_argument("hiasm", type=Path)
     parser.add_argument("--movie", type=Path)
     parser.add_argument("--artifacts", type=Path)
+    parser.add_argument("--timeline", action="store_true", help="Test timeline operations with the source build of Ruffle")
     options = parser.parse_args()
-    verify(options.hiasm.resolve(), options.movie, options.artifacts)
+    if options.timeline and options.movie:
+        parser.error("--timeline uses a generated three-frame movie")
+    verify(options.hiasm.resolve(), options.movie, options.artifacts, options.timeline)

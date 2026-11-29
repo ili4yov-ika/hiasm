@@ -1,9 +1,9 @@
 include('qtMstClient')
 
 func ColumnArray()
-  return('([](HiasmMstTable *table) { return table ? table->columnSnapshot() : QVariantList(); }(' && MstTarget() && '))')
+  return('qt_mst_columns(' && MstTarget() && ')')
 end
 
 func MTCols()
-  return(ColumnArray())
+  return('([](HiasmMstTable *table) { return table ? table->columnSnapshot() : QVariantList(); }(' && MstTarget() && '))')
 end

@@ -1,3 +1,7 @@
 func doData(_data)
-  event(onEventData, Data)
+  if(is_qt_project() and linked('Data'))
+    event(onEventData, d('Data'))
+  else
+    event(onEventData, Data)
+  end
 end

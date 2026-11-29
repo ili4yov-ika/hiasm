@@ -1,0 +1,96 @@
+--- a/thirdparty/ruffle/core/src/player.rs
++++ b/thirdparty/ruffle/core/src/player.rs
+@@ -2132,6 +2132,24 @@
+         self.current_frame
+     }
+
++    /// Seek the root timeline and begin playback at the requested frame.
++    pub fn seek_root_frame(&mut self, frame: u16) -> Option<u16> {
++        let frame = self.mutate_with_update_context(|context| {
++            let clip = context.stage.root_clip()?.as_movie_clip()?;
++            let frame = frame.clamp(1, clip.header_frames().max(1));
++            clip.goto_frame(
++                context,
++                GotoInfo {
++                    frame,
++                    stop_or_play: StopOrPlay::Play,
++                },
++            );
++            Some(clip.current_frame())
++        });
++        self.needs_render |= frame.is_some();
++        frame
++    }
++
+     pub fn audio(&self) -> &dyn AudioBackend {
+         &*self.audio
+     }
+--- a/thirdparty/ruffle/web/src/lib.rs
++++ b/thirdparty/ruffle/web/src/lib.rs
+@@ -321,6 +321,16 @@
+
+     pub fn is_playing(&self) -> bool {
+         self.with_core(|core| core.is_playing()).unwrap_or_default()
++    }
++
++    pub fn current_frame(&self) -> Option<u16> {
++        self.with_core(Player::current_frame).ok().flatten()
++    }
++
++    pub fn go_to_frame(&self, frame: u16) -> Option<u16> {
++        self.with_core_mut(|core| core.seek_root_frame(frame))
++            .ok()
++            .flatten()
+     }
+
+     /// Switches to background tick mode, pausing the normal animation loop.
+--- a/thirdparty/ruffle/web/packages/core/src/internal/player/inner.tsx
++++ b/thirdparty/ruffle/web/packages/core/src/internal/player/inner.tsx
+@@ -1037,6 +1037,15 @@
+             return this.instance.is_playing();
+         }
+         return false;
++    }
++
++    currentFrame(): number | null {
++        return this.instance?.current_frame() ?? null;
++    }
++
++    goToFrame(frame: number): number | null {
++        if (!Number.isFinite(frame)) return null;
++        return this.instance?.go_to_frame(Math.max(1, Math.min(65535, Math.trunc(frame)))) ?? null;
+     }
+
+     /**
+--- a/thirdparty/ruffle/web/packages/core/src/internal/player/impl_v1.ts
++++ b/thirdparty/ruffle/web/packages/core/src/internal/player/impl_v1.ts
+@@ -92,6 +92,14 @@
+         return !this.#inner.isPlaying;
+     }
+
++    currentFrame(): number | null {
++        return this.#inner.currentFrame();
++    }
++
++    goToFrame(frame: number): number | null {
++        return this.#inner.goToFrame(frame);
++    }
++
+     set traceObserver(observer: ((message: string) => void) | null) {
+         this.#inner.traceObserver = observer;
+     }
+--- a/thirdparty/ruffle/web/packages/core/src/public/player/v1.ts
++++ b/thirdparty/ruffle/web/packages/core/src/public/player/v1.ts
+@@ -157,6 +157,12 @@
+      */
+     resume(): void;
+
++    /** Return the current one-based frame of the root timeline. */
++    currentFrame(): number | null;
++
++    /** Seek the root timeline and return the resulting frame. */
++    goToFrame(frame: number): number | null;
++
+     /**
+      * Sets a trace observer on this flash player.
+      *

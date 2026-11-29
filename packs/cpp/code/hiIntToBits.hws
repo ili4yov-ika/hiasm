@@ -31,7 +31,11 @@ end
 func doBits(_data)
   println('{')
   block.inclvl()
-  println('const int hiasm_num', _id_, ' = static_cast<int>(', Value(_data), ');')
+  if(is_qt_project())
+    println('const auto hiasm_num', _id_, ' = qt_text(', Value(_data), ').toUInt();')
+  else
+    println('const int hiasm_num', _id_, ' = static_cast<int>(', Value(_data), ');')
+  end
   fvar(i)
   i = 1
   while(i <= get('Count'))
@@ -45,7 +49,11 @@ end
 func doBitsRev(_data)
   println('{')
   block.inclvl()
-  println('const int hiasm_num', _id_, ' = static_cast<int>(', Value(_data), ');')
+  if(is_qt_project())
+    println('const auto hiasm_num', _id_, ' = qt_text(', Value(_data), ').toUInt();')
+  else
+    println('const int hiasm_num', _id_, ' = static_cast<int>(', Value(_data), ');')
+  end
   fvar(i)
   i = get('Count')
   while(i >= 1)

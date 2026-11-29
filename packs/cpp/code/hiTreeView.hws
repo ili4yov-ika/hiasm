@@ -1,3 +1,10 @@
+func TreeArgument(value)
+  if(len(value) > 0)
+    return(value)
+  end
+  return('0')
+end
+
 func Tree()
   if(get('qtExtendedTree') == 1)
     return('qt_widget<HiasmTree>(form, "TreeViewEx' && _id_ && '")')
@@ -13,6 +20,9 @@ func doStart
   else
     println('tree->setObjectName(QStringLiteral("TreeView', _id_, '"));')
   end
+  if(isndef(Color))
+    println('HiasmColors::applyBackground(tree, qt_text(', cstr(get('Color')), '));')
+  end
   println('tree->setGeometry(', Left, ', ', Top, ', ', Width, ', ', Height, ');')
   println('tree->setHeaderHidden(true);')
   println('tree->setRootIsDecorated(', get('LinesRoot') == 'True', ');')
@@ -24,6 +34,7 @@ func doStart
     println('tree->checks = ', get('CheckBoxes') == 'True', ';')
     println('tree->editable = ', get('EditLabels') == 'True', ';')
     println('tree->iconPrefix = ', get('IconByIndex') == 'True', ';')
+    println('tree->overlays = ', get('OverlayIcon') == 'True', ';')
     println('tree->setIconSize(QSize(qBound(1, int(', ImgSize, '), 256), qBound(1, int(', ImgSize, '), 256)));')
   end
   println('tree->setEnabled(', get('Enabled') == 'True', ');')
@@ -32,6 +43,11 @@ func doStart
   println('static const QRegularExpression image(QStringLiteral("[[]ZIP[0-9A-Fa-f]+[]]"));')
   println('for (auto matches = image.globalMatch(source); matches.hasNext();)')
   println('  tree->icons.append(QIcon(QPixmap::fromImage(qt_bitmap(matches.next().captured(), "ico"))));')
+  if(get('qtExtendedTree') == 1)
+    println('const auto states = qt_text(', cstr(get('IconsState')), ');')
+    println('for (auto matches = image.globalMatch(states); matches.hasNext();)')
+    println('  tree->stateIcons.append(QIcon(QPixmap::fromImage(qt_bitmap(matches.next().captured(), "ico"))));')
+  end
   println('tree->load(qt_text(', cstr(get('Strings')), '));')
   if(linked(onClick))
     println('QObject::connect(tree, &QTreeWidget::itemClicked, &form, [&form](QTreeWidgetItem *item) {')
@@ -39,9 +55,38 @@ func doStart
     println('});')
   end
   if(get('qtExtendedTree') == 1)
+    if(linked(onMouseMove))
+      println('tree->setMouseTracking(true); tree->mouseMoved = [&form](int button) {')
+      event(onMouseMove, 'button')
+      println('};')
+    end
+    if(linked(onKeyDown))
+      println('tree->keyPressed = [&form](int key) {')
+      event(onKeyDown, 'key')
+      println('};')
+    end
+    if(linked(onDblClick))
+      println('QObject::connect(tree, &QTreeWidget::itemDoubleClicked, &form, [&form] {')
+      event(onDblClick)
+      println('});')
+    end
+    if(linked(onBeginEdit) or linked(onEndEdit))
+      println('auto *editor = new HiasmPortEditDelegate(tree);')
+      if(linked(onBeginEdit))
+        println('editor->beforeEdit = [&form](const QModelIndex &item) {')
+        event(onBeginEdit, 'item.data().toString()')
+        println('};')
+      end
+      if(linked(onEndEdit))
+        println('editor->afterEdit = [&form](const QModelIndex &item) {')
+        event(onEndEdit, 'item.data().toString()')
+        println('};')
+      end
+      println('tree->setItemDelegate(editor);')
+    end
     if(linked(onExpand))
-      println('QObject::connect(tree, &QTreeWidget::itemExpanded, &form, [&form, tree](QTreeWidgetItem *item) {')
-      event(onExpand, 'int(tree->rows().indexOf(item))')
+      println('QObject::connect(tree, &QTreeWidget::itemExpanded, &form, [&form, tree](QTreeWidgetItem *expandedItem', _id_, ') {')
+      event(onExpand, 'int(tree->rows().indexOf(expandedItem' && _id_ && '))')
       println('});')
     end
     if(linked(onCollapse))
@@ -72,12 +117,12 @@ func doClear(_data)
 end
 
 func doDelete(_data)
-  println('delete ', Tree(), '->rows().value(qt_text(', Arg(_data), ').toInt());')
+  println('delete ', Tree(), '->rows().value(qt_text(', TreeArgument(_data), ').toInt());')
   event(onChange)
 end
 
 func doSelect(_data)
-  println('{ auto *tree = ', Tree(), '; tree->setCurrentItem(tree->rows().value(qt_text(', Arg(_data), ').toInt())); }')
+  println('{ auto *tree = ', Tree(), '; tree->setCurrentItem(tree->rows().value(qt_text(', TreeArgument(_data), ').toInt())); }')
 end
 
 func doRename(_data)
@@ -115,11 +160,4 @@ end
 
 func Array()
   return(Tree() && '->texts()')
-end
-
-func Arg(value)
-  if(len(value) > 0)
-    return(value)
-  end
-  return('0')
 end

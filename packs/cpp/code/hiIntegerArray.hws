@@ -14,15 +14,24 @@ func Initial()
 end
 
 func Init()
+  if(is_qt_project())
+    return()
+  end
   println('if(!hiasm_vect_ready[', _id_, ']) { hiasm_vect_ready[', _id_, '] = true; hiasm_int_list(', _id_, ') = std::vector<int>{', Initial(), '}; }')
 end
 
 func Array()
+  if(is_qt_project())
+    return('qt_legacy_integers(qt_text(' && cstr(get('IntArray')) && '))')
+  end
   Init()
   return('hiasm_int_list(' && _id_ && ')')
 end
 
 func Count()
+  if(is_qt_project())
+    return('int(qt_legacy_integers(qt_text(' && cstr(get('IntArray')) && ')).size())')
+  end
   Init()
   return('static_cast<int>(hiasm_int_list(' && _id_ && ').size())')
 end

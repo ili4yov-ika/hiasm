@@ -477,7 +477,7 @@ void TerminalPanel::addWslProfiles() {
     connect(query, &QProcess::errorOccurred, this, [query](QProcess::ProcessError error) {
         if (error == QProcess::FailedToStart) query->deleteLater();
     });
-    connect(query, &QProcess::finished, this, [this, query, wsl](int code, QProcess::ExitStatus status) {
+    connect(query, &QProcess::finished, shells_, [shells = shells_, query, wsl](int code, QProcess::ExitStatus status) {
         if (code == 0 && status == QProcess::NormalExit) {
             const auto data = query->readAllStandardOutput();
             QStringDecoder decoder(data.contains('\0') ? QStringDecoder::Utf16LE : QStringDecoder::Utf8);
@@ -485,8 +485,8 @@ void TerminalPanel::addWslProfiles() {
             for (const auto &line : output.split(u'\n', Qt::SkipEmptyParts)) {
                 const auto name = line.trimmed();
                 if (name.isEmpty()) continue;
-                shells_->addItem("WSL: " + name, QStringList{wsl, "--distribution", name});
-                shells_->setItemData(shells_->count() - 1, true, wslProfileRole);
+                shells->addItem("WSL: " + name, QStringList{wsl, "--distribution", name});
+                shells->setItemData(shells->count() - 1, true, wslProfileRole);
             }
         }
         query->deleteLater();

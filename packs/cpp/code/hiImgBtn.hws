@@ -6,6 +6,9 @@ func doStart
   println('{')
   println('auto *button = new HiasmImageButton(widgetParent);')
   println('button->setObjectName(QStringLiteral("ImgBtn', _id_, '"));')
+  if(isndef(Color))
+    println('HiasmColors::applyBackground(button, qt_text(', cstr(get('Color')), '));')
+  end
   println('button->setGeometry(', Left, ', ', Top, ', ', Width, ', ', Height, ');')
   println('button->setFlat(', get('Flat') == 'True', ');')
   println('button->shaped = ', get('Split') == 'True', ';')

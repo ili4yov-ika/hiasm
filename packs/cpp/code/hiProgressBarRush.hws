@@ -1,3 +1,5 @@
+include('qtRushTheme')
+
 func Target()
   return('qt_widget<HiasmRushProgress>(form, "ProgressBarRush' && _id_ && '")')
 end
@@ -54,6 +56,10 @@ end
 
 func doUpdate(_data)
   println(Target(), '->update();')
+end
+
+func doEnabled(_data)
+  println(Target(), '->setEnabled(qt_flag(qt_text(', isnull(_data) ? '1' : _data, ')));')
 end
 
 func Position()

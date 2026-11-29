@@ -1,0 +1,7 @@
+func Array()
+  return('qt_legacy_bitmaps(qt_text(' && cstr(get('Bitmaps')) && '))')
+end
+
+func Count()
+  return('int(' && Array() && '.size())')
+end

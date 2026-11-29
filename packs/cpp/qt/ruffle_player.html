@@ -14,6 +14,7 @@
     let ready = false;
     let playing = false;
     let backgroundColor = "#ffffff";
+    let pendingFrame = null;
     const error = document.getElementById("error");
 
     function setMovieColor(color) {
@@ -33,11 +34,32 @@
         setPlayback(ready ? player.ruffle(1).suspended : !playing);
     }
 
+    function readMovieFrame() {
+        if (!ready) return -1;
+        const frame = player.ruffle(1).currentFrame?.();
+        return frame > 0 ? frame - 1 : -1;
+    }
+
+    function seekMovieFrame(frame) {
+        if (!ready) {
+            pendingFrame = frame;
+            return;
+        }
+        const timeline = player.ruffle(1);
+        if (timeline.goToFrame) {
+            timeline.goToFrame(frame + 1);
+            setPlayback(true);
+        } else {
+            console.warn("This Ruffle build does not expose timeline seeking.");
+        }
+    }
+
     async function loadMovie(url, color, play) {
         player?.remove();
         error.hidden = true;
         ready = false;
         playing = play;
+        pendingFrame = null;
         setMovieColor(color);
         const next = window.RufflePlayer?.newest()?.createPlayer();
         if (!next) {
@@ -55,7 +77,8 @@
             });
             if (player === next) {
                 ready = true;
-                setPlayback(playing);
+                if (pendingFrame === null) setPlayback(playing);
+                else seekMovieFrame(pendingFrame);
             }
         } catch (failure) {
             if (player === next) {

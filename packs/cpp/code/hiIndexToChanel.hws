@@ -1,5 +1,29 @@
 func doEvent(_data)
   fvar(i)
+  if(is_qt_project())
+    fvar(index, payload)
+    index = _data
+    if(linked('Index'))
+      index = d('Index')
+    end
+    payload = get('Data')
+    if(linked('Data'))
+      payload = d('Data')
+    end
+    if(isnull(index))
+      return()
+    end
+    println('switch (qt_text(', index, ').toInt()) {')
+    for(i = 1; i <= get('Count'); i++)
+      if(linked('onEvent' && i))
+        println('case ', i - 1, ': {')
+        event('onEvent' && i, payload)
+        println('break; }')
+      end
+    end
+    println('}')
+    return()
+  end
   i = 0
   while(i < d('Count'))
     if(_data == i)

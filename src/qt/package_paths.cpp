@@ -1,4 +1,5 @@
 #include "package_paths.h"
+#include "../../packs/cpp/qt/legacy_text.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -15,29 +16,24 @@ QStringList nativePackRoots() {
     return roots;
 }
 
-namespace {
-// Older HiAsm files and SQLite TEXT fields use Windows-1251. The minimal
-// Qt runtime does not always include ICU or the optional legacy codecs.
-constexpr char16_t cp1251Extended[] =
-        u"ЂЃ‚ѓ„…†‡€‰Љ‹ЊЌЋЏђ‘’“”•–—\uFFFD™љ›њќћџ"
-        u"\u00A0ЎўЈ¤Ґ¦§Ё©Є«¬\u00AD®Ї°±Ііґµ¶·ё№є»јЅѕї";
+QString codePackRoot() {
+    const auto configured = qEnvironmentVariable("HIASM_PACKS_DIR");
+    if (!configured.isEmpty()) return configured;
+    const QDir app(QCoreApplication::applicationDirPath());
+    for (const auto &path : {app.absoluteFilePath("../packs"), app.absoluteFilePath("packs"),
+                             QStringLiteral(HIASM_SOURCE_PACKS)})
+        if (QFileInfo::exists(path + "/cpp/code/codegen.ini")) return QDir(path).absolutePath();
+    return {};
 }
 
 QString decodePackageText(const QByteArray &bytes) {
-    QStringDecoder utf8(QStringDecoder::Utf8, QStringConverter::Flag::Stateless);
-    QString text = utf8(bytes);
-    if (!utf8.hasError()) return text;
-
-    text.clear();
-    for (unsigned char ch : bytes)
-        text.append(QChar(ch < 0x80 ? ch : ch >= 0xc0 ? u'А' + ch - 0xc0 : cp1251Extended[ch - 0x80]));
-    return text;
+    return HiasmText::decode(bytes);
 }
 
 std::optional<QByteArray> encodeWindows1251(QStringView text) {
     QByteArray bytes;
     bytes.reserve(text.size());
-    const QStringView extended(cp1251Extended);
+    const QStringView extended(HiasmText::windows1251Extended);
     for (const auto ch : text) {
         if (ch.unicode() < 0x80) bytes.append(char(ch.unicode()));
         else if (ch >= u'А' && ch <= u'я') bytes.append(char(0xc0 + ch.unicode() - u'А'));

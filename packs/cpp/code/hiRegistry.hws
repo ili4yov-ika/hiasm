@@ -33,6 +33,28 @@ func ValueName()
 end
 
 func doRead(_data)
+  if(is_qt_project())
+    fvar(value)
+    value = 'registryValue' && _id_
+    println('{ QVariant ', value, ' = qt_registry_read(', get('HKey'), ', qt_text(', Arg('Key', get('Key')), '), qt_text(', Arg('Value', get('Value')), '));')
+    if(NotEmpty())
+      println('if (', value, '.isValid()) {')
+    end
+    if(get('DataType') == 0)
+      println(value, ' = ', value, '.toInt();')
+    elseif(get('DataType') == 2)
+      println(value, ' = ', value, '.toDouble();')
+    else
+      println(value, ' = ', value, '.toString();')
+    end
+    println('qt_legacy_state(form, ', _id_, ', QVariant()) = ', value, ';')
+    event(onRead, value)
+    if(NotEmpty())
+      println('}')
+    end
+    println('}')
+    return()
+  end
   println('#if !defined(_WIN32)')
   println('#error "Registry is a Windows-only element"')
   println('#endif')
@@ -84,6 +106,18 @@ func doRead(_data)
 end
 
 func doWrite(_data)
+  if(is_qt_project())
+    fvar(value)
+    value = d('Data')
+    println('{ auto value = qt_mst_value(', isnull(value) ? 'QVariant()' : value, ');')
+    if(get('DataType') == 0)
+      println('value = value.toInt();')
+    else
+      println('value = value.toString();')
+    end
+    println('qt_registry_write(', get('HKey'), ', qt_text(', Arg('Key', get('Key')), '), qt_text(', Arg('Value', get('Value')), '), value); }')
+    return()
+  end
   println('#if !defined(_WIN32)')
   println('#error "Registry is a Windows-only element"')
   println('#endif')
@@ -150,5 +184,8 @@ func doExistsValue(_data)
 end
 
 func RData()
+  if(is_qt_project())
+    return('qt_legacy_state(form, ' && _id_ && ', QVariant())')
+  end
   return('hiasm_int_state(' && _id_ && ', 0)')
 end

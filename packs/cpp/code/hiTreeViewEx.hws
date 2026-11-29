@@ -1,15 +1,25 @@
 include('hiTreeView')
 
+func doDirectory(_data)
+  println('if (', Tree(), '->setDirectory(qt_text(', TreeArgument(_data), '))) {')
+  event(onChange)
+  println('}')
+end
+
+func SelectedPath()
+  return('([](const QTreeWidgetItem *item) { return item ? item->data(0, HiasmTree::directoryPathRole).toString() : QString(); }(' && Tree() && '->currentItem()))')
+end
+
 func doExpand(_data)
-  println('if (auto *item = ', Tree(), '->rows().value(qt_text(', Arg(_data), ').toInt())) item->setExpanded(true);')
+  println('if (auto *item = ', Tree(), '->rows().value(qt_text(', TreeArgument(_data), ').toInt())) item->setExpanded(true);')
 end
 
 func doCollapse(_data)
-  println('if (auto *item = ', Tree(), '->rows().value(qt_text(', Arg(_data), ').toInt())) item->setExpanded(false);')
+  println('if (auto *item = ', Tree(), '->rows().value(qt_text(', TreeArgument(_data), ').toInt())) item->setExpanded(false);')
 end
 
 func doExpandToggle(_data)
-  println('if (auto *item = ', Tree(), '->rows().value(qt_text(', Arg(_data), ').toInt())) item->setExpanded(!item->isExpanded());')
+  println('if (auto *item = ', Tree(), '->rows().value(qt_text(', TreeArgument(_data), ').toInt())) item->setExpanded(!item->isExpanded());')
 end
 
 func doSort(_data)
@@ -17,22 +27,25 @@ func doSort(_data)
 end
 
 func doItemBold(_data)
-  println('if (auto *item = ', Tree(), '->rows().value(qt_text(', Arg(_data), ').toInt())) {')
+  println('if (auto *item = ', Tree(), '->rows().value(qt_text(', TreeArgument(_data), ').toInt())) {')
   println('  auto font = item->font(0); font.setBold(!font.bold()); item->setFont(0, font);')
   println('}')
 end
 
 func doItemHasChild(_data)
-  println('if (auto *item = ', Tree(), '->rows().value(qt_text(', Arg(_data), ').toInt())) item->setChildIndicatorPolicy(QTreeWidgetItem::ShowIndicator);')
+  println('if (auto *item = ', Tree(), '->rows().value(qt_text(', TreeArgument(_data), ').toInt())) item->setChildIndicatorPolicy(QTreeWidgetItem::ShowIndicator);')
 end
 
 func doItemPath(_data)
-  println('if (auto *item = ', Tree(), '->rows().value(qt_text(', Arg(_data), ').toInt())) {')
-  println('  QStringList parts;')
-  println('  for (; item; item = item->parent()) parts.prepend(item->text(0));')
-  println('  auto separator = qt_text(', cstr(get('Delimiter')), ');')
-  println('  if (separator.isEmpty()) separator = QChar(92);')
-  println('  const auto path = (separator == QChar(92) ? separator : QString()) + parts.join(separator);')
+  println('if (auto *item = ', Tree(), '->rows().value(qt_text(', TreeArgument(_data), ').toInt())) {')
+  println('  auto path = item->data(0, HiasmTree::directoryPathRole).toString();')
+  println('  if (path.isEmpty()) {')
+  println('    QStringList parts;')
+  println('    for (; item; item = item->parent()) parts.prepend(item->text(0));')
+  println('    auto separator = qt_text(', cstr(get('Delimiter')), ');')
+  println('    if (separator.isEmpty()) separator = QChar(92);')
+  println('    path = (separator == QChar(92) ? separator : QString()) + parts.join(separator);')
+  println('  }')
   event(onItemPath, 'path')
   println('}')
 end
@@ -56,7 +69,7 @@ end
 
 func doInsert(_data)
   fvar(childIndex, iconIndex, caption)
-  childIndex = Arg(_data)
+  childIndex = TreeArgument(_data)
   iconIndex = '0'
   caption = '""'
   if(linked('Child'))
@@ -95,4 +108,44 @@ func ItemChild()
     index = d('Parent')
   end
   return('([](HiasmTree *tree, int index) { const auto rows = tree->rows(); const auto *item = rows.value(index); return item ? int(rows.indexOf(item->child(0))) : -1; }(' && Tree() && ', qt_text(' && index && ').toInt()))')
+end
+
+func IconArray()
+  return('qt_tree_icons(' && Tree() && ', false)')
+end
+
+func IconStArray()
+  return('qt_tree_icons(' && Tree() && ', true)')
+end
+
+func CheckArray()
+  return('qt_tree_checks(' && Tree() && ')')
+end
+
+func Matrix()
+  return('qt_tree_matrix(' && Tree() && ')')
+end
+
+func doAddIcon(_data)
+  if(len(_data) > 0)
+    println('qt_tree_store_icon(', Tree(), ', false, -1, qt_mst_value(', _data, '));')
+  end
+end
+
+func doAddStIcon(_data)
+  if(len(_data) > 0)
+    println('qt_tree_store_icon(', Tree(), ', true, -1, qt_mst_value(', _data, '));')
+  end
+end
+
+func doClearIcons(_data)
+  println('{ auto *tree = ', Tree(), '; tree->icons.clear(); tree->refreshIcons(); }')
+end
+
+func doClearStIcons(_data)
+  println('{ auto *tree = ', Tree(), '; tree->stateIcons.clear(); tree->refreshIcons(); }')
+end
+
+func ItemAtPos()
+  return('([](HiasmTree *tree) { return int(tree->rows().indexOf(tree->itemAt(tree->viewport()->mapFromGlobal(QCursor::pos())))); }(' && Tree() && '))')
 end

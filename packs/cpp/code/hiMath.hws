@@ -13,6 +13,13 @@ func MathA()
   return('hiasm_a' && _id_)
 end
 
+func MathStorage()
+  if(is_qt_project())
+    return('qt_math_state(form, ' && _id_ && ', static_cast<double>(' && get('Default') && '))')
+  end
+  return('hiasm_math_state(' && _id_ && ', static_cast<double>(' && get('Default') && '))')
+end
+
 // Round-half-to-even, the rounding Delphi's Round uses.
 func MathRN(v)
   return('static_cast<long long>(std::nearbyint(' && v && '))')
@@ -106,14 +113,19 @@ end
 func doOperation(_data)
   println('{')
   block.inclvl()
-  println('const double hiasm_x', _id_, ' = static_cast<double>(', d('Op1'), ');')
-  println('const double hiasm_y', _id_, ' = static_cast<double>(', d('Op2'), ');')
+  if(is_qt_project())
+    println('const double hiasm_x', _id_, ' = qt_text(', d('Op1'), ').toDouble();')
+    println('const double hiasm_y', _id_, ' = qt_text(', d('Op2'), ').toDouble();')
+  else
+    println('const double hiasm_x', _id_, ' = static_cast<double>(', d('Op1'), ');')
+    println('const double hiasm_y', _id_, ' = static_cast<double>(', d('Op2'), ');')
+  end
   if(get('AngleMode') == 1)
     println('const double hiasm_a', _id_, ' = 3.14159265358979323846 / 180.0;')
   else
     println('const double hiasm_a', _id_, ' = 1.0;')
   end
-  println('HiasmMathState &hiasm_m', _id_, ' = hiasm_math_state(', _id_, ', static_cast<double>(', get('Default'), '));')
+  println('auto &hiasm_m', _id_, ' = ', MathStorage(), ';')
   println('const bool hiasm_e', _id_, ' = ', MathErr(), ';')
   println('if(hiasm_e', _id_, ') {')
   block.inclvl()
@@ -140,7 +152,7 @@ end
 func doClear(_data)
   println('{')
   block.inclvl()
-  println('HiasmMathState &hiasm_m', _id_, ' = hiasm_math_state(', _id_, ', static_cast<double>(', get('Default'), '));')
+  println('auto &hiasm_m', _id_, ' = ', MathStorage(), ';')
   println('hiasm_m', _id_, '.value = static_cast<double>(', get('Default'), ');')
   println('hiasm_m', _id_, '.error = false;')
   block.declvl()
@@ -148,5 +160,5 @@ func doClear(_data)
 end
 
 func Result()
-  return('hiasm_math_state(' && _id_ && ', static_cast<double>(' && get('Default') && ')).value')
+  return(MathStorage() && '.value')
 end

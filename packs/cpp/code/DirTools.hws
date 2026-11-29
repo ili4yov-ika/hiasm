@@ -1,0 +1,8 @@
+func doExists(_data)
+  fvar(file, path)
+  file = 'pathInfo' && _id_
+  path = d('Source')
+  println('{ const QFileInfo ', file, '(qt_text(', isnull(path) ? '""' : path, '));')
+  event(onOK, '(' && file && '.isDir() ? 1 : ' && file && '.isFile() ? 2 : 0)')
+  println('}')
+end

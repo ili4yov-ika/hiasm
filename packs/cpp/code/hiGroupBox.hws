@@ -3,6 +3,9 @@ func doStart
     println('{')
     println('auto *group = new HiasmClickable<QGroupBox>(qt_text(', cstr(d('Caption')), '), widgetParent);')
     println('group->setObjectName(QStringLiteral("GroupBox', _id_, '"));')
+    if(isndef(Color))
+      println('HiasmColors::applyBackground(group, qt_text(', cstr(get('Color')), '));')
+    end
     println('group->setGeometry(', Left, ', ', Top, ', ', Width, ', ', Height, ');')
     if(get('Flat') == 'True')
       println('group->setFlat(true);')

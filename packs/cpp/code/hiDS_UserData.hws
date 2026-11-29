@@ -11,7 +11,7 @@ func doStart
     columnsExpr = d('Columns')
   end
   if(linked('Row'))
-    rowExpr = d('Row')
+    rowExpr = d_at('Row', code('userRow' && _id_))
   end
   println('{ auto *', sourceName, ' = new HiasmStaticData(&form);')
   println(sourceName, '->setObjectName(QStringLiteral("DS_UserData', _id_, '"));')
@@ -20,7 +20,7 @@ func doStart
   event(onInit)
   println(sourceName, '->load(qt_text(', columnsExpr, '), QString());')
   println('for (int userRow', _id_, ' = 0; userRow', _id_, ' < userRowCount', _id_, '; ++userRow', _id_, ') {')
-  println('  QStringList cells;')
+  println('  QVariantList cells;')
   println('  if (!', sourceName, '->columns.isEmpty()) cells = qt_data_cells(', rowExpr, ');')
   println('  cells.resize(', sourceName, '->columns.size());')
   println('  ', sourceName, '->rows.append(std::move(cells));')

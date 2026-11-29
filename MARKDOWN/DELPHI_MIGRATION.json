@@ -1,8 +1,8 @@
 {
   "format": 1,
   "summary": {
-    "not_ported": 759,
-    "partial": 36
+    "not_ported": 748,
+    "partial": 47
   },
   "elements": [
     {
@@ -4825,9 +4825,9 @@
         }
       },
       "methods": {},
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "BoxDrawManager",
+      "status": "partial",
+      "note": "Qt delegate with selected-state gradients, frame, gutter and configurable text drawing; Delphi pixel parity has not been established"
     },
     {
       "name": "Browse",
@@ -11256,9 +11256,9 @@
           "source": "CtrlPalette"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "CtrlPalette",
+      "status": "partial",
+      "note": "Qt list palette with hover drawing, selection, collapse and BoxDrawManager styling. The original Palette demo builds and uses Windows registry settings when running on Windows"
     },
     {
       "name": "CustomCode",
@@ -14464,9 +14464,9 @@
           "source": "DS_UserData"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "DS_UserData",
+      "status": "partial",
+      "note": "Qt data source pulls typed tuples by row index with provider input; arbitrary legacy providers require a Qt port"
     },
     {
       "name": "DSC_Exec",
@@ -17182,9 +17182,9 @@
           "source": "Flash"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Flash",
+      "status": "partial",
+      "note": "Qt Chromium host for Ruffle; numeric seeking and CurrentFrame require a self-hosted build with the HiAsm frame API, and ActionScript ExternalInterface parity remains"
     },
     {
       "name": "Font",
@@ -26247,9 +26247,9 @@
           "source": "HilightMemo"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "HilightMemo",
+      "status": "partial",
+      "note": "Qt editor with highlighting, search, bookmarks, completion, mouse events and editable lines. The original HilightMemo demo builds with native helper elements"
     },
     {
       "name": "HintManager",
@@ -36853,9 +36853,9 @@
           "source": "XPMenu"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "MenuEx",
+      "status": "partial",
+      "note": "Qt menubar and nested items with XP gradients, glyphs and embossed captions, indexed icons and editable item arrays. The original MenuEx demo builds with the C++ package"
     },
     {
       "name": "MEnumerator",
@@ -39310,9 +39310,9 @@
           "source": "MST_HTML"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "MST_HTML",
+      "status": "partial",
+      "note": "Qt HTML export with cell and section colors, borders, alignment and Delphi font descriptors; exact Delphi markup is not reproduced"
     },
     {
       "name": "MST_Load",
@@ -42692,9 +42692,9 @@
           "source": "WinControl"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "PageControl",
+      "status": "partial",
+      "note": "Qt tab container with named work, event, data and variable ports; PagePanel can change the tab caption or icon index"
     },
     {
       "name": "PagePanel",
@@ -47064,9 +47064,9 @@
           "source": "PopupMenuEx"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "PopupMenuEx",
+      "status": "partial",
+      "note": "Qt popup with XP gutter, selection frame, check marks, separators and embossed captions, alongside editable item and icon indexes"
     },
     {
       "name": "PortIO",
@@ -59594,9 +59594,9 @@
           "source": "StringTableMT"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "StringTableMT",
+      "status": "partial",
+      "note": "Qt table with Delphi column definitions, packed text and icon streams, Windows-1251 output with a Unicode fallback, custom checkbox images, and explicit commit, cancel and external cell actions"
     },
     {
       "name": "StrList",
@@ -64052,9 +64052,9 @@
           "source": "TreeViewEx"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "TreeViewEx",
+      "status": "partial",
+      "note": "Qt tree with editable node icons and filesystem browsing, including mouse and keyboard events used by the original directory example"
     },
     {
       "name": "TreeViewTrain",

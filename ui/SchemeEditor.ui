@@ -42,7 +42,7 @@
      <widget class="QWidget" name="formPage">
       <attribute name="title"><string>Form</string></attribute>
       <layout class="QVBoxLayout" name="formLayout">
-       <item><widget class="QLabel" name="formHint"><property name="text"><string>Drag a control to move it. Drag a selection handle to resize.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+       <item><widget class="QLabel" name="formUnavailable"><property name="text"><string>This scheme has no editable form.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
        <item><widget class="QScrollArea" name="formScroll"><property name="widgetResizable"><bool>true</bool></property></widget></item>
       </layout>
      </widget>

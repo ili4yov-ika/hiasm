@@ -19,7 +19,6 @@
 #include <QScrollBar>
 #include <QSet>
 #include <QTextBlock>
-#include <QShortcut>
 #include <QSignalBlocker>
 #include <QTimer>
 #include <QWheelEvent>
@@ -29,7 +28,7 @@ QString trEditor(const char *text) {
     return QCoreApplication::translate("SchemeEditor", text);
 }
 
-enum ItemRole { FrameRole = 4, MinimumFrameSizeRole };
+enum ItemRole { FrameRole = 4, MinimumFrameSizeRole, ElementIdRole };
 
 class LevelLink final : public QToolButton {
 public:
@@ -155,6 +154,9 @@ SchemeEditor::SchemeEditor(const QString &source, const QString &fileName, const
     form_ = new FormCanvas;
     form_->setObjectName("formDesigner");
     ui_.formScroll->setWidget(form_);
+    connect(form_, &FormCanvas::previewThemeChanged, this, [this] {
+        if (isFormView()) refreshForm();
+    });
     connect(form_, &FormCanvas::elementSelected, this, [this](int index) {
         scene_->clearSelection();
         if (index >= 0 && index < elementItems_.size()) elementItems_.at(index)->setSelected(true);
@@ -182,6 +184,7 @@ SchemeEditor::SchemeEditor(const QString &source, const QString &fileName, const
     connect(ui_.pathScroll->horizontalScrollBar(), &QScrollBar::rangeChanged, this, &SchemeEditor::updatePathHeight);
     ui_.sourceEditor->setPlainText(source);
     document()->setModified(false);
+    connect(ui_.sourceEditor, &QPlainTextEdit::copyAvailable, this, &SchemeEditor::selectionChanged);
     ui_.canvas->setScene(scene_);
     ui_.canvas->setRenderHint(QPainter::Antialiasing);
     ui_.canvas->setTransformationAnchor(QGraphicsView::AnchorUnderMouse);
@@ -196,22 +199,11 @@ SchemeEditor::SchemeEditor(const QString &source, const QString &fileName, const
 
     ui_.canvas->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(ui_.canvas, &QWidget::customContextMenuRequested, this, &SchemeEditor::canvasMenu);
-    for (auto *view : {static_cast<QWidget *>(ui_.canvas), static_cast<QWidget *>(form_)}) {
-        auto *remove = new QShortcut(QKeySequence::Delete, view);
-        remove->setContext(Qt::WidgetWithChildrenShortcut);
-        connect(remove, &QShortcut::activated, this, &SchemeEditor::deleteSelection);
-    }
     connect(this, &SchemeEditor::selectionChanged, this, [this] {
         const auto count = scene_->selectedItems().size();
         ui_.selectionCount->setText(count ? trEditor("Selected: %1").arg(count) : QString());
     });
-    connect(scene_, &QGraphicsScene::selectionChanged, this, [this] {
-        if (ui_.editorViews->currentWidget() == ui_.formPage) {
-            const auto items = scene_->selectedItems();
-            form_->selectElement(items.size() == 1 ? items.first()->data(0).toInt() : -1);
-        }
-        emit selectionChanged();
-    });
+    connect(scene_, &QGraphicsScene::selectionChanged, this, &SchemeEditor::selectionChangedInScene);
     connect(ui_.editorViews, &QTabWidget::currentChanged, this, [this] {
         cancelPlacement();
         cancelWireDrag();
@@ -236,16 +228,6 @@ SchemeEditor::SchemeEditor(const QString &source, const QString &fileName, const
         if (ui_.editorViews->currentWidget() != ui_.sourcePage)
             refreshDiagram(false);
     });
-    for (const auto key : {QKeySequence::Undo, QKeySequence::Redo}) {
-        auto *shortcut = new QShortcut(QKeySequence(key), this);
-        shortcut->setContext(Qt::WidgetWithChildrenShortcut);
-        connect(shortcut, &QShortcut::activated, this, [this, key] {
-            if (key == QKeySequence::Undo)
-                document()->undo();
-            else
-                document()->redo();
-        });
-    }
     refreshDiagram(true);
 }
 
@@ -403,12 +385,14 @@ QList<QPair<QString, QString>> SchemeEditor::selectedProperties() const {
         {QStringLiteral("X"), QString::number(element.position.x())},
         {QStringLiteral("Y"), QString::number(element.position.y())}
     };
-    result.append(element.properties);
+    const auto *original = linkedOriginal(inspectedLayer(), element);
+    const auto values = original ? linkedProperties(element, *original) : element.properties;
+    result.append(values);
     const auto pack = packName();
     const auto config = elementConfig(editorPackRoot(pack), pack, element.name);
     for (const auto &p : config.properties) {
         const QString name = QString::fromUtf8(p.name);
-        const auto saved = std::any_of(element.properties.cbegin(), element.properties.cend(),
+        const auto saved = std::any_of(values.cbegin(), values.cend(),
             [&](const auto &entry) { return entry.first.compare(name, Qt::CaseInsensitive) == 0; });
         if (!saved) result.append({name, QString::fromUtf8(p.initial)});
     }
@@ -426,7 +410,9 @@ bool SchemeEditor::changeSelectedProperty(const QString &name, const QString &va
         value.contains(u'\r') || value.contains(QChar::ParagraphSeparator)) return false;
     const auto *inspected = inspectedElement();
     if (!inspected) return false;
-    const auto &e = *inspected;
+    const auto *target = name.startsWith(u'@') ? inspected : linkedOriginal(inspectedLayer(), *inspected);
+    if (!target) return false;
+    const auto &e = *target;
     const auto found = std::find_if(e.properties.cbegin(), e.properties.cend(), [&](const auto &property) {
         return property.first.compare(name, Qt::CaseInsensitive) == 0;
     });
@@ -459,15 +445,7 @@ bool SchemeEditor::changeSelectedProperty(const QString &name, const QString &va
         removeLinks(navigation_.last().layer, e.id);
         removeLinks(navigation_.at(navigation_.size() - 2).layer, navigation_.last().ownerId);
     }
-    std::stable_sort(edits.begin(), edits.end(), [](const auto &a, const auto &b) { return a.first.start > b.first.start; });
-    QTextCursor cursor(document());
-    cursor.beginEditBlock();
-    for (const auto &[where, text] : edits) {
-        cursor.setPosition(int(where.start));
-        cursor.setPosition(int(where.start + where.length), QTextCursor::KeepAnchor);
-        cursor.insertText(text);
-    }
-    cursor.endEditBlock();
+    applySourceEdits(edits);
     return true;
 }
 
@@ -547,11 +525,8 @@ void SchemeEditor::refreshDiagram(bool resetNavigation) {
 
 void SchemeEditor::drawLayer(bool retainView) {
     const QSignalBlocker blockScene(scene_);
-    QList<int> selected;
-    if (retainView) {
-        for (const auto *item : scene_->selectedItems())
-            selected.append(item->data(0).toInt());
-    }
+    const auto selected = retainView ? selectionIds() : QSet<int>{};
+    previousSelection_.clear();
     const int scrollX = ui_.canvas->horizontalScrollBar()->value();
     const int scrollY = ui_.canvas->verticalScrollBar()->value();
     resizePreview_ = nullptr;
@@ -598,8 +573,9 @@ void SchemeEditor::drawLayer(bool retainView) {
         for (const auto &name : element.explicitPorts) visible.insert(name.toCaseFolded());
         const auto config = elementConfig(root, pack, element.name);
         const bool frame = config.isSdkFrame();
+        const auto *original = linkedOriginal(layer, element);
         auto ports = element.child >= 0 ? schemeElementPorts(root, pack, diagram_, element) :
-                                          elementPorts(config, element.properties);
+            elementPorts(config, original ? linkedProperties(element, *original) : element.properties);
         ports.removeIf([&](const ConfigPort &p) {
             return p.kind < pt_Work || p.kind > pt_Data ||
                 (p.optional && !visible.contains(QString::fromUtf8(p.name).toCaseFolded()));
@@ -623,15 +599,31 @@ void SchemeEditor::drawLayer(bool retainView) {
             item->setZValue(-0.5);
             scene_->addItem(item);
         } else {
+            const auto brush = colors.brush(element.child >= 0 ? QPalette::AlternateBase : QPalette::Button);
+            bool custom = false;
+            const auto bgr = element.value("@Color").toUInt(&custom);
+            const QColor color((bgr & 255), (bgr >> 8) & 255, (bgr >> 16) & 255);
             item = scene_->addRect(0, 0, width, height, QPen(colors.color(QPalette::Mid)),
-                colors.brush(element.child >= 0 ? QPalette::AlternateBase : QPalette::Button));
+                custom && bgr <= 0xffffff ? QBrush(color) : brush);
         }
-        item->setFlags(QGraphicsItem::ItemIsSelectable | QGraphicsItem::ItemIsMovable);
+        const bool frozen = element.value("@Freeze") == "1";
+        if (frozen) {
+            auto pen = item->pen();
+            pen.setStyle(Qt::DashLine);
+            item->setPen(pen);
+        }
+        item->setFlag(QGraphicsItem::ItemIsSelectable);
+        item->setFlag(QGraphicsItem::ItemIsMovable, !frozen);
         item->setData(0, static_cast<int>(i));
+        item->setData(ElementIdRole, element.id);
         item->setPos(element.position);
-        item->setToolTip(element.child >= 0
+        auto tooltip = element.child >= 0
             ? trEditor("%1 (%2)\nDouble-click to open the nested scheme").arg(element.name).arg(element.id)
-            : QStringLiteral("%1 (%2)").arg(element.name).arg(element.id));
+            : QStringLiteral("%1 (%2)").arg(element.name).arg(element.id);
+        QStringList comment;
+        if (decodeSchemeLines(element.value("@Hint"), comment) && !comment.isEmpty())
+            tooltip += "\n\n" + comment.join(u'\n');
+        item->setToolTip(tooltip);
         if (!frame && icon.isNull()) {
             auto *text = new QGraphicsSimpleTextItem(metrics.elidedText(element.name, Qt::ElideRight, width - 8), item);
             text->setFont(font());
@@ -692,10 +684,9 @@ void SchemeEditor::drawLayer(bool retainView) {
         wires_[l] = pathItem;
         pathItem->setToolTip(trEditor("%1 → %2").arg(link.sourcePoint, link.targetPoint));
     }
-    for (int index : selected) {
-        if (index < elementItems_.size())
-            elementItems_.at(index)->setSelected(true);
-    }
+    for (auto *item : elementItems_)
+        item->setSelected(selected.contains(item->data(ElementIdRole).toInt()));
+    previousSelection_ = selectionIds();
     auto bounds = scene_->itemsBoundingRect().united(QRectF(0, 0, 1, 1));
     scene_->setSceneRect(bounds.adjusted(-24, -24, 24, 24));
     ui_.canvas->horizontalScrollBar()->setValue(retainView ? scrollX : ui_.canvas->horizontalScrollBar()->minimum());
@@ -816,8 +807,7 @@ void SchemeEditor::refreshForm() {
     const bool available = !diagram_.errorLine && (pack == "cpp" || pack == "_base" || pack == "delphi") &&
         form_->setLayer(diagram_, layer, pack, host);
     ui_.formScroll->setVisible(available);
-    ui_.formHint->setText(available ? trEditor("Drag a control to move it. Drag a selection handle to resize.") :
-                                     trEditor("This scheme has no editable form."));
+    ui_.formUnavailable->setVisible(!available);
     if (available) {
         const auto selected = scene_->selectedItems();
         form_->selectElement(selected.size() == 1 ? selected.first()->data(0).toInt() : -1);
@@ -847,15 +837,7 @@ void SchemeEditor::commitGeometry(int index, const QRect &rect, bool form, int l
             edits.append({element.propertyValues.at(p - element.properties.cbegin()), QString::number(value)});
     }
     if (!added.isEmpty()) edits.append({{element.bodyEnd, 0}, added});
-    std::sort(edits.begin(), edits.end(), [](const auto &a,const auto &b){ return a.first.start > b.first.start; });
-    QTextCursor cursor(document());
-    cursor.beginEditBlock();
-    for (const auto &[span,value] : edits) {
-        cursor.setPosition(int(span.start));
-        cursor.setPosition(int(span.start + span.length), QTextCursor::KeepAnchor);
-        cursor.insertText(value);
-    }
-    cursor.endEditBlock();
+    applySourceEdits(edits);
 }
 
 void SchemeEditor::commitPositions() {
@@ -906,7 +888,10 @@ bool SchemeEditor::connectPorts(int fromId, const QString &fromPoint, int toId, 
     if (from == elements.cend() || to == elements.cend()) return false;
     const auto pack = packName(), root = editorPackRoot(pack);
     auto kind = [&](const SchemeElement &element, const QString &point) {
-        for (const auto &port : schemeElementPorts(root, pack, diagram_, element))
+        auto resolved = element;
+        if (const auto *original = linkedOriginal(layer, element))
+            resolved.properties = linkedProperties(element, *original);
+        for (const auto &port : schemeElementPorts(root, pack, diagram_, resolved))
             if (QString::fromUtf8(port.name).compare(point, Qt::CaseInsensitive) == 0) return port.kind;
         return 0;
     };
@@ -1053,31 +1038,79 @@ void SchemeEditor::finishWireDrag(const QPoint &position) {
     }
 }
 
-void SchemeEditor::deleteSelection() {
-    if (diagramDirty_ || diagram_.errorLine || scene_->selectedItems().isEmpty()) return;
-    const auto &layer = diagram_.layers.at(navigation_.last().layer);
-    QList<SchemeTextSpan> spans;
+bool SchemeEditor::editingSource() const {
+    return ui_.editorViews->currentWidget() == ui_.sourcePage;
+}
+
+QList<int> SchemeEditor::selectedIndices() const {
+    QList<int> indices;
+    if (diagramDirty_ || diagram_.errorLine || editingSource()) return indices;
+    for (const auto *item : scene_->selectedItems()) indices.append(item->data(0).toInt());
+    std::sort(indices.begin(), indices.end());
+    return indices;
+}
+
+QSet<int> SchemeEditor::selectionIds() const {
     QSet<int> ids;
-    for (auto *item : scene_->selectedItems()) {
-        if (item->data(FrameRole).toBool() || (isFormView() && item->data(0).toInt() == form_->hostElement())) continue;
-        const auto &e = layer.elements.at(item->data(0).toInt());
-        ids.insert(e.id);
-        spans.append(e.declaration);
+    for (const auto *item : scene_->selectedItems()) ids.insert(item->data(ElementIdRole).toInt());
+    return ids;
+}
+
+void SchemeEditor::selectIds(const QSet<int> &ids) {
+    {
+        const QSignalBlocker blockScene(scene_);
+        for (auto *item : elementItems_) item->setSelected(ids.contains(item->data(ElementIdRole).toInt()));
+        previousSelection_.clear();
     }
-    if (ids.isEmpty()) return;
-    for (const auto &link : layer.connections)
-        if (!ids.contains(layer.elements.at(link.source).id) && ids.contains(link.targetId))
-            spans.append(link.line);
-    std::sort(spans.begin(), spans.end(), [](auto a, auto b) { return a.start > b.start; });
-    scene_->clearSelection();
-    QTextCursor cursor(document());
-    cursor.beginEditBlock();
-    for (const auto &span : spans) {
-        cursor.setPosition(int(span.start));
-        cursor.setPosition(int(span.start + span.length), QTextCursor::KeepAnchor);
-        cursor.removeSelectedText();
+    selectionChangedInScene();
+}
+
+void SchemeEditor::selectionChangedInScene() {
+    if (!diagramDirty_ && !diagram_.errorLine && !isFormView()) {
+        const auto &elements = diagram_.layers.at(navigation_.last().layer).elements;
+        const auto selected = selectionIds();
+        const auto added = selected - previousSelection_;
+        const auto removed = previousSelection_ - selected;
+        QSet<int> selectGroups, deselectGroups;
+        for (const auto &element : elements) {
+            const int group = element.value("@Group").toInt();
+            if (group <= 0) continue;
+            if (added.contains(element.id)) selectGroups.insert(group);
+            if (removed.contains(element.id)) deselectGroups.insert(group);
+        }
+        if (!selectGroups.isEmpty() || !deselectGroups.isEmpty()) {
+            const QSignalBlocker blockScene(scene_);
+            for (qsizetype i = 0; i < elements.size(); ++i) {
+                const int group = elements.at(i).value("@Group").toInt();
+                if (selectGroups.contains(group)) elementItems_.at(i)->setSelected(true);
+                else if (deselectGroups.contains(group)) elementItems_.at(i)->setSelected(false);
+            }
+        }
     }
-    cursor.endEditBlock();
+    previousSelection_ = selectionIds();
+    if (isFormView()) {
+        const auto items = scene_->selectedItems();
+        form_->selectElement(items.size() == 1 ? items.first()->data(0).toInt() : -1);
+    }
+    emit selectionChanged();
+}
+
+bool SchemeEditor::protectedElement(int index) const {
+    if (elementItems_.at(index)->data(FrameRole).toBool() || (isFormView() && index == form_->hostElement()))
+        return true;
+    const auto &elements = diagram_.layers.at(navigation_.last().layer).elements;
+    const auto &element = elements.at(index);
+    const auto pack = packName();
+    if (navigation_.size() > 1) {
+        const auto host = elementConfig(editorPackRoot(pack), pack, navigation_.last().name).sub;
+        return !host.isEmpty() && element.name.toUtf8() == host &&
+            std::none_of(elements.cbegin(), elements.cbegin() + index, [&](const auto &other) {
+                return other.name == element.name;
+            });
+    }
+    const auto templatePack = pack == "delphi" ? QStringLiteral("cpp") : pack;
+    return projectType(element.name, templatePack) != ProjectType::Unknown ||
+        (pack == "_base" && (element.name == "hcTplForm" || element.name == "hcTplDialog"));
 }
 
 void SchemeEditor::showSourceLine(int line) {
@@ -1174,7 +1207,7 @@ void SchemeEditor::canvasMenu(const QPoint &point) {
         }
         start->setEnabled(!start->isEmpty());
         finish->setEnabled(!finish->isEmpty());
-        if (!item->data(FrameRole).toBool()) menu.addAction(trEditor("Delete element"), this, &SchemeEditor::deleteSelection);
+        if (editState().remove) menu.addAction(trEditor("Delete element"), this, &SchemeEditor::deleteSelection);
     } else if (hit->data(1).isValid()) {
         menu.addAction(trEditor("Remove connection"), this, [this, index = hit->data(1).toInt()] { removeConnection(index); });
     }
@@ -1183,8 +1216,10 @@ void SchemeEditor::canvasMenu(const QPoint &point) {
 
 void SchemeEditor::changeEvent(QEvent *event) {
     QWidget::changeEvent(event);
-    if (event->type() == QEvent::PaletteChange && !diagramDirty_)
+    if (event->type() == QEvent::PaletteChange && !diagramDirty_) {
         drawLayer(true);
+        if (isFormView()) refreshForm();
+    }
 }
 
 bool SchemeEditor::eventFilter(QObject *watched, QEvent *event) {
@@ -1213,7 +1248,8 @@ bool SchemeEditor::eventFilter(QObject *watched, QEvent *event) {
         if (event->type() == QEvent::MouseButtonPress && !diagram_.errorLine) {
             auto *mouse = static_cast<QMouseEvent *>(event);
             auto *point = ui_.canvas->itemAt(mouse->position().toPoint());
-            if (mouse->button() == Qt::LeftButton && point && point->data(FrameRole).toBool()) {
+            if (mouse->button() == Qt::LeftButton && point && point->data(FrameRole).toBool() &&
+                point->flags().testFlag(QGraphicsItem::ItemIsMovable)) {
                 auto *frame = static_cast<QGraphicsRectItem *>(point);
                 const auto pos = frame->mapFromScene(ui_.canvas->mapToScene(mouse->position().toPoint()));
                 resizeEdges_ = {};

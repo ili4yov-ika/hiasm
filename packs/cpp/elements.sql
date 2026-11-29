@@ -59,6 +59,7 @@ INSERT INTO "elements" VALUES(918,'WinService','Windows service',35,28,'');
 INSERT INTO "elements" VALUES(919,'CplApp','Control Panel applet (.cpl)',35,29,'');
 INSERT INTO "elements" VALUES(956,'If','C++17 conditional',35,30,'');
 INSERT INTO "elements" VALUES(957,'Write','C++17 line output',35,31,'');
+INSERT INTO "elements" VALUES(1088,'MatrixRW','Чтение и запись ячеек матрицы',35,32,'');
 INSERT INTO "elements" VALUES(921,'hcArrayEnum','C++17 element',36,1,'');
 INSERT INTO "elements" VALUES(922,'hcArrayRead','C++17 element',36,2,'');
 INSERT INTO "elements" VALUES(715,'hcBeep','Сигнал',36,3,'');
@@ -249,7 +250,6 @@ INSERT INTO "planned_elements" VALUES('VisualInline','Вставка кода','
 INSERT INTO "planned_elements" VALUES('VisualText','Вставка текста','','VisualText.ico');
 INSERT INTO "planned_elements" VALUES('hiPlugs','Плагины в HiAsm','','hiPlugs.ico');
 INSERT INTO "planned_elements" VALUES('Matrix','Матрица данных','Arrays','Matrix.ico');
-INSERT INTO "planned_elements" VALUES('MatrixRW','Матрица запись/чтение','Arrays','MatrixRW.ico');
 INSERT INTO "planned_elements" VALUES('CableData','Объединяет потоки в кабель','Cables','CableData.ico');
 INSERT INTO "planned_elements" VALUES('CableDataNamed','Объединяет потоки в кабель','Cables','CableDataNamed.ico');
 INSERT INTO "planned_elements" VALUES('CableEvent','Выводит потоки из кабеля','Cables','CableEvent.ico');

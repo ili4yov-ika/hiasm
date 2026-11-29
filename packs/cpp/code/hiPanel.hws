@@ -89,3 +89,9 @@ func doCaption(_data)
     println('gtk_frame_set_label(GTK_FRAME(hiasm_widget("Panel', _id_, '").get()), hiasm_text(', Arg(_data), ').c_str());')
   end
 end
+
+func doBringToFront(_data)
+  if(is_qt_project())
+    println('qt_widget<HiasmPanel>(form, "Panel', _id_, '")->raise();')
+  end
+end

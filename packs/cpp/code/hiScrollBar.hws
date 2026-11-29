@@ -23,6 +23,9 @@ func qtStart
   end
   println('auto *scroll = new QScrollBar(', orientation, ', widgetParent);')
   println('scroll->setObjectName(QStringLiteral("ScrollBar', _id_, '"));')
+  if(isndef(Color))
+    println('HiasmColors::applyBackground(scroll, qt_text(', cstr(get('Color')), '));')
+  end
   println('scroll->setGeometry(', Left, ', ', Top, ', ', Width, ', ', Height, ');')
   println('scroll->setRange(', Min, ', ', Max, ');')
   println('scroll->setPageStep(', Page, ');')

@@ -22,7 +22,42 @@ func ItemValue(value)
   return(Arg('Value', value))
 end
 
+func QtArrayAppend(value)
+  if(isnull(value))
+    println('arrayArgs.append(QVariant());')
+  else
+    println('qt_mst_append(arrayArgs, ', value, ');')
+  end
+end
+
+func QtArrayIndex()
+  if(linked('Index'))
+    println('const int index = qt_mst_value(', d('Index'), ').toInt();')
+  elseif(isndef(Index))
+    println('const int index = qt_mst_value(', get('Index'), ').toInt();')
+  else
+    println('const int index = arrayArgs.isEmpty() ? 0 : arrayArgs.takeFirst().toInt();')
+  end
+end
+
+func QtArrayValue()
+  if(linked('Value'))
+    println('arrayArgs = qt_mst_tuple(', d('Value'), ');')
+  end
+end
+
 func doRead(_data)
+  if(is_qt_project())
+    println('{ QVariantList arrayArgs;')
+    QtArrayAppend(mt_arg(0))
+    QtArrayIndex()
+    println('const auto value = qt_array_item(', ArrayExpr(), ', index);')
+    println('if (value.isValid()) {')
+    println('form.setProperty("hiasmArrayItem', _id_, '", value);')
+    event(onRead, 'value')
+    println('} }')
+    return()
+  end
   println('{')
   block.inclvl()
   println('auto &hiasm_arr', _id_, ' = ', ArrayExpr(), ';')
@@ -37,6 +72,17 @@ func doRead(_data)
 end
 
 func doWrite(_data)
+  if(is_qt_project())
+    fvar(i)
+    println('{ QVariantList arrayArgs;')
+    for(i = 0; i < mt_count(); i++)
+      QtArrayAppend(mt_arg(i))
+    end
+    QtArrayIndex()
+    QtArrayValue()
+    println('qt_array_write(', ArrayExpr(), ', index, arrayArgs); }')
+    return()
+  end
   println('{')
   block.inclvl()
   println('auto &hiasm_arr', _id_, ' = ', ArrayExpr(), ';')
@@ -47,6 +93,16 @@ func doWrite(_data)
 end
 
 func doAdd(_data)
+  if(is_qt_project())
+    fvar(i)
+    println('{ QVariantList arrayArgs;')
+    for(i = 0; i < mt_count(); i++)
+      QtArrayAppend(mt_arg(i))
+    end
+    QtArrayValue()
+    println('qt_array_append(', ArrayExpr(), ', arrayArgs); }')
+    return()
+  end
   println('{')
   block.inclvl()
   println('auto &hiasm_arr', _id_, ' = ', ArrayExpr(), ';')
@@ -57,4 +113,11 @@ end
 
 func Count()
   return('static_cast<int>(' && ArrayExpr() && '.size())')
+end
+
+func Item()
+  if(is_qt_project())
+    return('form.property("hiasmArrayItem' && _id_ && '")')
+  end
+  return(ArrayExpr() && '[' && IndexValue() && ']')
 end

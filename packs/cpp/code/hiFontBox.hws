@@ -2,6 +2,9 @@ func doStart
   println('{')
   println('auto *fonts = new QComboBox(widgetParent);')
   println('fonts->setObjectName(QStringLiteral("FontBox', _id_, '"));')
+  if(isndef(Color))
+    println('HiasmColors::applyBackground(fonts, qt_text(', cstr(get('Color')), '));')
+  end
   println('fonts->setGeometry(', Left, ', ', Top, ', ', Width, ', ', Height, ');')
   println('fonts->setStyleSheet(QStringLiteral("QComboBox QAbstractItemView::item { min-height: ', ItemHeight, 'px; }"));')
   println('qt_reload_fonts(*fonts);')

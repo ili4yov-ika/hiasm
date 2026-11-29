@@ -10,6 +10,9 @@ func qtStart
   println('{')
   println('auto *check = new QCheckBox(qt_text(', cstr(d('Caption')), '), widgetParent);')
   println('check->setObjectName(QStringLiteral("CheckBox', _id_, '"));')
+  if(isndef(Color))
+    println('HiasmColors::applyBackground(check, qt_text(', cstr(get('Color')), '));')
+  end
   println('check->setGeometry(', Left, ', ', Top, ', ', Width, ', ', Height, ');')
   if(get('Checked') == 0)
     println('check->setChecked(true);')

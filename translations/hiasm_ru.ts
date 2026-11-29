@@ -4,6 +4,8 @@
 <context>
     <name>MainWindow</name>
     <message><source>Choose color</source><translation>Выбор цвета</translation></message>
+    <message><source>(for the dark theme)</source><translation>(для тёмной темы)</translation></message>
+    <message><source>Use the light theme color</source><translation>Как в светлой теме</translation></message>
     <message><source>Data editor</source><translation>Редактор данных</translation></message>
     <message><source>Strings editor</source><translation>Редактор строк</translation></message>
     <message><source>[List]</source><translation>[Список]</translation></message>
@@ -39,12 +41,42 @@
     <message><source>Run</source><translation>Запустить</translation></message>
     <message><source>Form editor</source><translation>Редактор формы</translation></message>
     <message><source>[Array]</source><translation>[Массив]</translation></message>
+    <message><source>Array editor</source><translation>Редактор массива</translation></message>
     <message><source>Build</source><translation>Собрать</translation></message>
     <message><source>Building %1 requires the HiAsm 4 compiler bridge.</source><translation>Для сборки пакета %1 нужен мост к компилятору HiAsm 4.</translation></message>
     <message><source>Project manager...</source><translation>Менеджер проектов...</translation></message>
     <message><source>The project template could not be opened.</source><translation>Не удалось открыть шаблон проекта.</translation></message>
     <message><source>File</source><translation>Файл</translation></message>
     <message><source>Exit</source><translation>Выход</translation></message>
+    <message><source>Edit</source><translation>Правка</translation></message>
+    <message><source>Undo</source><translation>Отменить</translation></message>
+    <message><source>Redo</source><translation>Повторить</translation></message>
+    <message><source>Cut</source><translation>Вырезать</translation></message>
+    <message><source>Delete</source><translation>Удалить</translation></message>
+    <message><source>Freeze</source><translation>Заморозка</translation></message>
+    <message><source>Copy link</source><translation>Копировать ссылку</translation></message>
+    <message><source>Comment</source><translation>Комментарий</translation></message>
+    <message><source>Color</source><translation>Цвет</translation></message>
+    <message><source>Bring to front</source><translation>Передний план</translation></message>
+    <message><source>Send to back</source><translation>Задний план</translation></message>
+    <message><source>Create group</source><translation>Создать группу</translation></message>
+    <message><source>Remove group</source><translation>Удалить группу</translation></message>
+    <message><source>Clear links</source><translation>Очистить связи</translation></message>
+    <message><source>Connect elements</source><translation>Соединить элементы</translation></message>
+    <message><source>Move to…</source><translation>Поместить в…</translation></message>
+    <message><source>Add template</source><translation>Добавить шаблон</translation></message>
+    <message><source>Create element</source><translation>Создание элемента</translation></message>
+    <message><source>Replace with</source><translation>Заменить на</translation></message>
+    <message><source>Choose element…</source><translation>Выбрать элемент…</translation></message>
+    <message><source>Element comment</source><translation>Комментарий к элементу</translation></message>
+    <message><source>Could not save the selected elements as a template.</source><translation>Не удалось сохранить выделенные элементы как шаблон.</translation></message>
+    <message><source>To reuse the template, copy its file and choose Paste in the scheme.</source><translation>Чтобы вставить шаблон, скопируйте его файл и выберите «Вставить» в схеме.</translation></message>
+    <message><source>Custom event relay</source><translation>Передача пользовательского события</translation></message>
+    <message><source>Element name</source><translation>Имя элемента</translation></message>
+    <message><source>An element with this name already exists.</source><translation>Элемент с таким именем уже существует.</translation></message>
+    <message><source>Could not write to the C++ package.</source><translation>Не удалось записать файлы в пакет C++.</translation></message>
+    <message><source>Created %1. Configuration: %2. RTCG: %3.</source><translation>Создан элемент %1. Конфигурация — %2. Исходник RTCG — %3.</translation></message>
+    <message><source>Custom elements</source><translation>Пользовательские элементы</translation></message>
     <message><source>View</source><translation>Вид</translation></message>
     <message><source>Help</source><translation>Справка</translation></message>
     <message><source>Main toolbar</source><translation>Основная панель</translation></message>
@@ -143,6 +175,40 @@
     <message><source>Application</source><translation>Приложение</translation></message>
 </context>
 <context>
+    <name>ArrayEditor</name>
+    <message><source>Array editor</source><translation>Редактор массива</translation></message>
+    <message><source>Type: %1</source><translation>Тип: %1</translation></message>
+    <message><source>Count: %1</source><translation>Количество: %1</translation></message>
+    <message><source>Index: %1</source><translation>Индекс: %1</translation></message>
+    <message><source>&amp;Name</source><translation>&amp;Имя</translation></message>
+    <message><source>Name</source><translation>Имя</translation></message>
+    <message><source>Value</source><translation>Значение</translation></message>
+    <message><source>Item %1</source><translation>Пункт %1</translation></message>
+    <message><source>Add</source><translation>Добавить</translation></message>
+    <message><source>Delete</source><translation>Удалить</translation></message>
+    <message><source>Clear</source><translation>Очистить</translation></message>
+    <message><source>Up</source><translation>Вверх</translation></message>
+    <message><source>Down</source><translation>Вниз</translation></message>
+    <message><source>Export</source><translation>Экспорт</translation></message>
+    <message><source>Import</source><translation>Импорт</translation></message>
+    <message><source>Cancel</source><translation>Отмена</translation></message>
+    <message><source>Centered</source><translation>По центру</translation></message>
+    <message><source>Scale to fit</source><translation>Масштабировать</translation></message>
+    <message><source>Image preview</source><translation>Просмотр изображения</translation></message>
+    <message><source>Value preview</source><translation>Просмотр значения</translation></message>
+    <message><source>No image</source><translation>Нет изображения</translation></message>
+    <message><source>[Icon]</source><translation>[Иконка]</translation></message>
+    <message><source>[Image]</source><translation>[Рисунок]</translation></message>
+    <message><source>Edit value</source><translation>Изменить значение</translation></message>
+    <message><source>Invalid value for this array type.</source><translation>Значение не подходит для этого типа массива.</translation></message>
+    <message><source>HiAsm arrays (*.arr)</source><translation>Массивы HiAsm (*.arr)</translation></message>
+    <message><source>HiAsm arrays (*.arr);;All files (*)</source><translation>Массивы HiAsm (*.arr);;Все файлы (*)</translation></message>
+    <message><source>Images (*.ico *.png *.bmp *.jpg *.jpeg *.gif *.webp)</source><translation>Изображения (*.ico *.png *.bmp *.jpg *.jpeg *.gif *.webp)</translation></message>
+    <message><source>Could not import the image. Maximum size is 1024 × 1024.</source><translation>Не удалось импортировать изображение. Максимальный размер — 1024 × 1024.</translation></message>
+    <message><source>Invalid HiAsm array file or incompatible item type.</source><translation>Файл массива HiAsm повреждён или содержит значения другого типа.</translation></message>
+    <message><source>The saved array has an invalid format.</source><translation>Сохранённый массив имеет неверный формат.</translation></message>
+</context>
+<context>
     <name>ProjectManager</name>
     <message><source>Modules</source><translation>Модули</translation></message>
     <message><source>Shared library</source><translation>Динамическая библиотека</translation></message>
@@ -182,6 +248,18 @@ Artwork: Nic</source><translation>Руководитель проекта — Di
 </context>
 <context>
     <name>SchemeEditor</name>
+    <message><source>Paste elements</source><translation>Вставка элементов</translation></message>
+    <message><source>The clipboard does not contain elements that can be inserted in this scheme.</source><translation>В буфере обмена нет элементов, которые можно вставить в эту схему.</translation></message>
+    <message><source>Connect elements</source><translation>Соединить элементы</translation></message>
+    <message><source>Connection</source><translation>Связь</translation></message>
+    <message><source>Move to…</source><translation>Поместить в…</translation></message>
+    <message><source>Coordinates (X, Y)</source><translation>Координаты (X, Y)</translation></message>
+    <message><source>Enter two integer coordinates separated by a comma.</source><translation>Введите две целочисленные координаты через запятую.</translation></message>
+    <message><source>Replace with</source><translation>Заменить на</translation></message>
+    <message><source>Replacement element name</source><translation>Имя нового элемента</translation></message>
+    <message><source>Choose an ordinary element from the current package.</source><translation>Выберите обычный элемент из текущего пакета.</translation></message>
+    <message><source>The replacement cannot preserve property %1.</source><translation>У нового элемента нет совместимого свойства %1.</translation></message>
+    <message><source>The replacement cannot preserve point %1.</source><translation>У нового элемента нет совместимой точки %1.</translation></message>
     <message><source>Start connection</source><translation>Начать связь</translation></message>
     <message><source>Finish connection</source><translation>Завершить связь</translation></message>
     <message><source>Delete element</source><translation>Удалить элемент</translation></message>
@@ -190,7 +268,6 @@ Artwork: Nic</source><translation>Руководитель проекта — Di
     <message><source>Drag a control to move it. Drag its lower-right corner to resize.</source><translation>Перемещайте виджет мышью. Чтобы изменить размер, потяните за правый нижний угол.</translation></message>
     <message><source>This scheme has no editable form.</source><translation>В этой схеме нет редактируемой формы.</translation></message>
     <message><source>Nested schemes</source><translation>Вложенные схемы</translation></message>
-    <message><source>Drag a control to move it. Drag a selection handle to resize.</source><translation>Перетащите элемент, чтобы переместить его. Потяните за маркер выделения, чтобы изменить размер.</translation></message>
     <message><source>Diagram</source><translation>Схема</translation></message>
     <message><source>Source</source><translation>Исходник</translation></message>
     <message><source>Zoom</source><translation>Масштаб</translation></message>
@@ -208,5 +285,9 @@ Double-click to open the nested scheme</source><translation>%1 (%2)
 <context>
     <name>FormCanvas</name>
     <message><source>Preview in a native window</source><translation>Предпросмотр в системном окне</translation></message>
+    <message><source>Preview theme</source><translation>Тема предпросмотра</translation></message>
+    <message><source>Follow system</source><translation>Системная</translation></message>
+    <message><source>Light</source><translation>Светлая</translation></message>
+    <message><source>Dark</source><translation>Тёмная</translation></message>
 </context>
 </TS>

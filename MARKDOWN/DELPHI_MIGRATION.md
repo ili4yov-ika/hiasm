@@ -2,7 +2,7 @@
 
 Источник: установленный Delphi-пакет HiAsm 4, только чтение. Перегенерация: `python tools/audit_delphi_migration.py --legacy-pack ПУТЬ --output MARKDOWN`.
 
-Конфигураций: 795; частичных функциональных аналогов: 36; без проверенного C++-аналога: 759; полностью совместимых: 0.
+Конфигураций: 795; частичных функциональных аналогов: 47; без проверенного C++-аналога: 748; полностью совместимых: 0.
 
 Сопоставление частичных аналогов выполнено явно; одинаковое имя метода не считается доказательством совместимости. Все строки открыты до проверки свойств, событий, данных, сохранения и рабочих примеров на целевых ОС. JSON содержит эффективные объявления с наследованием; исходные определения доступны в INI.
 
@@ -704,7 +704,7 @@
 
 - [ ] `AlphaImage` — 32 свойств, 41 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `BitBtn` — 27 свойств, 35 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `BoxDrawManager` — 26 свойств, 0 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `BoxDrawManager` — 26 свойств, 0 объявленных методов/точек; частичный аналог `BoxDrawManager`: Qt delegate with selected-state gradients, frame, gutter and configurable text drawing; Delphi pixel parity has not been established.
 - [ ] `Button` — 25 свойств, 34 объявленных методов/точек; частичный аналог `Button`: Caption, Data, click, geometry/visibility/enabled/hint points; Flat, DefaultBtn, colour and font remain.
 - [ ] `ButtonRush` — 69 свойств, 36 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `CheckBox` — 25 свойств, 37 объявленных методов/точек; частичный аналог `CheckBox`: Checked/onCheck/doCheck/caption; tri-state and styling remain.
@@ -720,15 +720,15 @@
 - [ ] `ChildScrollBox` — 1 свойств, 0 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `ColorBox` — 29 свойств, 43 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `ComboBox` — 34 свойств, 58 объявленных методов/точек; частичный аналог `ComboBox`: Strings, add/clear/select, Index/EditText, onClick; uses deprecated GtkComboBoxText.
-- [ ] `CtrlPalette` — 35 свойств, 48 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `CtrlPalette` — 35 свойств, 48 объявленных методов/точек; частичный аналог `CtrlPalette`: Qt list palette with hover drawing, selection, collapse and BoxDrawManager styling. The original Palette demo builds and uses Windows registry settings when running on Windows.
 - [ ] `DatePicker` — 31 свойств, 42 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `DriveBox` — 27 свойств, 40 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `DropFileManager` — 2 свойств, 7 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `DropTextManager` — 2 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `DS_StaticData` — 3 свойств, 0 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `DS_UserData` — 1 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `DS_UserData` — 1 свойств, 5 объявленных методов/точек; частичный аналог `DS_UserData`: Qt data source pulls typed tuples by row index with provider input; arbitrary legacy providers require a Qt port.
 - [ ] `Edit` — 33 свойств, 44 объявленных методов/точек; частичный аналог `Edit`: Text, Password, ReadOnly, onChange/onEnter, doText2; selection, masks, colour and font remain.
-- [ ] `Flash` — 28 свойств, 42 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `Flash` — 28 свойств, 42 объявленных методов/точек; частичный аналог `Flash`: Qt Chromium host for Ruffle; numeric seeking and CurrentFrame require a self-hosted build with the HiAsm frame API, and ActionScript ExternalInterface parity remains.
 - [ ] `FontBox` — 24 свойств, 38 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `FontManager` — 2 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `GLabel` — 45 свойств, 37 объявленных методов/точек; C++-аналога пока нет.
@@ -736,7 +736,7 @@
 - [ ] `Grapher` — 40 свойств, 39 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `GridLayout` — 9 свойств, 2 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `HBoxLayout` — 7 свойств, 2 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `HilightMemo` — 59 свойств, 117 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `HilightMemo` — 59 свойств, 117 объявленных методов/точек; частичный аналог `HilightMemo`: Qt editor with highlighting, search, bookmarks, completion, mouse events and editable lines. The original HilightMemo demo builds with native helper elements.
 - [ ] `HintManager` — 9 свойств, 0 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `IconsManager` — 4 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `Image` — 31 свойств, 41 объявленных методов/точек; C++-аналога пока нет.
@@ -750,13 +750,13 @@
 - [ ] `ListBox` — 38 свойств, 63 объявленных методов/точек; частичный аналог `ListBox`: Strings, add/insert/delete/select, Index/Text/Count/Array, onClick; multi-select, ItemData and owner draw remain.
 - [ ] `Memo` — 31 свойств, 52 объявленных методов/точек; частичный аналог `Memo`: Strings, ReadOnly, add/load/save/clear/replace selection, Text/Count; scrolling options and font remain.
 - [ ] `Menu` — 1 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `MenuEx` — 24 свойств, 27 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `MenuEx` — 24 свойств, 27 объявленных методов/точек; частичный аналог `MenuEx`: Qt menubar and nested items with XP gradients, glyphs and embossed captions, indexed icons and editable item arrays. The original MenuEx demo builds with the C++ package.
 - [ ] `MEnumerator` — 2 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `MListBox` — 34 свойств, 35 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `MReadWrite` — 3 свойств, 7 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `PageControl` — 27 свойств, 33 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `PageControl` — 27 свойств, 33 объявленных методов/точек; частичный аналог `PageControl`: Qt tab container with named work, event, data and variable ports; PagePanel can change the tab caption or icon index.
 - [ ] `PaintBox` — 28 свойств, 38 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `PopupMenuEx` — 27 свойств, 32 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `PopupMenuEx` — 27 свойств, 32 объявленных методов/точек; частичный аналог `PopupMenuEx`: Qt popup with XP gutter, selection frame, check marks, separators and embossed captions, alongside editable item and icon indexes.
 - [ ] `ProgressBar` — 25 свойств, 35 объявленных методов/точек; частичный аналог `ProgressBar`: Text and Value in percent; Delphi Max, orientation and styling remain.
 - [ ] `ProgressBarRush` — 45 свойств, 37 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `RadioButton` — 25 свойств, 36 объявленных методов/точек; частичный аналог `RadioButton`: Checked/onCheck; one group per form instead of per-parent groups.
@@ -769,7 +769,7 @@
 - [ ] `StatusBar` — 6 свойств, 10 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `StatusBarEx` — 16 свойств, 12 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `StringTable` — 38 свойств, 61 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `StringTableMT` — 93 свойств, 164 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `StringTableMT` — 93 свойств, 164 объявленных методов/точек; частичный аналог `StringTableMT`: Qt table with Delphi column definitions, packed text and icon streams, Windows-1251 output with a Unicode fallback, custom checkbox images, and explicit commit, cancel and external cell actions.
 - [ ] `TabControl` — 30 свойств, 45 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `ToolBar` — 30 свойств, 38 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `ToolBarLayout` — 8 свойств, 2 объявленных методов/точек; C++-аналога пока нет.
@@ -777,7 +777,7 @@
 - [ ] `TrackBarRush` — 66 свойств, 41 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `TransparentManager` — 12 свойств, 0 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `TreeView` — 32 свойств, 49 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `TreeViewEx` — 42 свойств, 76 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `TreeViewEx` — 42 свойств, 76 объявленных методов/точек; частичный аналог `TreeViewEx`: Qt tree with editable node icons and filesystem browsing, including mouse and keyboard events used by the original directory example.
 - [ ] `UpDown` — 26 свойств, 36 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `UseExtCursor` — 3 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `UserHintManager` — 1 свойств, 3 объявленных методов/точек; C++-аналога пока нет.
@@ -841,7 +841,7 @@
 - [ ] `MST_DrawManager` — 18 свойств, 1 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `MST_EditEnd` — 1 свойств, 2 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `MST_FindText` — 7 свойств, 13 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `MST_HTML` — 36 свойств, 3 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `MST_HTML` — 36 свойств, 3 объявленных методов/точек; частичный аналог `MST_HTML`: Qt HTML export with cell and section colors, borders, alignment and Delphi font descriptors; exact Delphi markup is not reproduced.
 - [ ] `MST_Load` — 5 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `MST_Matrix` — 3 свойств, 7 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `MST_RowAction` — 3 свойств, 6 объявленных методов/точек; C++-аналога пока нет.

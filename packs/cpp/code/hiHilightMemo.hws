@@ -6,40 +6,96 @@ func Arg(value)
 end
 
 func qtTarget()
-  return('qt_widget<QPlainTextEdit>(form, "HilightMemo' && _id_ && '")')
+  return('qt_widget<HiasmHilightMemo>(form, "HilightMemo' && _id_ && '")')
 end
 
 func doStart
   println('{')
-  println('auto *target = new QPlainTextEdit(widgetParent);')
+  println('auto *target = new HiasmHilightMemo(widgetParent);')
   println('target->setObjectName(QStringLiteral("HilightMemo', _id_, '"));')
+  if(isndef(Color))
+    println('HiasmColors::applyBackground(target, qt_text(', cstr(get('Color')), '));')
+  end
   println('target->setGeometry(', Left, ', ', Top, ', ', Width, ', ', Height, ');')
   println('target->setVisible(', get('Visible') == 'True', ');')
   println('target->setEnabled(', get('Enabled') == 'True', ');')
   println('target->setReadOnly(', get('ReadOnly') == 'True', ');')
   println('target->setOverwriteMode(', get('Overwrite') == 'True', ');')
+  println('target->findReplace = ', get('FindReplace') == 'True', ';')
+  println('target->findBack = ', get('FindBack') == 'True', ';')
+  println('target->findCase = ', get('FindCase') == 'True', ';')
+  println('target->findSpaces = ', get('FindSpaces') == 'True', ';')
+  println('target->replaceAll = ', get('ReplaceAll') == 'True', ';')
+  println('target->selectFound = ', get('SelectFound') == 'True', ';')
+  println('target->completionEnabled = ', get('AutoComplete') == 'True', ';')
+  println('target->allowDelimiter = ', get('AllowDelim') == 'True', ';')
+  println('target->substituteSpace = ', get('AutoSubSpace') == 'True', ';')
+  println('target->smartTabs = ', get('SmartTabs') == 'True', ';')
+  println('target->showMargin = ', get('RightMargin') == 'True', ';')
+  println('target->autoFocus = ', get('AutoFocus') == 'True', ';')
+  println('target->minWordLength = ', get('MinWordLen'), ';')
+  println('target->completionWidth = ', get('WidthACF'), ';')
+  println('target->completionHeight = ', get('HeightACF'), ';')
+  println('target->indent = ', get('Indent'), ';')
+  println('target->marginColumn = ', get('WidthRightMargin'), ';')
+  println('target->addType = ', get('AddType'), ';')
+  println('target->marginColor = qt_led_color(qt_text(', cstr(get('ColorRightMargin')), '), Qt::blue);')
+  println('target->linkHoverColor = qt_led_color(qt_text(', cstr(get('ColorUnderLine')), '), Qt::red);')
+  println('target->addCompletions(qt_text(', cstr(get('AutoCompStrings')), '), false);')
   println('qt_apply_font(target, qt_text(', cstr(get('Font')), '));')
   println('target->setPlainText(qt_text(', cstr(get('Strings')), '));')
   println('auto *highlighter = new HiasmHighlighter(target->document());')
   println('highlighter->setObjectName(QStringLiteral("hiasmHighlighter"));')
   println('highlighter->active = ', get('Hilight') == 'True', ';')
   println('highlighter->caseSensitive = ', get('HilightCaseSens') == 'True', ';')
+  println('highlighter->setDefaultFont(qt_text(', cstr(get('HilightFont')), '));')
   println('highlighter->addRules(qt_text(', cstr(get('HilightStrings')), '));')
   if(linked(onChange))
     println('QObject::connect(target, &QPlainTextEdit::textChanged, &form, [&form, target] {')
     event(onChange, 'target->toPlainText().replace(QChar(10), QString(QChar(13)) + QChar(10))')
     println('});')
   end
+  if(linked(onAutoComp))
+    println('target->completed = [&form](const QString &word) {')
+    event(onAutoComp, 'word')
+    println('};')
+  end
+  if(linked(onAddAutoComp))
+    println('target->addedCompletion = [&form](const QString &word) {')
+    event(onAddAutoComp, 'word')
+    println('};')
+  end
+  if(linked(onClickUnderLineStr))
+    println('target->clickedLink = [&form](const QString &word) {')
+    event(onClickUnderLineStr, 'word')
+    println('};')
+  end
+  if(linked(onMouseDown))
+    println('target->mouseDown = [&form](int button) {')
+    event(onMouseDown, 'button')
+    println('};')
+  end
+  if(linked(onMouseMove))
+    println('target->mouseMoved = [&form](int button) {')
+    event(onMouseMove, 'button')
+    println('};')
+  end
+  if(linked(onHScroll))
+    println('QObject::connect(target->horizontalScrollBar(), &QScrollBar::valueChanged, &form, [&form](int) {')
+    event(onHScroll)
+    println('});')
+  end
+  if(linked(onVScroll))
+    println('QObject::connect(target->verticalScrollBar(), &QScrollBar::valueChanged, &form, [&form](int) {')
+    event(onVScroll)
+    println('});')
+  end
   println('}')
 end
 
 func doAdd(_data)
-  println('{ auto *memo = ', qtTarget(), '; const auto text = qt_text(', cstr(d('Str')), ');')
-  if(get('AddType') == 1)
-    println('memo->setPlainText(memo->document()->isEmpty() ? text : text + QChar(10) + memo->toPlainText()); }')
-  else
-    println('memo->appendPlainText(text); }')
-  end
+  println('{ auto *memo = ', qtTarget(), ';')
+  println('memo->insertLine(memo->addType == 1 ? 0 : memo->blockCount(), qt_text(', cstr(d('Str')), ')); }')
 end
 
 func doClear(_data)
@@ -75,6 +131,10 @@ end
 
 func Text()
   return(qtTarget() && '->toPlainText().replace(QChar(10), QString(QChar(13)) + QChar(10))')
+end
+
+func Array()
+  return('qt_editor_array(' && qtTarget() && ')')
 end
 
 func Count()
@@ -131,4 +191,357 @@ end
 
 func doRedo(_data)
   println(qtTarget(), '->redo();')
+end
+
+func MemoValue(v)
+  return('([](HiasmHilightMemo *memo) { return ' && v && '; }(' && qtTarget() && '))')
+end
+
+func SetMemoFlag(field, value)
+  println('{ auto *memo = ', qtTarget(), '; memo->', field, ' = qt_flag(qt_text(', Arg(value), ')); memo->viewport()->update(); }')
+end
+
+func SetMemoNumber(field, value)
+  println('{ auto *memo = ', qtTarget(), '; memo->', field, ' = qt_text(', Arg(value), ').toInt(); memo->viewport()->update(); }')
+end
+
+func doFindReplace(_data)
+  SetMemoFlag('findReplace', _data)
+end
+
+func doFindBack(_data)
+  SetMemoFlag('findBack', _data)
+end
+
+func doFindCase(_data)
+  SetMemoFlag('findCase', _data)
+end
+
+func doFindSpaces(_data)
+  SetMemoFlag('findSpaces', _data)
+end
+
+func doReplaceAll(_data)
+  SetMemoFlag('replaceAll', _data)
+end
+
+func doSelectFound(_data)
+  SetMemoFlag('selectFound', _data)
+end
+
+func doAutoComplete(_data)
+  SetMemoFlag('completionEnabled', _data)
+end
+
+func doAllowDelim(_data)
+  SetMemoFlag('allowDelimiter', _data)
+end
+
+func doAutoSubSpace(_data)
+  SetMemoFlag('substituteSpace', _data)
+end
+
+func doSmartTabs(_data)
+  SetMemoFlag('smartTabs', _data)
+end
+
+func doRightMargin(_data)
+  SetMemoFlag('showMargin', _data)
+end
+
+func doAutoFocus(_data)
+  SetMemoFlag('autoFocus', _data)
+end
+
+func doMinWordLen(_data)
+  SetMemoNumber('minWordLength', _data)
+end
+
+func doWidthACF(_data)
+  SetMemoNumber('completionWidth', _data)
+end
+
+func doHeightACF(_data)
+  SetMemoNumber('completionHeight', _data)
+end
+
+func doIndent(_data)
+  SetMemoNumber('indent', _data)
+end
+
+func doWidthRightMargin(_data)
+  SetMemoNumber('marginColumn', _data)
+end
+
+func doAddType(_data)
+  SetMemoNumber('addType', _data)
+end
+
+func PositionX()
+  return(MemoValue('HiasmHilightMemo::point(memo->textCursor()).x()'))
+end
+
+func PositionY()
+  return(MemoValue('HiasmHilightMemo::point(memo->textCursor()).y()'))
+end
+
+func SelBeginX()
+  return(MemoValue('memo->selectionPoint(0).x()'))
+end
+
+func SelBeginY()
+  return(MemoValue('memo->selectionPoint(0).y()'))
+end
+
+func SelEndX()
+  return(MemoValue('memo->selectionPoint(1).x()'))
+end
+
+func SelEndY()
+  return(MemoValue('memo->selectionPoint(1).y()'))
+end
+
+func SelFromX()
+  return(MemoValue('memo->selectionPoint(2).x()'))
+end
+
+func SelFromY()
+  return(MemoValue('memo->selectionPoint(2).y()'))
+end
+
+func SearchResX()
+  return(MemoValue('memo->found.x()'))
+end
+
+func SearchResY()
+  return(MemoValue('memo->found.y()'))
+end
+
+func PositionMouseX()
+  return(MemoValue('memo->mouse.x()'))
+end
+
+func PositionMouseY()
+  return(MemoValue('memo->mouse.y()'))
+end
+
+func SelAvailable()
+  return(MemoValue('int(memo->textCursor().hasSelection())'))
+end
+
+func CanUndo()
+  return(MemoValue('int(memo->document()->isUndoAvailable())'))
+end
+
+func CanRedo()
+  return(MemoValue('int(memo->document()->isRedoAvailable())'))
+end
+
+func TopLine()
+  return(MemoValue('memo->topLine()'))
+end
+
+func LeftCol()
+  return(MemoValue('memo->leftColumn()'))
+end
+
+func LinesPerPage()
+  return(MemoValue('memo->linesPerPage()'))
+end
+
+func LinesVisiblePartial()
+  return(MemoValue('qMin(memo->blockCount() - memo->topLine(), (memo->viewport()->height() + memo->lineHeight() - 1) / memo->lineHeight())'))
+end
+
+func ColumnsVisiblePartial()
+  return(MemoValue('(memo->viewport()->width() + memo->charWidth() - 1) / memo->charWidth()'))
+end
+
+func LineHeight()
+  return(MemoValue('memo->lineHeight()'))
+end
+
+func CharWidth()
+  return(MemoValue('memo->charWidth()'))
+end
+
+func MaxLineWidthOnPage()
+  return(MemoValue('memo->widestLine(true)'))
+end
+
+func MaxLineWidthInText()
+  return(MemoValue('memo->widestLine(false)'))
+end
+
+func WordAtPosMouse()
+  return(MemoValue('memo->wordCursor(memo->cursorAt(memo->mouse)).selectedText()'))
+end
+
+func doColorRightMargin(_data)
+  println('{ auto *memo = ', qtTarget(), '; memo->marginColor = qt_led_color(qt_text(', Arg(_data), '), memo->marginColor); memo->viewport()->update(); }')
+end
+
+func doColorUnderLine(_data)
+  println('{ auto *memo = ', qtTarget(), '; memo->linkHoverColor = qt_led_color(qt_text(', Arg(_data), '), memo->linkHoverColor); }')
+end
+
+func doInsert(_data)
+  fvar(text)
+  text = mt_arg(1)
+  if(linked('Str'))
+    text = d('Str')
+  end
+  println(qtTarget(), '->insertLine(qt_text(', Arg(mt_arg(0)), ').toInt(), qt_text(', Arg(text), '));')
+end
+
+func doSetCaret(_data)
+  println(qtTarget(), '->setCaret(quint32(qt_text(', Arg(_data), ').toLongLong()));')
+end
+
+func doViewToCaret(_data)
+  println(qtTarget(), '->showCaret();')
+end
+
+func doTopLine(_data)
+  println(qtTarget(), '->verticalScrollBar()->setValue(qt_text(', Arg(_data), ').toInt());')
+end
+
+func doLeftCol(_data)
+  println('{ auto *memo = ', qtTarget(), '; memo->setLeftColumn(qt_text(', Arg(_data), ').toInt()); }')
+end
+
+func doReplaceSelect(_data)
+  println(qtTarget(), '->replaceSelection(qt_text(', Arg(_data), '));')
+end
+
+func doDeleteSelect(_data)
+  println(qtTarget(), '->replaceSelection(QString());')
+end
+
+func doSetSelBegin(_data)
+  println(qtTarget(), '->selectEnd(quint32(qt_text(', Arg(_data), ').toLongLong()), true);')
+end
+
+func doSetSelEnd(_data)
+  println(qtTarget(), '->selectEnd(quint32(qt_text(', Arg(_data), ').toLongLong()), false);')
+end
+
+func doSetSelFrom(_data)
+  println(qtTarget(), '->selectFrom(quint32(qt_text(', Arg(_data), ').toLongLong()));')
+end
+
+func doSelectWordUnderCursor(_data)
+  println(qtTarget(), '->selectWord();')
+end
+
+func doIndentSelect(_data)
+  println(qtTarget(), '->indentSelection(qt_text(', Arg(_data), ').toInt());')
+end
+
+func doSetBookMIdx(_data)
+  println('{ const int bookmark = qt_text(', Arg(_data), ').toInt();')
+  println('if (bookmark >= 0 && bookmark <= 9) {')
+  println(qtTarget(), '->remember(bookmark);')
+  event(onBookMIdx, 'bookmark')
+  println('} }')
+end
+
+func doGetBookMIdx(_data)
+  println('if (const auto bookmark = ', qtTarget(), '->remembered(qt_text(', Arg(_data), ').toInt())) {')
+  event(onGetBookMIdx, '*bookmark')
+  println('}')
+end
+
+func InputOrDefault(name, value)
+  if(linked(name))
+    return(d(name))
+  elseif(get(name) != '')
+    return(cstr(get(name)))
+  end
+  return(Arg(value))
+end
+
+func NextInput(name, index)
+  if(linked(name) or get(name) != '')
+    return(index)
+  end
+  return(index + 1)
+end
+
+func doFind(_data)
+  fvar(needle, replacement, start, next)
+  needle = InputOrDefault('SearchStr', mt_arg(0))
+  next = NextInput('SearchStr', 0)
+  replacement = InputOrDefault('ReplaceStr', mt_arg(next))
+  next = NextInput('ReplaceStr', next)
+  start = Arg(mt_arg(next))
+  if(linked('SearchFrom'))
+    start = d('SearchFrom')
+  end
+  println(qtTarget(), '->findText(qt_text(', needle, '), qt_text(', replacement, '), quint32(qt_text(', start, ').toLongLong()));')
+end
+
+func WordAtPos()
+  return(WordCursor() && '.selectedText()')
+end
+
+func WordAtPosStartX()
+  return(WordStart('x'))
+end
+
+func WordAtPosStartY()
+  return(WordStart('y'))
+end
+
+func WordCursor()
+  fvar(position)
+  position = '0'
+  if(linked('WordPosition'))
+    position = d('WordPosition')
+  end
+  return(qtTarget() && '->wordCursor(' && qtTarget() && '->cursorAt(HiasmHilightMemo::unpack(quint32(qt_text(' && position && ').toLongLong()))))')
+end
+
+func WordStart(axis)
+  return('([](QTextCursor cursor) { cursor.setPosition(cursor.selectionStart()); return HiasmHilightMemo::point(cursor).' && axis && '(); }(' && WordCursor() && '))')
+end
+
+func doHilightStrings(_data)
+  println(Highlighter(), '->setRules(qt_text(', Arg(_data), '));')
+end
+
+func doHilightFont(_data)
+  println(Highlighter(), '->setDefaultFont(qt_text(', Arg(_data), '));')
+end
+
+func doAutoCompStrings(_data)
+  println(qtTarget(), '->addCompletions(qt_text(', Arg(_data), '), true);')
+end
+
+func doShowAutoComp(_data)
+  println(qtTarget(), '->showCompletions();')
+end
+
+func doHideAutoComp(_data)
+  println(qtTarget(), '->hideCompletions();')
+end
+
+func doClearAutoComp(_data)
+  println(qtTarget(), '->clearCompletions();')
+end
+
+func doLoadAutoCompl(_data)
+  println(qtTarget(), '->loadCompletions(qt_text(', InputOrDefault('FileNameComplete', mt_arg(0)), '));')
+end
+
+func doSaveAutoCompl(_data)
+  println(qtTarget(), '->saveCompletions(qt_text(', InputOrDefault('FileNameComplete', mt_arg(0)), '));')
+end
+
+func doLoadHiLight(_data)
+  println('if (const auto rules = HiasmHilightMemo::readText(qt_text(', InputOrDefault('FileNameHiLight', mt_arg(0)), '))) ', Highlighter(), '->setRules(*rules);')
+end
+
+func doSaveHiLight(_data)
+  println('HiasmHilightMemo::writeText(qt_text(', InputOrDefault('FileNameHiLight', mt_arg(0)), '), ', Highlighter(), '->source());')
 end

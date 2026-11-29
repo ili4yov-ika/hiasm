@@ -4,7 +4,14 @@ func doSearch(_data)
   switch(d('UserReplace'))
     case "True": user = 1
   end
-  println('std::string hiasm_block', _id_, ' = std::string(', _data, ');')
+  println('{')
+  if(is_qt_project())
+    fvar(text)
+    text = d('Text')
+    println('auto hiasm_block', _id_, ' = qt_text(', isnull(text) ? '""' : text, ').toStdString();')
+  else
+    println('std::string hiasm_block', _id_, ' = std::string(', _data, ');')
+  end
   println('std::size_t hiasm_from', _id_, ' = 0;')
   println('bool hiasm_found', _id_, ' = false;')
   println('while(true) {')
@@ -52,6 +59,7 @@ func doSearch(_data)
   block.declvl()
   println('}')
   event(onEndSearch, 'hiasm_block' && _id_)
+  println('}')
 end
 
 func doStop(_data)

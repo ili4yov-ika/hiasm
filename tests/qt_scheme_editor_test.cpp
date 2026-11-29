@@ -1,15 +1,20 @@
 #include "main_window.h"
+#include "element_config.h"
+#include "form_canvas.h"
+#include "property_image_editor.h"
 #include "scheme_editor.h"
 
 #include <QApplication>
 #include <QEnterEvent>
 #include <QFile>
+#include <QFileDialog>
 #include <QGraphicsItem>
 #include <QGraphicsScene>
 #include <QLineEdit>
 #include <QButtonGroup>
 #include <QDialogButtonBox>
 #include <QDialog>
+#include <QInputDialog>
 #include <QComboBox>
 #include <QColorDialog>
 #include <QClipboard>
@@ -18,6 +23,8 @@
 #include <QListWidget>
 #include <QMouseEvent>
 #include <QPushButton>
+#include <QRadioButton>
+#include <QTableWidget>
 #include <QTemporaryDir>
 #include <QTimer>
 #include <QTextBlock>
@@ -57,9 +64,158 @@ void mouse(QWidget *viewport, QEvent::Type type, const QPoint &position, Qt::Mou
     QMouseEvent event(type, position, viewport->mapToGlobal(position), button, buttons, Qt::NoModifier);
     QApplication::sendEvent(viewport, &event);
 }
+
+int checkArrayEditor(HiasmQtMainWindow &window, const QTemporaryDir &folder) {
+    const auto parsed = decodeSchemeArray(QStringLiteral("['title,=x'=#5:a,b]\U0001F600|,'other'=[Sans,9,0,0,1]]"));
+    CHECK(parsed && parsed->size() == 2 && parsed->first().name == "title,=x");
+    CHECK(parsed->first().value == QStringLiteral("#5:a,b]\U0001F600|") && parsed->last().value == "[Sans,9,0,0,1]");
+    CHECK(!decodeSchemeArray(QStringLiteral("['bad'=#50:x|]")));
+    CHECK(!decodeSchemeArray(QStringLiteral("['bad'=x,]")));
+
+    QImage image(12, 8, QImage::Format_RGB32);
+    image.fill(Qt::red);
+    const auto bitmap = encodePropertyImage(image, 11);
+    CHECK(bitmap && bitmap->startsWith("[ZIP"));
+    QApplication::clipboard()->setImage(image);
+    const auto fileName = folder.filePath("arrays.sha");
+    const auto exportName = folder.filePath("toolbar.arr");
+    QFile scheme(fileName);
+    const auto fixture = QStringLiteral(
+        "Make(cpp)\nAdd(MainForm,1,30,30)\n{\n}\n"
+        "Add(ToolBar,2,120,60)\n{\n Buttons=['First'=%1,'Second'=[]]\n}\n"
+        "Add(IndexManager,3,185,60)\n{\n}\n").arg(*bitmap);
+    CHECK(scheme.open(QIODevice::WriteOnly) && scheme.write(fixture.toUtf8()) > 0);
+    scheme.close();
+    CHECK(window.openScheme(fileName));
+    auto *editor = qobject_cast<SchemeEditor *>(window.findChild<QTabWidget *>("tabs")->currentWidget());
+    CHECK(editor);
+    auto *canvas = editor->findChild<QGraphicsView *>("canvas");
+    auto *properties = window.findChild<QTreeWidget *>("properties");
+    element(canvas->scene(), 1)->setSelected(true);
+    const auto buttonFor = [&](const QString &property) -> QToolButton * {
+        const auto rows = properties->findItems(property, Qt::MatchExactly | Qt::MatchRecursive);
+        if (rows.size() != 1) return nullptr;
+        const auto *cell = properties->itemWidget(rows.first(), 1);
+        return cell ? cell->findChild<QToolButton *>("editArrayProperty") : nullptr;
+    };
+    auto *button = buttonFor("Buttons");
+    CHECK(button);
+    bool edited = false;
+    QTimer::singleShot(0, &window, [&] {
+        auto *dialog = window.findChild<QDialog *>("arrayEditor");
+        if (!dialog) return;
+        auto *rows = dialog->findChild<QTableWidget *>("arrayItems");
+        auto *preview = dialog->findChild<QWidget *>("arrayImagePreview");
+        auto *center = dialog->findChild<QRadioButton *>("arrayCenterImage");
+        const auto picture = preview ? preview->grab().toImage() : QImage();
+        if (!rows || !preview || !center || rows->rowCount() != 2 ||
+            picture.isNull() || picture.pixelColor(picture.rect().center()) != QColor(Qt::red)) {
+            dialog->reject();
+            return;
+        }
+        center->click();
+        rows->setCurrentCell(1, 1);
+        QTimer::singleShot(0, dialog, [dialog] {
+            if (auto *pictureEditor = dialog->findChild<QDialog *>("pictureEditor")) {
+                pictureEditor->findChild<QToolButton *>("imagePaste")->click();
+                pictureEditor->accept();
+            }
+        });
+        rows->cellDoubleClicked(1, 1);
+        const auto unscaled = preview->grab().toImage();
+        const bool bitmapEdited = unscaled.pixelColor(unscaled.rect().center()) == QColor(Qt::red);
+        dialog->findChild<QPushButton *>("arrayAdd")->click();
+        auto *name = dialog->findChild<QLineEdit *>("arrayItemName");
+        name->setText("New");
+        name->textEdited(name->text());
+        dialog->findChild<QPushButton *>("arrayMoveUp")->click();
+        QTimer::singleShot(0, dialog, [dialog, &exportName] {
+            if (auto *file = dialog->findChild<QFileDialog *>()) {
+                file->selectFile(exportName);
+                QMetaObject::invokeMethod(file, "accept");
+            }
+        });
+        dialog->findChild<QPushButton *>("arrayExport")->click();
+        dialog->findChild<QPushButton *>("arrayDelete")->click();
+        QTimer::singleShot(0, dialog, [dialog, &exportName] {
+            if (auto *file = dialog->findChild<QFileDialog *>()) {
+                file->selectFile(exportName);
+                QMetaObject::invokeMethod(file, "accept");
+            }
+        });
+        dialog->findChild<QPushButton *>("arrayImport")->click();
+        edited = bitmapEdited && rows->rowCount() == 5 && rows->item(3, 0)->text() == "New";
+        dialog->accept();
+    });
+    button->click();
+    QFile exported(exportName);
+    CHECK(edited && exported.open(QIODevice::ReadOnly));
+    CHECK(QString::fromUtf8(exported.readAll()).trimmed() == QStringLiteral("['First'=%1,'New'=[],'Second'=%1]").arg(*bitmap));
+    CHECK(editor->source().contains(QStringLiteral("Buttons=['First'=%1,'Second'=%1,'First'=%1,'New'=[],'Second'=%1]").arg(*bitmap)));
+    editor->document()->undo();
+    CHECK(editor->source() == fixture);
+
+    auto *toolbar = element(canvas->scene(), 1);
+    CHECK(toolbar);
+    bool primaryOpened = false;
+    QTimer::singleShot(0, &window, [&] {
+        if (auto *dialog = window.findChild<QDialog *>("arrayEditor")) {
+            dialog->findChild<QPushButton *>("arrayClear")->click();
+            primaryOpened = dialog->findChild<QTableWidget *>("arrayItems")->rowCount() == 0;
+            dialog->reject();
+        }
+    });
+    mouse(canvas->viewport(), QEvent::MouseButtonDblClick, canvas->mapFromScene(toolbar->sceneBoundingRect().center()),
+          Qt::LeftButton, Qt::LeftButton);
+    CHECK(primaryOpened && editor->source() == fixture);
+
+    editor->setFormView(true);
+    auto *designer = editor->findChild<QWidget *>("formDesigner");
+    auto *toolbarPreview = designer->findChild<QWidget *>("control_2");
+    CHECK(toolbarPreview);
+    bool openedFromForm = false;
+    QTimer::singleShot(0, &window, [&] {
+        if (auto *dialog = window.findChild<QDialog *>("arrayEditor")) {
+            openedFromForm = true;
+            dialog->reject();
+        }
+    });
+    mouse(designer, QEvent::MouseButtonDblClick, toolbarPreview->mapTo(designer, toolbarPreview->rect().center()),
+          Qt::LeftButton, Qt::LeftButton);
+    CHECK(openedFromForm && editor->source() == fixture);
+    editor->setFormView(false);
+
+    canvas->scene()->clearSelection();
+    element(canvas->scene(), 2)->setSelected(true);
+    button = buttonFor("Index");
+    CHECK(button);
+    bool scalarEdited = false;
+    QTimer::singleShot(0, &window, [&] {
+        if (auto *dialog = window.findChild<QDialog *>("arrayEditor")) {
+            auto *rows = dialog->findChild<QTableWidget *>("arrayItems");
+            const bool initiallyEmpty = rows->rowCount() == 0;
+            dialog->findChild<QPushButton *>("arrayAdd")->click();
+            QTimer::singleShot(0, dialog, [dialog] {
+                if (auto *value = dialog->findChild<QInputDialog *>()) {
+                    value->setTextValue("17");
+                    value->accept();
+                }
+            });
+            rows->cellDoubleClicked(0, 1);
+            scalarEdited = initiallyEmpty && rows->rowCount() == 1 && rows->item(0, 1)->text() == "17";
+            dialog->accept();
+        }
+    });
+    button->click();
+    CHECK(scalarEdited && editor->source().contains("=17]\n"));
+    editor->document()->undo();
+    CHECK(editor->source() == fixture);
+    return 0;
+}
 }
 
 int main(int argc, char **argv) {
+    QCoreApplication::setAttribute(Qt::AA_DontUseNativeDialogs);
     QApplication app(argc, argv);
     CHECK(argc == 2 || argc == 4);
     QTemporaryDir settings;
@@ -524,7 +680,7 @@ int main(int argc, char **argv) {
 
     dataEditor->setFormView(true);
     app.processEvents();
-    auto *designer = dataEditor->findChild<QWidget *>("formDesigner");
+    auto *designer = dataEditor->findChild<FormCanvas *>("formDesigner");
     CHECK(designer);
     auto *buttonPreview = designer->findChild<QWidget *>("control_2");
     CHECK(buttonPreview);
@@ -557,7 +713,7 @@ int main(int argc, char **argv) {
     bool loadedColor = false;
     QTimer::singleShot(0, &window, [&] {
         if (auto *dialog = window.findChild<QColorDialog *>()) {
-            loadedColor = dialog->currentColor() == swatch->palette().color(QPalette::Button);
+            loadedColor = dialog->currentColor() == QColor("#efefef");
             dialog->setCurrentColor(QColor("#123456"));
             dialog->accept();
         }
@@ -578,6 +734,37 @@ int main(int argc, char **argv) {
     swatch->click();
     app.processEvents();
     CHECK(dataEditor->source() == afterColor);
+    const auto darkField = [&]() -> QLineEdit * {
+        const auto rows = properties->findItems("Color", Qt::MatchExactly | Qt::MatchRecursive);
+        if (rows.size() != 1 || rows.first()->childCount() != 1) return nullptr;
+        return qobject_cast<QLineEdit *>(properties->itemWidget(rows.first()->child(0), 1));
+    };
+    auto *dark = darkField();
+    CHECK(dark && dark->text().isEmpty() && !dark->placeholderText().isEmpty());
+    CHECK(dark->palette().color(QPalette::Base) == QColor(Qt::black));
+    CHECK(swatch->parentWidget()->palette().color(QPalette::Base) == QColor(Qt::white));
+    auto *darkChoice = dark->findChild<QAction *>("chooseDarkPropertyColor");
+    CHECK(darkChoice);
+    bool loadedDark = false;
+    QTimer::singleShot(0, &window, [&] {
+        if (auto *dialog = window.findChild<QColorDialog *>()) {
+            loadedDark = dialog->currentColor() == QColor("#123456");
+            dialog->setCurrentColor(QColor("#092033"));
+            dialog->accept();
+        }
+    });
+    darkChoice->trigger();
+    app.processEvents();
+    CHECK(loadedDark && darkField() && darkField()->text() == "#092033");
+    CHECK(dataEditor->source().contains(" Color=#123456\n") && dataEditor->source().contains(" Color.Dark=#092033\n"));
+    designer->setPreviewColorScheme(Qt::ColorScheme::Dark);
+    app.processEvents();
+    CHECK(designer->findChild<QPushButton *>("control_2")->palette().color(QPalette::Button) == QColor("#092033"));
+    designer->setPreviewColorScheme(Qt::ColorScheme::Light);
+    app.processEvents();
+    CHECK(designer->findChild<QPushButton *>("control_2")->palette().color(QPalette::Button) == QColor("#123456"));
+    dataEditor->document()->undo();
+    CHECK(dataEditor->source() == afterColor && darkField() && darkField()->text().isEmpty());
     dataEditor->document()->undo();
     CHECK(dataEditor->source() == beforeColor);
 
@@ -714,4 +901,5 @@ int main(int argc, char **argv) {
     CHECK(pictureRestored && dataEditor->source() == withPicture);
     dataEditor->document()->undo();
     CHECK(dataEditor->source() == withIcon);
+    return checkArrayEditor(window, folder);
 }

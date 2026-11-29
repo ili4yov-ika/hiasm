@@ -1,7 +1,21 @@
+func QtConcat()
+  fvar(left, right)
+  left = d('Str1')
+  right = d('Str2')
+  return('(qt_text(' && (isnull(left) ? '""' : left) && ') + qt_text(' && (isnull(right) ? '""' : right) && '))')
+end
+
 func doStrCat(_data)
+  if(is_qt_project())
+    event(onStrCat, QtConcat())
+    return()
+  end
   event(onStrCat, 'std::string(' && d('Str1') && ') + std::string(' && d('Str2') && ')')
 end
 
 func Result()
+  if(is_qt_project())
+    return(QtConcat())
+  end
   return('std::string(' && d('Str1') && ') + std::string(' && d('Str2') && ')')
 end

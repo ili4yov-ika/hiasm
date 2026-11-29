@@ -6,10 +6,14 @@
 #include <optional>
 
 class QLabel;
+class QScrollArea;
+class QStyle;
 class FormCanvas final : public QWidget {
     Q_OBJECT
 public:
     explicit FormCanvas(QWidget *parent = nullptr);
+    static void rememberApplicationStyle();
+    void setPreviewColorScheme(Qt::ColorScheme scheme);
     bool setLayer(const SchemeDiagram &diagram, int layer, const QString &pack, const QString &hostName);
     void selectElement(int index);
     void armPlacement(const QString &name, const QIcon &icon = {});
@@ -20,6 +24,7 @@ public:
     static constexpr auto elementMime = "application/x-hiasm-element";
 
 signals:
+    void previewThemeChanged();
     void elementSelected(int index);
     void childActivated(int index);
     void controlActivated(int index);
@@ -42,8 +47,9 @@ private:
         int index = -1;
         int align = 0;
         QRect requested;
+        bool frozen = false;
     };
-    struct Group { QWidget *parent; QList<int> controls; };
+    struct Group { QWidget *parent; QList<int> controls; QScrollArea *scroll; };
     void arrange();
     int hitControl(const QPoint &position) const;
     Qt::Edges resizeEdges() const;
@@ -54,6 +60,8 @@ private:
     QWidget *surface_;
     QWidget *title_;
     QWidget *selection_;
+    QStyle *previewStyle_;
+    Qt::ColorScheme previewScheme_ = Qt::ColorScheme::Unknown;
     QList<Control> controls_;
     QList<Group> groups_;
     QList<int> activeControls_;

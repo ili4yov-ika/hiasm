@@ -5,6 +5,9 @@ end
 func doStart
   println('{ auto *flash = new HiasmFlash(widgetParent);')
   println('flash->setObjectName(QStringLiteral("Flash', _id_, '"));')
+  if(isndef(Color))
+    println('HiasmColors::applyBackground(flash, qt_text(', cstr(get('Color')), '));')
+  end
   println('flash->setGeometry(', Left, ', ', Top, ', ', Width, ', ', Height, ');')
   println('flash->setEnabled(', get('Enabled') == 'True', ');')
   println('flash->setToolTip(qt_text(', cstr(get('Hint')), '));')

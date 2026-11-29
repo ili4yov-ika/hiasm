@@ -2,6 +2,9 @@ func doStart
   println('{')
   println('auto *led = new HiasmLed(widgetParent);')
   println('led->setObjectName(QStringLiteral("LED', _id_, '"));')
+  if(isndef(Color))
+    println('HiasmColors::applyBackground(led, qt_text(', cstr(get('Color')), '));')
+  end
   println('led->setGeometry(', Left, ', ', Top, ', ', Width, ', ', Height, ');')
   println('led->lit = ', get('Value') == 'True', ';')
   println('led->circle = ', get('Shape') == 'lsCircle', ';')

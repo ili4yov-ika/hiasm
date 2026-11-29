@@ -44,6 +44,17 @@ PARTIAL = {
     "Random": ("hcRandom", "Integer range with a shared generator; Delphi real/gaussian modes and seeds remain"),
     "StrList": ("hcStrList", "Add/text/load/save/clear, Text/Count/Array; sort and search remain"),
     "TimeCounter": ("hcTimeCounter", "Start/Stop with elapsed microseconds"),
+    "StringTableMT": ("StringTableMT", "Qt table with Delphi column definitions, packed text and icon streams, Windows-1251 output with a Unicode fallback, custom checkbox images, and explicit commit, cancel and external cell actions"),
+    "MST_HTML": ("MST_HTML", "Qt HTML export with cell and section colors, borders, alignment and Delphi font descriptors; exact Delphi markup is not reproduced"),
+    "MenuEx": ("MenuEx", "Qt menubar and nested items with XP gradients, glyphs and embossed captions, indexed icons and editable item arrays. The original MenuEx demo builds with the C++ package"),
+    "PopupMenuEx": ("PopupMenuEx", "Qt popup with XP gutter, selection frame, check marks, separators and embossed captions, alongside editable item and icon indexes"),
+    "CtrlPalette": ("CtrlPalette", "Qt list palette with hover drawing, selection, collapse and BoxDrawManager styling. The original Palette demo builds and uses Windows registry settings when running on Windows"),
+    "BoxDrawManager": ("BoxDrawManager", "Qt delegate with selected-state gradients, frame, gutter and configurable text drawing; Delphi pixel parity has not been established"),
+    "HilightMemo": ("HilightMemo", "Qt editor with highlighting, search, bookmarks, completion, mouse events and editable lines. The original HilightMemo demo builds with native helper elements"),
+    "TreeViewEx": ("TreeViewEx", "Qt tree with editable node icons and filesystem browsing, including mouse and keyboard events used by the original directory example"),
+    "DS_UserData": ("DS_UserData", "Qt data source pulls typed tuples by row index with provider input; arbitrary legacy providers require a Qt port"),
+    "PageControl": ("PageControl", "Qt tab container with named work, event, data and variable ports; PagePanel can change the tab caption or icon index"),
+    "Flash": ("Flash", "Qt Chromium host for Ruffle; numeric seeking and CurrentFrame require a self-hosted build with the HiAsm frame API, and ActionScript ExternalInterface parity remains"),
 }
 
 

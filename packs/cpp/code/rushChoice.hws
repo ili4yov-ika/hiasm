@@ -1,8 +1,13 @@
+include('qtRushTheme')
+
 func RushChoice(kind, widgetType, selected)
   println('{')
   println('auto *choice = new ', widgetType, '(qt_text(', cstr(get('Caption')), '), widgetParent);')
   println('choice->setObjectName(QStringLiteral("', kind, _id_, '"));')
   println('choice->setGeometry(', Left, ', ', Top, ', ', Width, ', ', Height, ');')
+  if(isndef(Color))
+    println('HiasmColors::applyBackground(choice, qt_text(', cstr(get('Color')), '));')
+  end
   println('choice->setChecked(', selected, ');')
   println('choice->setEnabled(', get('Enabled') == 'True', ');')
   println('choice->setVisible(', get('Visible') == 'True', ');')

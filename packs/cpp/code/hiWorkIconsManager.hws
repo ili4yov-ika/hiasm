@@ -2,6 +2,56 @@ func IconsTarget()
   return('dynamic_cast<HiasmIconsManager *>(form.findChild<QObject *>(qt_text(' && cstr(get('qtIconsManager')) && ')))')
 end
 
+func IconArguments(first, second, third, fourth)
+  fvar(i)
+  println('QVariantList iconArgs;')
+  for(i = 0; i < mt_count(); i++)
+    if(isnull(mt_arg(i)))
+      println('iconArgs.append(QVariant());')
+    else
+      println('qt_mst_append(iconArgs, ', mt_arg(i), ');')
+    end
+  end
+end
+
+func IconPath(point)
+  if(linked(point))
+    println('const QString iconPath = qt_text(', cstr(d(point)), ');')
+  elseif(get(point) != '')
+    println('const QString iconPath = qt_text(', cstr(get(point)), ');')
+  else
+    println('const QString iconPath = iconArgs.isEmpty() ? QString() : iconArgs.takeFirst().toString();')
+  end
+end
+
+func IconLoadGuard(operation)
+  if(linked('LFileExists_MT'))
+    println('if (!QFileInfo::exists(iconPath)) {')
+    println('  (void)(', event('LFileExists_MT', operation, 'iconPath'), ');')
+    println('} else {')
+  else
+    println('if (QFileInfo::exists(iconPath)) {')
+  end
+end
+
+func IconSaveGuard(operation)
+  if(linked('SFileExists_MT'))
+    println('if (!QFileInfo::exists(iconPath) || qt_mst_value(', event('SFileExists_MT', operation, 'iconPath'), ').toInt() == 0) {')
+  else
+    println('{')
+  end
+end
+
+func IconOutput(signal)
+  if(linked(signal))
+    if(get('IconToBmp') == 'True')
+      println('icon = qt_icon_bitmap(icon, qt_mst_color(form.property("WorkIconsBackground', _id_, '"),')
+      println('    qt_led_color(qt_text(', cstr(d('TranspColor')), '), form.palette().color(QPalette::Button))));')
+    end
+    event(signal, 'icon')
+  end
+end
+
 func doClearIcons(_data)
   println('if (auto *manager = ', IconsTarget(), ') {')
   println('  manager->icons.clear();')
@@ -34,92 +84,121 @@ func doGetIcon(_data)
   end
   println('if (auto *manager = ', IconsTarget(), ') {')
   println('  auto icon = manager->icons.value(qt_text(', index, ').toInt());')
-  println('  if (!icon.isNull()) {')
-  if(get('IconToBmp') == 'True')
-    println('    QImage opaque(icon.size(), QImage::Format_RGB32);')
-    println('    opaque.fill(qt_led_color(qt_text(', cstr(d('TranspColor')), '), form.palette().color(QPalette::Button)));')
-    println('    { QPainter painter(&opaque); painter.drawImage(QPoint(), icon); }')
-    println('    icon = opaque;')
-  end
-  event(onGetIcon, 'icon')
-  println('  }')
+  IconOutput(onGetIcon)
   println('}')
 end
 
-func IconFile(value)
-  if(linked('IconFileName'))
-    return(d('IconFileName'))
+func doTranspColor(_data)
+  if(len(_data) > 0)
+    println('form.setProperty("WorkIconsBackground', _id_, '", qt_mst_value(', _data, '));')
   end
-  if(len(value) > 0)
-    return(value)
-  end
-  return(cstr(get('IconFileName')))
 end
 
 func doLoadIcon(_data)
   println('if (auto *manager = ', IconsTarget(), ') {')
-  println('  QImageReader reader(qt_text(', IconFile(_data), '));')
+  IconArguments(mt_arg(0), mt_arg(1), mt_arg(2), mt_arg(3))
+  IconPath('IconFileName')
+  IconLoadGuard(2)
+  println('  QImageReader reader(iconPath);')
   println('  if (auto image = reader.read(); !image.isNull()) {')
-  println('    manager->icons.append(std::move(image));')
+  println('    const int index = iconArgs.value(0).toInt();')
+  println('    if (index < 0 || index >= manager->icons.size()) manager->icons.append(std::move(image));')
+  println('    else manager->icons.insert(index, std::move(image));')
   println('    manager->refresh();')
   event(onChangeImgLst)
-  println('  }')
-  println('}')
+  println('} } }')
 end
 
 func doSaveIcon(_data)
   println('if (auto *manager = ', IconsTarget(), '; manager && !manager->icons.isEmpty()) {')
-  println('  QSaveFile output(qt_text(', IconFile(_data), '));')
-  println('  if (output.open(QIODevice::WriteOnly) && manager->icons.first().save(&output, "ICO")) output.commit();')
-  println('}')
-end
-
-func ListFile(value)
-  if(linked('IListFileName'))
-    return(d('IListFileName'))
-  end
-  if(len(value) > 0)
-    return(value)
-  end
-  return(cstr(get('IListFileName')))
+  IconArguments(mt_arg(0), mt_arg(1), mt_arg(2), mt_arg(3))
+  IconPath('IconFileName')
+  println('const auto icon = manager->icons.value(iconArgs.value(0).toInt());')
+  IconSaveGuard(3)
+  println('  QSaveFile output(iconPath);')
+  println('  if (!icon.isNull() && output.open(QIODevice::WriteOnly) && icon.save(&output, "ICO")) output.commit();')
+  println('} }')
 end
 
 func doLoadIList(_data)
-  println('if (auto *manager = ', IconsTarget(), '; manager && qt_load_icon_list(*manager, qt_text(', ListFile(_data), '))) {')
+  println('if (auto *manager = ', IconsTarget(), ') {')
+  IconArguments(mt_arg(0), mt_arg(1), mt_arg(2), mt_arg(3))
+  IconPath('IListFileName')
+  IconLoadGuard(5)
+  println('if (qt_load_icon_list(*manager, iconPath)) {')
   event(onChangeImgLst)
-  println('}')
+  println('} } }')
 end
 
 func doSaveIList(_data)
-  println('if (auto *manager = ', IconsTarget(), ') qt_save_icon_list(*manager, qt_text(', ListFile(_data), '));')
-end
-
-func ResourceFile(value)
-  if(linked('IconsFileName'))
-    return(d('IconsFileName'))
-  end
-  if(len(value) > 0)
-    return(value)
-  end
-  return(cstr(get('IconsFileName')))
+  println('if (auto *manager = ', IconsTarget(), ') {')
+  IconArguments(mt_arg(0), mt_arg(1), mt_arg(2), mt_arg(3))
+  IconPath('IListFileName')
+  IconSaveGuard(6)
+  println('qt_save_icon_list(*manager, iconPath);')
+  println('} }')
 end
 
 func doCountPakIcons(_data)
-  println('{ const int count = qt_resource_icons(qt_text(', ResourceFile(_data), '));')
+  println('{')
+  IconArguments(mt_arg(0), mt_arg(1), mt_arg(2), mt_arg(3))
+  IconPath('IconsFileName')
+  IconLoadGuard(4)
+  println('const int count = qt_resource_icons(iconPath);')
   println('form.setProperty("WorkIconsCount', _id_, '", count);')
   event(onCountPakIcons, 'count')
-  println('}')
+  println('} }')
 end
 
 func doLoadPakIcons(_data)
   println('if (auto *manager = ', IconsTarget(), ') {')
+  IconArguments(mt_arg(0), mt_arg(1), mt_arg(2), mt_arg(3))
+  IconPath('IconsFileName')
+  IconLoadGuard(4)
   println('  QList<QImage> images;')
-  println('  if (qt_resource_icons(qt_text(', ResourceFile(_data), '), &images) > 0) {')
+  println('  if (qt_resource_icons(iconPath, &images) > 0) {')
   println('    manager->icons = std::move(images);')
   println('    manager->refresh();')
-  event(onChangeImgLst)
   println('  }')
-  println('}')
+  event(onChangeImgLst)
+  println('} }')
+end
+
+func IconChange(replace, index, image)
+  println('if (auto *manager = ', IconsTarget(), ') {')
+  IconArguments(index, image, '', '')
+  println('const int index = iconArgs.value(0).toInt();')
+  println('auto image = iconArgs.value(1).value<QImage>();')
+  if(replace)
+    println('if (!image.isNull() && index >= 0 && index < manager->icons.size()) {')
+    println('  manager->icons[index] = std::move(image);')
+  else
+    println('if (!image.isNull() && index >= 0) {')
+    println('  manager->icons.insert(qMin(qsizetype(index), manager->icons.size()), std::move(image));')
+  end
+  println('  manager->refresh();')
+  event(onChangeImgLst)
+  println('} }')
+end
+
+func doMT_InsertIcon(_data)
+  IconChange(0, mt_arg(0), mt_arg(1))
+end
+
+func doMT_ReplaceIcon(_data)
+  IconChange(1, mt_arg(0), mt_arg(1))
+end
+
+func doMT_LoadExtIcon(_data)
+  println('{')
+  IconArguments(mt_arg(0), mt_arg(1), mt_arg(2), mt_arg(3))
+  println('const auto iconPath = iconArgs.value(0).toString();')
+  IconLoadGuard(7)
+  println('int size = iconArgs.value(2).toInt();')
+  println('if (size <= 0) { auto *manager = ', IconsTarget(), '; size = manager ? manager->size : 32; }')
+  println('auto icon = qt_external_icon(iconPath, iconArgs.value(1).toInt(), size, iconArgs.value(3).value<QImage>());')
+  IconOutput(onExtIcon)
+  println('} }')
 end
 
 func CountPakIcons()

@@ -23,7 +23,20 @@ func DefaultInit()
   end
 end
 
+func QtSwitchState()
+  return('qt_legacy_state(form, ' && _id_ && ', ' && DefaultInit() && ')')
+end
+
 func doSwitch(_data)
+  if(is_qt_project())
+    println(QtSwitchState(), ' = !', QtSwitchState(), '.toBool();')
+    println('if (', QtSwitchState(), '.toBool()) {')
+    Emit(1)
+    println('} else {')
+    Emit(0)
+    println('}')
+    return()
+  end
   println('{')
   block.inclvl()
   println('int hiasm_sw', _id_, ' = hiasm_int_state(', _id_, ', -1);')
@@ -44,14 +57,30 @@ func doSwitch(_data)
 end
 
 func doReset(_data)
+  if(is_qt_project())
+    println(QtSwitchState(), ' = false;')
+    return()
+  end
   println('hiasm_int_state(', _id_, ', -1) = 0;')
 end
 
 func doOn(_data)
+  if(is_qt_project())
+    println(QtSwitchState(), ' = true;')
+    return()
+  end
   println('hiasm_int_state(', _id_, ', -1) = 1;')
 end
 
 func doCheck(_data)
+  if(is_qt_project())
+    println('if (', QtSwitchState(), '.toBool()) {')
+    event(onOn, DataValue(1))
+    println('} else {')
+    event(onOff, DataValue(0))
+    println('}')
+    return()
+  end
   println('{')
   block.inclvl()
   println('int hiasm_sw', _id_, ' = hiasm_int_state(', _id_, ', -1);')
@@ -70,6 +99,9 @@ func doCheck(_data)
 end
 
 func State()
+  if(is_qt_project())
+    return(QtSwitchState())
+  end
   fvar(on, off)
   on = cstr(get('DataOn'))
   off = cstr(get('DataOff'))

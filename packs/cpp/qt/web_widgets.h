@@ -36,6 +36,7 @@ public:
     void savePage();
     void printPage();
     void previewPage();
+    void setSurfaceColor(const QColor &color);
     QString currentHtml() const { return html_; }
 
     bool silent = false;
@@ -54,8 +55,7 @@ protected:
     };
     using ResourceHandler = std::function<Resource(const QUrl &)>;
     void setResourceOrigin(const QUrl &origin, ResourceHandler handler);
-    void setSurfaceColor(const QColor &color);
-    void runScript(const QString &script);
+    void runScript(const QString &script, std::function<void(const QString &)> reply = {});
     std::function<void(bool)> pageReady;
 #ifdef Q_OS_WIN
     void load(const QUrl &address);
@@ -87,7 +87,7 @@ public:
     void stopMovie();
     void setMovieColor(const QColor &color);
     void goToFrame(int frame);
-    int currentFrame() const { return -1; }
+    int currentFrame() const { return frame_; }
 
 private:
     void loadMovie(bool play);
@@ -99,5 +99,7 @@ private:
     QColor color_ = Qt::white;
     QStringList pendingScripts_;
     bool ready_ = false;
+    int frame_ = -1;
+    quint64 movieSerial_ = 0;
 };
 #endif

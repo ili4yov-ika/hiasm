@@ -27,10 +27,10 @@ DEFINES += HIASM_BUILD_QT_PREFIX=\\\"$$qtPrefix\\\" HIASM_BUILD_COMPILER=\\\"$$c
 win32: DEFINES += HIASM_BUILD_CMAKE=\\\"$$sdkTools/CMake_64/bin/cmake.exe\\\" HIASM_BUILD_NINJA=\\\"$$sdkTools/Ninja/ninja.exe\\\"
 else: DEFINES += HIASM_BUILD_CMAKE=\\\"cmake\\\" HIASM_BUILD_NINJA=\\\"ninja\\\"
 
-SOURCES += package_paths.cpp form_canvas.cpp element_config.cpp scheme_build.cpp scheme_codegen.cpp main_window_main.cpp main_window.cpp project_manager_dialog.cpp scheme_editor.cpp scheme_diagram.cpp
-SOURCES += workspace_panels.cpp legacy_build.cpp legacy_snapshot.cpp
+SOURCES += package_paths.cpp form_canvas.cpp element_config.cpp scheme_build.cpp scheme_codegen.cpp main_window_main.cpp main_window.cpp project_manager_dialog.cpp scheme_editor.cpp scheme_diagram.cpp scheme_edit.cpp
+SOURCES += workspace_panels.cpp legacy_build.cpp legacy_snapshot.cpp array_editor.cpp property_image_editor.cpp
 HEADERS += package_paths.h form_canvas.h main_window.h project_manager_dialog.h scheme_editor.h scheme_diagram.h ../SchemeSyntax.h
-HEADERS += workspace_panels.h legacy_build.h legacy_snapshot.h
+HEADERS += appearance.h workspace_panels.h legacy_build.h legacy_snapshot.h array_editor.h property_image_editor.h
 FORMS += ../../ui/MainWindow.ui ../../ui/ProjectManager.ui ../../ui/AboutDialog.ui ../../ui/SchemeEditor.ui
 RESOURCES += ../../resources/qt_ide.qrc
 TRANSLATIONS += ../../translations/hiasm_ru.ts

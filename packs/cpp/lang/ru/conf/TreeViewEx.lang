@@ -58,3 +58,5 @@ File name to load/save the list=Имя файла для загрузки/сох
 Icon number to assign to a node in normal state=Номер иконки для присвоения узлу в обычном состоянии
 Parent node number=Номер родительского узла
 Child node number=Номер дочернего узла
+Shows the contents of a directory or drive (Qt)=Показывает содержимое каталога или диска (Qt)
+Full path of the selected filesystem item (Qt)=Полный путь к выбранному файлу или каталогу (Qt)

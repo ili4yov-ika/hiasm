@@ -10,6 +10,9 @@ func qtStart
   println('{')
   println('auto *progress = new QProgressBar(widgetParent);')
   println('progress->setObjectName(QStringLiteral("ProgressBar', _id_, '"));')
+  if(isndef(Color))
+    println('HiasmColors::applyBackground(progress, qt_text(', cstr(get('Color')), '));')
+  end
   println('progress->setGeometry(', Left, ', ', Top, ', ', Width, ', ', Height, ');')
   println('progress->setTextVisible(false);')
   if(get('Kind') == 1)

@@ -1,0 +1,24 @@
+func ParseMT(typed, input)
+  fvar(tuple)
+  tuple = 'parsedTuple' && _id_
+  println('{ QVariantList ', tuple, ';')
+  println('for (const auto &part : qt_text(', cstr(input), ').split(qt_text(', cstr(get('Delimeter')), '))) {')
+  if(typed)
+    println('  bool ok = false; const auto integer = part.toLongLong(&ok);')
+    println('  if (ok) { ', tuple, '.append(integer); continue; }')
+    println('  const auto number = part.toDouble(&ok);')
+    println('  if (ok) { ', tuple, '.append(number); continue; }')
+  end
+  println('  ', tuple, '.append(part);')
+  println('}')
+  event(onResult, tuple)
+  println('}')
+end
+
+func doMTString(_data)
+  ParseMT(0, d('Str1'))
+end
+
+func doMT(_data)
+  ParseMT(1, d('Str1'))
+end

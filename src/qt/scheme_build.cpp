@@ -72,12 +72,8 @@ QString ruffleBundle(const QString &packs) {
 }
 
 QString packPath() {
-    const QDir app(QCoreApplication::applicationDirPath());
-    const QString configured = qEnvironmentVariable("HIASM_PACKS_DIR");
-    if (!configured.isEmpty()) return configured;
-    for (const auto &path : {app.absoluteFilePath("../packs"), app.absoluteFilePath("packs"),
-                             QStringLiteral(HIASM_SOURCE_PACKS)})
-        if (QFileInfo::exists(path + "/cpp/code/codegen.ini")) return QDir(path).absolutePath();
+    const auto path = codePackRoot();
+    if (!path.isEmpty()) return path;
     fail(QStringLiteral("C++ package not found (HIASM_PACKS_DIR)"));
     return {};
 }

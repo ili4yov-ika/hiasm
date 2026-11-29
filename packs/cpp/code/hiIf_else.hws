@@ -1,4 +1,11 @@
 func Expr()
+  if(is_qt_project())
+    fvar(left, right)
+    left = d('Op1')
+    right = d('Op2')
+    return('qt_legacy_compare(qt_mst_value(' && (isnull(left) ? 'QVariant()' : left) && '), qt_mst_value(' &&
+      (isnull(right) ? 'QVariant()' : right) && '), ' && get('Type') && ')')
+  end
   fvar(op)
   switch(Type)
     case 0: op = ' == '
@@ -13,7 +20,9 @@ func Expr()
 end
 
 func doCompare(_data)
-  if(isdef(Type) and isnset(Op2) and isdef(Op2))
+  if(is_qt_project())
+    println('if (', Expr(), ') {')
+  elseif(isdef(Type) and isnset(Op2) and isdef(Op2))
     println('if(', Op1, ') {')
   else
     println('if(', Expr(), ') {')

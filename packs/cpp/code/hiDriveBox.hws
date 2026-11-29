@@ -6,11 +6,15 @@ func doStart
   println('{')
   println('auto *drives = new HiasmDriveBox(widgetParent);')
   println('drives->setObjectName(QStringLiteral("DriveBox', _id_, '"));')
+  if(isndef(Color))
+    println('HiasmColors::applyBackground(drives, qt_text(', cstr(get('Color')), '));')
+  end
   println('drives->setGeometry(', Left, ', ', Top, ', ', Width, ', ', Height, ');')
   println('drives->setStyleSheet(QStringLiteral("QComboBox QAbstractItemView::item { min-height: ', ItemHeight, 'px; }"));')
   println('drives->trailingSlash = ', get('BackSlash') == 'True', ';')
   println('drives->upperCase = ', get('UpperCharInBox') == 'True', ';')
   println('drives->refreshDrives();')
+  println('QTimer::singleShot(0, drives, [&form, drives] { qt_box_draw(drives->view(), form, qt_text(', cstr(get('qtBoxDrawManager')), '), drives); });')
   if(get('AutoSetDisk') == 'True')
     println('drives->selectDisk(qt_text(', cstr(d('Disk')), '));')
   end

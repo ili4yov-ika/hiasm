@@ -10,7 +10,8 @@ qt_wrap_ui(HIASM_MAIN_WINDOW_UI
     "${PROJECT_SOURCE_DIR}/ui/MainWindow.ui"
     "${PROJECT_SOURCE_DIR}/ui/AboutDialog.ui"
     "${PROJECT_SOURCE_DIR}/ui/SchemeEditor.ui")
-add_library(hiasm-qt-window OBJECT form_canvas.cpp form_canvas.h element_config.cpp main_window.cpp main_window.h scheme_editor.cpp scheme_editor.h
+add_library(hiasm-qt-window OBJECT appearance.h array_editor.cpp array_editor.h property_image_editor.cpp property_image_editor.h
+    form_canvas.cpp form_canvas.h element_config.cpp main_window.cpp main_window.h scheme_editor.cpp scheme_editor.h scheme_edit.cpp
     legacy_build.cpp legacy_snapshot.cpp
     scheme_diagram.cpp scheme_diagram.h workspace_panels.cpp workspace_panels.h ${HIASM_MAIN_WINDOW_UI}
     "${PROJECT_SOURCE_DIR}/resources/qt_ide.qrc")

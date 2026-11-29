@@ -3,6 +3,7 @@
 #include <QList>
 #include <QPointF>
 #include <QString>
+#include <optional>
 
 struct SchemeTextSpan {
     qsizetype start;
@@ -23,6 +24,14 @@ struct SchemeElement {
     QStringList explicitPorts;
     QList<SchemeTextSpan> explicitPortLines;
     QList<int> childLayers;
+    SchemeTextSpan nameText{};
+    SchemeTextSpan idText{};
+    std::optional<int> linkOwner;
+    SchemeTextSpan linkOwnerText{};
+    SchemeTextSpan linkOwnerLine{};
+
+    int propertyIndex(const QString &name) const;
+    QString value(const QString &name) const;
 };
 
 struct SchemeConnection {
@@ -32,6 +41,7 @@ struct SchemeConnection {
     QString targetPoint;
     QList<QPointF> bends;
     SchemeTextSpan line{};
+    SchemeTextSpan targetText{};
 };
 
 struct SchemeLayer {
@@ -47,6 +57,8 @@ struct SchemeDiagram {
 };
 
 SchemeDiagram readSchemeDiagram(const QString &source);
+const SchemeElement *linkedOriginal(const SchemeLayer &layer, const SchemeElement &element);
+QList<QPair<QString, QString>> linkedProperties(const SchemeElement &element, const SchemeElement &original);
 
 struct SchemeWebWidgets {
     bool browser = false;

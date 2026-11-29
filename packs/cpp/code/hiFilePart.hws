@@ -11,7 +11,11 @@ end
 func doPart(_data)
   println('{')
   block.inclvl()
-  println('const std::string hiasm_file', _id_, ' = std::string(', Source(_data), ');')
+  if(is_qt_project())
+    println('const auto hiasm_file', _id_, ' = qt_text(', Source(_data), ').toStdString();')
+  else
+    println('const std::string hiasm_file', _id_, ' = std::string(', Source(_data), ');')
+  end
   println('const std::size_t hiasm_slash1', _id_, ' = hiasm_file', _id_, '.find_last_of(static_cast<char>(47));')
   println('const std::size_t hiasm_slash2', _id_, ' = hiasm_file', _id_, '.find_last_of(static_cast<char>(92));')
   println('const std::size_t hiasm_slash', _id_, ' = hiasm_slash2', _id_, ' == std::string::npos ? hiasm_slash1', _id_, ' : hiasm_slash2', _id_, ';')

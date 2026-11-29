@@ -159,6 +159,7 @@ func doStart
       println('box->setEnabled(false);')
     end
     println('box->setToolTip(qt_text(', cstr(get('Hint')), '));')
+    println('QTimer::singleShot(0, box, [&form, box] { qt_box_draw(box->view(), form, qt_text(', cstr(get('qtBoxDrawManager')), '), box); });')
     println('{')
     block.inclvl()
     FillColors('qt_text(' && cstr(get('Colors')) && ')')
@@ -243,5 +244,5 @@ func CurrentColor()
 end
 
 func ColorArray()
-  return('([](QComboBox *box) { QList<int> colors; colors.reserve(box->count()); for (int i = 0; i < box->count(); ++i) colors.append(box->itemData(i).toInt()); return colors; }(' && ColorBoxTarget() && '))')
+  return('qt_combo_color_array(' && ColorBoxTarget() && ')')
 end

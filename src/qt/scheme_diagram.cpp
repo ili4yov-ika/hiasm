@@ -2,7 +2,37 @@
 #include "../SchemeSyntax.h"
 
 #include <QRegularExpression>
+#include <algorithm>
 #include <limits>
+
+int SchemeElement::propertyIndex(const QString &name) const {
+    const auto found = std::find_if(properties.cbegin(), properties.cend(), [&](const auto &p) {
+        return p.first.compare(name, Qt::CaseInsensitive) == 0;
+    });
+    return found == properties.cend() ? -1 : int(found - properties.cbegin());
+}
+
+QString SchemeElement::value(const QString &name) const {
+    const auto index = propertyIndex(name);
+    return index < 0 ? QString() : properties.at(index).second;
+}
+
+const SchemeElement *linkedOriginal(const SchemeLayer &layer, const SchemeElement &element) {
+    if (!element.linkOwner) return &element;
+    const auto found = std::find_if(layer.elements.cbegin(), layer.elements.cend(), [&](const SchemeElement &e) {
+        return e.id == *element.linkOwner && !e.linkOwner && e.child < 0 && e.name == element.name;
+    });
+    return found == layer.elements.cend() ? nullptr : &*found;
+}
+
+QList<QPair<QString, QString>> linkedProperties(const SchemeElement &element, const SchemeElement &original) {
+    if (&element == &original) return element.properties;
+    auto result = element.properties;
+    result.removeIf([](const auto &property) { return !property.first.startsWith(u'@'); });
+    for (const auto &property : original.properties)
+        if (!property.first.startsWith(u'@')) result.append(property);
+    return result;
+}
 
 SchemeDiagram readSchemeDiagram(const QString &source) {
     // Keep the same structural rules as the legacy loader, including opaque properties.
@@ -39,7 +69,10 @@ SchemeDiagram readSchemeDiagram(const QString &source) {
             layer.elements.append({match.captured(1).trimmed(), id, QPointF(x, y),
                 {position + match.capturedStart(3), match.capturedLength(3)},
                 {position + match.capturedStart(4), match.capturedLength(4)}, {}, {}});
-            layer.elements.last().declaration.start = start;
+            auto &element = layer.elements.last();
+            element.declaration.start = start;
+            element.nameText = {position + match.capturedStart(1), match.capturedLength(1)};
+            element.idText = {position + match.capturedStart(2), match.capturedLength(2)};
         } else if (directive == QStringLiteral("BEGIN_SDK")) {
             const int child = static_cast<int>(diagram.layers.size());
             layer.elements.last().child = child;
@@ -68,6 +101,7 @@ SchemeDiagram readSchemeDiagram(const QString &source) {
                 SchemeConnection connection{static_cast<int>(layer.elements.size() - 1),
                     target, match.captured(1).trimmed(), match.captured(3).trimmed(), {}};
                 connection.line = {start, qMin(lineStart, source.size()) - start};
+                connection.targetText = {position + match.capturedStart(2), match.capturedLength(2)};
                 auto bends = bend.globalMatch(match.captured(4));
                 while (bends.hasNext()) {
                     const auto point = bends.next();
@@ -78,6 +112,14 @@ SchemeDiagram readSchemeDiagram(const QString &source) {
                     connection.bends.append(coordinates);
                 }
                 layer.connections.append(connection);
+            } else if (directive.startsWith("elink(") && directive.endsWith(')')) {
+                bool valid;
+                const int owner = directive.mid(6, directive.size() - 7).toInt(&valid);
+                if (!valid) return {{}, lineNumber};
+                auto &element = layer.elements.last();
+                element.linkOwner = owner;
+                element.linkOwnerText = {position + 6, directive.size() - 7};
+                element.linkOwnerLine = {start, qMin(lineStart, source.size()) - start};
             } else if (directive.startsWith("Point(") && directive.endsWith(')')) {
                 layer.elements.last().explicitPorts.append(directive.mid(6, directive.size() - 7).trimmed());
                 layer.elements.last().explicitPortLines.append({start, qMin(lineStart, source.size()) - start});

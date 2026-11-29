@@ -1,0 +1,26 @@
+func ReadFile(_data)
+  fvar(path)
+  path = d('FileName')
+  println('const QFileInfo file(qt_text(', isnull(path) ? '""' : path, '));')
+end
+
+func FileSize()
+  return('qt_legacy_state(form, ' && _id_ && ', 0).toLongLong()')
+end
+
+func doRead(_data)
+  println('{')
+  ReadFile(_data)
+  println('qt_legacy_state(form, ', _id_, ', 0) = file.size();')
+  println('const int attrs = (file.isDir() ? 16 : 0) | (file.isWritable() ? 0 : 1) | (file.isHidden() ? 2 : 0);')
+  event(onRead, 'attrs')
+  println('}')
+end
+
+func doGetFileIcon(_data)
+  println('{')
+  ReadFile(_data)
+  println('const auto icon = QFileIconProvider().icon(file).pixmap(', get('SmallIcon') == 'True' ? '16,16' : '32,32', ').toImage();')
+  event(onGetFileIcon, 'icon')
+  println('}')
+end

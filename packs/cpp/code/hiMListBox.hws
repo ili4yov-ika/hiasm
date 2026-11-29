@@ -5,6 +5,9 @@ end
 func doStart
   println('{ auto *list = new HiasmDataList(widgetParent);')
   println('list->setObjectName(QStringLiteral("MListBox', _id_, '"));')
+  if(isndef(Color))
+    println('HiasmColors::applyBackground(list, qt_text(', cstr(get('Color')), '));')
+  end
   println('list->setGeometry(', Left, ', ', Top, ', ', Width, ', ', Height, ');')
   println('list->setEnabled(', get('Enabled') == 'True', ');')
   println('list->setVisible(', get('Visible') == 'True', ');')
@@ -30,7 +33,7 @@ func doStart
     println('} else {')
     println('  const auto *item = ', listName, '->item(', rowName, ');')
     println('  if (!item) return;')
-    println('  const auto ', valueName, ' = ', listName, '->dataType == 2 ? item->data(Qt::UserRole).toString() : item->text();')
+    println('  const auto ', valueName, ' = ', listName, '->dataType == 2 ? item->data(Qt::UserRole) : QVariant(item->text());')
     event(onSelectChange, valueName)
     println('} });')
   end

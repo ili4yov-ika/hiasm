@@ -46,6 +46,12 @@ private slots:
 
 private:
     void createActions();
+    void createEditMenu();
+    void updateEditActions();
+    void editSelectionComment();
+    void editSelectionColor();
+    void saveSelectionTemplate();
+    void createCustomElement();
     void createMenus();
     void createDocks();
     void addEditor(SchemeEditor *editor);

@@ -6,6 +6,9 @@ func doStart
   println('{')
   println('auto *graph = new HiasmGrapher(widgetParent);')
   println('graph->setObjectName(QStringLiteral("Grapher', _id_, '"));')
+  if(isndef(Color))
+    println('HiasmColors::applyBackground(graph, qt_text(', cstr(get('Color')), '));')
+  end
   println('graph->setGeometry(', Left, ', ', Top, ', ', Width, ', ', Height, ');')
   println('graph->minimumY = ', MinH, ';')
   println('graph->maximumY = ', MaxH, ';')

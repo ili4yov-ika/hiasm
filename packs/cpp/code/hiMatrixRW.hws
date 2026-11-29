@@ -1,0 +1,67 @@
+func MatrixTarget()
+  if(linked('Matrix'))
+    return(d('Matrix'))
+  end
+  return('HiasmQtMatrix{}')
+end
+
+func MatrixArguments()
+  println('const auto matrix = ', MatrixTarget(), ';')
+end
+
+func ReadCoordinate(name)
+  if(linked(name))
+    return('qt_mst_value(' && d(name) && ').toInt()')
+  end
+  return('qt_matrix_coordinate(args, ' && get(name) && ')')
+end
+
+func MatrixCoordinates()
+  println('const int x = ', ReadCoordinate('X'), ';')
+  println('const int y = ', ReadCoordinate('Y'), ';')
+end
+
+func MatrixArgument(value)
+  if(isnull(value))
+    println('args.append(QVariant());')
+  else
+    println('qt_mst_append(args, ', value, ');')
+  end
+end
+
+func doRead(_data)
+  println('{ QVariantList args;')
+  MatrixArgument(mt_arg(0))
+  MatrixArgument(mt_arg(1))
+  MatrixArguments()
+  MatrixCoordinates()
+  println('if (matrix.read && matrix.contains(x, y)) {')
+  println('const auto cell = matrix.read(x, y);')
+  event(onRead, 'cell')
+  println('} }')
+end
+
+func doWrite(_data)
+  println('{ QVariantList args;')
+  MatrixArgument(mt_arg(0))
+  MatrixArgument(mt_arg(1))
+  MatrixArgument(mt_arg(2))
+  MatrixArguments()
+  if(linked('Value'))
+    println('const auto cell = qt_mst_value(', d('Value'), ');')
+  elseif(isndef(Value))
+    println('const auto cell = qt_mst_value(', Value, ');')
+  else
+    println('const auto cell = args.isEmpty() ? QVariant() : args.takeFirst();')
+  end
+  MatrixCoordinates()
+  println('if (matrix.write && matrix.contains(x, y)) matrix.write(x, y, cell); }')
+end
+
+func CountCol()
+  return('(' && MatrixTarget() && ').columnCount()')
+end
+
+func CountRow()
+  return('(' && MatrixTarget() && ').rowCount()')
+end

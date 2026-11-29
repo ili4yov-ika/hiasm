@@ -4,7 +4,7 @@ Add(MainForm,1,28,28)
  Backend=1
  Caption="Highlighted text"
  Width=410
- Height=240
+ Height=275
 }
 Add(HilightMemo,2,168,84)
 {
@@ -15,6 +15,11 @@ Add(HilightMemo,2,168,84)
  Strings=#17:HiAsm Qt Widgets!|18:Edit this example.|
  HilightStrings=#13:HiAsm=Green=B|9:Qt=Blue=U|
  Point(doAddHilightStrings)
+ Point(doFind)
+ Point(onClickUnderLineStr)
+ Point(SearchStr)
+ link(SearchStr,200:Text,[])
+ link(onClickUnderLineStr,202:doText,[])
 }
 Add(Button,3,28,84)
 {
@@ -24,4 +29,23 @@ Add(Button,3,28,84)
  Caption="Highlight Widgets"
  Data=String(Widgets=Purple=C)
  link(onClick,2:doAddHilightStrings,[])
+}
+Add(Edit,200,28,140)
+{
+ Left=12
+ Top=225
+ Width=180
+ Text="HiAsm"
+}
+Add(Button,201,28,196)
+{
+ Left=202
+ Top=225
+ Width=80
+ Caption="Find"
+ link(onClick,2:doFind,[])
+}
+Add(StatusBar,202,280,84)
+{
+ Text="Select an underlined word"
 }

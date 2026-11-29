@@ -1,5 +1,6 @@
 #include "scheme_codegen.h"
 #include "element_config.h"
+#include "../../packs/cpp/qt/widget_theme_colors.h"
 #include <QJsonDocument>
 #include <QJsonArray>
 #include <QJsonObject>
@@ -32,6 +33,8 @@ struct Property {
     QByteArray text;
     int number = 0;
     unsigned char dataType = data_null;
+    QByteArray darkColor;
+    QByteArray colorExpression;
 
     void decode() {
         text = value;
@@ -105,6 +108,7 @@ struct Node {
     QList<Sdk *> childSdks;
     unsigned char classIndex = 0;
     bool controlManager = false;
+    bool custom = false;
 };
 
 struct Model {
@@ -122,13 +126,45 @@ Port *port(void *handle) { return static_cast<Port *>(handle); }
 
 // These are the event/data endpoints implemented by the Qt branches in the package templates.
 bool supportedQtPort(const Node &n, const QByteArray &name) {
-    if (n.name == "ChildPanelPoly" || n.name == "ChildFormPoly" ||
+    if (n.name == "ChildPanelPoly" || n.name == "ChildFormPoly" || n.name == "PageControl" ||
+        n.name == "HubEx" || n.name == "GetDataEx" ||
         (n.name == "EditPolyMulti" && n.parent->polyContainer)) return true;
+    if ((n.name == "FormatStr" && name.startsWith("Str")) || (n.name == "GetIndexData" && name.startsWith("Data")))
+        return true;
+    if (((n.name == "MT_IndexToChanel" || n.name == "IndexToChanel") && name.startsWith("onEvent")) ||
+        (n.name == "ChanelToIndex" && name.startsWith("doWork"))) return true;
+    if ((n.name == "IntToBits" && name.startsWith("onBit")) || (n.name == "BitsToInt" && name.startsWith("Bit")) ||
+        (n.name == "MathParse" && name.startsWith("X"))) return true;
     static const QHash<QByteArray, QList<QByteArray>> ports{
         {"MST_ArrayRows", {"Strings","Count","EndIdx"}},
         {"MST_ArrayCols", {"ColumnArray","MTCols","CountCol","EndIdxCol"}},
         {"MST_Virtual", {"doNextPage","doPrevPage","doSetPage","doResetPage","doInitPage","doSetVirtIdx","onChangeVirtIdx","CurVirtIdx","CurPage","PerPage","VirtualData","Page","VirtIdx"}},
         {"ArrayEnum", {"doEnum","doStop","onItem","onEndEnum","Array","Item","Index"}},
+        {"ArrayRW", {"doRead","doWrite","doAdd","onRead","Array","Item","Count","Index","Value"}},
+        {"MatrixRW", {"doRead","doWrite","onRead","CountCol","CountRow","Matrix","Value","X","Y"}},
+        {"Case", {"doCase","onTrue","onNextCase","Value","DataOnTrue"}},
+        {"If_else", {"doCompare","onTrue","onFalse","Op1","Op2","Result"}},
+        {"Memory", {"doValue","doClear","onData","Value","Data"}},
+        {"Switch", {"doSwitch","doReset","doOn","doCheck","State","onOn","onOff","onSwitch"}},
+        {"IndexToChanel", {"doEvent","Index","Data","Count","EndIdx"}},
+        {"ChanelToIndex", {"onIndex","Data","Count","EndIdx"}},
+        {"Registry", {"doRead","doWrite","onRead","Key","Value","Data","RData"}},
+        {"IntToBits", {"doBits","doBitsRev","doStop","Value"}},
+        {"BitsToInt", {"doNumber","onNumber","Number"}},
+        {"BlockFind", {"doSearch","doStop","onSearch","onEndSearch","onNotFind","Text","Replace"}},
+        {"DropFile", {"doAccept","onDropFile","onEndDrop"}},
+        {"BitmapArray", {"Array","Count"}},
+        {"IntegerArray", {"Array","Count"}},
+        {"DirTools", {"doExists","onOK","Source"}},
+        {"FileSearch", {"doSearch","onSearch","onEndSearch","Count","Dir","Ext"}},
+        {"FileAttributes", {"doRead","doGetFileIcon","onRead","onGetFileIcon","FileName","FileSize"}},
+        {"FilePart", {"doPart","onPath","onName","onExt","FileName"}},
+        {"Icon", {"Icon"}},
+        {"WinExec", {"doShellExec","FileName"}},
+        {"Trim", {"doTrim","onTrim","Result"}},
+        {"StrCat", {"doStrCat","onStrCat","Result","Str1","Str2"}},
+        {"ChangeMon", {"doData","onData","onNoData","Value","Data"}},
+        {"MathParse", {"doCalc","onResult","onError","Result","doClear"}},
         {"MTStrTbl", {"doClientRect","doGrid","doStyle","doInfoTip","doTrackSelect","doMultiSelect","doEnableOnClick","doChangeWidth","doNColorRow","doColor","doSetFocus","doVisible","doEnabled","doHint","onClientRect","onClick","onSelect","onColumnClick","onCheck","onLineChange","Row","Col","Select","Index","Count","CountCol","EndIdx","EndIdxCol","ItemAtPos","TopItem","PerPage","MTStrTbl"}},
         {"MST_DB", {"doAddRow","doAddCols","doClear","doClearAll","onChange","onChangeColLst","Count","EndIdx","CountCol","EndIdxCol"}},
         {"MST_Clear", {"doClear","onChange"}},
@@ -168,41 +204,67 @@ bool supportedQtPort(const Node &n, const QByteArray &name) {
         {"MEnumerator", {"doEnum","doColumn","onEnum","Item","Index"}},
         {"MListBox", {"doRefresh","doCaptionField","doDataType","doDataField","onSelectChange"}},
         {"DS_UserData", {"onInit","onClose","Count","Columns","Row"}},
-        {"BoxDrawManager", {"doGradient","doHorizontal","doFrame","doInversGrad","doLightColor","doDarkColor","doColorFrame"}},
+        {"GetIndexData", {"doIndex","onIndex","Var"}},
+        {"FormatStr", {"doString","onFString","FString"}},
+        {"For", {"doFor","doStop","onEvent","onStop","Position","Start","End"}},
+        {"Counter", {"doNext","doPrev","doReset","doValue","onNext","Count","Min","Max","Step"}},
+        {"Math", {"doOperation","doClear","onResult","onError","Result","Op1","Op2"}},
+        {"StrList", {"doAdd","doClear","Array","Text","Count"}},
+        {"MT_String", {"doMT","doMTString","onResult","Str1"}},
+        {"MT_IndexToChanel", {"doEvent","Index","Data"}},
+        {"ODialog", {"doExecute","onExecute","onCancel","doFilter","doFileName","doStartDir","FileName","StartDir"}},
+        {"SDialog", {"doExecute","onExecute","onCancel","doFilter","doFileName","doStartDir","FileName","StartDir"}},
+        {"BoxDrawManager", {"doGradient","doHorizontal","doFrame","doInversGrad","doLightColor","doDarkColor","doColorFrame","doStyleBack",
+                            "doGutter","doInversGutt","doInversBack","doBumpText","doCutText","doInversClrTxt","doSelComboEdit",
+                            "doLightClrGutt","doDarkClrGutt","doLightClrBack","doDarkClrBack","doDepthGradient","doDepthGutter","doDepthBack",
+                            "doImageShift","doGutterShift","doGutterWidth"}},
         {"CtrlPalette", {"doCaption","doStrings","doAdd","doClear","doDelete","doReplace","doInsert","doLoad","doSave",
                          "onClick","onChangeState","onChange","Str","FileName","Strings","Count","EndIdx"}},
         {"HBoxLayout", {"doResize","doSort"}},
         {"VBoxLayout", {"doResize","doSort"}},
         {"GridLayout", {"doResize","doSort"}},
         {"ToolBarLayout", {"doResize","doSort"}},
-        {"ToolBar", {"doEnable","doDisable","onClick"}},
+        {"ToolBar", {"doEnable","doDisable","doCheck","onClick","onTBDropDown"}},
         {"TreeView", {"doAdd","doClear","doDelete","doLoad","doSave","doRename","doSelect","doLoadFromText","onChange","onClick","Count","Array","Index","Str","FileName","IconID"}},
         {"StringTable", {"doAdd","doClear","doDelete","doLoad","doSave","doInsert","doAddColumn","doSort","doSortDigit",
-                         "doSelect","doEnsureVisible","onClick","onSelect","onColumnClick","onLineChange",
-                         "Count","Select","EndIdx","Index","PerPage","Strings","Str","FileName"}},
-        {"StringTableMT", {"doAdd","doClear","doDelete","doInsert","doReplace","doSort","doSortDigit","doSelect","doEnsureVisible",
+                         "doSortExtCmp","doSelect","doEnsureVisible","onClick","onSelect","onColumnClick","onLineChange",
+                         "onBeforeLineChange","Count","Select","EndIdx","Index","PerPage","Strings","Matrix","Str","FileName","ExtCmp"}},
+        {"StringTableMT", {"doAdd","doClear","doDelete","doLoad","doSave","doInsert","doReplace","doSort","doSortDigit","doSelect","doSelEndStr","doEnsureVisible","doAddColumn",
                            "doDeleteCol","doClearCol","doAutoColWidth","doRefresh","doMT_Add","doMT_Insert","doMT_Replace","doMT_AddCols","doMT_NameCol","doMT_WidthCol","onChangeColLst",
-                           "doMT_AlignTxtCol","doGetCol_MT","onMT_GetCol",
-                           "onClick","onSelect","onColumnClick","onLineChange","Count","Select","EndIdx","Index","PerPage",
-                           "Strings","CountCol","EndIdxCol","Str"}},
+                           "doMT_AlignTxtCol","doMT_InsertCol","doMT_ReplaceCol","doMT_CheckBox","doGetCol_MT","onMT_GetCol","doMT_EMatrix","doMT_ChkEMatrix","doMT_SelEMatrix",
+                           "onMT_EMatrix","doMT_FindText","doMT_FindNext","onMT_FindText","doMT_ColorsStr","doGetColors_MT","onMT_GetColors",
+                           "doMT_ImageCol","doMT_IconStr","doMT_IconCol","doMT_InsertIcon","doMT_ReplaceIcon","doClearIcons","doDeleteIcon",
+                           "doGetIcon","doGetIconIdx","doGetMiscIcon","onGetIcon","onGetIconIdx","onGetMiscIcon","onChangeImgLst","CountIcons","EndIdxIcons","ImgSize",
+                           "doLoadIcon","doSaveIcon","doLoadPakIcons","doLoadIList","doSaveIList","doMT_LoadExtIcon","onExtIcon","IconFileName","IconsFileName","IListFileName",
+                           "doSaveFStream","doLoadFStream","FStream","FTblStream","SFileExists_MT","LFileExists_MT",
+                           "doAddStrLst","doClearStrLst","doDeleteStrLst","doLoadStrLst","doSaveStrLst","doAppendStrFile",
+                           "doInsertStrLst","doTextStrLst","doAddTextStrLst","doGetStrList","doSortStrLst","doTblStrLst",
+                           "onGetStrList","onChangeStrLst","CountStrLst","EndIdxStrLst","TextStrLst","StrLstArray","StrLst","StrLstFName",
+                           "onMT_Check","onMT_CellClick",
+                           "doEndEdit","EndEdit","onEscCell",
+                           "doSortExtCmp","onClick","onSelect","onChange","onColumnClick","onLineChange","onBeforeLineChange",
+                           "Count","Select","EndIdx","Index","PerPage","Strings","Matrix","CountCol","EndIdxCol","Str","FileName","ExtCmp"}},
         {"TreeViewEx", {"doAdd","doClear","doDelete","doLoad","doSave","doRename","doSelect","doLoadFromText",
+                        "doDirectory","SelectedPath",
                         "doExpand","doCollapse","doExpandToggle","doSort","doItemBold","doItemHasChild","doItemPath","doAddChild","doInsert",
-                        "onChange","onClick","onExpand","onCollapse","onItemPath","Count","Array","Index","ItemParent","ItemChild",
+                        "doAddIcon","doAddStIcon","doClearIcons","doClearStIcons","onBeginEdit","onEndEdit",
+                        "onChange","onClick","onExpand","onCollapse","onItemPath","onMouseMove","onKeyDown","onDblClick","Count","Array","Index","ItemParent","ItemChild",
+                        "IconArray","IconStArray","CheckArray","Matrix","ItemAtPos",
                         "Str","FileName","IconID","Parent","Child"}},
-        {"PageControl", {"##add","##select","##delete","##clear","##nselect","##count","##index","##name"}},
-        {"MainForm", {"onCreate","onClose","onActivate","onDeactivate","doCaption","doClose","doMinimize","doRestore","doVisible","doEnabled","doHint","doShowModal"}},
+        {"PagePanel", {"doCaption","doImageIndex","onChange"}},
+        {"MainForm", {"onCreate","onClose","onActivate","onDeactivate","onMouseDown","onResize","doCaption","doClose","doMinimize","doRestore","doVisible","doEnabled","doHint","doShowModal"}},
         {"Message", {"doMessage","onMessage","onOK","onCANCEL","onABORT","onRETRY","onIGNORE","onYES","onNO","Message","Caption"}},
-        {"Button", {"onClick"}}, {"BitBtn", {"onClick","doCaption"}}, {"Panel", {"onClick","doCaption"}}, {"GroupBox", {"onClick"}}, {"Label", {"Caption","doText","Text","onClick"}},
+        {"Button", {"onClick","doCaption","doEnabled"}}, {"BitBtn", {"onClick","doCaption"}}, {"Panel", {"onClick","doCaption","doBringToFront"}}, {"GroupBox", {"onClick"}}, {"Label", {"Caption","doText","Text","onClick"}},
         {"CheckBox", {"doCheck","onCheck","onClick","Checked"}},
         {"RadioButton", {"doSelect","doCaption","onSelect","Selected"}},
         {"TrackBar", {"doPosition","doPosition2","doMin","doMax","doTickCount","onPosition","onStart","onStop","Position"}},
-        {"TrackBarRush", {"doPosition","doPosition2","doMin","doMax","doUpdate","onPosition","onStart","onStop","Position"}},
+        {"TrackBarRush", {"doPosition","doPosition2","doMin","doMax","doUpdate","doSetTheme","onPosition","onStart","onStop","Position"}},
         {"ProgressBar", {"doPosition","doMax","Position"}},
-        {"ProgressBarRush", {"doPosition","doMax","doRoundWidth","doRoundHeight","doUpdate","Position"}},
-        {"ButtonRush", {"onClick","doUpdate","doRoundWidth","doRoundHeight"}},
-        {"PanelRush", {"onClick","doCaption","doUpdate"}},
-        {"CheckBoxRush", {"doCheck","doCaption","doUpdate","Checked","onCheck","onClick"}},
-        {"RadioButtonRush", {"doSelect","doCaption","doUpdate","Selected","onSelect"}},
+        {"ProgressBarRush", {"doPosition","doMax","doRoundWidth","doRoundHeight","doUpdate","doSetTheme","doEnabled","Position"}},
+        {"ButtonRush", {"onClick","doUpdate","doSetTheme","doRoundWidth","doRoundHeight"}},
+        {"PanelRush", {"onClick","doCaption","doUpdate","doSetTheme","doEnabled"}},
+        {"CheckBoxRush", {"doCheck","doCaption","doUpdate","doSetTheme","Checked","onCheck","onClick"}},
+        {"RadioButtonRush", {"doSelect","doCaption","doUpdate","doSetTheme","Selected","onSelect"}},
         {"GProgressBar", {"doPosition","doMax","doLightProgress","doDarkProgress","doInvKindGrad","onClick","Position"}},
         {"Grapher", {"doAdd","doClear","doSaveToFile","doMaxValues","Min","Max","ValueY"}},
         {"Plotter", {"doClear","doSaveToFile","doMinH","doMaxH","doMinW","doMaxW","MinX","MaxX","MinY","MaxY","FileName"}},
@@ -221,6 +283,10 @@ bool supportedQtPort(const Node &n, const QByteArray &name) {
         {"Menu", {"doInit","onSelectNum","onSelectStr","Handle","Array"}},
         {"PopupMenu", {"doPopupHere","doPopup","doAddItem","doClear","onEndPopup","onSelectStr","onClick","Bitmaps","Handle"}},
         {"PopupMenuEx", {"doPopupHere","doPopup","doClear","doInit","onEndPopup","MenuItemName","MenuItemIdx",
+                         "onSelectItem","onKeyDown","doHighlight","doIdxHighlight","doFont","doShift",
+                         "doGutterLineOn","doLongSeparator","doFrame","doFlatSelect","doLineStyle","doBumpText",
+                         "doBackColor","doSelColorLight","doSelColorDark","doLineColorLight","doLineColorDark","doSelColorText","doCheckColor","doSelCheckColor",
+                         "doBackColorImage","doPictureLeft","Array","Matrix",
                          "doNameItems","onNameItems","doEnabledItems","onEnabledItems","doVisibleItems","onVisibleItems",
                          "doCheckItems","onCheckItems","doIdxCheck","doIdxEnabled","doidxVisible","doCheckIdx","doEnablIdx",
                          "doVisiblIdx","Index","doInitBmp","Bitmaps","Count","Handle"}},
@@ -230,7 +296,10 @@ bool supportedQtPort(const Node &n, const QByteArray &name) {
                      "onClick","Caption","Text"}},
         {"IndexManager", {"doClear","doDelete","Indexes"}},
         {"IconsManager", {"doClearIcons","doImgBkColor","IconArray","CountIcons","EndIdxIcons","ImgSize"}},
-        {"WorkIconsManager", {"doClearIcons","doDeleteIcon","doGetIcon","doLoadIcon","doSaveIcon","doLoadIList","doSaveIList","doCountPakIcons","doLoadPakIcons","onChangeImgLst","onGetIcon","onCountPakIcons","IconArray","CountIcons","EndIdxIcons","ImgSize","CountPakIcons","IconFileName","IListFileName","IconsFileName"}},
+        {"WorkIconsManager", {"doClearIcons","doDeleteIcon","doGetIcon","doLoadIcon","doSaveIcon","doLoadIList","doSaveIList",
+                              "doCountPakIcons","doLoadPakIcons","doMT_InsertIcon","doMT_ReplaceIcon","doMT_LoadExtIcon","doTranspColor",
+                              "onChangeImgLst","onGetIcon","onExtIcon","onCountPakIcons","IconArray","CountIcons","EndIdxIcons","ImgSize",
+                              "CountPakIcons","IconFileName","IListFileName","IconsFileName","TranspColor","SFileExists_MT","LFileExists_MT"}},
         {"DropFileManager", {"doListen","doStop","doDropType","onDrop","onDropEnd","onDragEnter","onDragOver","onDragLeave"}},
         {"DropTextManager", {"doListen","doStop","doDropType","onDrop","onDragEnter","onDragOver","onDragLeave"}},
         {"VisualShape", {"doColor2","doPColor","doShapeType","doPWidth","doPStyle"}},
@@ -260,8 +329,26 @@ bool supportedQtPort(const Node &n, const QByteArray &name) {
                         "onNavigate","onTitle","onStatus","onProgress","onQuit","CurrentURL","Page","URL","Navigate","NewWindow"}},
         {"Flash", {"doPlay","doPause","doStop","doGoToFrame","doBgColor","onPlay","onPause","onStop","CurrentFrame","FileName"}},
         {"HilightMemo", {"doAdd","doClear","doDelete","doText","doLoad","doSave","doHilight","doHilightCaseSens","doAddHilightStrings",
-                         "doReadOnly","doOverwrite","doCut","doCopy","doPaste","doUndo","doRedo","doEnsureVisible","onChange",
-                         "Text","Count","EndIdx","SelText","Str","FileName"}},
+                         "doReadOnly","doOverwrite","doCut","doCopy","doPaste","doUndo","doRedo","doEnsureVisible","onChange","onMouseDown","onMouseMove",
+                         "Text","Count","EndIdx","SelText","Str","FileName",
+                         "doFindReplace","doFindBack","doFindCase","doFindSpaces","doReplaceAll",
+                         "doSelectFound","doAutoComplete","doAllowDelim","doAutoSubSpace","doSmartTabs",
+                         "doRightMargin","doAutoFocus","doMinWordLen","doWidthACF","doHeightACF",
+                         "doIndent","doWidthRightMargin","doAddType","PositionX","PositionY",
+                         "SelBeginX","SelBeginY","SelEndX","SelEndY","SelFromX",
+                         "SelFromY","SearchResX","SearchResY","PositionMouseX","PositionMouseY",
+                         "SelAvailable","CanUndo","CanRedo","TopLine","LeftCol",
+                         "LinesPerPage","LinesVisiblePartial","ColumnsVisiblePartial","LineHeight","CharWidth",
+                         "MaxLineWidthOnPage","MaxLineWidthInText","WordAtPosMouse","doColorRightMargin","doColorUnderLine",
+                         "doInsert","doSetCaret","doViewToCaret","doTopLine","doLeftCol",
+                         "doReplaceSelect","doDeleteSelect","doSetSelBegin","doSetSelEnd","doSetSelFrom",
+                         "doSelectWordUnderCursor","doIndentSelect","doSetBookMIdx","doGetBookMIdx","doFind",
+                         "doHilightStrings","doHilightFont","doAutoCompStrings","doShowAutoComp","doHideAutoComp",
+                         "doClearAutoComp","doLoadAutoCompl","doSaveAutoCompl","doLoadHiLight","doSaveHiLight",
+                         "onBookMIdx","onGetBookMIdx","onClickUnderLineStr","onAutoComp","onAddAutoComp",
+                         "onHScroll","onVScroll","WordAtPos","WordAtPosStartX","WordAtPosStartY",
+                         "FileNameHiLight","FileNameComplete","SearchStr","ReplaceStr","SearchFrom",
+                         "WordPosition","Array"}},
         {"RichEdit", {"doAdd","doFormatSel","doText","doClear","doDelete","doLoad","doSave","doSetSelect","doSetSelStart","doSetSelLength","doUndo","doRedo","onChange","Text","Count","EndIdx","Position","SelText","Str","Color","Style","FileName"}},
         {"Edit", {"onChange","onEnter","Text","Str","doText","doText2","doSelectAll","doPosition","Position"}}
     };
@@ -270,7 +357,7 @@ bool supportedQtPort(const Node &n, const QByteArray &name) {
         if (name == "doPopup" || name == "doPopupHere" || name == "doClear" || name == "doInit" || name == "onEndPopup") return false;
         return ports.value("PopupMenuEx").contains(name);
     }
-    return n.classIndex == CI_MultiElement || n.classIndex == CI_EditMulti || n.name == "Hub" || ports.value(n.name).contains(name);
+    return n.custom || n.classIndex == CI_MultiElement || n.classIndex == CI_EditMulti || n.name == "Hub" || ports.value(n.name).contains(name);
 }
 
 TCodeGenTools callbacks() {
@@ -282,7 +369,7 @@ TCodeGenTools callbacks() {
     t.elGetParent = [](id_element e) -> id_sdk { return node(e)->parent; };
     t.elGetFlag = [](id_element e) {
         const auto *n = node(e);
-        if (n->name == "PagePanel" || n->name == "EditPolyMulti" ||
+        if (n->name == "PagePanel" || n->name == "EditPolyMulti" || n->name == "HubEx" || n->name == "GetDataEx" ||
             (n->parent->polyContainer && n->parent->host == n)) return ELEMENT_FLG_IS_SYSTEM;
         return (n->entry || n->parent->host == n) ? ELEMENT_FLG_IS_PARENT : 0;
     };
@@ -315,13 +402,15 @@ TCodeGenTools callbacks() {
     t.elSetData = [](id_element e, void *v) { node(e)->state = v; };
     t.elGetPropCount = [](id_element e) { return int(node(e)->props.size()); };
     t.elGetProperty = [](id_element e, int i) -> id_prop { return &node(e)->props.at(i); };
-    t.elIsDefProp = [](id_element e, int i) { const auto &p = node(e)->props.at(i); return p.initial == p.value; };
-    t.propGetType = [](id_prop p) { return prop(p)->type; };
+    t.elIsDefProp = [](id_element e, int i) { const auto &p = node(e)->props.at(i); return p.initial == p.value && p.darkColor.isEmpty(); };
+    // RTCG already uses data_comboEx for property values emitted as C++ expressions.
+    t.propGetType = [](id_prop p) { return prop(p)->colorExpression.isEmpty() ? prop(p)->type : data_comboEx; };
     t.propGetName = [](id_prop p) { return prop(p)->name.data(); };
     t.propGetValue = [](id_prop p) -> void * { return p; };
     t.propToInteger = t.dtInt = [](void *p) { return prop(p)->number; };
     t.propToReal = t.dtReal = [](void *p) { return prop(p)->text.toDouble(); };
-    t.propToString = t.dtStr = [](void *p) { return prop(p)->text.data(); };
+    t.propToString = [](void *p) { auto *property = prop(p); return property->colorExpression.isEmpty() ? property->text.data() : property->colorExpression.data(); };
+    t.dtStr = [](void *p) { return prop(p)->text.data(); };
     t.dtType = [](id_data p) { return prop(p)->dataType; };
     t.elGetPtCount = [](id_element e) { return int(node(e)->ports.size()); };
     t.elGetPt = [](id_element e, int i) -> id_point { return &node(e)->ports.at(i); };
@@ -516,12 +605,79 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
     const auto pack = make.match(source).captured(1);
     if (pack.isEmpty()) fail(QStringLiteral("Unknown scheme package"));
     const bool coreProject = pack == "_base";
-    static const QRegularExpression linkedElement(QStringLiteral(R"(^\s*(?:elink|MakeExt)\()"),
+    static const QRegularExpression externalElement(QStringLiteral(R"(^\s*MakeExt\()"),
         QRegularExpression::MultilineOption);
-    if (linkedElement.match(source).hasMatch()) fail(QStringLiteral("External and linked elements are not supported yet."));
-    const auto diagram = readSchemeDiagram(source);
+    if (externalElement.match(source).hasMatch()) fail(QStringLiteral("External elements are not supported yet."));
+    auto diagram = readSchemeDiagram(source);
     if (diagram.errorLine) fail(QStringLiteral("Invalid scheme at line %1").arg(diagram.errorLine));
+    const auto cloneLayer = [&](auto &&copy, int sourceLayer) -> int {
+        auto clone = diagram.layers.at(sourceLayer);
+        const int target = int(diagram.layers.size());
+        diagram.layers.append(SchemeLayer{});
+        for (auto &element : clone.elements) {
+            for (auto &child : element.childLayers) child = copy(copy, child);
+            element.child = element.childLayers.value(0, -1);
+        }
+        diagram.layers[target] = std::move(clone);
+        return target;
+    };
+    const auto layerCount = diagram.layers.size();
+    for (qsizetype layerIndex = 0; layerIndex < diagram.layers.size(); ++layerIndex) {
+        const auto layer = diagram.layers.at(layerIndex);
+        for (qsizetype elementIndex = 0; elementIndex < layer.elements.size(); ++elementIndex) {
+            auto element = layer.elements.at(elementIndex);
+            if (!element.linkOwner) continue;
+            const auto owner = std::find_if(layer.elements.cbegin(), layer.elements.cend(), [&](const auto &candidate) {
+                return candidate.id == *element.linkOwner && !candidate.linkOwner && candidate.name == element.name;
+            });
+            if (owner == layer.elements.cend() || (element.child >= 0 && owner->child < 0) || (coreProject && owner->child >= 0))
+                fail(QStringLiteral("Invalid linked element %1").arg(element.id));
+            element.properties = linkedProperties(element, *owner);
+            if (owner->child >= 0 && element.child < 0) {
+                // Keep each linked instance's connections and state independent.
+                if (diagram.layers.size() - layerCount > 10000) fail(QStringLiteral("Too many linked child schemes"));
+                for (int child : owner->childLayers) element.childLayers.append(cloneLayer(cloneLayer, child));
+                element.child = element.childLayers.first();
+            }
+            diagram.layers[layerIndex].elements[elementIndex] = std::move(element);
+        }
+    }
     if (coreProject) return generateCoreScheme(diagram, packs);
+    if (pack == "cpp") {
+        for (auto &layer : diagram.layers) {
+            QHash<QString, QList<SchemeConnection>> destinations;
+            QSet<int> receivers;
+            QSet<int> aliasIds;
+            for (int i = 0; i < layer.elements.size(); ++i) {
+                const auto &element = layer.elements[i];
+                if (element.name != "LineBreakEx") continue;
+                aliasIds.insert(element.id);
+                if (element.value("Type") != "1") continue;
+                receivers.insert(i);
+                for (const auto &link : layer.connections)
+                    if (link.source == i) destinations[element.value("Caption")].append(link);
+            }
+            layer.connections.removeIf([&](const auto &link) { return receivers.contains(link.source); });
+            for (int i = 0; i < layer.elements.size(); ++i) {
+                auto &element = layer.elements[i];
+                if (element.name != "LineBreakEx") continue;
+                const auto routes = receivers.contains(i) ? QList<SchemeConnection>{} : destinations.value(element.value("Caption"));
+                element.name = "Hub";
+                element.explicitPorts.clear();
+                element.properties = {{QStringLiteral("OutCount"), QString::number(qMax<qsizetype>(1, routes.size()))}};
+                int point = 1;
+                for (auto route : routes) {
+                    route.source = i;
+                    route.sourcePoint = QStringLiteral("onEvent%1").arg(point++);
+                    layer.connections.append(std::move(route));
+                }
+            }
+            for (auto &link : layer.connections) {
+                if (link.targetPoint.compare("doWork", Qt::CaseInsensitive) != 0) continue;
+                if (aliasIds.contains(link.targetId)) link.targetPoint = "doEvent1";
+            }
+        }
+    }
     Model model;
     const QDir packDir(packs);
     model.codePath = (packDir.absoluteFilePath(pack + "/code") + '/').toUtf8();
@@ -534,11 +690,12 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
     int spareId = 1;
     Node *entry = nullptr;
     std::deque<Sdk> sdks(diagram.layers.size());
+    QStringList unsupported;
     for (int li = 0; li < diagram.layers.size(); ++li) {
       auto &ids = layerIds[li];
       for (const auto &e : diagram.layers[li].elements) {
         if (ids.contains(e.id)) fail(QStringLiteral("Duplicate element ID: %1").arg(e.id));
-        if (e.name == "InfoTip") { ids.insert(e.id, nullptr); continue; }
+        if (e.name == "InfoTip" || (pack == "cpp" && e.name == "Version")) { ids.insert(e.id, nullptr); continue; }
          const bool isEntry = projectType(e.name,pack) != ProjectType::Unknown &&
              !(li != 0 && e.name.toUtf8() == sdks[li].hostClass);
         int codeId = e.id;
@@ -555,6 +712,7 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         if (!n.parent->host && n.parent->hostClass == n.name) n.parent->host = &n;
         const auto config = elementConfig(packs, pack, e.name);
         if (!config.error.isEmpty()) fail(config.error);
+        n.custom = config.custom && pack == "cpp";
         const bool poly = n.name == "ChildFormPoly" || n.name == "ChildPanelPoly";
         if (n.name == "PageControl" || poly) {
             const QString host = poly ? QString::fromUtf8(config.sub) : QStringLiteral("PagePanel");
@@ -572,14 +730,14 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
                     fail(QStringLiteral("Invalid PageControl child scheme"));
                 auto *sdk = &sdks[layer];
                 sdk->owner = &n;
-                sdk->polyContainer = poly;
+                sdk->polyContainer = true;
                 n.childSdks.append(sdk);
                 if (i) {
                     const auto &name = classes[i - 1];
                     if (name.isEmpty() || seen.contains(name.toCaseFolded())) fail(QStringLiteral("Invalid PageControl class name"));
                     seen.insert(name.toCaseFolded());
                     sdk->pageClass = name.toUtf8();
-                    if (poly) sdk->hostClass = config.sub;
+                    sdk->hostClass = host.toUtf8();
                 }
             }
             n.child = n.childSdks.first();
@@ -612,8 +770,13 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
                 (n.name == "ImgBtn" && p.type == data_bitmap) || ((n.name == "ButtonRush" || n.name == "PanelRush") && p.name == "Glyphs") ||
                 (n.name == "TransparentManager" && p.name == "Picture") ||
                 ((n.name == "TabControl" || n.name == "MenuEx" || n.name == "PopupMenuEx") && p.name == "Bitmaps") || (n.name == "ToolBar" && p.name == "Buttons") ||
+                (n.name == "BitmapArray" && p.name == "Bitmaps") ||
+                (n.name == "IntegerArray" && p.name == "IntArray" && entry &&
+                 projectType(QString::fromUtf8(entry->name), pack) == ProjectType::Form) ||
                 (n.name == "IndexManager" && p.name == "Index") || (n.name == "CommandCenter" && p.name == "Commands") ||
-                ((n.name == "IconsManager" || n.name == "TreeView" || n.name == "TreeViewEx") && p.name == "Icons")) ? data_pixbuf : p.type,
+                ((n.name == "IconsManager" || n.name == "TreeView" || n.name == "TreeViewEx") && p.name == "Icons") ||
+                (n.name == "StringTableMT" && (p.name == "Icons" || p.name == "MiscIcons" || p.name == "IconsCheck")) ||
+                (n.name == "TreeViewEx" && p.name == "IconsState")) ? data_pixbuf : p.type,
                  p.initial, p.initial, p.choices});
         if (n.name == "PagePanel") n.props.push_back({"qtPageClassName", data_str, {}, n.parent->pageClass, {}});
         if (n.name == "MainForm")
@@ -634,24 +797,22 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
                     auto *owner = n.parent->owner;
                     const int kind = inverted;
                     owner->ports.push_back({p.name, owner, kind, p.type});
-                    if (kind == pt_Work) owner->ports.back().dynamicName = "polyWork";
-                    if (kind == pt_Var) owner->ports.back().dynamicName = "polyVar";
+                    if (owner->name == "PageControl") {
+                        static const QHash<QByteArray, QByteArray> lifecycle{
+                            {"##add", "pageAdd"}, {"##select", "pageSelect"}, {"##delete", "pageDelete"},
+                            {"##clear", "pageClear"}, {"##nselect", "pageSelectName"}, {"##count", "pageCount"},
+                            {"##index", "pageIndex"}, {"##name", "pageName"}};
+                        owner->ports.back().dynamicName = lifecycle.value(p.name);
+                        if (owner->ports.back().dynamicName.isEmpty() && kind == pt_Work) owner->ports.back().dynamicName = "pageDispatch";
+                        if (owner->ports.back().dynamicName.isEmpty() && kind == pt_Var) owner->ports.back().dynamicName = "pageRead";
+                    } else {
+                        if (kind == pt_Work) owner->ports.back().dynamicName = "polyWork";
+                        if (kind == pt_Var) owner->ports.back().dynamicName = "polyVar";
+                    }
                 } else {
                     auto &port = n.ports.back();
                     if (port.kind == pt_Work) port.dynamicName = "polyEmit";
                     if (port.kind == pt_Var) port.dynamicName = "polyData";
-                }
-            }
-            if (n.name == "EditPolyMulti" && n.parent->owner && n.parent->owner->name == "PageControl" &&
-                n.parent->pageClass.isEmpty()) {
-                static const QHash<QByteArray, QByteArray> lifecycle{
-                    {"##add", "pageAdd"}, {"##select", "pageSelect"}, {"##delete", "pageDelete"},
-                    {"##clear", "pageClear"}, {"##nselect", "pageSelectName"}, {"##count", "pageCount"},
-                    {"##index", "pageIndex"}, {"##name", "pageName"}};
-                if (const auto method = lifecycle.value(p.name); !method.isEmpty() && !named(n.parent->owner->ports, p.name)) {
-                    auto &mirrored = n.parent->owner->ports.emplace_back(Port{p.name, n.parent->owner,
-                        p.name == "##count" || p.name == "##index" || p.name == "##name" ? pt_Var : pt_Work, p.type});
-                    mirrored.dynamicName = method;
                 }
             }
             if (config.className == "Hub") {
@@ -671,7 +832,12 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
             }
         }
         for (const auto &[name, value] : e.properties) {
-            if (auto *p = named(n.props, name.toUtf8())) p->value = value.toUtf8();
+            const auto key = name.toUtf8();
+            if (auto *p = named(n.props, key)) p->value = value.toUtf8();
+            else if (pack == "cpp" && key.toLower().endsWith(QByteArray(HiasmColors::darkSuffix).toLower())) {
+                if (auto *color = named(n.props, key.chopped(qstrlen(HiasmColors::darkSuffix))); color && color->type == data_color)
+                    color->darkColor = value.trimmed().toUtf8();
+            }
         }
         for (auto &p : n.props) p.decode();
       }
@@ -711,10 +877,15 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
     QHash<Node *, Node *> layoutParents;
     if (result.gui) {
         for (auto &member : model.nodes) {
-            const auto name = layoutName(member);
+            auto name = layoutName(member);
             if (name.isEmpty()) continue;
+            auto *scope = member.parent;
+            while (name.startsWith("parent.") && scope->owner) {
+                name.remove(0, 7);
+                scope = scope->owner->parent;
+            }
             Node *layout = nullptr;
-            for (auto *candidate : member.parent->elements) {
+            for (auto *candidate : scope->elements) {
                 const auto *property = named(candidate->props, "Name");
                 if (!boxLayout(*candidate) || !property || property->text != name) continue;
                 if (layout) fail(QStringLiteral("Ambiguous layout: %1").arg(QString::fromUtf8(name)));
@@ -736,16 +907,21 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         if (result.gui && (n.name == "ChildPanel" || n.name == "ChildForm" || n.name == "ChildGroupBox" || n.name == "ChildScrollBox" ||
                           n.name == "ChildPanelEx" || n.name == "ChildFormEx" || n.name == "ChildPanelRush") && (!n.child || !n.child->host))
             fail(QStringLiteral("%1 is missing its inner control").arg(QString::fromUtf8(n.name)));
-        static const QList<QByteArray> gui{"Message", "DoData", "Hub", "BoxDrawManager", "DS_StaticData", "DS_UserData", "MReadWrite", "MEnumerator", "MListBox", "CtrlPalette", "MenuEx", "PopupMenuEx", "MainForm", "Button", "BitBtn", "Edit", "Label", "CheckBox", "Panel", "ChildPanel", "GroupBox", "ChildForm", "WebBrowser", "Flash",
+        static const QList<QByteArray> gui{"Message", "DoData", "Hub", "BoxDrawManager", "DS_StaticData", "DS_UserData", "GetIndexData", "FormatStr", "ODialog", "SDialog", "MReadWrite", "MEnumerator", "MListBox", "CtrlPalette", "MenuEx", "PopupMenuEx", "MainForm", "Button", "BitBtn", "Edit", "Label", "CheckBox", "Panel", "ChildPanel", "GroupBox", "ChildForm", "WebBrowser", "Flash",
                                              "ChildGroupBox", "ChildPanelEx", "ChildFormEx", "RadioButton", "TrackBar", "ProgressBar", "ProgressBarRush", "ScrollBar", "UpDown", "ComboBox", "ListBox", "Memo", "HilightMemo", "LED", "FontBox", "ToolBar", "TreeView", "TreeViewEx", "StringTable", "StringTableMT",
                                              "LedNumber", "LedLadder", "StatusBar", "DatePicker", "Image", "AlphaImage", "ImgBtn", "GProgressBar", "Grapher", "Plotter", "PlotLines", "PlotPoints", "PlotHistogram", "VisualShape", "PaintBox", "DriveBox", "ColorBox", "Timer", "TabControl", "ChildScrollBox", "ScrollBox", "ScrollBarEx", "MultiElement", "MultiElementEx", "EditMulti", "EditMultiEx"};
         static const QList<QByteArray> console{"Entry", "DoData", "hcConsole", "MultiElement", "EditMulti", "MultiElementEx", "EditMultiEx", "Hub", "Data", "Write", "Print", "Math", "Memory", "If", "For", "Counter", "StrCat", "HubEx", "GetDataEx"};
+        static const QList<QByteArray> guiUtilities{"For", "Math", "Counter", "StrList", "MT_String", "MT_IndexToChanel", "GetDataEx", "HubEx",
+            "Case", "If_else", "Memory", "Switch", "IndexToChanel", "ChanelToIndex", "Registry", "IntToBits", "BitsToInt",
+            "BitmapArray", "IntegerArray", "BlockFind", "DropFile", "DirTools", "FileSearch", "FileAttributes", "Icon",
+            "FilePart", "WinExec", "Trim", "StrCat", "ChangeMon", "MathParse"};
         const bool controlClient = n.name == "RedrawManager" || n.name == "DropFileManager" ||
             n.name == "DropTextManager" || n.name == "FontManager" || n.name == "UseExtCursor" || n.name == "UseWinAnimation";
         const bool mstClient = n.name.startsWith("MST_") && QFileInfo::exists(QDir(packs).filePath(QStringLiteral("cpp/code/hi%1.hws").arg(QString::fromUtf8(n.name))));
-        const bool managedWidget = mstClient || n.name == "ArrayEnum" || n.name == "ChildFormPoly" || n.name == "ChildPanelPoly" || n.name == "MTStrTbl" || n.name == "CommandCenter" || n.name == "CMD_State" || n.name == "CMD_PopupMenu" ||
+        const bool managedWidget = mstClient || n.name == "ArrayEnum" || n.name == "ArrayRW" || n.name == "MatrixRW" ||
+            n.name == "ChildFormPoly" || n.name == "ChildPanelPoly" || n.name == "MTStrTbl" || n.name == "CommandCenter" || n.name == "CMD_State" || n.name == "CMD_PopupMenu" ||
             n.name == "CMD_ToolBar" || n.name == "TreeViewTrain" || n.name.startsWith("TVT_") || n.name == "PlotMarker" || n.name == "PlotStream" || n.name == "PlotSeriesMarker" || n.name == "PlotDiffSeries";
-        if (!textArtifact(result.type) && !n.entry && !(result.gui ? gui : console).contains(n.name) && !(result.gui && (managedWidget || n.name == "PlotAxis" || n.name == "PlotMouseValues")) &&
+        if (!textArtifact(result.type) && !n.entry && !n.custom && !(result.gui ? gui : console).contains(n.name) && !(result.gui && (guiUtilities.contains(n.name) || managedWidget || n.name == "PlotAxis" || n.name == "PlotMouseValues")) &&
             !(result.gui && (n.name == "ButtonRush" || n.name == "CheckBoxRush" || n.name == "RadioButtonRush" || n.name == "TrackBarRush" || n.name == "ChildPanelRush" || n.name == "PanelRush")) &&
             !(result.gui && (boxLayout(n) || n.name == "LayoutSpacer" || controlClient || n.name == "RichEdit" || n.name == "Splitter" || n.name == "Menu" || n.name == "PopupMenu" || n.name == "GLabel" || n.name == "StatusBarEx" || n.name == "TransparentManager" || n.name == "HintManager" || n.name == "UserHintManager" || n.name == "IndexManager" || n.name == "IconsManager" || n.name == "WorkIconsManager" || n.name == "PageControl" || n.name == "PagePanel" || n.name == "EditPolyMulti")))
             fail(QStringLiteral("Unsupported element for this project: %1").arg(QString::fromUtf8(n.name)));
@@ -778,7 +954,11 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
             if (n.name == "TreeViewTrain") resolve("IconsManager", "qtIconsManager", {"IconsManager"});
             if (n.name == "TVT_DataSource") resolve("DataSource", "qtDataSource", {"DS_StaticData", "DS_UserData"});
             if (mstClient && n.name != "MST_DrawManager") resolve("MSTControl", "qtMstTarget", {"MTStrTbl"});
-            if (n.name == "MTStrTbl") resolve("DrawManager", "qtMstDrawManager", {"MST_DrawManager"});
+            if (n.name == "MTStrTbl") {
+                resolve("DrawManager", "qtMstDrawManager", {"MST_DrawManager"});
+                resolve("SmallIconsManager", "qtMstSmallIcons", {"IconsManager"});
+                resolve("LargIconsManager", "qtMstLargeIcons", {"IconsManager"});
+            }
             if (n.name == "PlotMarker") {
                 resolve("Grapher", "qtPlotterTarget", {"Plotter"});
                 resolve("AxisX", "qtPlotAxisX", {"PlotAxis"});
@@ -842,8 +1022,9 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         }
         if (result.gui && boxLayout(n)) {
             QJsonArray children;
-            for (auto *member : n.parent->elements) {
-                if (layoutParents.value(member) != &n) continue;
+            for (auto &memberNode : model.nodes) {
+                auto *member = &memberNode;
+                if (layoutParents.value(&memberNode) != &n) continue;
                 const auto number = [member](const char *key) {
                     const auto *property = named(member->props, key);
                     return property ? property->number : 0;
@@ -941,9 +1122,10 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
             target.text = targetName;
         }
         const bool listView = n.name == "ComboBox" || n.name == "ListBox" || n.name == "MListBox" || n.name == "CtrlPalette";
-        if (result.gui && (listView || n.name == "WorkIconsManager" || n.name == "PageControl")) {
+        const bool boxDrawOnly = n.name == "DriveBox" || n.name == "ColorBox";
+        if (result.gui && (listView || boxDrawOnly || n.name == "WorkIconsManager" || n.name == "PageControl")) {
             for (const QByteArray &kind : {QByteArray("IconsManager"), QByteArray("IndexManager"), QByteArray("BoxDrawManager")}) {
-                if (!listView && kind != "IconsManager") continue;
+                if (!listView && kind != (boxDrawOnly ? "BoxDrawManager" : "IconsManager")) continue;
                 const auto *reference = named(n.props, kind);
                 auto name = reference ? reference->text : QByteArray();
                 if (name.startsWith('"') && name.endsWith('"')) name = name.mid(1, name.size() - 2);
@@ -1013,6 +1195,14 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         auto *backend = named(entry->props, "Backend");
         if (!backend) fail(QStringLiteral("MainForm has no Backend property"));
         backend->number = 1;
+        for (auto &element : model.nodes) for (auto &property : element.props) {
+            if (property.type != data_color) continue;
+            if (property.darkColor.isEmpty() && !property.value.toLower().startsWith("cl") &&
+                !property.value.startsWith('$') && !property.value.startsWith('-')) continue;
+            auto args = QJsonDocument(QJsonArray{QString::fromUtf8(property.value),
+                                                QString::fromUtf8(property.darkColor.isEmpty() ? property.value : property.darkColor)}).toJson(QJsonDocument::Compact);
+            property.colorExpression = "HiasmColors::themedValue(" + args.mid(1, args.size() - 2) + ')';
+        }
     }
     for (int li = 0; li < diagram.layers.size(); ++li) {
       const auto &layer = diagram.layers.at(li);
@@ -1023,14 +1213,21 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         if (!sourceNode || !targetNode || sourceNode->parent != targetNode->parent) fail(QStringLiteral("Missing link endpoint"));
         auto *from = named(sourceNode->ports, wire.sourcePoint.toUtf8());
         auto *to = named(targetNode->ports, wire.targetPoint.toUtf8());
-        if (!from || !to || (result.gui && (!supportedQtPort(*sourceNode, from->name) || !supportedQtPort(*targetNode, to->name))))
-            fail(QStringLiteral("Unsupported link: %1 -> %2").arg(wire.sourcePoint, wire.targetPoint));
-        if (from->link || to->link || !((from->kind == pt_Event && to->kind == pt_Work) ||
+        if (!from || !to || (result.gui && (!supportedQtPort(*sourceNode, from->name) || !supportedQtPort(*targetNode, to->name)))) {
+            unsupported.append(QStringLiteral("Unsupported link: %1.%2 -> %3.%4")
+                .arg(QString::fromUtf8(sourceNode->name), wire.sourcePoint, QString::fromUtf8(targetNode->name), wire.targetPoint));
+            continue;
+        }
+        if (from->link || !((from->kind == pt_Event && to->kind == pt_Work) ||
                                         (from->kind == pt_Data && to->kind == pt_Var)))
             fail(QStringLiteral("Invalid connection: %1 -> %2").arg(wire.sourcePoint, wire.targetPoint));
         from->link = to;
-        to->link = from;
+        if (!to->link) to->link = from;
       }
+    }
+    if (!unsupported.isEmpty()) {
+        unsupported.removeDuplicates();
+        fail(unsupported.join(u'\n'));
     }
     QLibrary rtcg(library);
     using Build = int (*)(TBuildProcessRec *);
@@ -1044,5 +1241,11 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
     if (status || !request.result || !model.errors.isEmpty())
         fail(QStringLiteral("RTCG (%1): %2").arg(status).arg(model.errors.join(u'\n')));
     result.source = static_cast<const char *>(request.result);
+    if (result.gui && result.source.contains("HiasmColors::"))
+        result.source.prepend("#include \"widget_theme_colors.h\"\n");
+    if (result.gui && result.source.contains("new HiasmVisualShape("))
+        result.source.prepend("#include \"visual_shape.h\"\n");
+    if (std::any_of(model.nodes.cbegin(), model.nodes.cend(), [](const auto &node) { return node.name == "HilightMemo"; }))
+        result.source.prepend("#include \"hilight_memo.h\"\n");
     return result;
 }

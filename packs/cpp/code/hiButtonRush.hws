@@ -1,7 +1,12 @@
+include('qtRushTheme')
+
 func doStart
   println('{')
   println('auto *button = new HiasmRushButton(qt_text(', cstr(d('Caption')), '), widgetParent);')
   println('button->setObjectName(QStringLiteral("ButtonRush', _id_, '"));')
+  if(isndef(Color))
+    println('HiasmColors::applyBackground(button, qt_text(', cstr(get('Color')), '));')
+  end
   println('button->setGeometry(', Left, ', ', Top, ', ', Width, ', ', Height, ');')
   println('button->setEnabled(', get('Enabled') == 'True', ');')
   println('button->setVisible(', get('Visible') == 'True', ');')

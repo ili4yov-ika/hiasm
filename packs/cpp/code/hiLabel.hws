@@ -10,6 +10,9 @@ func qtStart
   println('{')
   println('auto *label = new HiasmClickable<QLabel>(widgetParent);')
   println('label->setObjectName(QStringLiteral("Label', _id_, '"));')
+  if(isndef(Color))
+    println('HiasmColors::applyBackground(label, qt_text(', cstr(get('Color')), '));')
+  end
   println('label->setTextFormat(Qt::PlainText);')
   println('label->setToolTip(qt_text(', cstr(d('Hint')), '));')
   println('label->setText(qt_text(', cstr(d('Caption')), '));')

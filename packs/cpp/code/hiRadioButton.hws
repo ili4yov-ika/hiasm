@@ -10,6 +10,9 @@ func qtStart
   println('{')
   println('auto *radio = new QRadioButton(qt_text(', cstr(d('Caption')), '), widgetParent);')
   println('radio->setObjectName(QStringLiteral("RadioButton', _id_, '"));')
+  if(isndef(Color))
+    println('HiasmColors::applyBackground(radio, qt_text(', cstr(get('Color')), '));')
+  end
   println('radio->setGeometry(', Left, ', ', Top, ', ', Width, ', ', Height, ');')
   if(get('Selected') == 0 or get('Checked') == 0)
     println('radio->setChecked(true);')

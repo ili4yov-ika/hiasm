@@ -4,12 +4,21 @@ Add(MainForm,1,28,28)
  Backend=1
  Caption="Extended application menu"
  Width=360
- Height=145
+ Height=176
 }
 Add(MenuEx,2,140,84)
 {
+ FlatSelect=1
+ SelColorLight=#9ECDFF
+ SelColorLight.Dark=#2C5479
+ SelColorDark=#498BC8
+ SelColorDark.Dark=#1A3855
+ SelColorText=#172B42
+ SelColorText.Dark=#F3F8FF
  Menu=#7:Actions|1:(|4:Open|1:-|4:Save|1:)|5:Close|
  Point(MenuItemName)
+ Point(doSelColorLight)
+ Point(doSelColorDark)
  link(MenuItemName,3:doText,[])
  link(MenuItemIdx,4:doText,[])
 }
@@ -26,4 +35,22 @@ Add(Label,4,250,140)
  Top=76
  Width=320
  Caption="Item index"
+}
+Add(Button,5,28,84)
+{
+ Left=12
+ Top=112
+ Width=160
+ Caption="Change selection color"
+ Data=String(#F4BD79)
+ link(onClick,2:doSelColorLight,[])
+}
+Add(Button,6,28,140)
+{
+ Left=184
+ Top=112
+ Width=160
+ Caption="Change gradient end"
+ Data=String(#D48146)
+ link(onClick,2:doSelColorDark,[])
 }

@@ -32,6 +32,9 @@ func qtStart
   println('{')
   println('auto *track = new QSlider(', orientation, ', widgetParent);')
   println('track->setObjectName(QStringLiteral("TrackBar', _id_, '"));')
+  if(isndef(Color))
+    println('HiasmColors::applyBackground(track, qt_text(', cstr(get('Color')), '));')
+  end
   println('track->setGeometry(', Left, ', ', Top, ', ', Width, ', ', Height, ');')
   println('track->setRange(', get('Min'), ', ', get('Max'), ');')
   println('track->setValue(', get('Position'), ');')

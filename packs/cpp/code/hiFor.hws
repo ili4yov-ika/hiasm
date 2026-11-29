@@ -1,4 +1,8 @@
 func doFor(_data)
+  if(is_qt_project())
+    QtFor()
+    return()
+  end
   // Like the Delphi element: the direction follows the sign of Step, and IncludeEnd=False leaves the end out.
   println('{')
   block.inclvl()
@@ -17,10 +21,38 @@ func doFor(_data)
   println('}')
 end
 
+func QtFor()
+  fvar(step, index, finish)
+  step = 'loopStep' && _id_
+  index = 'loopIndex' && _id_
+  finish = 'loopFinish' && _id_
+  println('{ const qint64 ', step, ' = ', get('Step'), ';')
+  println('qint64 ', index, ' = qt_text(', Start, ').toLongLong();')
+  println('qint64 ', finish, ' = qint64(qt_text(', End, ').toDouble());')
+  if(get('IncludeEnd') == 'False')
+    println(finish, ' += ', step, ' > 0 ? -1 : 1;')
+  end
+  println('form.setProperty("loopStop', _id_, '", false);')
+  println('for (; ', step, ' != 0 && (', step, ' > 0 ? ', index, ' <= ', finish, ' : ', index, ' >= ', finish, '); ', index, ' += ', step, ') {')
+  println('form.setProperty("loopIndex', _id_, '", ', index, ');')
+  event(onEvent, index)
+  println('if (form.property("loopStop', _id_, '").toBool()) break;')
+  println('}')
+  event(onStop, index)
+  println('}')
+end
+
 func doStop(_data)
+  if(is_qt_project())
+    println('form.setProperty("loopStop', _id_, '", true);')
+    return()
+  end
   println('break;')
 end
 
 func Position()
+  if(is_qt_project())
+    return('form.property("loopIndex' && _id_ && '").toLongLong()')
+  end
   return('hiasm_i' && _id_)
 end

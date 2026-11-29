@@ -32,6 +32,13 @@ endif()
 if(BUILD_TESTING)
     add_test(NAME qt_native_projects COMMAND Python3::Interpreter
         "${PROJECT_SOURCE_DIR}/tests/qt_native_projects_test.py" "$<TARGET_FILE:hiasm>" "${PROJECT_SOURCE_DIR}")
+    add_test(NAME qt_widget_ports COMMAND Python3::Interpreter
+        "${PROJECT_SOURCE_DIR}/tests/qt_widget_ports_test.py" "$<TARGET_FILE:hiasm>" "${PROJECT_SOURCE_DIR}")
+    if(WIN32)
+        get_filename_component(widget_test_qt "${Qt6_DIR}/../../.." ABSOLUTE)
+        set_tests_properties(qt_widget_ports PROPERTIES ENVIRONMENT "QT_PLUGIN_PATH=${widget_test_qt}/plugins"
+            ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:${widget_test_qt}/bin")
+    endif()
     add_executable(runner_payload_test tests/runner_payload_test.cpp)
     target_include_directories(runner_payload_test PRIVATE src)
     add_test(NAME runner_payload COMMAND runner_payload_test)

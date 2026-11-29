@@ -187,7 +187,12 @@ Add(Edit,5,160,40)
                         "packs/cpp/example/Widgets/HilightMemoQt.sha", "packs/cpp/example/Widgets/MenuExQt.sha",
                         "packs/cpp/example/Widgets/CommandFamilyQt.sha", "packs/cpp/example/Widgets/TreeViewTrainQt.sha",
                         "packs/cpp/example/Widgets/MSTManagementQt.sha", "packs/cpp/example/Widgets/ChildFormPolyQt.sha",
-                        "packs/cpp/example/Widgets/ChildPanelPolyQt.sha"):
+                        "packs/cpp/example/Widgets/ChildPanelPolyQt.sha", "packs/cpp/example/Widgets/CtrlPaletteQt.sha",
+                        "packs/cpp/example/Widgets/UseStrTable.sha", "packs/cpp/example/Widgets/StatusBar.sha",
+                        "packs/cpp/example/Widgets/TreeViewExAsDirViewQt.sha", "packs/cpp/example/Widgets/RushControls.sha",
+                        "packs/cpp/example/Widgets/MenuEx.sha", "packs/cpp/example/Widgets/Palette.sha",
+                        "packs/cpp/example/Widgets/HilightMemo.sha",
+                        "packs/cpp/example/Widgets/TreeViewEx_As_DirView.sha"):
             run(app, "--build", root / fixture, output)
         highlight = (root / "packs/cpp/example/Widgets/HilightMemoQt.sha").read_text(encoding="utf-8")
         html_output = work / "table.html"
@@ -776,7 +781,7 @@ Add(Edit,9,252,140)
         assert 'qt_widget<HiasmRushCheckBox>(form, "CheckBoxRush4")' in rush_source
         assert 'qt_widget<HiasmRushRadio>(form, "RadioButtonRush5")' in rush_source
         assert 'choice->isChecked()' in rush_source
-        assert 'qt_widget<QSlider>(form, "TrackBarRush7")' in rush_source
+        assert 'qt_widget<HiasmRushSlider>(form, "TrackBarRush7")' in rush_source
         assert 'qt_widget<HiasmRushProgress>(form, "ProgressBarRush3")' in rush_source
         run(app, "--build", scheme, output)
         run(output)

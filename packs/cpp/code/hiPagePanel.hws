@@ -1,0 +1,23 @@
+func pageBind
+  if(linked(onChange))
+    println('QObject::connect(qobject_cast<QTabWidget *>(owner), &QTabWidget::currentChanged, root, [&form](int index) {')
+    println('  auto *tabs = qobject_cast<QTabWidget *>(form.property("polyBridge").value<QObject *>());')
+    println('  if (tabs->widget(index) == &form) {')
+    event(onChange, 'index')
+    println('  }')
+    println('});')
+  end
+end
+
+func doCaption(_data)
+  println('if (auto *tabs = qobject_cast<QTabWidget *>(form.property("polyBridge").value<QObject *>()))')
+  println('  tabs->setTabText(tabs->indexOf(&form), qt_text(', isnull(_data) ? '""' : _data, '));')
+end
+
+func doImageIndex(_data)
+  println('form.setProperty("pageIconIndex", qt_text(', isnull(_data) ? '"-1"' : _data, ').toInt());')
+  println('if (auto *tabs = form.property("polyBridge").value<QObject *>()) {')
+  println('  const auto changed = tabs->property("pageIconsChanged").value<std::function<void()>>();')
+  println('  if (changed) changed();')
+  println('}')
+end

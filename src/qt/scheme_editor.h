@@ -2,6 +2,7 @@
 
 #include <QWidget>
 #include <QCursor>
+#include <QSet>
 #include "scheme_diagram.h"
 #include "ui_SchemeEditor.h"
 
@@ -9,6 +10,24 @@ class QGraphicsRectItem;
 class QGraphicsScene;
 class QGraphicsPathItem;
 class FormCanvas;
+
+struct SchemeEditState {
+    bool cut = false;
+    bool copy = false;
+    bool paste = false;
+    bool remove = false;
+    bool selection = false;
+    bool frozen = false;
+    bool copyLink = false;
+    bool order = false;
+    bool group = false;
+    bool ungroup = false;
+    bool clearLinks = false;
+    bool connect = false;
+    bool move = false;
+    bool saveTemplate = false;
+    bool replace = false;
+};
 
 struct SchemeFileFormat {
     QByteArray lineEnding = "\n";
@@ -43,6 +62,21 @@ public:
     bool changeSelectedProperty(const QString &name, const QString &value);
     bool selectedPointEnabled(const QString &name) const;
     bool changeSelectedPoint(const QString &name, bool enabled);
+    SchemeEditState editState() const;
+    void cutSelection();
+    void copySelection();
+    void pasteSelection();
+    void copySelectionLink();
+    void toggleSelectionFreeze();
+    void orderSelection(bool front);
+    void groupSelection(bool create);
+    void clearSelectionLinks();
+    void connectSelection();
+    void moveSelectionTo();
+    QString selectionFragment() const;
+    QString selectedValue(const QString &name) const;
+    void setSelectionValue(const QString &name, const QString &value);
+    void chooseReplacement();
     static constexpr int firstPropertyRow = 4; // Element, ID, X and Y precede serialized properties.
 
 signals:
@@ -54,6 +88,23 @@ protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
 
 private:
+    using TextEdits = QList<QPair<SchemeTextSpan, QString>>;
+    struct ConnectionChoice {
+        int from;
+        QString source;
+        int to;
+        QString target;
+    };
+    bool editingSource() const;
+    QList<int> selectedIndices() const;
+    QSet<int> selectionIds() const;
+    void selectIds(const QSet<int> &ids);
+    void selectionChangedInScene();
+    bool protectedElement(int index) const;
+    QString clipboardScope() const;
+    bool pasteFragment(const QString &source, bool allowExternalLink = false);
+    QList<ConnectionChoice> connectionChoices() const;
+    void applySourceEdits(TextEdits edits);
     void refreshDiagram(bool resetNavigation);
     void drawLayer(bool retainView = false);
     void updateNavigation();
@@ -106,5 +157,7 @@ private:
     QList<Level> navigation_{{0, 0, QStringLiteral("ROOT")}};
     QStringList visiblePath_;
     QList<QGraphicsRectItem *> elementItems_;
+    QSet<int> previousSelection_;
+    QString clipboardToken_;
     bool diagramDirty_ = true;
 };

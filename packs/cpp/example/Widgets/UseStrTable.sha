@@ -1,3 +1,4 @@
+Make(cpp)
 *Пример использование компонента Таблица Строк.
 Pos(0,0)
 Add(Button,53310,175,280)
@@ -82,7 +83,7 @@ Add(StringTable,87160,343,189)
  Width=320
  Height=185
  Font=[Arial,8,0,0]
- Columns='Фамилия','Имя','Отчество'
+ Columns=#7:Фамилия|3:Имя|8:Отчество|
  StrDelimiter="\9"
 }
 Add(SDialog,17962,245,280)

@@ -13,6 +13,33 @@ func doStart
     println('table->extendedColumns = true;')
     println('table->checkRows = ', get('CheckBoxes') == 'True', ';')
     println('table->defaultColumnWidth = qMax(0, int(', ColumnWidth, '));')
+    if(get('TextAlign') == 'taRight')
+      println('table->defaultColumnAlignment = 1;')
+    elseif(get('TextAlign') == 'taCenter')
+      println('table->defaultColumnAlignment = 2;')
+    end
+    println('table->selectMatches = ', get('SelectFind') == 'True', ';')
+    println('table->replaceMatches = ', get('ReplaceFind') == 'True', ';')
+    println('table->colorRows = ', get('ColorItems') == 'True', ';')
+    println('table->saveColumnProperties = ', get('SaveColProp') == 'True', ';')
+    println('table->saveItemColors = ', get('SaveItemsColor') == 'True', ';')
+    println('table->saveImageIndex = ', get('SaveImgIndex') == 'True', ';')
+    println('table->saveColors = ', get('SaveColor') == 'True', ';')
+    println('if (const auto colorSeparator = qt_text(', cstr(get('ColorDelimiter')), '); !colorSeparator.isEmpty()) table->colorDelimiter = colorSeparator.front();')
+    println('table->setIconSize(QSize(qBound(1, int(', ImgSize, '), 256), qBound(1, int(', ImgSize, '), 256)));')
+    println('static const QRegularExpression tableIcons(QStringLiteral("[[]ZIP[0-9A-Fa-f]+[]]|[[]]"));')
+    println('const auto tableIconList = [](const QString &source) { QList<QImage> images; for (auto matches = tableIcons.globalMatch(source); matches.hasNext();) images.append(qt_bitmap(matches.next().captured(), "ico")); return images; };')
+    println('table->icons = tableIconList(qt_text(', cstr(get('Icons')), '));')
+    if(get('ExtIconsCheck') == 'True')
+      println('table->setStyle(new HiasmCheckIconStyle(table, tableIconList(qt_text(', cstr(get('IconsCheck')), '))));')
+    end
+    println('table->miscIcons = tableIconList(qt_text(', cstr(get('MiscIcons')), '));')
+    if(isndef(TranspColor))
+      println('table->transparentColor = HiasmColors::resolve(qt_text(', cstr(get('TranspColor')), '), table->palette());')
+    end
+    if(get('MethodSort') == 1)
+      println('table->sortOrder = Qt::DescendingOrder;')
+    end
     println('table->setWordWrap(', get('TableWBreak') == 'True' and get('SingleString') != 'True', ');')
     if(get('MultiSelect') == 'True')
       println('table->setSelectionMode(QAbstractItemView::ExtendedSelection);')
@@ -23,10 +50,26 @@ func doStart
   else
     println('table->setObjectName(QStringLiteral("StringTable', _id_, '"));')
   end
+  if(isndef(Color))
+    println('HiasmColors::applyBackground(table, qt_text(', cstr(get('Color')), '));')
+  end
+  if(get('qtExtendedTable') == 1 and (isndef(TextColor) or isndef(TextBkColor) or isndef(BkColor)))
+    println('auto colors = table->palette();')
+    if(isndef(TextColor))
+      println('colors.setColor(QPalette::Text, qt_led_color(qt_text(', cstr(get('TextColor')), '), colors.color(QPalette::Text)));')
+    end
+    if(isndef(TextBkColor))
+      println('colors.setColor(QPalette::Base, qt_led_color(qt_text(', cstr(get('TextBkColor')), '), colors.color(QPalette::Base)));')
+    end
+    if(isndef(BkColor))
+      println('colors.setColor(QPalette::Window, qt_led_color(qt_text(', cstr(get('BkColor')), '), colors.color(QPalette::Window)));')
+    end
+    println('table->setPalette(colors);')
+  end
   println('table->setGeometry(', Left, ', ', Top, ', ', Width, ', ', Height, ');')
   println('table->setVisible(', get('Visible') == 'True', ');')
   println('table->setEnabled(', get('Enabled') == 'True', ');')
-  println('table->delimiter = qt_text(', cstr(get('StrDelimiter')), ');')
+  println('table->delimiter = qt_format_text(qt_text(', cstr(get('StrDelimiter')), '), {});')
   println('if (table->delimiter.isEmpty()) table->delimiter = QChar(32);')
   println('table->saveWidth = ', get('SaveWidth') == 'True', ';')
   println('table->staticColumns = ', get('StaticColumn') == 'True', ';')
@@ -44,6 +87,26 @@ func doStart
   println('auto columns = qt_text(', cstr(get('Columns')), ').split(QChar(10));')
   println('if (columns.last().isEmpty()) columns.removeLast();')
   println('for (const auto &column : columns) table->appendColumn(column, true);')
+  if(get('qtExtendedTable') == 1)
+    println('table->storedLines = HiasmStringTable::splitLines(qt_text(', cstr(get('StringsStrLst')), '));')
+    if(get('AutoTblStrLst') == 'True')
+      println('table->copyStoredLines(true);')
+    end
+    if(get('Redaction') != 'True' and get('RowSelect') == 'True' and linked(onMT_CellClick))
+      println('table->cellAction = [&form](const QRect &rect) {')
+      event(onMT_CellClick, 'rect.x()', 'rect.y()', 'rect.width()', 'rect.height()')
+      println('};')
+      println('QObject::connect(table, &QTableWidget::doubleClicked, table, &HiasmStringTable::activateCell);')
+      if(linked(onEscCell))
+        println('table->escapeCell = [&form] {')
+        event(onEscCell)
+        println('};')
+        println('QObject::connect(table, &QTableWidget::currentCellChanged, table, &HiasmStringTable::leaveExternalCell);')
+        println('QObject::connect(table->horizontalScrollBar(), &QScrollBar::valueChanged, table, &HiasmStringTable::leaveExternalCell);')
+        println('QObject::connect(table->verticalScrollBar(), &QScrollBar::valueChanged, table, &HiasmStringTable::leaveExternalCell);')
+      end
+    end
+  end
   if(linked(onClick))
     println('QObject::connect(table, &QTableWidget::cellPressed, &form, [&form](int row, int) {')
     if(get('qtExtendedTable') == 0 or get('EnableOnClick') == 'True')
@@ -70,6 +133,20 @@ func doStart
     println('QObject::connect(table, &QTableWidget::cellChanged, &form, [&form](int row, int) {')
     event(onLineChange, 'row')
     println('});')
+  end
+  if(linked(onBeforeLineChange) or linked(onMT_Check) or (get('qtExtendedTable') == 1 and get('Redaction') == 'True'))
+    println('auto *editor = new HiasmPortEditDelegate(table);')
+    if(linked(onBeforeLineChange))
+      println('editor->beforeEdit = [&form](const QModelIndex &cell) {')
+      event(onBeforeLineChange, 'cell.row()')
+      println('};')
+    end
+    if(linked(onMT_Check))
+      println('editor->checkChanged = [&form](int row, int checked) {')
+      event(onMT_Check, 'row', 'checked')
+      println('};')
+    end
+    println('table->setItemDelegate(editor);')
   end
   println('}')
 end
@@ -133,6 +210,14 @@ func doSortDigit(_data)
   println(Table(), '->sortRows(', Number(_data), ', true);')
 end
 
+func doSortExtCmp(_data)
+  if(linked('ExtCmp'))
+    println(Table(), '->sortRows(', Number(_data), ', false, [&form](const QString &left, const QString &right) {')
+    println('return qt_mst_value(', event('ExtCmp', 'left', 'right'), ').toDouble();')
+    println('});')
+  end
+end
+
 func doSelect(_data)
   println(Table(), '->setCurrentCell(', Number(_data), ', 0);')
 end
@@ -160,7 +245,11 @@ func Select()
 end
 
 func Strings()
-  return(Table() && '->rowsText()')
+  return('qt_string_table_rows(' && Table() && ')')
+end
+
+func Matrix()
+  return('qt_string_table_matrix(' && Table() && ')')
 end
 
 func PerPage()

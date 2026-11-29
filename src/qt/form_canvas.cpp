@@ -1,16 +1,21 @@
 #include "form_canvas.h"
+#include "appearance.h"
 #include "element_config.h"
+#include "property_image_editor.h"
+#include "../../packs/cpp/qt/widget_theme_colors.h"
+#include "../../packs/cpp/qt/visual_shape.h"
 
-#include <QBuffer>
+#include <QActionGroup>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDateTimeEdit>
+#include <QDir>
+#include <QFileInfo>
 #include <QFontDatabase>
 #include <QDragEnterEvent>
 #include <QtWidgets/qdrawutil.h>
 #include <QFrame>
 #include <QGroupBox>
-#include <QImageReader>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
@@ -25,20 +30,52 @@
 #include <QRegularExpression>
 #include <QStyleOptionTitleBar>
 #include <QStyleFactory>
+#include <QStyleHints>
 #include <QWindow>
+#include <QScrollArea>
 #include <QScrollBar>
 #include <QShortcut>
 #include <QSlider>
 #include <QSpinBox>
+#include <QStorageInfo>
 #include <QTabWidget>
 #include <QTableWidget>
+#include <QTextEdit>
 #include <QHeaderView>
 #include <QToolBar>
+#include <QToolButton>
 #include <QTreeWidget>
-#include <QtEndian>
+#include <QVBoxLayout>
 
 namespace {
 using Values = QHash<QString,QString>;
+
+struct ApplicationAppearance {
+    QString style;
+    QPalette palette;
+    Qt::ColorScheme scheme;
+};
+
+const ApplicationAppearance &applicationAppearance() {
+    static const ApplicationAppearance value{
+        QApplication::style()->name(), QApplication::palette(), QGuiApplication::styleHints()->colorScheme()
+    };
+    return value;
+}
+
+class FormSurface final : public QWidget {
+public:
+    using QWidget::QWidget;
+    QImage picture;
+
+protected:
+    void paintEvent(QPaintEvent *) override {
+        if (!picture.isNull()) {
+            QPainter painter(this);
+            painter.drawImage(QPoint(), picture);
+        }
+    }
+};
 
 QString displayString(QString value) {
     QStringList lines;
@@ -47,10 +84,21 @@ QString displayString(QString value) {
     return value.replace(QStringLiteral("\\r\\n"), QStringLiteral("\n"));
 }
 
-Values formProperties(const SchemeElement &element, const ElementConfig &config) {
+Values formProperties(const SchemeElement &element, const ElementConfig &config, bool dark = false) {
     Values values;
     for (const auto &p : config.properties) values.insert(QString::fromUtf8(p.name), QString::fromUtf8(p.initial));
     for (const auto &[name, value] : element.properties) values.insert(name, value);
+    if (dark) for (const auto &p : config.properties) {
+        if (p.type != 8) continue;
+        const auto name = QString::fromUtf8(p.name);
+        const auto key = name + QString::fromLatin1(HiasmColors::darkSuffix);
+        for (const auto &[property, value] : element.properties) {
+            if (!value.trimmed().isEmpty() && property.compare(key, Qt::CaseInsensitive) == 0) {
+                values.insert(name, value);
+                break;
+            }
+        }
+    }
     return values;
 }
 
@@ -58,6 +106,8 @@ QString previewKind(const QString &name, const ElementConfig &config) {
     if (name == "StringTable" || name == "StringTableMT") return name;
     if (name == "AlphaImage" || name == "ImgBtn" || name == "Flash") return name;
     if (name == "LED" || name == "FontBox" || name == "BitBtn" || name == "DatePicker" || name == "Image") return name;
+    if (name == "ColorBox" || name == "DriveBox" || name == "CtrlPalette" || name == "VisualShape" ||
+        name == "RichEdit" || name == "TreeViewEx" || name == "TrackBarRush") return name;
     if (!config.editClass.isEmpty()) return QString::fromUtf8(config.editClass);
     return config.className.startsWith("HCWE_") ? QString::fromUtf8(config.className.mid(5)) : name;
 }
@@ -128,26 +178,15 @@ int hostIndex(const SchemeLayer &layer, const QString &hostName) {
     return -1;
 }
 
-QImage legacyBitmap(QStringView hex) {
-    // HiAsm stores each BMP as a little-endian length followed by a zlib stream.
-    if (hex.size() < 10 || hex.size() > 2 * (4 * 1024 * 1024 + 65536) || hex.size() % 2) return {};
-    auto bytes = QByteArray::fromHex(hex.toLatin1());
-    if (bytes.size() < 5) return {};
-    const auto length = qFromLittleEndian<quint32>(bytes.constData());
-    if (!length || length > 4 * 1024 * 1024) return {};
-    qToBigEndian(length, bytes.data());
-    auto bitmap = qUncompress(bytes);
-    if (quint32(bitmap.size()) != length) return {};
-    QBuffer buffer(&bitmap);
-    buffer.open(QIODevice::ReadOnly);
-    QImageReader reader(&buffer, "bmp");
-    const QSize size = reader.size();
-    if (size.isEmpty() || size.width() > 1024 || size.height() > 1024) return {};
-    return reader.read();
+QIcon previewIcon(const QString &value) {
+    return QIcon(QPixmap::fromImage(decodePropertyImage(value)));
 }
 
-QIcon toolbarIcon(QStringView hex) {
-    return QIcon(QPixmap::fromImage(legacyBitmap(hex)));
+QList<QIcon> previewIcons(const QString &value) {
+    QList<QIcon> icons;
+    if (const auto entries = decodeSchemeArray(value))
+        for (const auto &entry : *entries) icons.append(previewIcon(entry.value));
+    return icons;
 }
 
 QWidget *previewControl(const QString &kind, const Values &v, QWidget *parent) {
@@ -186,9 +225,7 @@ QWidget *previewControl(const QString &kind, const Values &v, QWidget *parent) {
         const bool button = kind == "ImgBtn";
         const bool useOpacity = kind == "AlphaImage" || (button && v.value("Alpha", "1") == "0");
         const auto picture = v.value(button ? "Normal" : "Picture");
-        auto bitmap = picture.startsWith("[ZIP") && picture.endsWith(']')
-            ? legacyBitmap(QStringView(picture).mid(4, picture.size() - 5))
-            : QImage::fromData(QByteArray::fromBase64(picture.toLatin1()), "PNG");
+        auto bitmap = decodePropertyImage(picture);
         if ((kind == "AlphaImage" && v.value("AlphaMode", "0") != "0") || (button && !useOpacity))
             bitmap = bitmap.convertToFormat(QImage::Format_RGB32);
         const qreal opacity = useOpacity ? qBound(0, v.value("AlphaBlendValue", "255").toInt(), 255) / 255.0 : 1.0;
@@ -238,9 +275,7 @@ QWidget *previewControl(const QString &kind, const Values &v, QWidget *parent) {
     if (kind == "Button" || kind == "BitBtn") {
         auto *button = new QPushButton(caption, parent);
         if (kind == "BitBtn") {
-            const auto bitmap = v.value("Bitmap");
-            if (bitmap.startsWith("[ZIP") && bitmap.endsWith(']'))
-                button->setIcon(toolbarIcon(QStringView(bitmap).mid(4, bitmap.size() - 5)));
+            button->setIcon(previewIcon(v.value("Bitmap")));
             button->setFlat(v.value("Flat", "0") == "0");
         }
         return button;
@@ -273,9 +308,56 @@ QWidget *previewControl(const QString &kind, const Values &v, QWidget *parent) {
         fonts->setCurrentIndex(qMax(0, fonts->findText(displayString(v.value("SelFont")), Qt::MatchFixedString)));
         return fonts;
     }
+    if (kind == "ColorBox") {
+        auto *box = new QComboBox(parent);
+        const auto size = qBound(1, v.value("ColorSize", "14").toInt(), 255);
+        box->setIconSize(QSize(size * 2, size));
+        const auto color = HiasmColors::resolve(v.value("DefColor"), parent->palette());
+        QPixmap swatch(box->iconSize());
+        swatch.fill(color.isValid() ? color : QColor(Qt::black));
+        box->addItem(QIcon(swatch), QString());
+        return box;
+    }
+    if (kind == "DriveBox") {
+        auto *box = new QComboBox(parent);
+        QStringList roots;
+#ifdef Q_OS_WIN
+        for (const auto &drive : QDir::drives()) roots.append(drive.absoluteFilePath());
+#else
+        for (const auto &volume : QStorageInfo::mountedVolumes()) roots.append(volume.rootPath());
+#endif
+        roots.removeDuplicates();
+        roots.sort();
+        for (const auto &root : roots) {
+            auto label = QDir::toNativeSeparators(root);
+#ifdef Q_OS_WIN
+            if (root.size() >= 2 && root[1] == u':')
+                label = v.value("UpperCharInBox", "1") == "0" ? root.left(2).toUpper() : root.left(2).toLower();
+#endif
+            box->addItem(label, root);
+        }
+        if (v.value("AutoSetDisk", "1") == "0") {
+            auto disk = QDir::fromNativeSeparators(displayString(v.value("Disk")));
+#ifdef Q_OS_WIN
+            if (disk.size() == 1) disk += QStringLiteral(":/");
+            else if (disk.endsWith(u':')) disk += u'/';
+#endif
+            for (int index = 0; index < box->count(); ++index) {
+                if (disk.compare(box->itemData(index).toString(), Qt::CaseInsensitive) != 0) continue;
+                box->setCurrentIndex(index);
+                break;
+            }
+        }
+        return box;
+    }
     if (kind == "ComboBox") {
         auto *combo = new QComboBox(parent);
         combo->addItems(displayString(v.value("Strings")).split(u'\n', Qt::SkipEmptyParts));
+        if (v.value("Sort", "1") == "0") combo->model()->sort(0);
+        combo->setEditable(v.value("ReadOnly", "1") != "0");
+        const auto initial = displayString(v.value("Text"));
+        if (combo->isEditable() && !initial.isEmpty()) combo->setEditText(initial);
+        else if (!initial.isEmpty()) combo->setCurrentText(initial);
         return combo;
     }
     if (kind == "StringTable" || kind == "StringTableMT") {
@@ -302,9 +384,35 @@ QWidget *previewControl(const QString &kind, const Values &v, QWidget *parent) {
         list->addItems(displayString(v.value("Strings")).split(u'\n', Qt::SkipEmptyParts));
         return list;
     }
-    if (kind == "TreeView") {
+    if (kind == "TreeView" || kind == "TreeViewEx") {
         auto *tree = new QTreeWidget(parent);
         tree->setHeaderHidden(true);
+        tree->setRootIsDecorated(v.value("LinesRoot", "0") == "0");
+        const auto icons = previewIcons(v.value("Icons"));
+        const auto states = previewIcons(v.value("IconsState"));
+        const bool checks = kind == "TreeViewEx" && v.value("CheckBoxes", "1") == "0";
+        auto *node = tree->invisibleRootItem();
+        QTreeWidgetItem *last = nullptr;
+        int index = 0;
+        const auto lines = displayString(v.value("Strings")).split(u'\n', Qt::SkipEmptyParts);
+        for (auto line : lines) {
+            if (line == "(") { if (last && last != node) { node = last; last = nullptr; } continue; }
+            if (line == ")") { if (node != tree->invisibleRootItem()) { last = node; node = node->parent() ? node->parent() : tree->invisibleRootItem(); } continue; }
+            int icon = index++, state = 0;
+            if (v.value("IconByIndex", "1") == "0" && line.startsWith(u'<')) {
+                const auto end = line.indexOf(u'>');
+                if (end > 0) {
+                    const auto fields = line.mid(1, end - 1).split(u',');
+                    icon = fields.value(0).toInt();
+                    state = fields.value(2).toInt();
+                    line.remove(0, end + 1);
+                }
+            }
+            last = new QTreeWidgetItem(node, {line});
+            last->setIcon(0, icons.value(icon).isNull() && state > 0 && !checks ? states.value(state - 1) : icons.value(icon));
+            if (checks) last->setCheckState(0, state > 1 ? Qt::Checked : Qt::Unchecked);
+        }
+        tree->expandAll();
         return tree;
     }
     if (kind == "Progress" || kind == "ProgressBar") {
@@ -315,12 +423,17 @@ QWidget *previewControl(const QString &kind, const Values &v, QWidget *parent) {
         bar->setValue(v.value("Position").toInt());
         return bar;
     }
-    if (kind == "ScrollBar" || kind == "TrackBar") {
+    if (kind == "ScrollBar" || kind == "TrackBar" || kind == "TrackBarRush") {
         const auto orientation = v.value("Kind").toInt() == 1 ? Qt::Vertical : Qt::Horizontal;
         QAbstractSlider *slider = kind == "ScrollBar" ? static_cast<QAbstractSlider *>(new QScrollBar(orientation, parent))
                                                      : static_cast<QAbstractSlider *>(new QSlider(orientation, parent));
         slider->setRange(v.value("Min", "0").toInt(), v.value("Max", "100").toInt());
         slider->setValue(v.value("Position").toInt());
+        if (auto *track = qobject_cast<QSlider *>(slider)) {
+            const QSlider::TickPosition positions[] = {QSlider::TicksBelow, QSlider::TicksAbove, QSlider::TicksBothSides};
+            track->setTickPosition(positions[qBound(0, v.value("TickMarks").toInt(), 2)]);
+            track->setTickInterval(qMax(0, v.value("TickCount", v.value("Frequency")).toInt()));
+        }
         return slider;
     }
     if (kind == "UpDown") {
@@ -337,13 +450,7 @@ QWidget *previewControl(const QString &kind, const Values &v, QWidget *parent) {
         tabs->setTabPosition(vertical ? (bottom ? QTabWidget::East : QTabWidget::West)
                                      : (bottom ? QTabWidget::South : QTabWidget::North));
         tabs->setDocumentMode(v.value("Border", "1") != "0");
-        QList<QIcon> icons;
-        static const QRegularExpression bitmapPattern(QStringLiteral("\\[ZIP([0-9A-Fa-f]+)\\]"));
-        const auto bitmaps = v.value("Bitmaps");
-        for (auto matches = bitmapPattern.globalMatch(bitmaps); matches.hasNext();) {
-            const auto match = matches.next();
-            icons.append(toolbarIcon(match.capturedView(1)));
-        }
+        const auto icons = previewIcons(v.value("Bitmaps"));
         const auto titles = displayString(v.value("Tabs"));
         if (!titles.isEmpty()) {
             static const QRegularExpression iconPrefix(QStringLiteral("^<([0-9]+)>"));
@@ -366,9 +473,23 @@ QWidget *previewControl(const QString &kind, const Values &v, QWidget *parent) {
         label->setAlignment(align[qBound(0, v.value("Alignment").toInt(), 2)] | Qt::AlignVCenter);
         return label;
     }
-    if (kind == "Memo") {
-        auto *memo = new QPlainTextEdit(displayString(v.value("Strings")), parent);
+    if (kind == "Memo" || kind == "RichEdit") {
         const int bars = v.value("ScrollBars").toInt();
+        QAbstractScrollArea *memo;
+        const auto content = displayString(v.value("Strings"));
+        if (kind == "RichEdit") {
+            auto *rich = new QTextEdit(parent);
+            rich->setPlainText(content);
+            rich->setReadOnly(v.value("ReadOnly", "1") == "0");
+            rich->setLineWrapMode(v.value("WordWrap", "1") == "0" ? QTextEdit::WidgetWidth : QTextEdit::NoWrap);
+            memo = rich;
+        } else {
+            auto *plain = new QPlainTextEdit(content, parent);
+            plain->setReadOnly(v.value("ReadOnly", "1") == "0");
+            plain->setLineWrapMode(v.value("WordWrap", "1") == "0" ? QPlainTextEdit::WidgetWidth : QPlainTextEdit::NoWrap);
+            memo = plain;
+        }
+        memo->setFrameShape(v.value("Ctl3D", "0") == "0" ? QFrame::NoFrame : QFrame::StyledPanel);
         memo->setHorizontalScrollBarPolicy(bars & 1 ? Qt::ScrollBarAsNeeded : Qt::ScrollBarAlwaysOff);
         memo->setVerticalScrollBarPolicy(bars & 2 ? Qt::ScrollBarAsNeeded : Qt::ScrollBarAlwaysOff);
         return memo;
@@ -377,16 +498,84 @@ QWidget *previewControl(const QString &kind, const Values &v, QWidget *parent) {
         auto *bar = new QToolBar(parent);
         bar->setIconSize(QSize(16,16));
         bar->setToolButtonStyle(v.value("Caption").toInt() ? Qt::ToolButtonTextUnderIcon : Qt::ToolButtonTextBesideIcon);
-        static const QRegularExpression entry(QStringLiteral("'([^']*)'=\\[(?:ZIP([0-9A-Fa-f]+))?\\]"));
-        const auto buttons = v.value("Buttons");
-        auto matches = entry.globalMatch(buttons);
-        while (matches.hasNext()) {
-            const auto match = matches.next();
-            const auto label = match.captured(1).section('=', 0, 0);
-            if (label == "-") bar->addSeparator();
-            else bar->addAction(toolbarIcon(match.capturedView(2)), label);
+        QActionGroup *exclusive = nullptr;
+        if (const auto entries = decodeSchemeArray(v.value("Buttons"))) for (const auto &entry : *entries) {
+            auto label = entry.name.section(u'=', 0, 0);
+            if (label == "-") { bar->addSeparator(); exclusive = nullptr; continue; }
+            const bool dropdown = label.startsWith(u'^');
+            if (dropdown) label.remove(0, 1);
+            const bool checked = label.startsWith(u'+');
+            const bool checkable = checked || label.startsWith(u'-');
+            if (checkable) label.remove(0, 1);
+            const bool grouped = checkable && label.startsWith(u'!');
+            if (grouped) label.remove(0, 1);
+            auto *action = bar->addAction(previewIcon(entry.value), label);
+            if (grouped) {
+                if (!exclusive) exclusive = new QActionGroup(bar);
+                exclusive->addAction(action);
+            } else exclusive = nullptr;
+            action->setCheckable(checkable);
+            action->setChecked(checked);
+            if (auto *button = qobject_cast<QToolButton *>(bar->widgetForAction(action))) {
+                button->setAutoRaise(v.value("Flat", "0") == "0");
+                if (dropdown) {
+                    button->setMenu(new QMenu(button));
+                    button->setPopupMode(QToolButton::MenuButtonPopup);
+                }
+            }
         }
         return bar;
+    }
+    if (kind == "VisualShape") {
+        auto *shape = new HiasmVisualShape(parent);
+        const auto resolve = [&](const char *name, const QColor &fallback) {
+            const auto color = HiasmColors::resolve(v.value(QString::fromLatin1(name)), parent->palette());
+            return color.isValid() ? color : fallback;
+        };
+        shape->transparent = v.value("Transparent", "1") == "0";
+        shape->background = resolve("Color", parent->palette().color(QPalette::Button));
+        shape->setProperty("shapeFill", resolve("Color2", Qt::white));
+        shape->setProperty("shapePen", resolve("PColor", Qt::black));
+        shape->setProperty("shapeType", v.value("ShapeType", "7").toInt());
+        shape->setProperty("shapePenWidth", v.value("PWidth", "1").toInt());
+        shape->setProperty("shapePenStyle", v.value("PStyle").toInt());
+        return shape;
+    }
+    if (kind == "Splitter") {
+        auto *splitter = new QFrame(parent);
+        splitter->setAutoFillBackground(true);
+        if (v.value("Beveled", "1") == "0") splitter->setFrameStyle(QFrame::Panel | QFrame::Sunken);
+        return splitter;
+    }
+    if (kind == "ScrollBox") {
+        auto *scroll = new QScrollArea(parent);
+        const auto border = v.value("BorderStyle").toInt();
+        scroll->setFrameStyle(border == 0 ? QFrame::NoFrame : QFrame::Panel | (border == 1 ? QFrame::Sunken : QFrame::Raised));
+        auto *content = new QWidget;
+        content->setAutoFillBackground(true);
+        scroll->setWidget(content);
+        scroll->setWidgetResizable(true);
+        return scroll;
+    }
+    if (kind == "CtrlPalette") {
+        auto *palette = new QFrame(parent);
+        palette->setFrameShape(QFrame::Box);
+        auto *layout = new QVBoxLayout(palette);
+        layout->setContentsMargins(1, 1, 1, 1);
+        layout->setSpacing(0);
+        const bool expanded = v.value("DefDropDown", "0") == "0";
+        auto *title = new QToolButton(palette);
+        title->setText(caption);
+        title->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+        title->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+        title->setArrowType(expanded ? Qt::DownArrow : Qt::RightArrow);
+        layout->addWidget(title);
+        auto *items = new QListWidget(palette);
+        items->setFrameStyle(QFrame::NoFrame);
+        items->addItems(displayString(v.value("Strings")).split(u'\n', Qt::SkipEmptyParts));
+        layout->addWidget(items, 1);
+        items->setVisible(expanded);
+        return palette;
     }
     if (kind == "Panel") return new PanelPreview(v, parent);
     if (kind == "GroupBox") {
@@ -446,8 +635,17 @@ public:
 };
 }
 
-FormCanvas::FormCanvas(QWidget *parent) : QWidget(parent), frame_(new QFrame(this)), surface_(new QWidget(frame_)),
-    title_(new FormTitle(frame_)), selection_(new SelectionHandles(this)) {
+void FormCanvas::rememberApplicationStyle() {
+    applicationAppearance();
+}
+
+FormCanvas::FormCanvas(QWidget *parent) : QWidget(parent), frame_(new QFrame(this)), surface_(new FormSurface(frame_)),
+    title_(new FormTitle(frame_)), selection_(new SelectionHandles(this)), previewStyle_(QStyleFactory::create(applicationAppearance().style)) {
+    if (!previewStyle_) previewStyle_ = QStyleFactory::create(QStringLiteral("Fusion"));
+    previewStyle_->setParent(this);
+    frame_->setStyle(previewStyle_);
+    surface_->setStyle(previewStyle_);
+    title_->setStyle(previewStyle_);
     setFocusPolicy(Qt::StrongFocus);
     setAcceptDrops(true);
     setMouseTracking(true);
@@ -475,6 +673,16 @@ FormCanvas::FormCanvas(QWidget *parent) : QWidget(parent), frame_(new QFrame(thi
         if (!windowPreviewAvailable_) return;
         QMenu menu(this);
         auto *previewAction = menu.addAction(tr("Preview in a native window"));
+        auto *themes = menu.addMenu(tr("Preview theme"));
+        const auto addTheme = [&](Qt::ColorScheme scheme, const QString &label) {
+            auto *action = themes->addAction(label);
+            action->setCheckable(true);
+            action->setChecked(previewScheme_ == scheme);
+            connect(action, &QAction::triggered, this, [this, scheme] { setPreviewColorScheme(scheme); });
+        };
+        addTheme(Qt::ColorScheme::Unknown, tr("Follow system"));
+        addTheme(Qt::ColorScheme::Light, tr("Light"));
+        addTheme(Qt::ColorScheme::Dark, tr("Dark"));
         if (menu.exec(mapToGlobal(position)) != previewAction) return;
         auto *preview = new QLabel(window(), previewFlags_);
         preview->setObjectName(QStringLiteral("nativeFormPreview"));
@@ -489,6 +697,15 @@ FormCanvas::FormCanvas(QWidget *parent) : QWidget(parent), frame_(new QFrame(thi
         else preview->setFixedSize(surface_->size());
         preview->show();
     });
+    connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, [this] {
+        if (previewScheme_ == Qt::ColorScheme::Unknown) emit previewThemeChanged();
+    });
+}
+
+void FormCanvas::setPreviewColorScheme(Qt::ColorScheme scheme) {
+    if (previewScheme_ == scheme) return;
+    previewScheme_ = scheme;
+    emit previewThemeChanged();
 }
 
 bool FormCanvas::setLayer(const SchemeDiagram &diagram, int layer, const QString &pack, const QString &hostName) {
@@ -519,7 +736,22 @@ bool FormCanvas::setLayer(const SchemeDiagram &diagram, int layer, const QString
     };
     const auto &host = elements.at(formIndex_);
     const auto cfg = configFor(host);
-    const auto values = formProperties(host, cfg);
+    const auto systemScheme = QGuiApplication::styleHints()->colorScheme();
+    const auto &appearance = applicationAppearance();
+    const auto native = systemScheme == appearance.scheme ? appearance.palette : previewStyle_->standardPalette();
+    const auto scheme = previewScheme_ == Qt::ColorScheme::Unknown ? systemScheme : previewScheme_;
+    const bool dark = scheme == Qt::ColorScheme::Dark || (scheme == Qt::ColorScheme::Unknown && HiasmColors::darkPalette(native));
+    auto windowPalette = previewScheme_ == Qt::ColorScheme::Unknown ? native : themePalette(native, dark);
+    // An unresolved role would inherit the surrounding IDE palette.
+    for (int group = 0; group < QPalette::NColorGroups; ++group) {
+        const auto colorGroup = static_cast<QPalette::ColorGroup>(group);
+        for (int role = 0; role < QPalette::NColorRoles; ++role) {
+            const auto colorRole = static_cast<QPalette::ColorRole>(role);
+            if (colorRole != QPalette::NoRole)
+                windowPalette.setBrush(colorGroup, colorRole, windowPalette.brush(colorGroup, colorRole));
+        }
+    }
+    const auto values = formProperties(host, cfg, pack == "cpp" && dark);
     const bool window = cfg.editClass == "Form" || host.name == "MainForm" || host.name == "hcTplDialog" || host.name == "hcTplForm";
     const int border = window ? values.value("BorderStyle", "2").toInt() : 0;
     const bool titled = border >= 1 && border <= 5;
@@ -545,7 +777,7 @@ bool FormCanvas::setLayer(const SchemeDiagram &diagram, int layer, const QString
         probe.setFlags(flags);
         probe.create();
         margins_ = probe.frameMargins();
-        const int edge = qMax(1, style()->pixelMetric(QStyle::PM_DefaultFrameWidth));
+        const int edge = qMax(1, previewStyle_->pixelMetric(QStyle::PM_DefaultFrameWidth));
         if (margins_.isNull()) margins_ = QMargins(edge, edge, edge, edge);
         if (titled && margins_.top() <= margins_.bottom())
             margins_.setTop(margins_.top() + title_->style()->pixelMetric(QStyle::PM_TitleBarHeight));
@@ -556,10 +788,15 @@ bool FormCanvas::setLayer(const SchemeDiagram &diagram, int layer, const QString
     title_->setVisible(titled);
     title_->setWindowTitle(displayString(values.value("Caption")));
     surface_->setFont(font());
-    auto surfacePalette = palette();
-    const auto color = QColor::fromString(values.value("Color"));
+    frame_->setPalette(windowPalette);
+    title_->setPalette(windowPalette);
+    auto surfacePalette = windowPalette;
+    const auto color = pack == "cpp" ? HiasmColors::resolve(values.value("Color"), surfacePalette) :
+        QColor::fromString(values.value("Color"));
     if (color.isValid()) surfacePalette.setColor(QPalette::Window, color);
     surface_->setPalette(surfacePalette);
+    static_cast<FormSurface *>(surface_)->picture = decodePropertyImage(values.value("Picture"));
+    surface_->update();
     applyFormFont(surface_, values, true);
     if (previewKind(host.name, cfg) == "Panel") {
         auto *preview = new PanelPreview(values, surface_);
@@ -569,16 +806,16 @@ bool FormCanvas::setLayer(const SchemeDiagram &diagram, int layer, const QString
     const auto requested = geometryFor(values);
     frame_->setGeometry(QRect(QPoint(10,10), (requested.size() + decoration_).expandedTo(
         QSize(margins_.left() + margins_.right() + 1, margins_.top() + margins_.bottom() + 1))));
-    controls_.append({frame_, layer, formIndex_, 0, requested});
+    controls_.append({frame_, layer, formIndex_, 0, requested, host.value("@Freeze") == "1"});
     activeControls_[formIndex_] = 0;
 
     // Parent groups precede their children so docking can be recalculated after a resize.
-    struct Pending { int layer, host; QWidget *parent; };
-    QList<Pending> pending{{layer, formIndex_, surface_}};
+    struct Pending { int layer, host; QWidget *parent; QScrollArea *scroll; };
+    QList<Pending> pending{{layer, formIndex_, surface_, nullptr}};
     for (qsizetype g = 0; g < pending.size(); ++g) {
         const auto current = pending.at(g);
         const auto &items = diagram.layers.at(current.layer).elements;
-        Group group{current.parent, {}};
+        Group group{current.parent, {}, current.scroll};
         for (int i = 0; i < items.size(); ++i) {
             if (i == current.host) continue;
             const auto &e = items.at(i);
@@ -593,20 +830,34 @@ bool FormCanvas::setLayer(const SchemeDiagram &diagram, int layer, const QString
                 cfg = configFor(diagram.layers.at(propLayer).elements.at(propIndex));
             }
             const auto &target = diagram.layers.at(propLayer).elements.at(propIndex);
-            const auto properties = formProperties(target, cfg);
+            auto resolved = target;
+            if (target.linkOwner)
+                if (const auto *original = linkedOriginal(diagram.layers.at(propLayer), target))
+                    resolved.properties = linkedProperties(target, *original);
+            const auto properties = formProperties(resolved, cfg, pack == "cpp" && dark);
             const auto kind = previewKind(target.name, cfg);
             if (kind == "Form" || kind == "Dialog" || target.name == "MainForm" ||
                 (cfg.editClass.isEmpty() && !cfg.className.startsWith("HCWE_"))) continue;
             auto *widget = previewControl(kind, properties, current.parent);
             if (!widget) continue;
+            widget->setStyle(previewStyle_);
+            for (auto *child : widget->findChildren<QWidget *>()) child->setStyle(previewStyle_);
             widget->setObjectName(QStringLiteral("control_%1").arg(e.id));
+            if (pack == "cpp" && (!resolved.value("Color").isEmpty() ||
+                !resolved.value("Color" + QString::fromLatin1(HiasmColors::darkSuffix)).isEmpty()))
+                HiasmColors::applyBackground(widget, properties.value("Color"));
             applyFormFont(widget, properties);
+            widget->setEnabled(properties.value("Enabled", "0").toInt() == 0);
             widget->show();
             const int index = controls_.size();
-            controls_.append({widget, propLayer, propIndex, properties.value("Align").toInt(), geometryFor(properties)});
+            controls_.append({widget, propLayer, propIndex, properties.value("Align").toInt(), geometryFor(properties),
+                              e.value("@Freeze") == "1" || target.linkOwner.has_value()});
             group.controls.append(index);
             if (current.layer == layer) activeControls_[i] = index;
-            if (e.child >= 0) pending.append({e.child, propIndex, widget});
+            if (e.child >= 0) {
+                auto *scroll = qobject_cast<QScrollArea *>(widget);
+                pending.append({e.child, propIndex, scroll && scroll->widget() ? scroll->widget() : widget, scroll});
+            }
         }
         groups_.append(group);
     }
@@ -621,6 +872,12 @@ void FormCanvas::arrange() {
     if (auto *preview = surface_->findChild<QWidget *>(QStringLiteral("panelSurface"), Qt::FindDirectChildrenOnly))
         preview->setGeometry(surface_->rect());
     for (const auto &group : groups_) {
+        if (group.scroll && group.parent == group.scroll->widget()) {
+            QRect bounds;
+            for (int i : group.controls)
+                if (controls_[i].align == 0) bounds = bounds.united(controls_[i].requested);
+            group.parent->setMinimumSize(qMax(0, bounds.right() + 1), qMax(0, bounds.bottom() + 1));
+        }
         auto free = group.parent->rect();
         for (int i : group.controls) {
             const auto &c = controls_[i];
@@ -751,7 +1008,7 @@ void FormCanvas::mousePressEvent(QMouseEvent *event) {
     if (selected_ < 0) return;
     const auto &c = controls_[activeControls_[selected_]];
     initial_ = c.requested;
-    dragging_ = edges_ || (!c.align && selected_ != formIndex_);
+    dragging_ = !c.frozen && (edges_ || (!c.align && selected_ != formIndex_));
 }
 
 void FormCanvas::mouseMoveEvent(QMouseEvent *event) {

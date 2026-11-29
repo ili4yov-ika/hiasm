@@ -442,6 +442,6 @@ void HiasmWebBrowser::setSurfaceColor(const QColor &color) {
     native_->applyColor();
 }
 
-void HiasmWebBrowser::runScript(const QString &script) {
-    native_->enqueue([this, script] { native_->evaluate(script); });
+void HiasmWebBrowser::runScript(const QString &script, std::function<void(const QString &)> reply) {
+    native_->enqueue([this, script, reply = std::move(reply)] { native_->evaluate(script, reply); });
 }

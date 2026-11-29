@@ -1,0 +1,59 @@
+func DialogValue(name)
+  if(linked(name))
+    return('qt_text(' && d(name) && ')')
+  end
+  return('form.property("fileDialog' && _id_ && name && '").toString()')
+end
+
+func doStart
+  println('form.setProperty("fileDialog', _id_, 'Filter", qt_text(', cstr(get('Filter')), '));')
+  println('form.setProperty("fileDialog', _id_, 'StartDir", qt_text(', cstr(get('StartDir')), '));')
+  println('form.setProperty("fileDialog', _id_, 'FileName", qt_text(', cstr(get('FileName')), '));')
+end
+
+func SetDialogValue(name, value)
+  println('form.setProperty("fileDialog', _id_, name, '", qt_text(', isnull(value) ? '""' : value, '));')
+end
+
+func doFilter(_data)
+  SetDialogValue('Filter', _data)
+end
+
+func doStartDir(_data)
+  SetDialogValue('StartDir', _data)
+end
+
+func doFileName(_data)
+  SetDialogValue('FileName', _data)
+end
+
+func FileDialog(method)
+  fvar(output)
+  output = 'chosenFile' && _id_
+  println('{ auto path = ', DialogValue('FileName'), ';')
+  println('const auto folder = ', DialogValue('StartDir'), ';')
+  println('if (path == QStringLiteral("nul")) path.clear();')
+  println('if (path.isEmpty()) path = folder; else if (!folder.isEmpty() && QDir::isRelativePath(path)) path = QDir(folder).filePath(path);')
+  if(method == 'getOpenFileNames')
+    println('const auto paths = QFileDialog::getOpenFileNames(&form, qt_text(', cstr(get('Title')), '), path, qt_file_filter(', DialogValue('Filter'), '));')
+    println('if (!paths.isEmpty()) {')
+    println('for (const auto &', output, ' : paths) {')
+    event(onExecute, output)
+    println('}')
+  else
+    println('const auto ', output, ' = QFileDialog::', method, '(&form, qt_text(', cstr(get('Title')), '), path, qt_file_filter(', DialogValue('Filter'), '));')
+    println('if (!', output, '.isEmpty()) {')
+    event(onExecute, output)
+  end
+  println('} else {')
+  event(onCancel)
+  println('} }')
+end
+
+func doExecute(_data)
+  if(get('Select') == 1)
+    FileDialog('getOpenFileNames')
+  else
+    FileDialog('getOpenFileName')
+  end
+end

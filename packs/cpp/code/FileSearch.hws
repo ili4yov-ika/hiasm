@@ -1,0 +1,35 @@
+func QtSearchCount()
+  return('qt_counter_state(form, ' && _id_ && ', 0)')
+end
+
+func Count()
+  return(QtSearchCount())
+end
+
+func doSearch(_data)
+  fvar(dir, iter, file, filter, flags)
+  dir = d('Dir')
+  iter = 'search' && _id_
+  file = 'searchFile' && _id_
+  filter = 'QDir::Files'
+  if(get('Include') == 1)
+    filter = 'QDir::Dirs'
+  elseif(get('Include') == 2)
+    filter = 'QDir::AllEntries'
+  end
+  flags = 'QDirIterator::NoIteratorFlags'
+  if(get('SubDir') == 0)
+    flags = 'QDirIterator::Subdirectories'
+  end
+  println('{ ', QtSearchCount(), ' = 0;')
+  println('QDirIterator ', iter, '(qt_text(', isnull(dir) ? '""' : dir, '), QStringList{qt_text(', cstr(d('Ext')), ')}, QDir::NoDotAndDotDot | ', filter, ', ', flags, ');')
+  println('while (', iter, '.hasNext()) { const QFileInfo ', file, '(', iter, '.next()); ++', QtSearchCount(), ';')
+  if(get('FullName') == 'True')
+    event(onSearch, file && '.filePath()')
+  else
+    event(onSearch, file && '.fileName()')
+  end
+  println('}')
+  event(onEndSearch, QtSearchCount())
+  println('}')
+end

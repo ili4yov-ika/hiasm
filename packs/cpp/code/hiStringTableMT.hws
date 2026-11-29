@@ -1,8 +1,27 @@
 include('hiStringTable')
 
+func doEndEdit(_data)
+  if(get('Redaction') == 'True')
+    println('if (auto *editor = dynamic_cast<HiasmPortEditDelegate *>(', Table(), '->itemDelegate())) editor->finish(', Number(d('EndEdit')), ' != 0);')
+  end
+end
+
+func doAdd(_data)
+  println(Table(), '->appendRow(qt_text(', cstr(d('Str')), '));')
+  event(onChange)
+end
+
+func doAddColumn(_data)
+  if(isnull(_data) == 0)
+    println(Table(), '->appendColumn(qt_text(', _data, '), true);')
+    event(onChangeColLst)
+  end
+end
+
 func doReplace(_data)
   if(linked('Str'))
-    println(Table(), '->putCells(qt_text(', d('Str'), ').split(', Table(), '->delimiter), ', Number(_data), ', true);')
+    println(Table(), '->putExtendedCells(qt_text(', d('Str'), ').split(', Table(), '->delimiter), ', Number(_data), ', true);')
+    event(onChange)
   end
 end
 
@@ -11,8 +30,9 @@ func doRefresh(_data)
 end
 
 func doDeleteCol(_data)
-  println(Table(), '->removeColumn(', Number(_data), ');')
+  println('if (', Table(), '->removeTableColumn(', Number(_data), ')) {')
   event(onChangeColLst)
+  println('}')
 end
 
 func doClearCol(_data)
@@ -44,13 +64,17 @@ func EndIdxCol()
 end
 
 func doMT_Add(_data)
-  fvar(i, value)
-  println('{ QStringList cells;')
+  fvar(i, value, incoming, columns)
+  incoming = 'mtAddArgs' && _id_
+  columns = 'mtAddColumns' && _id_
+  println('{ QVariantList ', incoming, '; QStringList ', columns, ';')
   for(i = 0; i < mt_count(); i++)
     value = mt_arg(i)
-    println('cells.append(qt_text(', isnull(value) ? '""' : value, '));')
+    println('qt_mst_append(', incoming, ', ', isnull(value) ? '""' : value, ');')
   end
-  println(Table(), '->putCells(cells, -1, false); }')
+  println('for (const auto &value : ', incoming, ') ', columns, '.append(value.toString());')
+  println(Table(), '->putExtendedCells(', columns, ', -1, false, true); }')
+  event(onChange)
 end
 
 func doMT_Insert(_data)
@@ -64,7 +88,8 @@ func doMT_Insert(_data)
     value = mt_arg(i)
     println('cells.append(qt_text(', isnull(value) ? '""' : value, '));')
   end
-  println(Table(), '->putCells(cells, row, false); }')
+  println(Table(), '->putExtendedCells(cells, row, false, true); }')
+  event(onChange)
 end
 
 func doMT_Replace(_data)
@@ -78,7 +103,8 @@ func doMT_Replace(_data)
     value = mt_arg(i)
     println('cells.append(qt_text(', isnull(value) ? '""' : value, '));')
   end
-  println(Table(), '->putCells(cells, row, true); }')
+  println(Table(), '->putExtendedCells(cells, row, true, true); }')
+  event(onChange)
 end
 
 func doGetCol_MT(_data)
@@ -88,7 +114,7 @@ func doGetCol_MT(_data)
   headerName = 'mtSourceHeader' && _id_
   println('{ auto *', tableName, ' = ', Table(), '; const int ', columnName, ' = ', Number(_data), ';')
   println('if (const auto *', headerName, ' = ', tableName, '->horizontalHeaderItem(', columnName, ')) {')
-  event(onMT_GetCol, columnName, headerName && '->text()', tableName && '->columnWidth(' && columnName && ')', '-1', headerName && '->data(Qt::UserRole).toInt()')
+  event(onMT_GetCol, columnName, headerName && '->text()', tableName && '->columnWidth(' && columnName && ')', headerName && '->data(Qt::UserRole + 1).toInt()', headerName && '->data(Qt::UserRole).toInt()')
   println('} }')
 end
 
@@ -133,4 +159,445 @@ func doMT_AddCols(_data)
   end
   println('}')
   event(onChangeColLst)
+end
+
+func TableArg(value)
+  if(isnull(value) == 0)
+    println('qt_mst_append(args, ', value, ');')
+  end
+end
+
+func ChangeColumn(index, definition, replace)
+  fvar(args)
+  args = 'mtColumnArgs' && _id_
+  println('{ QVariantList ', args, ';')
+  if(isnull(index) == 0)
+    println('qt_mst_append(', args, ', ', index, ');')
+  end
+  if(isnull(definition) == 0)
+    println('qt_mst_append(', args, ', ', definition, ');')
+  end
+  println('if (', args, '.size() >= 2 && ', Table(), '->changeColumn(', args, '.at(0).toInt(), ', args, '.at(1).toString(), ', replace, ')) {')
+  event(onChangeColLst)
+  println('} }')
+end
+
+func doMT_InsertCol(_data)
+  ChangeColumn(mt_arg(0), mt_arg(1), 'false')
+end
+
+func doMT_ReplaceCol(_data)
+  ChangeColumn(mt_arg(0), mt_arg(1), 'true')
+end
+
+func doMT_CheckBox(_data)
+  println('{ QVariantList args;')
+  TableArg(mt_arg(0))
+  TableArg(mt_arg(1))
+  println('if (args.size() >= 2) ', Table(), '->setRowsChecked(args.at(0).toInt(), args.at(1).toInt()); }')
+end
+
+func doMT_ColorsStr(_data)
+  println('{ QVariantList args;')
+  TableArg(mt_arg(0))
+  TableArg(mt_arg(1))
+  TableArg(mt_arg(2))
+  println('if (args.size() >= 3) ', Table(), '->setRowColors(args.at(0).toInt(), args.at(1).toInt(), args.at(2).toInt()); }')
+end
+
+func doGetColors_MT(_data)
+  fvar(table, row, colorIndex, foreground, background)
+  table = 'colorTable' && _id_
+  row = 'colorRow' && _id_
+  colorIndex = 'colorIndex' && _id_
+  foreground = 'foreground' && _id_
+  background = 'background' && _id_
+  println('{ const auto *', table, ' = ', Table(), '; const int ', row, ' = ', Number(_data), ';')
+  println('if (', row, ' >= 0 && ', row, ' < ', table, '->rowCount()) {')
+  println('const int ', colorIndex, ' = ', table, '->rowColorIndex(', row, ');')
+  println('const auto ', foreground, ' = ', colorIndex, ' ? HiasmStringTable::indexedColor(', colorIndex, ') : ', table, '->palette().color(QPalette::Text);')
+  println('const int ', background, ' = ', table, '->rowBackground(', row, ');')
+  event(onMT_GetColors, row, colorIndex, 'HiasmStringTable::colorBgr(' && foreground && ')',
+    '(' && background && ' ? ' && background && ' : HiasmStringTable::colorBgr(' && table && '->palette().color(QPalette::Base)))')
+  println('} }')
+end
+
+func TableSetIcon(method, index, icon, persistent)
+  println('{ QVariantList args;')
+  TableArg(index)
+  TableArg(icon)
+  println('if (args.size() >= 2) ', Table(), '->', method, '(args.at(0).toInt(), args.at(1).toInt()', persistent, '); }')
+end
+
+func doMT_ImageCol(_data)
+  TableSetIcon('setColumnIcon', mt_arg(0), mt_arg(1), ', true')
+end
+
+func doMT_IconCol(_data)
+  TableSetIcon('setColumnIcon', mt_arg(0), mt_arg(1), ', false')
+end
+
+func doMT_IconStr(_data)
+  TableSetIcon('setRowIcon', mt_arg(0), mt_arg(1), '')
+end
+
+func doGetIconIdx(_data)
+  fvar(index)
+  index = 'rowIcon' && _id_
+  println('{ const int ', index, ' = ', Table(), '->rowIcon(', Number(_data), ');')
+  event(onGetIconIdx, index)
+  println('}')
+end
+
+func TableChangeIcon(index, image, replace)
+  println('{ QVariantList args;')
+  TableArg(index)
+  TableArg(image)
+  println('auto *table = ', Table(), '; const int pos = args.value(0, -1).toInt();')
+  println('const auto icon = args.value(1).value<QImage>();')
+  println('if (!icon.isNull() && pos >= 0) {')
+  if(replace)
+    println('if (pos < table->icons.size()) table->icons[pos] = icon;')
+  else
+    println('table->icons.insert(qMin(qsizetype(pos), table->icons.size()), icon);')
+  end
+  println('table->refreshTableIcons();')
+  event(onChangeImgLst)
+  println('} }')
+end
+
+func doMT_InsertIcon(_data)
+  TableChangeIcon(mt_arg(0), mt_arg(1), 0)
+end
+
+func doMT_ReplaceIcon(_data)
+  TableChangeIcon(mt_arg(0), mt_arg(1), 1)
+end
+
+func doClearIcons(_data)
+  println('{ auto *table = ', Table(), '; table->icons.clear(); table->refreshTableIcons(); }')
+  event(onChangeImgLst)
+end
+
+func doDeleteIcon(_data)
+  println('{ auto *table = ', Table(), '; const int index = ', Number(_data), ';')
+  println('if (index >= 0 && index < table->icons.size()) { table->icons.removeAt(index); table->refreshTableIcons();')
+  event(onChangeImgLst)
+  println('} }')
+end
+
+func TableSendIcon(index, list, output)
+  fvar(value)
+  value = 'tableIcon' && _id_
+  println('{ auto *table = ', Table(), '; auto ', value, ' = table->', list, '.value(', index, ');')
+  if(get('IconToBmp') == 'True')
+    println(value, ' = qt_icon_bitmap(', value, ', table->transparentColor.isValid() ? table->transparentColor : table->palette().color(QPalette::Button));')
+  end
+  println('if (!', value, '.isNull()) {')
+  event(output, value)
+  println('} }')
+end
+
+func doGetIcon(_data)
+  TableSendIcon(Number(_data), 'icons', onGetIcon)
+end
+
+func doGetMiscIcon(_data)
+  TableSendIcon(Number(_data), 'miscIcons', onGetMiscIcon)
+end
+
+func CountIcons()
+  return('int(' && Table() && '->icons.size())')
+end
+
+func EndIdxIcons()
+  return('(' && CountIcons() && ' - 1)')
+end
+
+func ImgSize()
+  return(Table() && '->iconSize().width()')
+end
+
+func doSaveFStream(_data)
+  println('qt_save_full_table(', Table(), ');')
+end
+
+func FStream()
+  return('static_cast<QIODevice *>(&' && Table() && '->savedStream)')
+end
+
+func doLoadFStream(_data)
+  if(linked('FTblStream'))
+    println('if (qt_load_full_table(', Table(), ', ', d('FTblStream'), ')) {')
+    event(onChangeImgLst)
+    event(onChange)
+    println('}')
+  end
+end
+
+func TableFileGuard(path, operation, saving)
+  fvar(input)
+  input = 'QVariantList{' && operation && ', ' && path && '}'
+  if(saving)
+    if(linked('SFileExists_MT'))
+      println('if (!qt_flag(qt_text(', d_at('SFileExists_MT', code(input)), '))) {')
+      return()
+    end
+    println('{')
+  else
+    println('if (!QFileInfo::exists(', path, ')) {')
+    if(linked('LFileExists_MT'))
+      println('static_cast<void>(', d_at('LFileExists_MT', code(input)), ');')
+    end
+    println('} else {')
+  end
+end
+
+func doLoad(_data)
+  fvar(path)
+  path = 'tablePath' && _id_
+  println('{ const auto ', path, ' = qt_text(', FileArg(_data), ');')
+  TableFileGuard(path, 0, 0)
+  println('if (', Table(), '->loadFile(', path, ')) {')
+  event(onChange)
+  println('} } }')
+end
+
+func doSave(_data)
+  fvar(path)
+  path = 'tablePath' && _id_
+  println('{ const auto ', path, ' = qt_text(', FileArg(_data), ');')
+  TableFileGuard(path, 1, 1)
+  println(Table(), '->saveFile(', path, '); } }')
+end
+
+func IconFileArg(name)
+  if(linked(name))
+    return(d(name))
+  end
+  return(cstr(get(name)))
+end
+
+func doAddStrLst(_data)
+  println(Table(), '->storedLines.append(qt_text(', cstr(d('StrLst')), '));')
+  event(onChangeStrLst)
+end
+
+func doClearStrLst(_data)
+  println(Table(), '->storedLines.clear();')
+  event(onChangeStrLst)
+end
+
+func doDeleteStrLst(_data)
+  fvar(row)
+  row = 'storedRow' && _id_
+  println('{ const int ', row, ' = ', Number(_data), ';')
+  println('if (', row, ' >= 0 && ', row, ' < ', Table(), '->storedLines.size()) {')
+  println(Table(), '->storedLines.removeAt(', row, ');')
+  event(onChangeStrLst)
+  println('} }')
+end
+
+func doInsertStrLst(_data)
+  fvar(row)
+  row = 'storedRow' && _id_
+  println('{ const int ', row, ' = ', Number(_data), ';')
+  println('if (', row, ' >= 0 && ', row, ' < ', Table(), '->storedLines.size()) {')
+  println(Table(), '->storedLines.insert(', row, ', qt_text(', cstr(d('StrLst')), '));')
+  event(onChangeStrLst)
+  println('} }')
+end
+
+func doTextStrLst(_data)
+  println(Table(), '->storedLines = HiasmStringTable::splitLines(qt_text(', cstr(d('StrLst')), '));')
+  event(onChangeStrLst)
+end
+
+func doAddTextStrLst(_data)
+  println(Table(), '->storedLines += HiasmStringTable::splitLines(qt_text(', cstr(d('StrLst')), '));')
+  event(onChangeStrLst)
+end
+
+func doGetStrList(_data)
+  event(onGetStrList, Table() && '->storedLines.value(' && Number(_data) && ')')
+end
+
+func doSortStrLst(_data)
+  println(Table(), '->storedLines.sort(Qt::CaseInsensitive);')
+  event(onChangeStrLst)
+end
+
+func doTblStrLst(_data)
+  println(Table(), '->copyStoredLines(', get('AppTxtStrLst') == 'True', ');')
+  event(onChange)
+end
+
+func CountStrLst()
+  return('int(' && Table() && '->storedLines.size())')
+end
+
+func EndIdxStrLst()
+  return('(' && CountStrLst() && ' - 1)')
+end
+
+func TextStrLst()
+  return(Table() && '->storedText()')
+end
+
+func StrLstArray()
+  return('qt_stored_table_lines(' && Table() && ')')
+end
+
+func doLoadStrLst(_data)
+  fvar(path, filename)
+  path = 'listPath' && _id_
+  filename = _data
+  if(linked('StrLstFName') or isnull(filename))
+    filename = IconFileArg('StrLstFName')
+  end
+  println('{ const auto ', path, ' = qt_text(', filename, ');')
+  TableFileGuard(path, 10, 0)
+  println('if (', Table(), '->loadStoredLines(', path, ')) {')
+  event(onChangeStrLst)
+  println('} } }')
+end
+
+func SaveStoredList(filename, operation, append)
+  fvar(path)
+  path = 'listPath' && _id_
+  if(linked('StrLstFName') or isnull(filename))
+    filename = IconFileArg('StrLstFName')
+  end
+  println('{ const auto ', path, ' = qt_text(', filename, ');')
+  TableFileGuard(path, operation, 1)
+  println(Table(), '->saveStoredLines(', path, ', ', append, '); } }')
+end
+
+func doSaveStrLst(_data)
+  SaveStoredList(_data, 8, 'false')
+end
+
+func doAppendStrFile(_data)
+  SaveStoredList(_data, 9, 'true')
+end
+
+func doLoadIcon(_data)
+  println('{ auto *table = ', Table(), '; const auto iconPath = qt_text(', IconFileArg('IconFileName'), ');')
+  TableFileGuard('iconPath', 2, 0)
+  println('QImageReader reader(iconPath);')
+  println('if (const auto icon = reader.read(); !icon.isNull()) {')
+  println('  const int index = ', Number(_data), ';')
+  println('  const auto position = index < 0 ? table->icons.size() : qMin(qsizetype(index), table->icons.size());')
+  println('  table->icons.insert(position, icon);')
+  println('  table->refreshTableIcons();')
+  event(onChangeImgLst)
+  println('} } }')
+end
+
+func doSaveIcon(_data)
+  println('{ const auto iconPath = qt_text(', IconFileArg('IconFileName'), ');')
+  TableFileGuard('iconPath', 3, 1)
+  println('const auto icon = ', Table(), '->icons.value(', Number(_data), ');')
+  println('QSaveFile output(iconPath);')
+  println('if (!icon.isNull() && output.open(QIODevice::WriteOnly) && icon.save(&output, "ICO")) output.commit();')
+  println('} }')
+end
+
+func doLoadPakIcons(_data)
+  println('{ auto *table = ', Table(), '; const auto iconPath = qt_text(', IconFileArg('IconsFileName'), ');')
+  TableFileGuard('iconPath', 4, 0)
+  println('QList<QImage> images;')
+  println('if (qt_resource_icons(iconPath, &images) > 0) {')
+  println('  table->icons = std::move(images); table->refreshTableIcons();')
+  event(onChangeImgLst)
+  println('} } }')
+end
+
+func doLoadIList(_data)
+  println('{ auto *table = ', Table(), '; const auto iconPath = qt_text(', IconFileArg('IListFileName'), ');')
+  TableFileGuard('iconPath', 5, 0)
+  println('QFile input(iconPath);')
+  println('if (input.open(QIODevice::ReadOnly) && qt_read_icon_list(input, table->icons)) {')
+  println('  table->refreshTableIcons();')
+  event(onChangeImgLst)
+  println('} } }')
+end
+
+func doSaveIList(_data)
+  println('{ const auto iconPath = qt_text(', IconFileArg('IListFileName'), ');')
+  TableFileGuard('iconPath', 6, 1)
+  println('const auto bytes = qt_icon_list_bytes(', Table(), '->icons); QSaveFile output(iconPath);')
+  println('if (!bytes.isEmpty() && output.open(QIODevice::WriteOnly) && output.write(bytes) == bytes.size()) output.commit();')
+  println('} }')
+end
+
+func doMT_LoadExtIcon(_data)
+  fvar(icon)
+  icon = 'externalTableIcon' && _id_
+  println('{ QVariantList args;')
+  TableArg(mt_arg(0))
+  TableArg(mt_arg(1))
+  TableArg(mt_arg(2))
+  TableArg(mt_arg(3))
+  println('const auto iconPath = args.value(0).toString();')
+  TableFileGuard('iconPath', 7, 0)
+  println('auto *table = ', Table(), '; int size = args.value(2).toInt();')
+  println('auto ', icon, ' = qt_external_icon(iconPath, args.value(1).toInt(), size > 0 ? size : table->iconSize().width(), args.value(3).value<QImage>());')
+  if(get('IconToBmp') == 'True')
+    println(icon, ' = qt_icon_bitmap(', icon, ', table->transparentColor.isValid() ? table->transparentColor : table->palette().color(QPalette::Button));')
+  end
+  println('if (!', icon, '.isNull()) {')
+  event(onExtIcon, icon)
+  println('} } }')
+end
+
+func doSelEndStr(_data)
+  println('{ auto *table = ', Table(), '; if (table->rowCount()) {')
+  println('table->selectRow(table->rowCount() - 1);')
+  if(get('AutoMakeVisible') == 'True')
+    println('table->scrollTo(table->model()->index(table->rowCount() - 1, 0));')
+  end
+  println('} }')
+end
+
+func MatrixCells(filter, x, y)
+  fvar(result)
+  result = 'mtMatrixResult' && _id_
+  println('{ QVariantList args;')
+  TableArg(x)
+  TableArg(y)
+  println('if (!args.isEmpty()) {')
+  println('const auto ', result, ' = ', Table(), '->matrixCells(args.value(0).toInt(), args.value(1).toInt(), ', filter, ');')
+  event(onMT_EMatrix, result)
+  println('} }')
+end
+
+func doMT_EMatrix(_data)
+  MatrixCells(0, mt_arg(0), mt_arg(1))
+end
+
+func doMT_ChkEMatrix(_data)
+  MatrixCells(1, mt_arg(0), mt_arg(1))
+end
+
+func doMT_SelEMatrix(_data)
+  MatrixCells(2, mt_arg(0), mt_arg(1))
+end
+
+func doMT_FindText(_data)
+  println('{ QVariantList args;')
+  TableArg(mt_arg(0))
+  TableArg(mt_arg(1))
+  TableArg(mt_arg(2))
+  TableArg(mt_arg(3))
+  println('if (!args.isEmpty()) {')
+  println('const auto matches = ', Table(), '->findText(args.value(0).toString(), args.value(1).toInt(), args.value(2).toInt(), args.value(3).toString());')
+  event(onMT_FindText, 'matches')
+  println('} }')
+end
+
+func doMT_FindNext(_data)
+  println('{ const auto matches = ', Table(), '->findNext();')
+  event(onMT_FindText, 'matches')
+  println('}')
 end

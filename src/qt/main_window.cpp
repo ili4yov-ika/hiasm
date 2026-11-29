@@ -1,4 +1,10 @@
 #include "main_window.h"
+#include "array_editor.h"
+#include "appearance.h"
+#include "property_image_editor.h"
+#include "../RTCG/CGTShare.h"
+#include "../../packs/cpp/qt/widget_theme_colors.h"
+#include <QPainter>
 #include "element_config.h"
 #include "form_canvas.h"
 #include "package_paths.h"
@@ -25,16 +31,14 @@
 #include <QCloseEvent>
 #include <QColorDialog>
 #include <QClipboard>
-#include <QTransform>
-#include <QtEndian>
 #include <QComboBox>
 #include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
+#include <QInputDialog>
+#include <QFormLayout>
 #include <QHeaderView>
 #include <QLineEdit>
-#include <QImageReader>
-#include <QBuffer>
 #include <QTimer>
 #include <QIntValidator>
 #include <QDoubleValidator>
@@ -63,22 +67,6 @@
 #include <memory>
 
 namespace {
-bool imageProperty(int type) { return type == 6 || type == 11 || type == 17 || type == 23; }
-
-QImage decodePropertyImage(const QString &value) {
-    constexpr quint32 limit = 4 * 1024 * 1024;
-    if (value.size() > 2 * (limit + 65536)) return {};
-    if (!value.startsWith("[ZIP") || !value.endsWith(u']'))
-        return QImage::fromData(QByteArray::fromBase64(value.toLatin1()));
-    auto bytes = QByteArray::fromHex(value.mid(4, value.size() - 5).toLatin1());
-    if (bytes.size() < 5) return {};
-    const auto length = qFromLittleEndian<quint32>(bytes.constData());
-    if (!length || length > limit) return {};
-    qToBigEndian(length, bytes.data());
-    const auto decoded = qUncompress(bytes);
-    return decoded.size() == length ? QImage::fromData(decoded) : QImage();
-}
-
 class StringsHighlighter final : public QSyntaxHighlighter {
 public:
     using QSyntaxHighlighter::QSyntaxHighlighter;
@@ -188,44 +176,11 @@ protected:
 const char *kUntitled = "Untitled.sha";
 
 void applyTheme(const QString &mode) {
+    FormCanvas::rememberApplicationStyle();
     const auto system = QGuiApplication::styleHints()->colorScheme();
     const bool dark = mode == "dark" || (mode == "system" && system == Qt::ColorScheme::Dark);
     if (qApp->style()->objectName() != "fusion") QApplication::setStyle("Fusion");
-    QPalette colors = qApp->style()->standardPalette();
-    if (dark) {
-        const QColor text("#e6e8eb");
-        colors.setColor(QPalette::Window, QColor("#282b30"));
-        colors.setColor(QPalette::WindowText, text);
-        colors.setColor(QPalette::Base, QColor("#1e2024"));
-        colors.setColor(QPalette::AlternateBase, QColor("#30343a"));
-        colors.setColor(QPalette::Text, text);
-        colors.setColor(QPalette::Button, QColor("#373b42"));
-        colors.setColor(QPalette::ButtonText, text);
-        colors.setColor(QPalette::Mid, QColor("#747d89"));
-        colors.setColor(QPalette::Light, QColor("#545b65"));
-        colors.setColor(QPalette::Dark, QColor("#191b1e"));
-        colors.setColor(QPalette::ToolTipBase, QColor("#31353b"));
-        colors.setColor(QPalette::ToolTipText, text);
-        colors.setColor(QPalette::Highlight, QColor("#305e96"));
-        colors.setColor(QPalette::HighlightedText, Qt::white);
-        colors.setColor(QPalette::Link, QColor("#86bbff"));
-        colors.setColor(QPalette::PlaceholderText, QColor("#a1a8b3"));
-        for (auto role : {QPalette::WindowText, QPalette::ButtonText, QPalette::Text})
-            colors.setColor(QPalette::Disabled, role, QColor("#969da6"));
-    }
-    if (mode == "light") {
-        // Fusion's standard palette follows the Windows system theme.
-        colors = QPalette(QColor("#242629"), QColor("#efefef"), Qt::white, QColor("#b8bcc2"),
-                          QColor("#969ba2"), Qt::black, Qt::black, Qt::white, QColor("#f2f3f5"));
-        colors.setColor(QPalette::Highlight, QColor("#305e96"));
-        colors.setColor(QPalette::HighlightedText, Qt::white);
-        colors.setColor(QPalette::AlternateBase, QColor("#f5f6f8"));
-        colors.setColor(QPalette::ToolTipBase, QColor("#fffbdc"));
-        colors.setColor(QPalette::ToolTipText, Qt::black);
-        for (auto role : {QPalette::WindowText, QPalette::ButtonText, QPalette::Text})
-            colors.setColor(QPalette::Disabled, role, QColor("#686d73"));
-    }
-    QApplication::setPalette(colors);
+    QApplication::setPalette(themePalette(qApp->style()->standardPalette(), dark, mode == "light"));
 }
 
 QString trMain(const char *text) {
@@ -256,6 +211,7 @@ HiasmQtMainWindow::HiasmQtMainWindow(QWidget *parent) : QMainWindow(parent) {
     connect(ui_.tabs, &QTabWidget::tabCloseRequested, this, &HiasmQtMainWindow::closeEditor);
     connect(ui_.tabs, &QTabWidget::currentChanged, this, [this] {
         updateWindowTitle();
+        updateEditActions();
         updateProperties();
         updatePalette();
         updateProjectPanels();
@@ -281,6 +237,17 @@ void HiasmQtMainWindow::createActions() {
     connect(ui_.actionSaveAs, &QAction::triggered, this, &HiasmQtMainWindow::saveCurrentAs);
     closeAction_ = ui_.actionClose;
     connect(closeAction_, &QAction::triggered, this, &HiasmQtMainWindow::closeCurrent);
+    ui_.actionUndo->setShortcuts(QKeySequence::Undo);
+    ui_.actionRedo->setShortcuts(QKeySequence::Redo);
+    ui_.actionUndo->setShortcutContext(Qt::WidgetWithChildrenShortcut);
+    ui_.actionRedo->setShortcutContext(Qt::WidgetWithChildrenShortcut);
+    connect(ui_.actionUndo, &QAction::triggered, this, [this] {
+        if (auto *editor = currentEditor()) editor->document()->undo();
+    });
+    connect(ui_.actionRedo, &QAction::triggered, this, [this] {
+        if (auto *editor = currentEditor()) editor->document()->redo();
+    });
+    createEditMenu();
     runAction_ = ui_.actionRun;
     connect(runAction_, &QAction::triggered, this, &HiasmQtMainWindow::runCurrent);
     connect(ui_.actionStop, &QAction::triggered, this, [this] {
@@ -293,6 +260,193 @@ void HiasmQtMainWindow::createActions() {
     connect(ui_.actionAbout, &QAction::triggered, this, &HiasmQtMainWindow::showAbout);
     connect(ui_.actionExit, &QAction::triggered, this, &QWidget::close);
     connect(ui_.actionProjectManager, &QAction::triggered, this, &HiasmQtMainWindow::newScheme);
+}
+
+void HiasmQtMainWindow::createEditMenu() {
+    ui_.actionUndo->setIcon(QIcon(":/hiasm/actions/undo.png"));
+    ui_.actionRedo->setIcon(QIcon(":/hiasm/actions/redo.png"));
+    ui_.replaceMenu->setIcon(QIcon(":/hiasm/actions/replaceto.png"));
+    ui_.actionCut->setShortcuts(QKeySequence::Cut);
+    ui_.actionCopy->setShortcuts(QKeySequence::Copy);
+    ui_.actionPaste->setShortcuts(QKeySequence::Paste);
+    ui_.actionDelete->setShortcuts(QKeySequence::Delete);
+    ui_.actionGroup->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_G));
+    ui_.actionUngroup->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_G));
+    for (auto *action : {ui_.actionCut, ui_.actionCopy, ui_.actionPaste, ui_.actionDelete,
+                         ui_.actionGroup, ui_.actionUngroup})
+        action->setShortcutContext(Qt::WidgetWithChildrenShortcut);
+    const auto bind = [this](QAction *action, void (SchemeEditor::*command)()) {
+        connect(action, &QAction::triggered, this, [this, command] {
+            if (auto *editor = currentEditor()) (editor->*command)();
+        });
+    };
+    bind(ui_.actionCut, &SchemeEditor::cutSelection);
+    bind(ui_.actionCopy, &SchemeEditor::copySelection);
+    bind(ui_.actionPaste, &SchemeEditor::pasteSelection);
+    bind(ui_.actionDelete, &SchemeEditor::deleteSelection);
+    bind(ui_.actionFreeze, &SchemeEditor::toggleSelectionFreeze);
+    bind(ui_.actionCopyLink, &SchemeEditor::copySelectionLink);
+    bind(ui_.actionClearLinks, &SchemeEditor::clearSelectionLinks);
+    bind(ui_.actionConnectElements, &SchemeEditor::connectSelection);
+    bind(ui_.actionMoveTo, &SchemeEditor::moveSelectionTo);
+    connect(ui_.actionBringToFront, &QAction::triggered, this, [this] {
+        if (auto *editor = currentEditor()) editor->orderSelection(true);
+    });
+    connect(ui_.actionSendToBack, &QAction::triggered, this, [this] {
+        if (auto *editor = currentEditor()) editor->orderSelection(false);
+    });
+    connect(ui_.actionGroup, &QAction::triggered, this, [this] {
+        if (auto *editor = currentEditor()) editor->groupSelection(true);
+    });
+    connect(ui_.actionUngroup, &QAction::triggered, this, [this] {
+        if (auto *editor = currentEditor()) editor->groupSelection(false);
+    });
+    connect(ui_.actionChooseReplacement, &QAction::triggered, this, [this] {
+        if (auto *editor = currentEditor()) editor->chooseReplacement();
+    });
+    connect(ui_.actionComment, &QAction::triggered, this, &HiasmQtMainWindow::editSelectionComment);
+    connect(ui_.actionColor, &QAction::triggered, this, &HiasmQtMainWindow::editSelectionColor);
+    connect(ui_.actionSaveTemplate, &QAction::triggered, this, &HiasmQtMainWindow::saveSelectionTemplate);
+    connect(ui_.actionCreateElement, &QAction::triggered, this, &HiasmQtMainWindow::createCustomElement);
+    connect(ui_.editMenu, &QMenu::aboutToShow, this, &HiasmQtMainWindow::updateEditActions);
+    connect(QApplication::clipboard(), &QClipboard::dataChanged, this, &HiasmQtMainWindow::updateEditActions);
+    updateEditActions();
+}
+
+void HiasmQtMainWindow::updateEditActions() {
+    const auto *editor = currentEditor();
+    ui_.actionUndo->setEnabled(editor && editor->document()->isUndoAvailable());
+    ui_.actionRedo->setEnabled(editor && editor->document()->isRedoAvailable());
+    const auto state = editor ? editor->editState() : SchemeEditState{};
+    ui_.actionCut->setEnabled(state.cut);
+    ui_.actionCopy->setEnabled(state.copy);
+    ui_.actionPaste->setEnabled(state.paste);
+    ui_.actionDelete->setEnabled(state.remove);
+    ui_.actionFreeze->setEnabled(state.selection);
+    ui_.actionFreeze->setChecked(state.frozen);
+    ui_.actionCopyLink->setEnabled(state.copyLink);
+    ui_.actionComment->setEnabled(state.selection);
+    ui_.actionColor->setEnabled(state.selection);
+    ui_.actionBringToFront->setEnabled(state.order);
+    ui_.actionSendToBack->setEnabled(state.order);
+    ui_.actionGroup->setEnabled(state.group);
+    ui_.actionUngroup->setEnabled(state.ungroup);
+    ui_.actionClearLinks->setEnabled(state.clearLinks);
+    ui_.actionConnectElements->setEnabled(state.connect);
+    ui_.actionMoveTo->setEnabled(state.move);
+    ui_.actionSaveTemplate->setEnabled(state.saveTemplate);
+    const auto root = editor && editor->packName() == "cpp" ? codePackRoot() : QString();
+    ui_.actionCreateElement->setEnabled(!root.isEmpty() && QFileInfo(root + "/cpp/code").isWritable() &&
+        QDir(root) == QDir(editorPackRoot("cpp")));
+    ui_.replaceMenu->setEnabled(state.replace);
+}
+
+void HiasmQtMainWindow::editSelectionComment() {
+    const QPointer<SchemeEditor> editor(currentEditor());
+    if (!editor || !editor->editState().selection) return;
+    const auto revision = propertyRevision_;
+    const auto raw = editor->selectedValue("@Hint");
+    QStringList lines;
+    const auto original = decodeSchemeLines(raw, lines) ? lines.join(u'\n') : raw;
+    bool accepted;
+    const auto text = QInputDialog::getMultiLineText(this, trMain("Comment"), trMain("Element comment"),
+                                                     original, &accepted);
+    if (!accepted || !editor || editor != currentEditor() || revision != propertyRevision_) return;
+    QString value = "#";
+    if (!text.isEmpty())
+        for (const auto &line : text.split(u'\n')) value += QString::number(line.toUcs4().size()) + ':' + line + '|';
+    editor->setSelectionValue("@Hint", value);
+}
+
+void HiasmQtMainWindow::editSelectionColor() {
+    const QPointer<SchemeEditor> editor(currentEditor());
+    if (!editor || !editor->editState().selection) return;
+    const auto revision = propertyRevision_;
+    const auto color = QColorDialog::getColor(propertyColor(editor->selectedValue("@Color"), palette()),
+                                              this, trMain("Choose color"));
+    if (!color.isValid() || !editor || editor != currentEditor() || revision != propertyRevision_) return;
+    const auto bgr = color.red() | (color.green() << 8) | (color.blue() << 16);
+    editor->setSelectionValue("@Color", QString::number(bgr));
+}
+
+void HiasmQtMainWindow::saveSelectionTemplate() {
+    const auto *editor = currentEditor();
+    const auto text = editor ? editor->selectionFragment() : QString();
+    if (text.isEmpty()) return;
+    const auto folder = editor->fileName().isEmpty() ? QDir::homePath() : QFileInfo(editor->fileName()).absolutePath();
+    QFileDialog dialog(this, trMain("Add template"), folder, trMain("HiAsm schemes (*.sha)"));
+    dialog.setAcceptMode(QFileDialog::AcceptSave);
+    dialog.setDefaultSuffix("sha");
+    if (dialog.exec() != QDialog::Accepted) return;
+    if (!writeSchemeFile(dialog.selectedFiles().first(), text.toUtf8())) {
+        QMessageBox::warning(this, trMain("Add template"), trMain("Could not save the selected elements as a template."));
+        return;
+    }
+    statusBar()->showMessage(trMain("To reuse the template, copy its file and choose Paste in the scheme."), 8000);
+}
+
+void HiasmQtMainWindow::createCustomElement() {
+    const auto *editor = currentEditor();
+    if (!editor || editor->packName() != "cpp" || !ui_.actionCreateElement->isEnabled()) return;
+    const QDir pack(QDir(codePackRoot()).filePath("cpp"));
+    QDialog dialog(this);
+    dialog.setObjectName("createElementDialog");
+    dialog.setWindowTitle(trMain("Create element"));
+    auto *layout = new QFormLayout(&dialog);
+    auto *input = new QLineEdit("UserElement", &dialog);
+    input->setObjectName("elementName");
+    auto *info = new QLineEdit(trMain("Custom event relay"), &dialog);
+    info->setObjectName("elementDescription");
+    layout->addRow(trMain("Element name"), input);
+    layout->addRow(trMain("Description"), info);
+    const auto identifier = QRegularExpression(QStringLiteral("^[A-Za-z_][A-Za-z0-9_]{0,63}$"));
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+    connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    connect(input, &QLineEdit::textChanged, buttons, [=](const QString &value) {
+        buttons->button(QDialogButtonBox::Ok)->setEnabled(identifier.match(value).hasMatch());
+    });
+    layout->addRow(buttons);
+    input->selectAll();
+    if (dialog.exec() != QDialog::Accepted) return;
+    const auto name = input->text();
+    if (!identifier.match(name).hasMatch()) return;
+    const auto contains = [](const QDir &directory, const QString &file) {
+        return directory.entryList(QDir::Files | QDir::System).contains(file, Qt::CaseInsensitive);
+    };
+    const auto fileName = name + ".ini";
+    const auto scriptName = "hi" + name + ".hws";
+    const QDir custom(pack.filePath("user-elements"));
+    if (contains(QDir(pack.filePath("conf")), fileName) || contains(QDir(pack.filePath("../_base/conf")), fileName) ||
+        contains(custom, fileName) || contains(QDir(pack.filePath("code")), scriptName) ||
+        contains(QDir(pack.filePath("code")), name + ".hws")) {
+        QMessageBox::warning(this, trMain("Create element"), trMain("An element with this name already exists."));
+        return;
+    }
+    const auto writeNew = [](const QString &path, const QByteArray &data) {
+        QFile file(path);
+        if (!file.open(QIODevice::WriteOnly | QIODevice::NewOnly)) return false;
+        const bool ok = file.write(data) == data.size() && file.flush();
+        file.close();
+        if (!ok) QFile::remove(path);
+        return ok;
+    };
+    const auto script = pack.filePath("code/" + scriptName);
+    const auto config = QStringLiteral("[Type]\nClass=Element\nInfo=%1\n"
+                                       "[Methods]\ndoWork=Input|1|0\nonEvent=Output|2|0\n").arg(info->text().simplified());
+    bool saved = false;
+    if (QDir().mkpath(custom.path()) && writeNew(script, "func doWork(_data)\n  event(onEvent, _data)\nend\n")) {
+        saved = writeNew(custom.filePath(fileName), config.toUtf8());
+        if (!saved) QFile::remove(script);
+    }
+    if (!saved) {
+        QMessageBox::warning(this, trMain("Create element"), trMain("Could not write to the C++ package."));
+        return;
+    }
+    palettePack_.clear();
+    updatePalette();
+    statusBar()->showMessage(trMain("Created %1. Configuration: %2. RTCG: %3.")
+        .arg(name, QDir::toNativeSeparators(custom.filePath(fileName)), QDir::toNativeSeparators(script)), 10000);
 }
 
 void HiasmQtMainWindow::createMenus() {
@@ -361,6 +515,10 @@ void HiasmQtMainWindow::createDocks() {
     connect(propertySystem_, &QToolButton::toggled, this, &HiasmQtMainWindow::updateProperties);
     connect(ui_.properties, &QTreeWidget::currentItemChanged, this, [this](QTreeWidgetItem *item) {
         propertyDescription_->setText(item ? item->toolTip(0) : QString());
+    });
+    connect(ui_.properties, &QTreeWidget::itemDoubleClicked, this, [this](QTreeWidgetItem *item) {
+        const auto array = item->data(0, Qt::UserRole + 2).toString();
+        if (!array.isEmpty()) editProperty(array);
     });
     connect(ui_.properties, &QTreeWidget::itemChanged, this, [this](QTreeWidgetItem *item, int column) {
         const auto point = item->data(0, Qt::UserRole).toString();
@@ -518,14 +676,25 @@ void HiasmQtMainWindow::updatePalette() {
             QVBoxLayout *sections = nullptr;
             QListWidget *grid = nullptr;
             int lastGroup = -1;
-            while (query.next()) {
-                const auto id = query.value(0).toInt();
-                const auto name = decodePackageText(query.value(2).toByteArray());
-                const auto description = decodePackageText(query.value(3).toByteArray());
+            struct PaletteRow { int id; QString group, name, description; };
+            QList<PaletteRow> rows;
+            while (query.next())
+                rows.append({query.value(0).toInt(), decodePackageText(query.value(1).toByteArray()),
+                             decodePackageText(query.value(2).toByteArray()), decodePackageText(query.value(3).toByteArray())});
+            if (pack == "cpp") {
+                const QDir directory(QDir(root).filePath("cpp/user-elements"));
+                for (const auto &file : directory.entryInfoList({"*.ini"}, QDir::Files, QDir::Name)) {
+                    const auto name = file.completeBaseName();
+                    const auto config = elementConfig(root, pack, name);
+                    if (config.custom && config.error.isEmpty())
+                        rows.append({-2, trMain("Custom elements"), name, config.description});
+                }
+            }
+            for (const auto &[id, groupName, name, description] : rows) {
                 if (lastGroup != id) {
                     const bool first = !group;
                     auto *header = new QToolButton(contents);
-                    header->setText(decodePackageText(query.value(1).toByteArray()));
+                    header->setText(groupName);
                     header->setCheckable(true);
                     header->setChecked(first);
                     header->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
@@ -612,7 +781,7 @@ void HiasmQtMainWindow::editProperty(const QString &name) {
     const auto pack = editor->packName();
     const auto config = elementConfig(editorPackRoot(pack), pack, rows.first().second);
     const auto property = std::find_if(config.properties.cbegin(), config.properties.cend(), [&](const auto &p) {
-        return (p.type == 2 || p.type == 3 || p.type == 5 || p.type == 19 || imageProperty(p.type)) &&
+        return (p.type == 2 || p.type == 3 || p.type == 5 || p.type == 19 || p.type == data_array || imageProperty(p.type)) &&
             (name.isEmpty() ? p.primary : QString::fromUtf8(p.name).compare(name, Qt::CaseInsensitive) == 0);
     });
     const bool systemHint = name == "@Hint";
@@ -624,105 +793,19 @@ void HiasmQtMainWindow::editProperty(const QString &name) {
     });
     const auto original = row == rows.cend() ? (systemHint ? QString() : QString::fromUtf8(property->initial)) : row->second;
     const auto revision = propertyRevision_;
+    if (propertyType == data_array) {
+        const auto itemType = property->initial.toInt();
+        const auto value = original == QString::fromUtf8(property->initial) ? QString() : original;
+        const auto array = editArrayProperty(this, itemType, value, !nativePackRoots().contains(editorPackRoot(pack)));
+        if (array && editor && currentEditor() == editor && revision == propertyRevision_)
+            editor->changeSelectedProperty(key, *array);
+        return;
+    }
     if (imageProperty(propertyType)) {
         const bool icon = propertyType == 6 || key.compare("Icon", Qt::CaseInsensitive) == 0;
-        QDialog dialog(this);
-        dialog.setObjectName(icon ? "iconEditor" : "pictureEditor");
-        dialog.setWindowTitle(icon ? trMain("Icon") : trMain("Picture editor"));
-        dialog.resize(icon ? QSize(340, 260) : QSize(560, 400));
-        auto *layout = new QVBoxLayout(&dialog);
-        auto *tools = new QHBoxLayout;
-        layout->addLayout(tools);
-        auto *preview = new QLabel(&dialog);
-        preview->setObjectName("imagePreview");
-        preview->setAlignment(Qt::AlignCenter);
-        preview->setBackgroundRole(QPalette::Base);
-        preview->setAutoFillBackground(true);
-        preview->setMinimumSize(160, 140);
-        layout->addWidget(preview, 1);
-        auto *size = new QLabel(&dialog);
-        layout->addWidget(size);
-        QImage image = decodePropertyImage(original);
-        bool changed = false;
-        const auto refresh = [&] {
-            if (image.isNull()) preview->setText(trMain("No image"));
-            else preview->setPixmap(QPixmap::fromImage(image.scaled(320, 220, Qt::KeepAspectRatio, Qt::SmoothTransformation)));
-            size->setText(trMain("Size: %1 × %2").arg(image.width()).arg(image.height()));
-        };
-        const auto setImage = [&](QImage next) {
-            if (!next.isNull() && (next.width() > 1024 || next.height() > 1024)) {
-                QMessageBox::warning(&dialog, dialog.windowTitle(), trMain("Maximum image size is 1024 × 1024."));
-                return;
-            }
-            image = std::move(next);
-            changed = true;
-            refresh();
-        };
-        const auto tool = [&](const char *id, const QString &caption, auto operation) {
-            auto *button = new QToolButton(&dialog);
-            button->setObjectName(QString::fromLatin1(id));
-            button->setText(caption);
-            tools->addWidget(button);
-            connect(button, &QToolButton::clicked, &dialog, operation);
-        };
-        tool("imageOpen", trMain("Open image"), [&] {
-            const auto path = QFileDialog::getOpenFileName(&dialog, dialog.windowTitle(), {},
-                trMain("Images (*.ico *.png *.bmp *.jpg *.jpeg *.gif *.webp);;All files (*)"));
-            if (path.isEmpty()) return;
-            QImageReader reader(path);
-            reader.setAutoTransform(true);
-            const auto dimensions = reader.size();
-            if (dimensions.width() > 1024 || dimensions.height() > 1024) {
-                QMessageBox::warning(&dialog, dialog.windowTitle(), trMain("Maximum image size is 1024 × 1024."));
-                return;
-            }
-            auto loaded = reader.read();
-            if (loaded.isNull()) QMessageBox::warning(&dialog, dialog.windowTitle(), reader.errorString());
-            else setImage(std::move(loaded));
-        });
-        tool("imageClear", trMain("Clear image"), [&] { setImage({}); });
-        tool("imagePaste", trMain("Paste image"), [&] {
-            auto copied = QApplication::clipboard()->image();
-            if (!copied.isNull()) setImage(std::move(copied));
-        });
-        if (!icon) {
-            tool("imageRotate", trMain("Rotate right"), [&] {
-                if (!image.isNull()) setImage(image.transformed(QTransform().rotate(90)));
-            });
-            tool("imageSave", trMain("Save image"), [&] {
-                if (image.isNull()) return;
-                const auto path = QFileDialog::getSaveFileName(&dialog, trMain("Save image"), {}, trMain("PNG image (*.png)"));
-                if (path.isEmpty()) return;
-                QSaveFile file(path);
-                if (!file.open(QIODevice::WriteOnly) || !image.save(&file, "PNG") || !file.commit())
-                    QMessageBox::warning(&dialog, dialog.windowTitle(), trMain("Could not save the image."));
-            });
-        }
-        tools->addStretch();
-        auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
-        layout->addWidget(buttons);
-        connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
-        connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
-        refresh();
-        if (dialog.exec() != QDialog::Accepted || !changed || !editor || currentEditor() != editor || revision != propertyRevision_) return;
-        QString serialized;
-        if (!image.isNull()) {
-            QByteArray bytes;
-            QBuffer buffer(&bytes);
-            buffer.open(QIODevice::WriteOnly);
-            const auto *format = propertyType == 6 ? "ICO" : propertyType == 11 ? "BMP" : propertyType == 17 ? "JPEG" : "PNG";
-            if (!image.save(&buffer, format) || bytes.size() > 4 * 1024 * 1024) {
-                QMessageBox::warning(this, dialog.windowTitle(), trMain("Could not encode the image for this property."));
-                return;
-            }
-            if (propertyType == 23) serialized = QString::fromLatin1(bytes.toBase64());
-            else {
-                auto compressed = qCompress(bytes);
-                qToLittleEndian(quint32(bytes.size()), compressed.data());
-                serialized = QStringLiteral("[ZIP") + QString::fromLatin1(compressed.toHex().toUpper()) + u']';
-            }
-        }
-        if (serialized != original) editor->changeSelectedProperty(key, serialized);
+        const auto image = editPropertyImage(this, propertyType, icon, original);
+        if (image && *image != original && editor && currentEditor() == editor && revision == propertyRevision_)
+            editor->changeSelectedProperty(key, *image);
         return;
     }
     if (propertyType != 3) {
@@ -821,9 +904,7 @@ void HiasmQtMainWindow::editProperty(const QString &name) {
         if (propertyType == 2 && editedLines.size() == 1) {
             serialized = u'"' + edited + u'"';
         } else {
-            serialized = QStringLiteral("#");
-            if (!edited.isEmpty()) for (const auto &line : editedLines)
-                serialized += QString::number(line.toUcs4().size()) + u':' + line + u'|';
+            serialized = encodeSchemeLines(edited.isEmpty() ? QStringList() : editedLines);
         }
         editor->changeSelectedProperty(key, serialized);
         return;
@@ -887,6 +968,7 @@ void HiasmQtMainWindow::updateProperties() {
     ++propertyRevision_;
     const QSignalBlocker updates(ui_.properties);
     const auto selectedName = ui_.properties->currentItem() ? ui_.properties->currentItem()->text(0) : QString();
+    const auto selectedKey = ui_.properties->currentItem() ? ui_.properties->currentItem()->data(0, Qt::UserRole + 1).toString() : QString();
     const auto scroll = ui_.properties->verticalScrollBar()->value();
     ui_.actionFormEdit->setEnabled(currentEditor() != nullptr);
     ui_.actionFormEdit->setChecked(currentEditor() && currentEditor()->isFormView());
@@ -899,6 +981,8 @@ void HiasmQtMainWindow::updateProperties() {
         const auto packRoot = editorPackRoot(pack);
         const auto config = elementConfig(packRoot, pack, rows.first().second);
         const bool legacyColors = !nativePackRoots().contains(packRoot);
+        const bool themedColors = pack == "cpp" && !legacyColors;
+        const auto darkSuffix = QString::fromLatin1(HiasmColors::darkSuffix);
         QHash<QString,ConfigProperty> properties;
         for (const auto &p : config.properties) properties.insert(QString::fromUtf8(p.name).toCaseFolded(), p);
         const bool points = propertyPoints_->isChecked();
@@ -936,35 +1020,46 @@ void HiasmQtMainWindow::updateProperties() {
                 return item;
             };
             const auto addProperty = [&](const QString &name, const QString &value, const ConfigProperty &p,
-                                         QTreeWidgetItem *parent = nullptr) {
-                const auto label = name.startsWith('@') ? name.mid(1) : name;
+                                         QTreeWidgetItem *parent = nullptr, bool dark = false, const QString &fallback = {}) {
+                const auto label = dark ? trMain("(for the dark theme)") : name.startsWith('@') ? name.mid(1) : name;
                 auto *item = parent ? new QTreeWidgetItem(parent, {label, value}) : new QTreeWidgetItem(ui_.properties, {label, value});
                 item->setToolTip(0, QString::fromUtf8(p.description));
+                if (dark) {
+                    auto font = item->font(0);
+                    font.setItalic(true);
+                    item->setFont(0, font);
+                    item->setData(0, Qt::UserRole + 1, name);
+                }
                 if (p.primary) {
                     auto font = item->font(0);
                     font.setBold(true);
                     item->setFont(0, font);
                 }
                 if (p.setter) checkbox(item, QStringLiteral("do") + name);
-                if (p.type == 3 || p.type == 5 || p.type == 19 || imageProperty(p.type)) {
+                if (p.type == 3 || p.type == 5 || p.type == 19 || p.type == data_array || imageProperty(p.type)) {
                     const bool data = p.type == 3;
+                    const bool array = p.type == data_array;
                     const bool image = imageProperty(p.type);
                     const bool icon = p.type == 6 || name.compare("Icon", Qt::CaseInsensitive) == 0;
-                    item->setText(1, data ? trMain("[Data]") : image ? (icon ? trMain("[Icon]") : trMain("[Image]")) : trMain("[List]"));
+                    item->setText(1, data ? trMain("[Data]") : array ? trMain("[Array]") :
+                        image ? (icon ? trMain("[Icon]") : trMain("[Image]")) : trMain("[List]"));
                     if (data) item->setToolTip(1, value);
+                    if (array) item->setData(0, Qt::UserRole + 2, name);
                     auto *cell = new QWidget(ui_.properties);
                     auto *layout = new QHBoxLayout(cell);
                     layout->setContentsMargins(2, 0, 0, 0);
                     layout->addWidget(new QLabel(item->text(1), cell), 1);
                     auto *button = new QToolButton(cell);
-                    button->setObjectName(data ? "editDataProperty" : image ? "editImageProperty" : "editStringsProperty");
+                    button->setObjectName(data ? "editDataProperty" : array ? "editArrayProperty" :
+                        image ? "editImageProperty" : "editStringsProperty");
                     button->setText(QStringLiteral("..."));
                     button->setFixedSize(button->sizeHint().height(), button->sizeHint().height());
-                    button->setToolTip(data ? trMain("Data editor") : image ? (icon ? trMain("Icon") : trMain("Picture editor")) : trMain("Strings editor"));
+                    button->setToolTip(data ? trMain("Data editor") : array ? trMain("Array editor") :
+                        image ? (icon ? trMain("Icon") : trMain("Picture editor")) : trMain("Strings editor"));
                     layout->addWidget(button);
                     connect(button, &QToolButton::clicked, this, [this, name] { editProperty(name); });
                     ui_.properties->setItemWidget(item, 1, cell);
-                    return;
+                    return item;
                 }
                 if (p.type == 4 || p.type == 14) {
                     if (!p.choices.isEmpty()) {
@@ -978,7 +1073,7 @@ void HiasmQtMainWindow::updateProperties() {
                         if (combo->currentIndex() >= 0) item->setText(1, combo->currentText());
                         connect(combo, &QComboBox::activated, this, [commit, name](int i) { commit(name, QString::number(i)); });
                         ui_.properties->setItemWidget(item, 1, combo);
-                        return;
+                        return item;
                     }
                 }
                 auto *input = new QLineEdit(ui_.properties);
@@ -1006,14 +1101,40 @@ void HiasmQtMainWindow::updateProperties() {
                     connect(action, &QAction::triggered, this, [this, name] { editProperty(name); });
                 }
                 if (p.type == 8) {
-                    QPixmap swatch(12, 12);
-                    swatch.fill(propertyColor(value, input->palette()));
-                    auto *action = input->addAction(QIcon(swatch), QLineEdit::LeadingPosition);
-                    action->setObjectName("choosePropertyColor");
+                    const bool paired = themedColors && !name.startsWith(u'@');
+                    if (paired) {
+                        auto colors = input->palette();
+                        colors.setColor(QPalette::Base, dark ? Qt::black : Qt::white);
+                        colors.setColor(QPalette::Text, dark ? Qt::white : Qt::black);
+                        colors.setColor(QPalette::PlaceholderText, dark ? QColor("#b8b8b8") : QColor("#505050"));
+                        input->setPalette(colors);
+                        input->setBackgroundRole(QPalette::Base);
+                        input->setAutoFillBackground(true);
+                    }
+                    if (dark) input->setPlaceholderText(trMain("Use the light theme color"));
+                    const auto readColor = [this, fallback, dark, paired](const QString &text) {
+                        const auto colors = paired ? themePalette(qApp->style()->standardPalette(), dark) : palette();
+                        const auto color = text.isEmpty() ? fallback : text;
+                        if (const auto resolved = HiasmColors::resolve(color, colors); resolved.isValid()) return resolved;
+                        return propertyColor(color, colors);
+                    };
+                    auto *action = input->addAction(QIcon(), QLineEdit::LeadingPosition);
+                    action->setObjectName(dark ? "chooseDarkPropertyColor" : "choosePropertyColor");
                     action->setToolTip(trMain("Choose color"));
-                    connect(action, &QAction::triggered, this, [this, commit, input, name, value, legacyColors] {
+                    const auto updateSwatch = [action, readColor, dark](const QString &text) {
+                        QPixmap swatch(14, 14);
+                        swatch.fill(readColor(text));
+                        QPainter painter(&swatch);
+                        painter.setPen(dark ? Qt::white : Qt::black);
+                        painter.drawRect(0, 0, 13, 13);
+                        painter.end();
+                        action->setIcon(QIcon(swatch));
+                    };
+                    updateSwatch(value);
+                    connect(input, &QLineEdit::textChanged, input, updateSwatch);
+                    connect(action, &QAction::triggered, this, [this, commit, input, name, value, legacyColors, readColor, paired] {
                         const QPointer<QLineEdit> field(input);
-                        const auto current = propertyColor(input->text(), input->palette());
+                        const auto current = readColor(input->text());
                         input->setProperty("choosingColor", true);
                         QColorDialog dialog(current, this);
                         dialog.setWindowTitle(trMain("Choose color"));
@@ -1026,7 +1147,7 @@ void HiasmQtMainWindow::updateProperties() {
                         if (color == current && !field->isModified()) return;
                         const auto serialized = legacyColors
                             ? QString::number(color.red() | (color.green() << 8) | (color.blue() << 16))
-                            : color.name();
+                            : paired ? color.name().toUpper() : color.name();
                         field->setModified(false);
                         if (serialized != value) commit(name, serialized);
                     });
@@ -1036,10 +1157,11 @@ void HiasmQtMainWindow::updateProperties() {
                     auto text = input->text();
                     if (type == 2 || type == 20) {
                         text = u'"' + text + u'"';
-                    }
+                    } else if (type == 8) text = text.trimmed();
                     if (text != value) commit(name, text);
                 });
                 ui_.properties->setItemWidget(item, 1, input);
+                return item;
             };
             for (int i = 0; i < SchemeEditor::firstPropertyRow; ++i) {
                 const auto &[name, value] = rows.at(i);
@@ -1056,10 +1178,24 @@ void HiasmQtMainWindow::updateProperties() {
                 const auto separator = p.group.indexOf('=');
                 auto *parent = p.group.isEmpty() ? nullptr : group(QString::fromUtf8(p.group.left(separator)),
                     separator < 0 ? QString() : QString::fromUtf8(p.group.mid(separator + 1)));
-                addProperty(name, value, p, parent);
+                auto *item = addProperty(name, value, p, parent);
+                if (p.type == 8 && themedColors && !name.startsWith(u'@')) {
+                    const auto key = name + darkSuffix;
+                    auto dark = p;
+                    dark.setter = dark.primary = false;
+                    const auto current = std::find_if(saved.cbegin(), saved.cend(), [&](const auto &row) {
+                        return row.first.compare(key, Qt::CaseInsensitive) == 0;
+                    });
+                    addProperty(key, current == saved.cend() ? QString() : current->second, dark, item, true, value);
+                    item->setExpanded(true);
+                }
             }
-            for (const auto &[name, value] : saved)
-                if (!name.startsWith('@') && !properties.contains(name.toCaseFolded())) addProperty(name, value, {});
+            for (const auto &[name, value] : saved) {
+                if (name.startsWith('@') || properties.contains(name.toCaseFolded())) continue;
+                if (themedColors && name.endsWith(darkSuffix, Qt::CaseInsensitive) &&
+                    properties.value(name.chopped(darkSuffix.size()).toCaseFolded()).type == 8) continue;
+                addProperty(name, value, {});
+            }
             if (propertySystem_->isChecked()) {
                 auto *system = group(trMain("System properties"), trMain("Internal element properties"));
                 const auto systemProperty = [&](const QString &name, int type, const QString &fallback, const QString &description) {
@@ -1077,9 +1213,12 @@ void HiasmQtMainWindow::updateProperties() {
             }
         }
         const auto matches = ui_.properties->findItems(selectedName, Qt::MatchExactly | Qt::MatchRecursive);
-        if (!matches.isEmpty()) {
-            ui_.properties->setCurrentItem(matches.first());
-            propertyDescription_->setText(matches.first()->toolTip(0));
+        const auto match = std::find_if(matches.cbegin(), matches.cend(), [&](const auto *item) {
+            return item->data(0, Qt::UserRole + 1).toString() == selectedKey;
+        });
+        if (match != matches.cend()) {
+            ui_.properties->setCurrentItem(*match);
+            propertyDescription_->setText((*match)->toolTip(0));
         }
         ui_.properties->verticalScrollBar()->setValue(scroll);
     }
@@ -1130,6 +1269,11 @@ bool HiasmQtMainWindow::openScheme(const QString &fileName) {
 
 void HiasmQtMainWindow::addEditor(SchemeEditor *editor) {
     const auto fileName = editor->fileName();
+    editor->addActions({ui_.actionUndo, ui_.actionRedo, ui_.actionCut, ui_.actionCopy, ui_.actionPaste,
+                        ui_.actionDelete, ui_.actionGroup, ui_.actionUngroup});
+    connect(editor->document(), &QTextDocument::undoAvailable, this, &HiasmQtMainWindow::updateEditActions);
+    connect(editor->document(), &QTextDocument::redoAvailable, this, &HiasmQtMainWindow::updateEditActions);
+    connect(editor, &SchemeEditor::selectionChanged, this, &HiasmQtMainWindow::updateEditActions);
     connect(editor, &SchemeEditor::selectionChanged, this, &HiasmQtMainWindow::updateProperties);
     connect(editor, &SchemeEditor::primaryPropertyRequested, this, [this] { editProperty(); });
     connect(editor->document(), &QTextDocument::modificationChanged, this, &HiasmQtMainWindow::updateWindowTitle);

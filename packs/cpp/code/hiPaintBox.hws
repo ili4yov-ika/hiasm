@@ -6,6 +6,9 @@ func doStart
   println('{')
   println('auto *box = new HiasmPaintBox(widgetParent);')
   println('box->setObjectName(QStringLiteral("PaintBox', _id_, '"));')
+  if(isndef(Color))
+    println('HiasmColors::applyBackground(box, qt_text(', cstr(get('Color')), '));')
+  end
   println('box->setGeometry(', Left, ', ', Top, ', ', Width, ', ', Height, ');')
   println('box->background = qt_led_color(qt_text(', cstr(d('Color')), '), box->background);')
   println('box->clearBeforeDraw = ', get('ClearBeforeDraw') == 'True', ';')

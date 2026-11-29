@@ -85,51 +85,13 @@ QJsonObject propertyValue(const ConfigProperty &p, const QString &value, bool de
         const auto itemType = p.initial.toInt();
         QJsonArray items;
         if (!defaults && value != "[]") {
-            const auto bytes = value.toStdU32String();
-            size_t pos = 1;
-            if (bytes.size() < 2 || bytes.front() != U'[' || bytes.back() != U']' || itemType == data_array)
-                fail(QStringLiteral("Invalid or nested HiAsm 4 array"));
-            const size_t end = bytes.size() - 1;
-            while (pos < end) {
-                if (bytes[pos++] != U'\'') fail(QStringLiteral("Invalid HiAsm 4 array item"));
-                const auto keyEnd = bytes.find(U'\'', pos);
-                if (keyEnd == std::u32string::npos || keyEnd + 1 >= end || bytes[keyEnd + 1] != U'=')
-                    fail(QStringLiteral("Invalid HiAsm 4 array item name"));
-                const auto key = QString::fromUcs4(bytes.data() + pos, keyEnd - pos);
-                pos = keyEnd + 2;
-                const auto start = pos;
-                int nesting = 0;
-                bool quoted = false;
-                while (pos < end) {
-                    const auto c = bytes[pos];
-                    if (c == U'"') quoted = !quoted;
-                    if (!quoted) {
-                        if (c == U',' && nesting == 0) break;
-                        if (c == U'(' || c == U'[') ++nesting;
-                        if (c == U')' || c == U']') --nesting;
-                        if (c == U'#' && pos == start) {
-                            ++pos;
-                            while (pos < end && bytes[pos] >= U'0' && bytes[pos] <= U'9') {
-                                size_t count = 0;
-                                while (pos < end && bytes[pos] >= U'0' && bytes[pos] <= U'9') {
-                                    count = count * 10 + bytes[pos++] - U'0';
-                                    if (count > end) fail(QStringLiteral("Invalid HiAsm 4 array list"));
-                                }
-                                if (pos >= end || bytes[pos++] != U':' || count >= end - pos || bytes[pos + count] != U'|')
-                                    fail(QStringLiteral("Invalid HiAsm 4 array list"));
-                                pos += count + 1;
-                            }
-                            continue;
-                        }
-                    }
-                    ++pos;
-                }
-                if (quoted || nesting) fail(QStringLiteral("Invalid HiAsm 4 array value"));
-                auto item = propertyValue({{}, itemType, {}, {}}, QString::fromUcs4(bytes.data() + start, pos - start));
-                item.insert("name", key);
+            const auto decoded = decodeSchemeArray(value);
+            if (!decoded || itemType == data_array) fail(QStringLiteral("Invalid or nested HiAsm 4 array"));
+            for (const auto &[name, text] : *decoded) {
+                auto item = propertyValue({{}, itemType, {}, {}}, text);
+                item.insert("name", name);
                 item.insert("type", itemType);
                 items.append(item);
-                if (pos < end) ++pos;
             }
         }
         result.insert("array", QJsonObject{{"type", itemType}, {"items", items}});

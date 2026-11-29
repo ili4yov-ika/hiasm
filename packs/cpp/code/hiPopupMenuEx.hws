@@ -2,13 +2,45 @@ func PopupTarget()
   return('qt_widget<HiasmPopupMenuEx>(form, "PopupMenuEx' && _id_ && '")')
 end
 
+func MenuColor(field, value)
+  println('menu->', field, ' = HiasmColors::resolve(qt_text(', cstr(value), '), widgetParent->palette());')
+end
+
 func doStart
   println('{ auto *menu = new HiasmPopupMenuEx(widgetParent);')
   println('menu->setObjectName(QStringLiteral("PopupMenuEx', _id_, '"));')
   println('menu->indexedIcons = ', get('IconByIndex') == 'True', ';')
   println('menu->iconShift = ', get('Shift'), ';')
   println('menu->iconSize = qBound(1, int(', ImgSize, '), 256);')
+  println('menu->extraWidth = ', adWidth, ';')
+  println('menu->gutter = ', get('GutterLineOn') == 'True', ';')
+  println('menu->longSeparator = ', get('LongSeparator') == 'True', ';')
+  println('menu->selectionFrame = ', get('Frame') == 'True', ';')
+  println('menu->flatSelect = ', get('FlatSelect') == 'True', ';')
+  println('menu->reverseGutter = ', get('LineStyle') != 0, ';')
+  println('menu->bumpText = ', get('BumpText') == 'True', ';')
+  println('qt_apply_font(menu, qt_text(', cstr(get('Font')), '));')
+  MenuColor('menuBackground', get('BackColor'))
+  MenuColor('selectionLight', get('SelColorLight'))
+  MenuColor('selectionDark', get('SelColorDark'))
+  MenuColor('gutterLight', get('LineColorLight'))
+  MenuColor('gutterDark', get('LineColorDark'))
+  MenuColor('selectionText', get('SelColorText'))
+  MenuColor('checkColor', get('CheckColor'))
+  MenuColor('selectedCheckColor', get('SelCheckColor'))
+  println('menu->watchMenu(menu);')
+  if(linked(onSelectItem))
+    println('menu->selected = [&form](int menuItem', _id_, ') {')
+    event(onSelectItem, 'menuItem' && _id_)
+    println('};')
+  end
+  if(linked(onKeyDown))
+    println('menu->keyPressed = [&form](const QString &menuKey', _id_, ') {')
+    event(onKeyDown, 'menuKey' && _id_)
+    println('};')
+  end
   if(get('qtExtendedMainMenu') == 1)
+    println('menu->endItemRight = ', get('EndItemRight') == 'True', ';')
     println('menu->attachBar();')
     if(linked(MenuItemIdx) or linked(MenuItemName))
       fvar(index, caption)
@@ -19,13 +51,121 @@ func doStart
       event(MenuItemIdx, index)
       println('};')
     end
+  else
+    println('menu->sideImage = qt_bitmap(qt_text(', cstr(get('PictureLeft')), '));')
+    println('menu->sideOffset = ', vtOffset, ';')
+    println('menu->autoSideColor = ', get('AutoBackClrImg') == 'True', ';')
+    MenuColor('sideBackground', get('BackColorImage'))
   end
+  println('menu->applyAppearance();')
   println('menu->setSavedImages(qt_text(', cstr(get('Bitmaps')), '));')
   println('menu->rebuild(qt_text(', cstr(get('Menu')), '));')
   if(linked('Bitmaps'))
     println('QTimer::singleShot(0, menu, [&form, menu] { menu->images = ', d('Bitmaps'), '; menu->refreshIcons(); });')
   end
   println('}')
+end
+
+func SetMenuColor(field, value)
+  if(isnull(value) == 0)
+    println('{ auto *menu = ', PopupTarget(), ';')
+    println('menu->', field, ' = HiasmColors::resolve(qt_text(', value, '), menu->palette());')
+    println('menu->applyAppearance(); }')
+  end
+end
+
+func doBackColor(_data)
+  SetMenuColor('menuBackground', _data)
+end
+
+func doSelColorLight(_data)
+  SetMenuColor('selectionLight', _data)
+end
+
+func doSelColorDark(_data)
+  SetMenuColor('selectionDark', _data)
+end
+
+func doLineColorLight(_data)
+  SetMenuColor('gutterLight', _data)
+end
+
+func doLineColorDark(_data)
+  SetMenuColor('gutterDark', _data)
+end
+
+func doSelColorText(_data)
+  SetMenuColor('selectionText', _data)
+end
+
+func doCheckColor(_data)
+  SetMenuColor('checkColor', _data)
+end
+
+func doSelCheckColor(_data)
+  SetMenuColor('selectedCheckColor', _data)
+end
+
+func doBackColorImage(_data)
+  SetMenuColor('sideBackground', _data)
+end
+
+func doPictureLeft(_data)
+  if(isnull(_data) == 0)
+    println('{ auto *menu = ', PopupTarget(), '; menu->sideImage = qt_mst_value(', _data, ').value<QImage>(); menu->applyAppearance(); }')
+  end
+end
+
+func SetMenuFlag(field, value)
+  if(isnull(value) == 0)
+    println('{ auto *menu = ', PopupTarget(), '; menu->', field, ' = qt_flag(qt_text(', value, ')); menu->applyAppearance(); }')
+  end
+end
+
+func doGutterLineOn(_data)
+  SetMenuFlag('gutter', _data)
+end
+
+func doLongSeparator(_data)
+  SetMenuFlag('longSeparator', _data)
+end
+
+func doFrame(_data)
+  SetMenuFlag('selectionFrame', _data)
+end
+
+func doFlatSelect(_data)
+  SetMenuFlag('flatSelect', _data)
+end
+
+func doLineStyle(_data)
+  SetMenuFlag('reverseGutter', _data)
+end
+
+func doBumpText(_data)
+  SetMenuFlag('bumpText', _data)
+end
+
+func doShift(_data)
+  if(isnull(_data) == 0)
+    println('{ auto *menu = ', PopupTarget(), '; menu->iconShift = qt_text(', _data, ').toInt(); menu->refreshIcons(); }')
+  end
+end
+
+func doFont(_data)
+  if(isnull(_data) == 0)
+    println('{ auto *menu = ', PopupTarget(), '; qt_apply_font(menu, qt_text(', _data, ')); menu->applyAppearance(); }')
+  end
+end
+
+func doHighlight(_data)
+  println(PopupTarget(), '->highlight(qt_text(', d('Index'), ').toInt());')
+end
+
+func doIdxHighlight(_data)
+  if(mt_count() >= 2)
+    println(PopupTarget(), '->highlight(qt_text(', mt_arg(0), ').toInt(), qt_flag(qt_text(', mt_arg(1), ')));')
+  end
 end
 
 func doInitBmp(_data)
@@ -164,4 +304,12 @@ end
 
 func Handle()
   return('reinterpret_cast<quintptr>(' && PopupTarget() && ')')
+end
+
+func Array()
+  return('qt_menu_array(' && PopupTarget() && ')')
+end
+
+func Matrix()
+  return('qt_menu_matrix(' && PopupTarget() && ')')
 end

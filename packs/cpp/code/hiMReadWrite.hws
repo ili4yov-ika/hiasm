@@ -35,7 +35,7 @@ func doWrite(_data)
   println('  const int writeIndex', _id_, ' = qt_text(', index, ').toInt();')
   println('  const auto column = writeSource', _id_, '->columns.indexOf(', Reader(), '->column);')
   println('  if (column >= 0 && writeIndex', _id_, ' >= 0 && writeIndex', _id_, ' < writeSource', _id_, '->rows.size())')
-  println('    writeSource', _id_, '->rows[writeIndex', _id_, '][column] = qt_text(', value, ');')
+  println('    writeSource', _id_, '->rows[writeIndex', _id_, '][column] = qt_mst_value(', value, ');')
   println('}')
 end
 

@@ -7,6 +7,9 @@ end
 func doStart()
   println('{ auto *train = new HiasmTreeViewTrain(widgetParent);')
   println('train->setObjectName(QStringLiteral("TreeViewTrain', _id_, '"));')
+  if(isndef(Color))
+    println('HiasmColors::applyBackground(train, qt_text(', cstr(get('Color')), '));')
+  end
   println('train->setGeometry(', get('Left'), ', ', get('Top'), ', ', get('Width'), ', ', get('Height'), ');')
   println('train->setHeaderHidden(true);')
   println('train->setRootIsDecorated(', get('LinesRoot') == 'True', ');')

@@ -2,6 +2,7 @@
 #include "scheme_editor.h"
 #include "form_canvas.h"
 #include <QApplication>
+#include <QComboBox>
 #include <QDragEnterEvent>
 #include <QGraphicsView>
 #include <QGraphicsItem>
@@ -15,7 +16,11 @@
 #include <QMimeData>
 #include <QSettings>
 #include <QPushButton>
+#include <QScrollArea>
+#include <QScrollBar>
+#include <QSlider>
 #include <QToolBar>
+#include <QTreeWidget>
 #include <QFile>
 #include <QListWidget>
 #include <QTemporaryDir>
@@ -240,6 +245,7 @@ int checkFormHierarchy(QApplication &app, const QString &path, const QStringList
 
 int main(int argc,char **argv) {
     QApplication app(argc,argv);
+    const auto applicationPalette = app.palette();
     QTranslator translator;
     if (argc >= 3 && translator.load(app.applicationDirPath() + "/src/qt/hiasm_ru.qm"))
         app.installTranslator(&translator);
@@ -283,12 +289,15 @@ int main(int argc,char **argv) {
     if (argc == 4) CHECK(window.grab().save(app.arguments().at(3)));
     views->setCurrentWidget(editor->findChild<QWidget *>("formPage"));
     app.processEvents();
-    auto *canvas = editor->findChild<QWidget *>("formDesigner");
+    auto *canvas = editor->findChild<FormCanvas *>("formDesigner");
     auto button = [&] { return canvas->findChild<QPushButton *>("control_4"); };
     CHECK(button() && button()->isVisible() && button()->geometry() == QRect(268,16,96,32));
+    CHECK(button()->palette().color(QPalette::Button) == applicationPalette.color(QPalette::Button));
+    CHECK(button()->palette().color(QPalette::ButtonText) == applicationPalette.color(QPalette::ButtonText));
+    if (argc >= 3) CHECK(window.grab().save(app.arguments().at(2)));
+    canvas->setPreviewColorScheme(Qt::ColorScheme::Dark);
     CHECK(button()->palette().color(QPalette::Button).lightness() < 100);
     CHECK(button()->palette().color(QPalette::ButtonText).lightness() > 150);
-    if (argc >= 3) CHECK(window.grab().save(app.arguments().at(2)));
     const QString original = editor->source();
     auto center = button()->mapTo(canvas, button()->rect().center());
     drag(canvas, center, center + QPoint(-12,7));
@@ -345,5 +354,93 @@ int main(int argc,char **argv) {
     CHECK(reopened.findChild<QAction *>("theme_dark")->isChecked());
     reopened.findChild<QAction *>("theme_light")->trigger();
     app.processEvents();
+    CHECK(button()->palette().color(QPalette::Button).lightness() < 100);
+    canvas->setPreviewColorScheme(Qt::ColorScheme::Light);
     CHECK(button()->palette().color(QPalette::Button).lightness() > 150);
+
+    const auto widgets = readSchemeDiagram(QStringLiteral(R"(Make(cpp)
+Add(MainForm,1,0,0)
+{
+ Width=340
+ Height=230
+ Color=#F1F1F1
+}
+Add(Label,2,0,0)
+{
+ Left=12
+ Top=12
+ Caption="Contrast"
+}
+Add(ColorBox,3,0,0)
+{
+ Left=110
+ Top=12
+ DefColor=#445566
+}
+Add(TrackBar,4,0,0)
+{
+ Left=12
+ Top=45
+ Max=20
+ Position=9
+ TickCount=3
+ TickMarks=2
+}
+Add(VisualShape,5,0,0)
+{
+ Left=235
+ Top=12
+ Width=65
+ Height=50
+ Color2=#123456
+}
+Add(TreeViewEx,6,0,0)
+{
+ Left=12
+ Top=90
+ Width=140
+ Height=100
+ Strings=#4:Root|1:(|5:Child|1:)|
+}
+Add(ChildScrollBox,7,0,0)
+{
+}
+BEGIN_SDK
+Add(EditMulti,8,0,0)
+{
+}
+Add(ScrollBox,9,0,0)
+{
+ Left=180
+ Top=90
+ Width=135
+ Height=100
+ BorderStyle=1
+}
+Add(Button,10,0,0)
+{
+ Left=10
+ Top=100
+ Caption="Below the viewport"
+}
+END_SDK
+)"));
+    CHECK(framePreview.setLayer(widgets, 0, QStringLiteral("cpp"), {}));
+    app.processEvents();
+    const auto *label = framePreview.findChild<QLabel *>("control_2");
+    CHECK(label && label->palette().color(QPalette::WindowText) == applicationPalette.color(QPalette::WindowText));
+    const auto *colors = framePreview.findChild<QComboBox *>("control_3");
+    CHECK(colors && colors->count() == 1);
+    const auto swatch = colors->itemIcon(0).pixmap(colors->iconSize()).toImage();
+    CHECK(!swatch.isNull() && swatch.pixelColor(swatch.rect().center()) == QColor("#445566"));
+    const auto *track = framePreview.findChild<QSlider *>("control_4");
+    CHECK(track && track->value() == 9 && track->tickInterval() == 3 && track->tickPosition() == QSlider::TicksBothSides);
+    auto *shape = framePreview.findChild<QWidget *>("control_5");
+    CHECK(shape && shape->grab().toImage().pixelColor(shape->rect().center()) == QColor("#123456"));
+    const auto *tree = framePreview.findChild<QTreeWidget *>("control_6");
+    CHECK(tree && tree->topLevelItemCount() == 1 && tree->topLevelItem(0)->childCount() == 1);
+    CHECK(tree->topLevelItem(0)->child(0)->text(0) == "Child");
+    const auto *scroll = framePreview.findChild<QScrollArea *>("control_7");
+    CHECK(scroll && scroll->widget()->findChild<QPushButton *>("control_10") && scroll->verticalScrollBar()->maximum() > 0);
+    if (argc >= 4) CHECK(framePreview.grab().save(app.arguments().at(3)));
 }

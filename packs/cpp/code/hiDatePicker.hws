@@ -3,6 +3,9 @@ func doStart
   block.inclvl()
   println('auto *picker = new QDateTimeEdit(widgetParent);')
   println('picker->setObjectName(QStringLiteral("DatePicker', _id_, '"));')
+  if(isndef(Color))
+    println('HiasmColors::applyBackground(picker, qt_text(', cstr(get('Color')), '));')
+  end
   println('picker->setGeometry(', Left, ', ', Top, ', ', Width, ', ', Height, ');')
   println('picker->setToolTip(qt_text(', cstr(get('Hint')), '));')
   println('picker->setEnabled(', get('Enabled') == 'True', ');')
@@ -21,7 +24,7 @@ func doStart
   println('picker->setDateTime(QDateTime(now.date(), now.time(), QTimeZone::UTC));')
   if(get('Time') != 'True' and get('DateMode') == 0)
     println('picker->setCalendarPopup(true);')
-    if(get('Style') != 0 or get('AlignPicker') == 1 or linked(onDropDown) or linked(onCloseUp))
+    if(CustomCalendarColors() or get('AlignPicker') == 1 or linked(onDropDown) or linked(onCloseUp))
       calendarSetup()
     end
   end
@@ -36,13 +39,23 @@ func doStart
   println('}')
 end
 
+func CustomCalendarColors()
+  return(get('Style') != 0 or isndef(TitleBkColor) or isndef(TitleTextColor) or isndef(MonthBkColor) or isndef(TrailingColor))
+end
+
 func calendarSetup
   println('auto *calendar = picker->calendarWidget();')
-  if(get('Style') != 0)
+  if(CustomCalendarColors())
     println('auto colors = calendar->palette();')
-    println('colors.setColor(QPalette::Window, qt_led_color(qt_text(', cstr(get('Color')), '), colors.color(QPalette::Base)));')
-    println('colors.setColor(QPalette::Base, qt_led_color(qt_text(', cstr(get('MonthBkColor')), '), Qt::white));')
-    println('colors.setColor(QPalette::Disabled, QPalette::Text, qt_led_color(qt_text(', cstr(get('TrailingColor')), '), Qt::blue));')
+    if(get('Style') != 0 or isndef(Color))
+      println('colors.setColor(QPalette::Window, qt_led_color(qt_text(', cstr(get('Color')), '), colors.color(QPalette::Base)));')
+    end
+    if(get('Style') != 0 or isndef(MonthBkColor))
+      println('colors.setColor(QPalette::Base, qt_led_color(qt_text(', cstr(get('MonthBkColor')), '), Qt::white));')
+    end
+    if(get('Style') != 0 or isndef(TrailingColor))
+      println('colors.setColor(QPalette::Disabled, QPalette::Text, qt_led_color(qt_text(', cstr(get('TrailingColor')), '), Qt::blue));')
+    end
     println('const auto fontSpec = qt_text(', cstr(get('Font')), ');')
     println('if (fontSpec.startsWith(QChar(91)) && fontSpec.endsWith(QChar(93))) {')
     println('  const auto fields = fontSpec.mid(1, fontSpec.size() - 2).split(QChar(44));')
@@ -53,9 +66,18 @@ func calendarSetup
     println('  }')
     println('}')
     println('calendar->setPalette(colors);')
+    if(get('Style') != 0 or isndef(TitleBkColor))
+      println('const auto titleBackground = qt_led_color(qt_text(', cstr(get('TitleBkColor')), '), Qt::blue);')
+    else
+      println('const auto titleBackground = colors.color(QPalette::Button);')
+    end
+    if(get('Style') != 0 or isndef(TitleTextColor))
+      println('const auto titleText = qt_led_color(qt_text(', cstr(get('TitleTextColor')), '), Qt::white);')
+    else
+      println('const auto titleText = colors.color(QPalette::ButtonText);')
+    end
     println('calendar->setStyleSheet(QStringLiteral("#qt_calendar_navigationbar { background-color: %1; } #qt_calendar_navigationbar QToolButton { color: %2; }").arg(')
-    println('    qt_led_color(qt_text(', cstr(get('TitleBkColor')), '), Qt::blue).name(),')
-    println('    qt_led_color(qt_text(', cstr(get('TitleTextColor')), '), Qt::white).name()));')
+    println('    titleBackground.name(), titleText.name()));')
   end
   if(get('AlignPicker') == 1 or linked(onDropDown) or linked(onCloseUp))
     println('auto *popup = calendar->window();')

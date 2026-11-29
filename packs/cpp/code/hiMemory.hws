@@ -8,9 +8,18 @@ func MemDefault()
   return('""')
 end
 
+func QtMemoryValue()
+  return('qt_legacy_state(form, ' && _id_ && ', qt_mst_value(' && MemDefault() && '))')
+end
+
 // Memory: keeps the last stored value between calls. doValue stores the incoming data,
 // doClear restores Default; both emit onData with the stored value. The stored value is text.
 func doValue(_data)
+  if(is_qt_project())
+    println(QtMemoryValue(), ' = qt_mst_value(', isnull(_data) ? 'QVariant()' : _data, ');')
+    event(onData, QtMemoryValue())
+    return()
+  end
   println('{')
   block.inclvl()
   println('std::string &hiasm_mem', _id_, ' = hiasm_str_state(', _id_, ', hiasm_text(', MemDefault(), '));')
@@ -21,6 +30,11 @@ func doValue(_data)
 end
 
 func doClear(_data)
+  if(is_qt_project())
+    println(QtMemoryValue(), ' = qt_mst_value(', MemDefault(), ');')
+    event(onData, QtMemoryValue())
+    return()
+  end
   println('{')
   block.inclvl()
   println('std::string &hiasm_mem', _id_, ' = hiasm_str_state(', _id_, ', hiasm_text(', MemDefault(), '));')
@@ -31,5 +45,8 @@ func doClear(_data)
 end
 
 func Value()
+  if(is_qt_project())
+    return(QtMemoryValue())
+  end
   return('hiasm_str_state(' && _id_ && ', hiasm_text(' && MemDefault() && '))')
 end

@@ -1,0 +1,3 @@
+func Icon()
+  return('qt_bitmap(qt_text(' && cstr(get('Icon')) && '), "ico")')
+end

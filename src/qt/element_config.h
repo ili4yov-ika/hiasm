@@ -4,6 +4,7 @@
 #include <QList>
 #include <QIcon>
 #include <QString>
+#include <optional>
 
 class QCursor;
 class QPalette;
@@ -38,6 +39,8 @@ struct ElementConfig {
     QByteArray className;
     QByteArray interfaces;
     QByteArray inherit;
+    QString description;
+    bool custom = false;
     QList<ConfigProperty> properties;
     QList<ConfigPort> ports;
     QString error;
@@ -50,6 +53,13 @@ struct SchemeDiagram;
 struct SchemeElement;
 QList<ConfigPort> schemeElementPorts(const QString &packs, const QString &pack, const SchemeDiagram &diagram, const SchemeElement &element);
 bool decodeSchemeLines(const QString &source, QStringList &lines);
+QString encodeSchemeLines(const QStringList &lines);
+struct SchemeArrayItem {
+    QString name;
+    QString value;
+};
+std::optional<QList<SchemeArrayItem>> decodeSchemeArray(QStringView source);
+QString encodeSchemeArray(const QList<SchemeArrayItem> &items);
 QIcon elementIcon(const QString &packs, const QString &pack, const QString &name);
 QCursor elementPlacementCursor(const QIcon &icon, const QPalette &palette);
 QString editorPackRoot(const QString &pack);

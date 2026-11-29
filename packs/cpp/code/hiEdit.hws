@@ -18,6 +18,9 @@ func qtStart
   println('{')
   println('auto *edit = new QLineEdit(widgetParent);')
   println('edit->setObjectName(QStringLiteral("Edit', _id_, '"));')
+  if(isndef(Color))
+    println('HiasmColors::applyBackground(edit, qt_text(', cstr(get('Color')), '));')
+  end
   println('edit->setGeometry(', Left, ', ', Top, ', ', Width, ', ', Height, ');')
   fvar(limit)
   limit = get('MaxLength')

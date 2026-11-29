@@ -28,7 +28,15 @@ void load(ElementConfig &config, const QDir &packs, const QString &pack, const Q
     }
     if (visited.contains(name.toLower()) || !config.error.isEmpty()) return;
     visited.insert(name.toLower());
-    QFile file(packageDirectory(packs.path(), pack) + "/conf/" + name + ".ini");
+    const auto directory = packageDirectory(packs.path(), pack);
+    QFile file(directory + "/conf/" + name + ".ini");
+    if (!file.exists() && pack == "cpp" && !legacy) {
+        const auto custom = directory + "/user-elements/" + name + ".ini";
+        if (QFileInfo::exists(custom)) {
+            file.setFileName(custom);
+            if (visited.size() == 1) config.custom = true;
+        }
+    }
     if (!file.exists()) file.setFileName(packs.filePath("_base/conf/" + name + ".ini"));
     if (!file.open(QIODevice::ReadOnly)) {
         config.error = file.fileName() + ": " + file.errorString();
@@ -48,6 +56,8 @@ void load(ElementConfig &config, const QDir &packs, const QString &pack, const Q
         auto key = entry.left(equals).trimmed();
         const auto value = entry.mid(equals + 1);
         if (section == "[type]" && key.toLower() == "class") ownClass = value.trimmed();
+        else if (section == "[type]" && key.toLower() == "info" && visited.size() == 1)
+            config.description = QString::fromUtf8(value.trimmed());
         else if (section == "[edit]" && key.toLower() == "class") config.editClass = value.trimmed();
         else if (section == "[type]" && key.toLower() == "sub") config.sub = value.trimmed();
         else if (section == "[type]" && key.toLower() == "interfaces") ownInterfaces = value.trimmed();
@@ -118,22 +128,94 @@ ElementConfig legacyElementConfig(const QString &packs, const QString &pack, con
     return result;
 }
 
-bool decodeSchemeLines(const QString &source, QStringList &lines) {
-    if (!source.startsWith('#')) return false;
-    const auto data = source.toStdU32String();
-    size_t pos = 1;
-    while (pos < data.size()) {
-        size_t count = 0, start = pos;
-        while (pos < data.size() && data[pos] >= U'0' && data[pos] <= U'9') {
-            count = 10 * count + data[pos++] - U'0';
-            if (count > data.size()) return false;
+namespace {
+bool asciiDigit(QChar c) { return c >= u'0' && c <= u'9'; }
+
+bool scanSchemeLines(QStringView text, qsizetype &pos, QStringList *lines) {
+    ++pos; // #
+    while (pos < text.size() && asciiDigit(text[pos])) {
+        qsizetype count = 0;
+        do {
+            const int number = text[pos++].digitValue();
+            if (number > text.size() || count > (text.size() - number) / 10) return false;
+            count = count * 10 + number;
+        } while (pos < text.size() && asciiDigit(text[pos]));
+        if (pos == text.size() || text[pos++] != u':') return false;
+        const auto start = pos;
+        // The file records Unicode code points, including non-BMP characters.
+        for (qsizetype i = 0; i < count; ++i) {
+            if (pos == text.size()) return false;
+            if (text[pos++].isHighSurrogate() && pos < text.size() && text[pos].isLowSurrogate()) ++pos;
         }
-        if (pos == start || pos == data.size() || data[pos++] != U':' ||
-            count >= data.size() - pos || data[pos + count] != U'|') return false;
-        lines.append(QString::fromUcs4(data.data() + pos, qsizetype(count)));
-        pos += count + 1;
+        if (pos == text.size() || text[pos] != u'|') return false;
+        if (lines) lines->append(text.sliced(start, pos - start).toString());
+        ++pos;
     }
     return true;
+}
+}
+
+bool decodeSchemeLines(const QString &source, QStringList &lines) {
+    qsizetype pos = 0;
+    if (!source.startsWith(u'#')) return false;
+    QStringList decoded;
+    if (!scanSchemeLines(source, pos, &decoded) || pos != source.size()) return false;
+    lines.append(decoded);
+    return true;
+}
+
+QString encodeSchemeLines(const QStringList &lines) {
+    QString result = QStringLiteral("#");
+    for (const auto &line : lines)
+        result += QString::number(line.toUcs4().size()) + u':' + line + u'|';
+    return result;
+}
+
+std::optional<QList<SchemeArrayItem>> decodeSchemeArray(QStringView source) {
+    if (source.size() < 2 || source.front() != u'[' || source.back() != u']') return std::nullopt;
+    const auto body = source.sliced(1, source.size() - 2);
+    QList<SchemeArrayItem> items;
+    qsizetype pos = 0;
+    while (pos < body.size()) {
+        if (body[pos++] != u'\'') return std::nullopt;
+        const auto quote = body.indexOf(u'\'', pos);
+        if (quote < 0 || quote + 1 >= body.size() || body[quote + 1] != u'=') return std::nullopt;
+        const auto name = body.sliced(pos, quote - pos);
+        pos = quote + 2;
+        const auto start = pos;
+        if (pos < body.size() && body[pos] == u'#') {
+            auto digits = pos + 1;
+            while (digits < body.size() && asciiDigit(body[digits])) ++digits;
+            if (digits > pos + 1 && digits < body.size() && body[digits] == u':' &&
+                !scanSchemeLines(body, pos, nullptr)) return std::nullopt;
+        }
+        QList<QChar> closing;
+        bool quoted = false;
+        for (; pos < body.size(); ++pos) {
+            const auto ch = body[pos];
+            if (ch == u'"') quoted = !quoted;
+            if (quoted) continue;
+            if (ch == u',' && closing.isEmpty()) break;
+            if (ch == u'[') closing.append(u']');
+            if (ch == u'(') closing.append(u')');
+            if (ch == u']' || ch == u')') {
+                if (closing.isEmpty() || closing.takeLast() != ch) return std::nullopt;
+            }
+        }
+        if (quoted || !closing.isEmpty()) return std::nullopt;
+        items.append({name.toString(), body.sliced(start, pos - start).toString()});
+        if (pos < body.size() && ++pos == body.size()) return std::nullopt;
+    }
+    return items;
+}
+
+QString encodeSchemeArray(const QList<SchemeArrayItem> &items) {
+    QString result = QStringLiteral("[");
+    for (const auto &item : items) {
+        if (result.size() > 1) result += u',';
+        result += u'\'' + item.name + QStringLiteral("'=") + item.value;
+    }
+    return result + u']';
 }
 
 QList<ConfigPort> elementPorts(const ElementConfig &config, const QList<QPair<QString,QString>> &values) {

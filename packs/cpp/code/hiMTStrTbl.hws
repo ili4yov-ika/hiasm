@@ -16,6 +16,8 @@ func doStart()
   println('QTimer::singleShot(0, ', table, ', [&form, ', table, '] {')
   println('  const auto name = qt_text(', cstr(get('qtMstDrawManager')), ');')
   println('  if (!name.isEmpty()) qt_mst_attach_draw(', table, ', dynamic_cast<HiasmMstDraw *>(form.findChild<QObject *>(name)));')
+  println('  qt_mst_bind_icons(', table, ', form, qt_text(', cstr(get('qtMstSmallIcons')),
+    '), qt_text(', cstr(get('qtMstLargeIcons')), '));')
   println('});')
   println(table, '->setGeometry(', Left, ', ', Top, ', ', Width, ', ', Height, ');')
   println(table, '->setVisible(', get('Visible') == 'True', ');')
@@ -34,7 +36,13 @@ func doStart()
   println(table, '->horizontalHeader()->setSectionsMovable(', get('HeaderDragDrop') == 'True', ');')
   println(table, '->setWidthChange(', get('ChangeWidth') == 'True', ');')
   style = 3
-  if(get('Style') != 'lvsDetail')
+  if(get('Style') == 'lvsIcon')
+    style = 0
+  elseif(get('Style') == 'lvsSmallIcon')
+    style = 1
+  elseif(get('Style') == 'lvsList')
+    style = 2
+  elseif(get('Style') == 'lvsDetailNoHeader')
     style = 4
   end
   println(table, '->setTableStyle(', style, ');')

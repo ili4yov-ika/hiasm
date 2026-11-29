@@ -36,7 +36,22 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/run_all_checks.ps1
 
 Для `Flash` HiAsm ищет `ruffle.js` и файлы WebAssembly в `thirdparty/ruffle/web/packages/selfhosted/dist/`. Соберите эту папку по инструкции Ruffle или скачайте официальный комплект командой `python tools/fetch_ruffle_web.py build/deps/ruffle`. Для комплекта в другом каталоге задайте `HIASM_RUFFLE_DIR`. Установка HiAsm через CMake включает локальный `dist`, если он доступен. При сборке схемы HiAsm встраивает Ruffle в исполняемый файл. [Сборка Ruffle из исходников](https://github.com/ruffle-rs/ruffle/tree/master/web#building-from-source)
 
-Подключите `doPlay` к событию схемы и задайте `FileName` или подайте значение на одноимённую точку. Относительный путь разрешается от рабочей папки программы. При запуске из IDE это папка схемы. Поддерживаются локальный SWF и HTTP(S), если сервер разрешает загрузку через CORS. Локальный проигрыватель получает доступ к выбранному SWF. Для фильма с отдельными внешними ресурсами используйте доступный по HTTP(S) адрес. `doPause` переключает паузу, `doStop` перезагружает фильм в остановленном состоянии. `CurrentFrame` возвращает `-1`, а `doGoToFrame` выдаёт сообщение об отсутствии покадровой навигации в веб-API Ruffle. [API проигрывателя Ruffle](https://ruffle.rs/js-docs/master/interfaces/Player.PlayerV1.html)
+Подключите `doPlay` к событию схемы и задайте `FileName` или подайте значение на одноимённую точку. Относительный путь разрешается от рабочей папки программы. При запуске из IDE это папка схемы. Поддерживаются локальный SWF и HTTP(S), если сервер разрешает загрузку через CORS. Локальный проигрыватель получает доступ к выбранному SWF. Для фильма с отдельными внешними ресурсами используйте доступный по HTTP(S) адрес. `doPause` переключает паузу, `doStop` перезагружает фильм в остановленном состоянии.
+
+Покадровые точки требуют сборки Ruffle из `thirdparty/ruffle` с расширением HiAsm. Для чистой копии исходников из корня HiAsm выполните `git -c core.autocrlf=false apply tools/patches/ruffle-frame-api.patch`. В текущую копию расширение уже внесено. `doGoToFrame` начинает воспроизведение с заданного кадра главной дорожки. Нумерация начинается с нуля, как у элемента Delphi. `CurrentFrame` обновляется асинхронно и возвращает `-1`, пока номер недоступен. Официальный архив Self-Hosted подходит для воспроизведения. [API проигрывателя Ruffle](https://ruffle.rs/js-docs/master/interfaces/Player.PlayerV1.html)
+
+```powershell
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.127 --locked
+$env:CC_wasm32_unknown_unknown = 'C:/Qt/Tools/llvm-mingw1706_64/bin/clang.exe'
+$env:NODE_ENV = 'development'
+cd thirdparty/ruffle/web
+npm.cmd ci --ignore-scripts
+npm.cmd run build --workspace=ruffle-core
+npm.cmd run build --workspace=ruffle-selfhosted
+```
+
+Проверка `tests/qt_web_widgets_test.py --timeline` использует SWF из трёх кадров и проверяет переход и чтение кадра в сгенерированной схеме.
 
 `WebBrowser` возвращает в `Page` снимок HTML после завершения загрузки. Он доступен к моменту `onNavigate`. `CurrentURL` возвращает текущий адрес. `doSavePage` сохраняет HTML без отдельных ресурсов страницы.
 

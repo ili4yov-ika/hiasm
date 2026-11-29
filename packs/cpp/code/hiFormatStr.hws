@@ -1,6 +1,15 @@
 func Build()
   fvar(items, i)
   items = ''
+  if(is_qt_project())
+    for(i = 1; i <= get('DataCount'); i++)
+      if(i > 1)
+        items = items && ', '
+      end
+      items = items && 'qt_text(' && cstr(d('Str' && i)) && ')'
+    end
+    return('qt_format_text(qt_text(' && cstr(get('Mask')) && '), {' && items && '})')
+  end
   i = 1
   while(i <= get('DataCount'))
     if(i > 1)

@@ -8,6 +8,24 @@ func doStart
   println('draw->light = qt_led_color(qt_text(', cstr(get('LightColor')), '), QColor());')
   println('draw->dark = qt_led_color(qt_text(', cstr(get('DarkColor')), '), QColor());')
   println('draw->border = qt_led_color(qt_text(', cstr(get('ColorFrame')), '), QColor());')
+  println('draw->background = ', get('StyleBack') == 'Gradient', ';')
+  println('draw->gutter = ', get('Gutter') == 'True', ';')
+  println('draw->reverseGutter = ', get('InversGutt') == 'True', ';')
+  println('draw->reverseBack = ', get('InversBack') == 'True', ';')
+  println('draw->bumpText = ', get('BumpText') == 'True', ';')
+  println('draw->cutText = ', get('CutText') == 'True', ';')
+  println('draw->inverseText = ', get('InversClrTxt') == 'True', ';')
+  println('draw->selectCombo = ', get('SelComboEdit') == 'True', ';')
+  println('draw->gutterLight = qt_led_color(qt_text(', cstr(get('LightClrGutt')), '), QColor());')
+  println('draw->gutterDark = qt_led_color(qt_text(', cstr(get('DarkClrGutt')), '), QColor());')
+  println('draw->backLight = qt_led_color(qt_text(', cstr(get('LightClrBack')), '), QColor());')
+  println('draw->backDark = qt_led_color(qt_text(', cstr(get('DarkClrBack')), '), QColor());')
+  println('draw->depth = ', get('DepthGradient'), ';')
+  println('draw->depthGutter = ', get('DepthGutter'), ';')
+  println('draw->depthBack = ', get('DepthBack'), ';')
+  println('draw->imageShift = ', get('ImageShift'), ';')
+  println('draw->gutterShift = ', get('GutterShift'), ';')
+  println('draw->gutterWidth = ', get('GutterWidth'), ';')
   println('}')
 end
 
@@ -53,4 +71,85 @@ end
 
 func doColorFrame(_data)
   DrawColor('border', _data)
+end
+
+func DrawNumber(field, value)
+  if(len(value) > 0)
+    println('{ auto *draw = ', DrawTarget(), '; draw->', field, ' = qt_text(', value, ').toInt(); draw->refresh(); }')
+  end
+end
+
+func doStyleBack(_data)
+  if(len(_data) > 0)
+    println('{ auto *draw = ', DrawTarget(), '; const auto style = qt_text(', _data, ');')
+    println('draw->background = style.toInt() == 1 || style.compare(QStringLiteral("Gradient"), Qt::CaseInsensitive) == 0; draw->refresh(); }')
+  end
+end
+
+func doGutter(_data)
+  DrawFlag('gutter', _data)
+end
+
+func doInversGutt(_data)
+  DrawFlag('reverseGutter', _data)
+end
+
+func doInversBack(_data)
+  DrawFlag('reverseBack', _data)
+end
+
+func doBumpText(_data)
+  DrawFlag('bumpText', _data)
+end
+
+func doCutText(_data)
+  DrawFlag('cutText', _data)
+end
+
+func doInversClrTxt(_data)
+  DrawFlag('inverseText', _data)
+end
+
+func doSelComboEdit(_data)
+  DrawFlag('selectCombo', _data)
+end
+
+func doLightClrGutt(_data)
+  DrawColor('gutterLight', _data)
+end
+
+func doDarkClrGutt(_data)
+  DrawColor('gutterDark', _data)
+end
+
+func doLightClrBack(_data)
+  DrawColor('backLight', _data)
+end
+
+func doDarkClrBack(_data)
+  DrawColor('backDark', _data)
+end
+
+func doDepthGradient(_data)
+  DrawNumber('depth', _data)
+end
+
+func doDepthGutter(_data)
+  DrawNumber('depthGutter', _data)
+end
+
+func doDepthBack(_data)
+  DrawNumber('depthBack', _data)
+end
+
+func doImageShift(_data)
+  DrawNumber('imageShift', _data)
+end
+
+func doGutterShift(_data)
+  DrawNumber('gutterShift', _data)
+end
+
+func doGutterWidth(_data)
+  DrawNumber('gutterWidth', _data)
 end

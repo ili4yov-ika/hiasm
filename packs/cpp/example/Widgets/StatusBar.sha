@@ -1,3 +1,4 @@
+Make(cpp)
 *Amper - amper@xaker.ru
 Pos(0,0)
 Add(MainForm,1118796,238,98)
@@ -11,27 +12,13 @@ Add(MainForm,1118796,238,98)
  Point(onMouseDown)
  link(onMouseDown,5903389:doEvent1,[(282,146)(282,223)])
 }
-Add(InfoTip,6731200,329,70)
-{
- Info='Надписи в StatusBar'е'
- Font=[Arial,8,0,0]
- Width=211
- Height=81
-}
 Add(StatusBar,16434685,168,105)
 {
  SizeGrip=1
  Text="Test StatusBar"
  TextAlign=1
- Panels='Ничего не нажато=300','Test StatusBar'
- link(Text,8918120:Var,[(174,93)(146,93)])
- link(Panel,3069932:Value,[(181,93)(280,93)(280,119)(293,119)])
-}
-Add(LineBreak,1448123,14,161)
-{
- Caption="Устанавливает текст в StatusBar"
- link(Out,13545459:doEvent1,[])
- Primary=[5228636,392,77]
+ Panels=#20:Ничего не нажато=300|14:Test StatusBar|
+ link(Text,6505498:Var,[])
 }
 Add(GetIndexData,6505498,406,175)
 {
@@ -43,32 +30,25 @@ Add(GetIndexData,6505498,406,175)
 }
 Add(StrList,10377084,441,91)
 {
- Strings='Средняя кнопка'
+ Strings=#14:Средняя кнопка|
 }
 Add(StrList,14808127,343,91)
 {
- Strings='Левая кнопка'
+ Strings=#12:Левая кнопка|
 }
 Add(StrList,9722910,392,91)
 {
- Strings='Правая кнопка'
-}
-Add(LineBreak,9522990,406,217)
-{
- Caption="Надпись в StatusBar'е"
- Type=1
- link(Data,6505498:Var,[])
- Primary=[8918120,-266,-147]
+ Strings=#13:Правая кнопка|
 }
 Add(StrList,2191902,490,91)
 {
- Strings='Ничего не нажато'
+ Strings=#16:Ничего не нажато|
 }
 Add(Hub,5903389,294,217)
 {
  InCount=2
  link(onEvent1,6505498:doIndex,[(367,223)(367,181)])
- link(onEvent2,5228636:In,[(367,230)(367,244)])
+ link(onEvent2,13545459:doEvent1,[])
 }
 Add(Timer,4030706,133,217)
 {
@@ -101,20 +81,4 @@ Add(Label,8250852,21,70)
  Caption="Кликни кнопкой мыши на форме"
  AutoSize=1
  Alignment=2
-}
-Add(Memory,3069932,287,70)
-{
- Default=Integer(0)
-}
-Add(InfoTip,15864711,7,7)
-{
- Info='Пример использования строки состояния'
- Font=[Arial,10,1,0]
- Frame=2
- Width=610
- Height=263
-}
-Add(LinkTip,10315186,553,28)
-{
- Link="Amper=mailto:amper@xaker.ru"
 }

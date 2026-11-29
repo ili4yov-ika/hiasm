@@ -149,8 +149,12 @@ void HiasmWebBrowser::setSurfaceColor(const QColor &color) {
     page()->setBackgroundColor(color);
 }
 
-void HiasmWebBrowser::runScript(const QString &script) {
-    page()->runJavaScript(script);
+void HiasmWebBrowser::runScript(const QString &script, std::function<void(const QString &)> reply) {
+    if (reply) {
+        page()->runJavaScript(script, [reply = std::move(reply)](const QVariant &value) { reply(value.toString()); });
+    } else {
+        page()->runJavaScript(script);
+    }
 }
 
 void HiasmWebBrowser::savePage() {

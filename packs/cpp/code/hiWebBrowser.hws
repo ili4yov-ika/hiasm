@@ -5,6 +5,10 @@ end
 func doStart
   println('{ auto *browser = new HiasmWebBrowser(widgetParent);')
   println('browser->setObjectName(QStringLiteral("WebBrowser', _id_, '"));')
+  if(isndef(Color))
+    println('HiasmColors::applyBackground(browser, qt_text(', cstr(get('Color')), '));')
+    println('browser->setSurfaceColor(browser->palette().color(QPalette::Window));')
+  end
   println('browser->setGeometry(', Left, ', ', Top, ', ', Width, ', ', Height, ');')
   println('browser->setEnabled(', get('Enabled') == 'True', ');')
   println('browser->setToolTip(qt_text(', cstr(get('Hint')), '));')

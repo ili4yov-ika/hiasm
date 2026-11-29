@@ -8,7 +8,23 @@ func Source(value)
   return('""')
 end
 
+func QtMonitoredValue()
+  return('qt_legacy_state(form, ' && _id_ && ', QVariant())')
+end
+
 func doData(_data)
+  if(is_qt_project())
+    fvar(value)
+    value = 'changedValue' && _id_
+    println('{ const auto ', value, ' = qt_mst_value(', Source(_data), ');')
+    println('if (', QtMonitoredValue(), ' != ', value, ') {')
+    println(QtMonitoredValue(), ' = ', value, ';')
+    event(onData, value)
+    println('} else {')
+    event(onNoData, value)
+    println('} }')
+    return()
+  end
   println('{')
   block.inclvl()
   println('const std::string hiasm_mon', _id_, ' = hiasm_text(', Source(_data), ');')
@@ -28,6 +44,9 @@ func doData(_data)
 end
 
 func DataExpr()
+  if(is_qt_project())
+    return(QtMonitoredValue())
+  end
   return('(hiasm_str_state(' && _id_ && ').empty() ? std::string(' && cstr(get('Data')) && ') : hiasm_str_state(' && _id_ && '))')
 end
 

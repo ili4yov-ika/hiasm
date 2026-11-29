@@ -1,5 +1,7 @@
+include('qtRushTheme')
+
 func Target()
-  return('qt_widget<QSlider>(form, "TrackBarRush' && _id_ && '")')
+  return('qt_widget<HiasmRushSlider>(form, "TrackBarRush' && _id_ && '")')
 end
 
 func doStart
@@ -14,8 +16,11 @@ func doStart
     case 'tmTopLeft': ticks = 'QSlider::TicksAbove'
     case 'tmBoth': ticks = 'QSlider::TicksBothSides'
   end
-  println('auto *track = new QSlider(', orientation, ', widgetParent);')
+  println('auto *track = new HiasmRushSlider(', orientation, ', widgetParent);')
   println('track->setObjectName(QStringLiteral("TrackBarRush', _id_, '"));')
+  if(isndef(Color))
+    println('HiasmColors::applyBackground(track, qt_text(', cstr(get('Color')), '));')
+  end
   println('track->setGeometry(', Left, ', ', Top, ', ', Width, ', ', Height, ');')
   println('track->setRange(', Min, ', ', Max, ');')
   println('track->setValue(', get('Position'), ');')
@@ -24,17 +29,28 @@ func doStart
   println('track->setEnabled(', get('Enabled') == 'True', ');')
   println('track->setVisible(', get('Visible') == 'True', ');')
   println('track->setProperty("hiasmAbsolute", ', get('AbsPosition') == 'True', ');')
-  println('QString style;')
-  println('const auto axis = track->orientation() == Qt::Horizontal ? QStringLiteral("horizontal") : QStringLiteral("vertical");')
-  println('qt_rush_slider_rule(style, "groove", axis, "", ', cstr(get('SlideColorFrom')), ', ', cstr(get('SlideColorTo')), ', ', cstr(get('BorderColor')), ', ', get('SlideGradientStyle'), ', ', BorderWidth, ', ', SlideRoundWidth, ');')
-  println('qt_rush_slider_rule(style, "handle", axis, "", ', cstr(get('ThumbColorFrom')), ', ', cstr(get('ThumbColorTo')), ', ', cstr(get('BorderColor')), ', ', get('ThumbGradientStyle'), ', ', BorderWidth, ', ', ThumbRoundWidth, ');')
-  println('qt_rush_slider_rule(style, "handle", axis, ":hover", ', cstr(get('ThumbColorFromOver')), ', ', cstr(get('ThumbColorToOver')), ', ', cstr(get('BorderColor')), ', ', get('ThumbGradientStyleOver'), ', ', BorderWidthOver, ', ', ThumbRoundWidth, ');')
-  println('qt_rush_slider_rule(style, "handle", axis, ":pressed", ', cstr(get('ThumbColorFromDown')), ', ', cstr(get('ThumbColorToDown')), ', ', cstr(get('BorderColor')), ', ', get('ThumbGradientStyleDown'), ', ', BorderWidthDown, ', ', ThumbRoundWidth, ');')
-  println('qt_rush_slider_rule(style, "handle", axis, ":disabled", ', cstr(get('ThumbColorFromDis')), ', ', cstr(get('ThumbColorToDis')), ', ', cstr(get('BorderColorDis')), ', ', get('ThumbGradientStyleDis'), ', ', BorderWidthDis, ', ', ThumbRoundWidth, ');')
-  println('qt_rush_slider_rule(style, "groove", axis, ":disabled", ', cstr(get('SlideColorFromDis')), ', ', cstr(get('SlideColorToDis')), ', ', cstr(get('BorderColorDis')), ', ', get('SlideGradientStyleDis'), ', ', BorderWidthDis, ', ', SlideRoundWidth, ');')
-  println('style += QStringLiteral("QSlider::handle:%1 { %2: %3px; }").arg(axis, track->orientation() == Qt::Horizontal ? QStringLiteral("width") : QStringLiteral("height"), QString::number(qMax(1, int(', ThumbLength, '))));')
-  println('style += QStringLiteral("QSlider::groove:%1 { %2: %3px; }").arg(axis, track->orientation() == Qt::Horizontal ? QStringLiteral("height") : QStringLiteral("width"), QString::number(qMax(1, int(', ThumbWidth, '))));')
-  println('track->setStyleSheet(style);')
+  println('track->colors = QStringList{')
+  println('  qt_text(', cstr(get('SlideColorFrom')), '), qt_text(', cstr(get('SlideColorTo')), '),')
+  println('  qt_text(', cstr(get('ActSlideColorFrom')), '), qt_text(', cstr(get('ActSlideColorTo')), '),')
+  println('  qt_text(', cstr(get('ThumbColorFrom')), '), qt_text(', cstr(get('ThumbColorTo')), '),')
+  println('  qt_text(', cstr(get('TickColor')), '), qt_text(', cstr(get('BorderColor')), '),')
+  println('  qt_text(', cstr(get('SlideColorFromDis')), '), qt_text(', cstr(get('SlideColorToDis')), '),')
+  println('  qt_text(', cstr(get('ThumbColorFromDis')), '), qt_text(', cstr(get('ThumbColorToDis')), '),')
+  println('  qt_text(', cstr(get('TickColorDis')), '), qt_text(', cstr(get('BorderColorDis')), '),')
+  println('  qt_text(', cstr(get('ThumbColorFromOver')), '), qt_text(', cstr(get('ThumbColorToOver')), '),')
+  println('  qt_text(', cstr(get('ThumbColorFromDown')), '), qt_text(', cstr(get('ThumbColorToDown')), '),')
+  println('};')
+  println('track->activeSlide = ', isndef(ActSlideColorFrom) or isndef(ActSlideColorTo), ';')
+  println('track->slideGradient = ', get('SlideGradientStyle'), ';')
+  println('track->thumbGradient = ', get('ThumbGradientStyle'), ';')
+  println('track->hoverGradient = ', get('ThumbGradientStyleOver'), ';')
+  println('track->pressGradient = ', get('ThumbGradientStyleDown'), ';')
+  println('track->disabledSlideGradient = ', get('SlideGradientStyleDis'), ';')
+  println('track->disabledThumbGradient = ', get('ThumbGradientStyleDis'), ';')
+  println('track->border = ', BorderWidth, '; track->hoverBorder = ', BorderWidthOver, '; track->pressBorder = ', BorderWidthDown, ';')
+  println('track->disabledBorder = ', BorderWidthDis, '; track->tickWidth = ', TickBorderWidth, ';')
+  println('track->slideRound = ', SlideRoundWidth, '; track->thumbRound = ', ThumbRoundWidth, ';')
+  println('track->thumbLength = ', ThumbLength, '; track->thumbWidth = ', ThumbWidth, '; track->applyTheme();')
   if(linked(onPosition))
     println('QObject::connect(track, &QSlider::valueChanged, &form, [&form, track] {')
     event(onPosition, 'qt_rush_slider_value(track)')
@@ -52,6 +68,7 @@ func doStart
   end
   println('}')
 end
+
 
 func Number(value)
   if(len(value) > 0)

@@ -351,24 +351,26 @@ TValue *map_d(void *node, TArgs *args, Context &context) {
 		type = cgt->ptGetDataType(p);
 		id_point link = rtcgRealLink(p);
 		if(link) {
-			TArgs *args = new TArgs();
+			TArgs *linkArgs = new TArgs();
 			const char *event_name = cgt->pt_dpeGetName(link);
 			if(strlen(event_name) == 0)
 				event_name = cgt->ptGetName(link);
 			else {
 				if(cgt->elGetClassIndex(cgt->ptGetParent(link)) == CI_DPLElement) {
-					args->add(new TValue(cgt->ptGetName(link)));
+					linkArgs->add(new TValue(cgt->ptGetName(link)));
 				}
 				else {
-					args->add(new TValue(cgt->ptGetIndex(link)));
+					linkArgs->add(new TValue(cgt->ptGetIndex(link)));
 				}
 			}
 #ifdef BUILDING_DLL
 			std::string event_name_copy(event_name ? event_name : "");
 			event_name = const_cast<char *>(event_name_copy.c_str());
 #endif
-			TValue *ret = erun->run(cgt->ptGetParent(link), event_name, args);
-			delete args;
+			if (args->size() == 2)
+				linkArgs->add(args->value(1)->duplicate());
+			TValue *ret = erun->run(cgt->ptGetParent(link), event_name, linkArgs);
+			delete linkArgs;
 			int t = cgt->ptGetDataType(link);
 			if(t)
 				ret->setCodeType(t);
@@ -740,6 +742,7 @@ const TFuncMap func_map[] = {
 	{ "expof", 1, map_expof, "var"},
 	{ "isnull", 1, map_isnull, "var"},
 	{ "d", 1, map_d, "name"},
+	{ "d_at", 2, map_d, "name,index"},
 	{ "mt_arg", 1, map_mt_arg, "index"},
 	{ "mt_count", 0, map_mt_count, ""},
 	{ "linked", 1, map_linked, "name"},

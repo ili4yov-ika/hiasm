@@ -2,6 +2,9 @@ func doStart
   println('{')
   println('auto *spin = new QSpinBox(widgetParent);')
   println('spin->setObjectName(QStringLiteral("UpDown', _id_, '"));')
+  if(isndef(Color))
+    println('HiasmColors::applyBackground(spin, qt_text(', cstr(get('Color')), '));')
+  end
   println('spin->setGeometry(', Left, ', ', Top, ', ', Width, ', ', Height, ');')
   println('spin->setRange(', Min, ', ', Max, ');')
   println('spin->setSingleStep(qMax(1, int(', Step, ')));')

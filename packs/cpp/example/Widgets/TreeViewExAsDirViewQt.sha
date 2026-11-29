@@ -1,0 +1,45 @@
+Make(cpp)
+Add(MainForm,1,28,28)
+{
+ Backend=1
+ Caption="Directory tree"
+ Width=540
+ Height=480
+ link(onCreate,5:doData,[])
+}
+Add(DriveBox,2,28,112)
+{
+ Left=12
+ Top=12
+ Width=170
+ link(onSelect,7:doEvent2,[])
+}
+Add(TreeViewEx,3,196,84)
+{
+ Left=12
+ Top=46
+ Width=510
+ Height=370
+ Point(doDirectory)
+ Point(SelectedPath)
+ link(onClick,6:doData,[])
+}
+Add(StatusBar,4,344,84)
+{
+}
+Add(DoData,5,112,28)
+{
+ Data=String()
+ link(onEventData,7:doEvent1,[])
+}
+Add(DoData,6,280,84)
+{
+ link(Data,3:SelectedPath,[])
+ link(onEventData,4:doText,[])
+}
+Add(Hub,7,154,84)
+{
+ InCount=2
+ OutCount=1
+ link(onEvent1,3:doDirectory,[])
+}

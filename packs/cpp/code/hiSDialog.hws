@@ -1,0 +1,5 @@
+include('hiODialog')
+
+func doExecute(_data)
+  FileDialog('getSaveFileName')
+end

@@ -3,14 +3,20 @@
 #include "scheme_editor.h"
 
 #include <QApplication>
+#include <QClipboard>
 #include <QComboBox>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QFile>
+#include <QGraphicsItem>
+#include <QGraphicsScene>
+#include <QGraphicsView>
 #include <QElapsedTimer>
 #include <QKeyEvent>
 #include <QLabel>
 #include <QLineEdit>
+#include <QMimeData>
+#include <QInputDialog>
 #include <QListWidget>
 #include <QPushButton>
 #include <QPointer>
@@ -25,6 +31,7 @@
 #include <QThread>
 #include <QToolButton>
 #include <QTranslator>
+#include <QUrl>
 #include <algorithm>
 #include <cstdio>
 
@@ -40,6 +47,127 @@ bool currentEditorUsesTemplate(QTabWidget *tabs, const QString &path) {
 int fail(const char *message) {
     std::fprintf(stderr, "%s\n", message);
     return 1;
+}
+
+const char *testEditCommands(HiasmQtMainWindow &window, QTabWidget *tabs, const QTemporaryDir &temp) {
+    const auto action = [&](const char *name) { return window.findChild<QAction *>(name); };
+    const auto trigger = [&](const char *name) {
+        const auto *item = action(name);
+        if (!item || !item->isEnabled()) return false;
+        action(name)->trigger();
+        return true;
+    };
+    auto *menu = window.findChild<QMenu *>("editMenu");
+    const QStringList expected{"actionUndo", "actionRedo", "actionCut", "actionPaste", "actionCopy", "actionDelete",
+        "actionFreeze", "actionCopyLink", "actionComment", "actionColor", "actionBringToFront", "actionSendToBack",
+        "actionGroup", "actionUngroup", "actionClearLinks", "actionConnectElements", "actionMoveTo",
+        "actionSaveTemplate", "actionCreateElement", "replaceMenu"};
+    QStringList items;
+    for (const auto *entry : menu->actions())
+        if (!entry->isSeparator()) items.append(entry->menu() ? entry->menu()->objectName() : entry->objectName());
+    if (items != expected || !action("actionChooseReplacement")) return "Edit menu layout";
+    QFile file(temp.filePath("EditCommands.sha"));
+    if (!file.open(QIODevice::WriteOnly)) return "Creating Edit menu fixture";
+    file.write("Make(cpp)\nAdd(MainForm,1,10,10)\n{\n}\n"
+               "Add(Button,2,62,40)\n{\n Caption=\"Example\"\n link(onClick,3:doText,[(140,40)])\n}\n"
+               "Add(Edit,3,182,40)\n{\n}\n");
+    file.close();
+    if (!window.openScheme(file.fileName())) return "Opening Edit menu fixture";
+    auto *editor = qobject_cast<SchemeEditor *>(tabs->currentWidget());
+    auto *scene = editor->findChild<QGraphicsView *>("canvas")->scene();
+    const auto model = [&] { return readSchemeDiagram(editor->source()).layers.first(); };
+    const auto select = [&](int id, bool keep = false) {
+        if (!keep) scene->clearSelection();
+        const auto elements = model().elements;
+        const auto found = std::find_if(elements.cbegin(), elements.cend(), [id](const auto &e) { return e.id == id; });
+        if (found == elements.cend()) return;
+        for (auto *item : scene->items())
+            if (!item->parentItem() && item->data(0).isValid() && item->data(0).toInt() == found - elements.cbegin()) {
+                item->setSelected(true);
+                return;
+            }
+    };
+    select(2);
+    select(3, true);
+    if (!trigger("actionGroup") || model().elements.at(1).value("@Group").toInt() <= 0)
+        return "Group selected elements";
+    select(2);
+    if (scene->selectedItems().size() != 2) return "Selecting one member must select the group";
+    if (!trigger("actionCopy") || !trigger("actionPaste")) return "Copy and paste selected elements";
+    const auto pasted = model();
+    if (pasted.elements.size() != 5 || pasted.connections.size() != 2 ||
+        pasted.connections.last().targetId != pasted.elements.last().id ||
+        pasted.connections.last().bends != QList<QPointF>{{154,54}} ||
+        pasted.elements.last().value("@Group") == pasted.elements.at(2).value("@Group"))
+        return "Pasting must remap IDs, wire routes and groups";
+    if (!trigger("actionUndo") || model().elements.size() != 3) return "Undo paste as one edit";
+    select(2);
+    if (!trigger("actionUngroup") || model().elements.last().value("@Group") != "0")
+        return "Ungroup all members";
+    select(2);
+    if (!trigger("actionFreeze") || !action("actionFreeze")->isChecked() ||
+        scene->selectedItems().first()->flags().testFlag(QGraphicsItem::ItemIsMovable) ||
+        !trigger("actionUndo") || action("actionFreeze")->isChecked())
+        return "Freeze and undo through the edit history";
+    if (!trigger("actionBringToFront") || model().elements.last().id != 2 ||
+        !trigger("actionSendToBack") || model().elements.at(1).id != 2 ||
+        model().connections.first().targetId != 3)
+        return "Reordering preserves selected element IDs and links";
+    if (!trigger("actionCopyLink") || !trigger("actionPaste") || model().elements.last().linkOwner != 2)
+        return "Pasting a linked element must retain its original";
+    if (!editor->changeSelectedProperty("Caption", "\"Shared\"") || model().elements.at(1).value("Caption") != "\"Shared\"")
+        return "A linked instance edits the shared property";
+    if (!trigger("actionCut") || model().elements.size() != 3 ||
+        QApplication::clipboard()->text().contains("elink(") || !trigger("actionPaste") ||
+        model().elements.last().value("Caption") != "\"Shared\"")
+        return "Copying an instance by value must preserve the shared settings";
+    select(2);
+    if (!trigger("actionClearLinks") || !model().connections.isEmpty() ||
+        !trigger("actionUndo") || model().connections.size() != 1)
+        return "Clear links and undo";
+    if (!trigger("actionClearLinks")) return "Remove link before reconnecting";
+    select(3, true);
+    QTimer connectionDialog;
+    connectionDialog.setSingleShot(true);
+    QObject::connect(&connectionDialog, &QTimer::timeout, &window, [] {
+        if (auto *dialog = qobject_cast<QInputDialog *>(QApplication::activeModalWidget())) dialog->accept();
+    });
+    connectionDialog.start(0);
+    if (!trigger("actionConnectElements") || model().connections.size() != 1)
+        return "Connect selected elements";
+    connectionDialog.stop();
+    select(2);
+    if (!trigger("actionClearLinks")) return "Remove links before replacing";
+    QTimer::singleShot(0, &window, [] {
+        if (auto *dialog = qobject_cast<QInputDialog *>(QApplication::activeModalWidget())) {
+            dialog->setTextValue("Label");
+            dialog->accept();
+        }
+    });
+    if (!trigger("actionChooseReplacement") || model().elements.at(1).name != "Label" ||
+        model().elements.at(1).value("Caption") != "\"Shared\"")
+        return "Replace an element while preserving its assigned properties";
+    QTimer::singleShot(0, &window, [] {
+        if (auto *dialog = qobject_cast<QInputDialog *>(QApplication::activeModalWidget())) {
+            dialog->setTextValue("100, 120");
+            dialog->accept();
+        }
+    });
+    if (!trigger("actionMoveTo") || model().elements.at(1).position != QPointF(100,120))
+        return "Move selected element to coordinates";
+    QFile snippet(temp.filePath("Selection.sha"));
+    if (!snippet.open(QIODevice::WriteOnly)) return "Creating template fixture";
+    snippet.write(editor->selectionFragment().toUtf8());
+    snippet.close();
+    auto *clipboard = new QMimeData;
+    clipboard->setUrls({QUrl::fromLocalFile(snippet.fileName())});
+    QApplication::clipboard()->setMimeData(clipboard);
+    if (!trigger("actionPaste") || model().elements.size() != 5 || model().elements.last().name != "Label")
+        return "Insert a template .sha from the clipboard";
+    QApplication::clipboard()->clear();
+    editor->document()->setModified(false);
+    tabs->tabCloseRequested(tabs->currentIndex());
+    return nullptr;
 }
 }
 
@@ -93,6 +221,13 @@ int main(int argc, char **argv) {
     if (!currentEditorUsesTemplate(tabs, ":/hiasm/templates/cpp/MainForm.sha"))
         return fail("The initial tab must use the default package template");
 
+    auto *editMenu = window.findChild<QMenu *>("editMenu");
+    auto *undo = window.findChild<QAction *>("actionUndo");
+    auto *redo = window.findChild<QAction *>("actionRedo");
+    if (!editMenu || !undo || !redo || editMenu->actions().mid(0, 2) != QList<QAction *>{undo, redo} ||
+        !window.menuBar()->actions().contains(editMenu->menuAction()) || undo->isEnabled() || redo->isEnabled())
+        return fail("The Edit menu must show disabled Undo and Redo for a fresh scheme");
+
     auto *catalog = window.findChild<QTreeWidget *>("projectCatalog");
     if (window.dockCount() != 8 || !catalog || catalog->topLevelItemCount() < 4)
         return fail("Workspace docks and package examples must be available");
@@ -100,9 +235,21 @@ int main(int argc, char **argv) {
     if (!buildMode || !buildMode->isEnabled() || buildMode->currentIndex() != 0)
         return fail("Default C++ build mode");
     buildMode->activated(1);
-    const auto *initial = qobject_cast<SchemeEditor *>(tabs->currentWidget());
+    auto *initial = qobject_cast<SchemeEditor *>(tabs->currentWidget());
     if (!initial || !initial->source().contains("BuildMode=1")) return fail("Build setting must update the scheme");
-    initial->document()->undo();
+    if (!undo->isEnabled() || redo->isEnabled()) return fail("A scheme edit must enable Undo");
+    undo->trigger();
+    if (!currentEditorUsesTemplate(tabs, ":/hiasm/templates/cpp/MainForm.sha") ||
+        undo->isEnabled() || !redo->isEnabled())
+        return fail("Undo must restore the scheme and enable Redo");
+    initial->setFormView(true);
+    redo->trigger();
+    if (!initial->source().contains("BuildMode=1") || !undo->isEnabled() || redo->isEnabled())
+        return fail("Redo in the form editor must restore the same scheme edit");
+    undo->trigger();
+    initial->setFormView(false);
+    if (!capture)
+        if (const auto *error = testEditCommands(window, tabs, temp)) return fail(error);
 
     bool cancelled = false;
     QTimer::singleShot(0, &window, [&] {
@@ -159,6 +306,11 @@ int main(int argc, char **argv) {
             !currentEditorUsesTemplate(tabs, QString::fromLatin1(project.templatePath)))
             return fail(project.templatePath);
     }
+    const auto lastTab = tabs->currentIndex();
+    if (undo->isEnabled() || redo->isEnabled()) return fail("Each scheme must have its own edit history");
+    tabs->setCurrentWidget(initial);
+    if (undo->isEnabled() || !redo->isEnabled()) return fail("Switching tabs must restore the active edit history");
+    tabs->setCurrentIndex(lastTab);
 
     bool external = false;
     QTimer::singleShot(0, &window, [&] {

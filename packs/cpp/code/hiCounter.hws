@@ -1,4 +1,7 @@
 func Counter()
+  if(is_qt_project())
+    return('qt_counter_state(form, ' && _id_ && ', ' && get('Default') && ')')
+  end
   return('hiasm_int_state(' && _id_ && ', ' && get('Default') && ')')
 end
 
@@ -41,7 +44,7 @@ func doPrev(_data)
 end
 
 func doReset(_data)
-  println('hiasm_int_state(', _id_, ', ', get('Default'), ') = ', get('Default'), ';')
+  println(Counter(), ' = ', get('Default'), ';')
 end
 
 func doValue(_data)
@@ -50,7 +53,11 @@ func doValue(_data)
   if(len(value) == 0)
     value = get('Default')
   end
-  println('hiasm_int_state(', _id_, ', ', get('Default'), ') = static_cast<int>(', value, ');')
+  if(is_qt_project())
+    println(Counter(), ' = qt_text(', value, ').toInt();')
+  else
+    println(Counter(), ' = static_cast<int>(', value, ');')
+  end
 end
 
 func Count()

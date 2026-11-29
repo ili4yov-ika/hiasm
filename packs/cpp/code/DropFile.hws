@@ -1,0 +1,18 @@
+func Manager()
+  return('static_cast<HiasmDropManager *>(form.findChild<QObject *>(QStringLiteral("DropFile' && _id_ && '")))')
+end
+
+func doStart
+  println('{ auto *manager = new HiasmDropManager(&form);')
+  println('manager->setObjectName(QStringLiteral("DropFile', _id_, '"));')
+  println('manager->files = true;')
+  println('manager->dropped = [&form](const QString &path) {')
+  event(onDropFile, 'path')
+  println('}; manager->ended = [&form](int count) {')
+  event(onEndDrop, 'count')
+  println('}; manager->listen(widgetParent); }')
+end
+
+func doAccept(_data)
+  println('if (qt_flag(qt_text(', _data, '))) ', Manager(), '->listen(&form); else ', Manager(), '->stopListening();')
+end

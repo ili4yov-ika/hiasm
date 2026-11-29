@@ -5,6 +5,7 @@
 #include <optional>
 
 QStringList nativePackRoots();
+QString codePackRoot();
 QFileInfoList legacyPackDirectories();
 bool isInLegacyInstallation(const QString &path);
 QString packageDirectory(const QString &root, const QString &id);

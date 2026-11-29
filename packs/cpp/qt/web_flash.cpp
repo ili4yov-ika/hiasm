@@ -4,6 +4,8 @@
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QPointer>
+#include <QTimer>
 #include <QUuid>
 #ifndef Q_OS_WIN
 #include <QWebEngineUrlScheme>
@@ -66,6 +68,18 @@ HiasmFlash::HiasmFlash(QWidget *parent) : HiasmWebBrowser(parent) {
     auto wrapper = origin_;
     wrapper.setPath("/ruffle_player.html");
     load(wrapper);
+
+    auto *pollFrame = new QTimer(this);
+    connect(pollFrame, &QTimer::timeout, this, [this] {
+        if (!ready_ || source_.isEmpty()) return;
+        runScript(QStringLiteral("readMovieFrame()"), [view = QPointer<HiasmFlash>(this), serial = movieSerial_](const QString &result) {
+            if (!view || serial != view->movieSerial_) return;
+            bool valid = false;
+            const int frame = result.toInt(&valid);
+            if (valid) view->frame_ = frame;
+        });
+    });
+    pollFrame->start(50);
 }
 
 void HiasmFlash::evaluate(const QString &script) {
@@ -74,6 +88,8 @@ void HiasmFlash::evaluate(const QString &script) {
 }
 
 void HiasmFlash::loadMovie(bool play) {
+    frame_ = -1;
+    ++movieSerial_;
     evaluate("loadMovie(" + argumentList({source_.toString(QUrl::FullyEncoded), color_.name(), play}) + ")");
 }
 
@@ -110,6 +126,7 @@ void HiasmFlash::setMovieColor(const QColor &color) {
     evaluate("setMovieColor(" + argumentList({color_.name()}) + ")");
 }
 
-void HiasmFlash::goToFrame(int) {
-    qWarning("Flash: the public Ruffle Web API does not expose timeline seeking.");
+void HiasmFlash::goToFrame(int frame) {
+    if (source_.isEmpty()) return;
+    evaluate(QStringLiteral("seekMovieFrame(%1)").arg(qBound(0, frame, 65534)));
 }

@@ -1,0 +1,32 @@
+func doEvent(_data)
+  fvar(value, args, index, i)
+  args = 'channelTuple' && _id_
+  index = 'channelIndex' && _id_
+  println('{ QVariantList ', args, ';')
+  for(i = 0; i < mt_count(); i++)
+    value = mt_arg(i)
+    if(isnull(value) == 0)
+      println('qt_mst_append(', args, ', ', value, ');')
+    else
+      println(args, '.append(QVariant());')
+    end
+  end
+  if(linked('Index'))
+    println('const int ', index, ' = qt_text(', d('Index'), ').toInt();')
+  else
+    println('if (', args, '.isEmpty()) return;')
+    println('const int ', index, ' = ', args, '.takeFirst().toInt();')
+  end
+  if(linked('Data'))
+    println(args, ' = qt_mst_tuple(', d('Data'), ');')
+  end
+  println('switch (', index, ') {')
+  for(i = 1; i <= get('Count'); i++)
+    if(linked('onEvent' && i))
+      println('case ', i - 1, ': {')
+      event('onEvent' && i, args)
+      println('break; }')
+    end
+  end
+  println('} }')
+end

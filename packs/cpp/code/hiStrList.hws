@@ -1,8 +1,42 @@
+func QtLines()
+  return('form.property("strList' && _id_ && '").toStringList()')
+end
+
+func doStart
+  if(is_qt_project())
+    println('form.setProperty("strList', _id_, '", qt_text(', cstr(get('Strings')), ').split(QChar(10), Qt::SkipEmptyParts));')
+  end
+end
+
+func Array()
+  if(is_qt_project())
+    return(QtLines())
+  end
+  return('hiasm_list_ref(' && _id_ && ')')
+end
+
+func Text()
+  if(is_qt_project())
+    return(QtLines() && '.join(QChar(10))')
+  end
+  return('std::string()')
+end
+
+func Count()
+  if(is_qt_project())
+    return('int(' && QtLines() && '.size())')
+  end
+  return('int(hiasm_list_ref(' && _id_ && ').size())')
+end
+
 func Lines()
   return(split(get('Strings'), "\n"))
 end
 
 func Init()
+  if(is_qt_project())
+    return()
+  end
   fvar(parts, i, items)
   parts = Lines()
   items = ''
@@ -26,6 +60,16 @@ func Front()
 end
 
 func doAdd(_data)
+  if(is_qt_project())
+    println('{ auto lines = ', QtLines(), ';')
+    if(Front() == 1)
+      println('lines.prepend(qt_text(', isnull(_data) ? '""' : _data, '));')
+    else
+      println('lines.append(qt_text(', isnull(_data) ? '""' : _data, '));')
+    end
+    println('form.setProperty("strList', _id_, '", lines); }')
+    return()
+  end
   Init()
   if(Front() == 1)
     println('hiasm_list_ref(', _id_, ').insert(hiasm_list_ref(', _id_, ').begin(), std::string(', _data, '));')
@@ -36,6 +80,10 @@ func doAdd(_data)
 end
 
 func doClear(_data)
+  if(is_qt_project())
+    println('form.setProperty("strList', _id_, '", QStringList());')
+    return()
+  end
   Init()
   println('hiasm_list_ref(', _id_, ').clear();')
   println('hiasm_list_ready[', _id_, '] = true;')

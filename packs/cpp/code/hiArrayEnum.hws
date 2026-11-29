@@ -14,6 +14,14 @@ func Reverse()
   end
 end
 
+func QtItem()
+  return('qt_legacy_state(form, ' && _id_ && ', QVariant())')
+end
+
+func QtIndex()
+  return('qt_counter_state(form, ' && _id_ && ', -1)')
+end
+
 func doEnum(_data)
   println('{')
   block.inclvl()
@@ -23,8 +31,12 @@ func doEnum(_data)
   println('for(std::size_t hiasm_step', _id_, ' = 0; hiasm_step', _id_, ' < hiasm_count', _id_, '; ++hiasm_step', _id_, ') {')
   block.inclvl()
   println('const std::size_t hiasm_pos', _id_, ' = hiasm_rev', _id_, ' ? hiasm_count', _id_, ' - 1 - hiasm_step', _id_, ' : hiasm_step', _id_, ';')
-  println('auto &hiasm_item', _id_, ' = hiasm_arr', _id_, '[hiasm_pos', _id_, '];')
+  println('const auto &hiasm_item', _id_, ' = hiasm_arr', _id_, '[hiasm_pos', _id_, '];')
   println('const int hiasm_index', _id_, ' = static_cast<int>(hiasm_pos', _id_, ');')
+  if(is_qt_project())
+    println(QtIndex(), ' = hiasm_index', _id_, ';')
+    println(QtItem(), ' = qt_mst_value(hiasm_item', _id_, ');')
+  end
   event(onItem, 'hiasm_item' && _id_)
   block.declvl()
   println('}')
@@ -38,9 +50,15 @@ func doStop(_data)
 end
 
 func Item()
+  if(is_qt_project())
+    return(QtItem())
+  end
   return('hiasm_item' && _id_)
 end
 
 func Index()
+  if(is_qt_project())
+    return(QtIndex())
+  end
   return('hiasm_index' && _id_)
 end

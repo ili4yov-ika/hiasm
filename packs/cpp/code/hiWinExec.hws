@@ -86,6 +86,12 @@ func doExec(_data)
 end
 
 func doShellExec(_data)
+  if(is_qt_project())
+    fvar(path)
+    path = d('FileName')
+    println('QDesktopServices::openUrl(QUrl::fromLocalFile(qt_text(', isnull(path) ? '""' : path, ')));')
+    return()
+  end
   println('{')
   block.inclvl()
   LaunchBlock(0, 1)

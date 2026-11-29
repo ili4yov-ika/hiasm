@@ -1,0 +1,20 @@
+func doSetTheme(_data)
+  fvar(i, value, widget)
+  widget = 'HiasmRushButton'
+  switch(this.name)
+    case 'CheckBoxRush': widget = 'HiasmRushCheckBox'
+    case 'RadioButtonRush': widget = 'HiasmRushRadio'
+    case 'ProgressBarRush': widget = 'HiasmRushProgress'
+    case 'TrackBarRush': widget = 'HiasmRushSlider'
+  end
+  println('{ QVariantList rushColors;')
+  for(i = 0; i < mt_count(); i++)
+    value = mt_arg(i)
+    if(isnull(value))
+      println('rushColors.append(QVariant());')
+    else
+      println('qt_mst_append(rushColors, ', value, ');')
+    end
+  end
+  println('qt_widget<', widget, '>(form, "', this.name, _id_, '")->setTheme(rushColors); }')
+end

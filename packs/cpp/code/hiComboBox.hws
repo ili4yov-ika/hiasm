@@ -68,7 +68,7 @@ func qtStart
   end
   qtFill('qt_text(' && cstr(get('Strings')) && ')')
   println('QTimer::singleShot(0, target, [&form, target] { qt_list_icons(target, form, qt_text(', cstr(get('qtIconsManager')), '), qt_text(', cstr(get('qtIndexManager')), ')); });')
-  println('QTimer::singleShot(0, target, [&form, target] { qt_box_draw(target->view(), form, qt_text(', cstr(get('qtBoxDrawManager')), ')); });')
+  println('QTimer::singleShot(0, target, [&form, target] { qt_box_draw(target->view(), form, qt_text(', cstr(get('qtBoxDrawManager')), '), target); });')
   println('const auto initial = qt_text(', cstr(get('Text')), ');')
   println('if (!target->isEditable()) target->setPlaceholderText(initial);')
   println('target->setCurrentIndex(target->findText(initial));')
