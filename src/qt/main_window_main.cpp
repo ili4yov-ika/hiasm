@@ -10,31 +10,34 @@
 #include "scheme_build.h"
 
 int main(int argc, char **argv) {
-    if (argc > 1 && (qstrcmp(argv[1], "--build") == 0 || qstrcmp(argv[1], "--generate") == 0)) {
+    if (argc > 1 && (qstrcmp(argv[1], "--build") == 0 || qstrcmp(argv[1], "--build-debug") == 0 ||
+                     qstrcmp(argv[1], "--generate") == 0)) {
         QCoreApplication app(argc, argv);
         const auto args = app.arguments();
-        return buildSchemeCommand(args.mid(2), args.at(1) == "--generate");
+        return buildSchemeCommand(args.mid(2), args.at(1) == "--generate", args.at(1) == "--build-debug");
     }
     QApplication app(argc, argv);
     app.setWindowIcon(QIcon(QStringLiteral(":/hiasm/logo.png")));
     QTranslator translator;
-    if (translator.load(QStringLiteral(":/i18n/hiasm_ru.qm"))) app.installTranslator(&translator);
+    if (studioSettings().value("appearance/language", "ru") != "en" && translator.load(QStringLiteral(":/i18n/hiasm_ru.qm")))
+        app.installTranslator(&translator);
 
     QCommandLineParser parser;
     parser.setApplicationDescription(QStringLiteral("HiAsm IDE\n"
-        "  hiasm --build <scheme.sha> <program>\n  hiasm --generate <scheme.sha> <source.cpp>"));
+        "  hiasm --build <scheme.sha> <program>\n  hiasm --build-debug <scheme.sha> <program>\n"
+        "  hiasm --generate <scheme.sha> <source.cpp>"));
     parser.addHelpOption();
     parser.addOption({QStringLiteral("check"), QStringLiteral("Check startup and exit.")});
     parser.addPositionalArgument(QStringLiteral("scheme"),
         QStringLiteral("HiAsm schemes to open."), QStringLiteral("[scheme...]"));
     parser.process(app);
 
-    HiasmQtMainWindow window;
+    const bool check = parser.isSet(QStringLiteral("check"));
+    HiasmQtMainWindow window(nullptr, !check);
     const auto *paletteDock = window.findChild<QDockWidget *>(QStringLiteral("paletteDock"));
     const auto *palette = paletteDock ? paletteDock->findChild<QListWidget *>() : nullptr;
     const bool defaultCatalogLoaded = palette && palette->count() > 0;
     const auto paths = parser.positionalArguments();
-    const bool check = parser.isSet(QStringLiteral("check"));
     QStringList failed;
     for (const auto &path : paths) {
         if (!window.openScheme(path))

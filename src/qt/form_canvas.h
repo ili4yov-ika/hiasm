@@ -11,8 +11,13 @@ class QStyle;
 class FormCanvas final : public QWidget {
     Q_OBJECT
 public:
+    enum Binding { BindEdges = 1, BindCenter = 2, BindPadding = 4 };
+    Q_DECLARE_FLAGS(Bindings, Binding)
+
     explicit FormCanvas(QWidget *parent = nullptr);
     static void rememberApplicationStyle();
+    static Bindings bindings();
+    static void setBinding(Binding binding, bool enabled);
     void setPreviewColorScheme(Qt::ColorScheme scheme);
     bool setLayer(const SchemeDiagram &diagram, int layer, const QString &pack, const QString &hostName);
     void selectElement(int index);
@@ -55,6 +60,7 @@ private:
     Qt::Edges resizeEdges() const;
     Qt::Edges handleAt(const QPoint &position) const;
     QRect selectedRect() const;
+    QPoint snapDrag(const Control &control, QPoint delta) const;
 
     QWidget *frame_;
     QWidget *surface_;
@@ -76,6 +82,8 @@ private:
     qreal previewOpacity_ = 1.0;
     QPoint press_;
     QRect initial_;
+    QRect initialWidgetGeometry_;
+    Bindings dragBindings_;
     Qt::Edges edges_;
     bool dragging_ = false;
     QString pack_;

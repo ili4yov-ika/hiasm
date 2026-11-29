@@ -1,4 +1,5 @@
 #include "scheme_editor.h"
+#include "studio_tools.h"
 #include "element_config.h"
 #include "form_canvas.h"
 #include "package_paths.h"
@@ -14,21 +15,24 @@
 #include <QGraphicsItem>
 #include <QGraphicsScene>
 #include <QHash>
+#include <QInputDialog>
 #include <QKeyEvent>
 #include <QMouseEvent>
+#include <QPointer>
 #include <QScrollBar>
 #include <QSet>
 #include <QTextBlock>
 #include <QSignalBlocker>
 #include <QTimer>
 #include <QWheelEvent>
+#include <limits>
 
 namespace {
 QString trEditor(const char *text) {
     return QCoreApplication::translate("SchemeEditor", text);
 }
 
-enum ItemRole { FrameRole = 4, MinimumFrameSizeRole, ElementIdRole };
+enum ItemRole { FrameRole = 4, MinimumFrameSizeRole, ElementIdRole, HintIndexRole };
 
 class LevelLink final : public QToolButton {
 public:
@@ -188,6 +192,11 @@ SchemeEditor::SchemeEditor(const QString &source, const QString &fileName, const
     ui_.canvas->setScene(scene_);
     ui_.canvas->setRenderHint(QPainter::Antialiasing);
     ui_.canvas->setTransformationAnchor(QGraphicsView::AnchorUnderMouse);
+    ui_.canvas->setDragMode(QGraphicsView::RubberBandDrag);
+    ui_.canvas->viewport()->setMouseTracking(true);
+    connect(ui_.canvas, &QGraphicsView::rubberBandChanged, this, [this](const QRect &rect) {
+        if (rect.isNull()) selectIds(selectionIds());
+    });
     ui_.canvas->viewport()->installEventFilter(this);
     ui_.canvas->installEventFilter(this);
     form_->installEventFilter(this);
@@ -195,7 +204,10 @@ SchemeEditor::SchemeEditor(const QString &source, const QString &fileName, const
         const qreal factor = percent / (100.0 * ui_.canvas->transform().m11());
         ui_.canvas->scale(factor, factor);
         ui_.zoomValue->setText(QString::number(percent) + u'%');
+        emit editorActionStateChanged();
     });
+    ui_.zoomSlider->setValue(studioSettings().value("editor/initialZoom", 100).toInt());
+    updateStudioPreferences();
 
     ui_.canvas->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(ui_.canvas, &QWidget::customContextMenuRequested, this, &SchemeEditor::canvasMenu);
@@ -207,6 +219,7 @@ SchemeEditor::SchemeEditor(const QString &source, const QString &fileName, const
     connect(ui_.editorViews, &QTabWidget::currentChanged, this, [this] {
         cancelPlacement();
         cancelWireDrag();
+        cancelDiagramTool();
         const auto *view = ui_.editorViews->currentWidget();
         ui_.zoomValue->setVisible(view == ui_.diagramPage);
         ui_.zoomSlider->setVisible(view == ui_.diagramPage);
@@ -224,6 +237,7 @@ SchemeEditor::SchemeEditor(const QString &source, const QString &fileName, const
         }
     });
     connect(document(), &QTextDocument::contentsChanged, this, [this] {
+        searchLayer_ = -1;
         diagramDirty_ = true;
         if (ui_.editorViews->currentWidget() != ui_.sourcePage)
             refreshDiagram(false);
@@ -254,11 +268,13 @@ bool SchemeEditor::insertElement(const QString &name) {
     const auto position = isFormView() ? form_->positionFor(name) : std::nullopt;
     if (isFormView() && !position) return false;
     cancelPlacement();
+    cancelDiagramTool();
     return insertElement(name, position);
 }
 
 bool SchemeEditor::armPlacement(const QString &name, const QIcon &icon) {
     cancelPlacement();
+    cancelDiagramTool();
     if (diagramDirty_ || diagram_.errorLine || name.isEmpty()) return false;
     if (isFormView()) {
         if (ui_.formScroll->isHidden() || !form_->positionFor(name)) return false;
@@ -524,6 +540,8 @@ void SchemeEditor::refreshDiagram(bool resetNavigation) {
 }
 
 void SchemeEditor::drawLayer(bool retainView) {
+    cancelDiagramTool();
+    clearTracedConnection();
     const QSignalBlocker blockScene(scene_);
     const auto selected = retainView ? selectionIds() : QSet<int>{};
     previousSelection_.clear();
@@ -547,16 +565,19 @@ void SchemeEditor::drawLayer(bool retainView) {
     const auto &layer = diagram_.layers.at(navigation_.last().layer);
     const QFontMetrics metrics(font());
     const auto colors = palette();
-    QPixmap grid(10, 10);
-    grid.fill(colors.color(QPalette::Base));
-    {
+    if (studioSettings().value("editor/grid", true).toBool()) {
+        QPixmap grid(10, 10);
+        grid.fill(colors.color(QPalette::Base));
         QPainter painter(&grid);
         auto dot = colors.color(QPalette::Text);
         dot.setAlpha(75);
         painter.setPen(dot);
         painter.drawPoint(0, 0);
+        painter.end();
+        scene_->setBackgroundBrush(grid);
+    } else {
+        scene_->setBackgroundBrush(colors.brush(QPalette::Base));
     }
-    scene_->setBackgroundBrush(grid);
 
     const auto pack = packName(), root = editorPackRoot(pack);
     QHash<int, QGraphicsRectItem *> itemsById;
@@ -574,8 +595,9 @@ void SchemeEditor::drawLayer(bool retainView) {
         const auto config = elementConfig(root, pack, element.name);
         const bool frame = config.isSdkFrame();
         const auto *original = linkedOriginal(layer, element);
+        const auto values = original && original != &element ? linkedProperties(element, *original) : element.properties;
         auto ports = element.child >= 0 ? schemeElementPorts(root, pack, diagram_, element) :
-            elementPorts(config, original ? linkedProperties(element, *original) : element.properties);
+            elementPorts(config, values);
         ports.removeIf([&](const ConfigPort &p) {
             return p.kind < pt_Work || p.kind > pt_Data ||
                 (p.optional && !visible.contains(QString::fromUtf8(p.name).toCaseFolded()));
@@ -654,6 +676,7 @@ void SchemeEditor::drawLayer(bool retainView) {
             point->setData(3, p.kind);
             point->setCursor(Qt::CrossCursor);
         }
+        if (linkHintsVisible_) drawLinkHints(item, element, values, config);
         elementItems_.append(item);
         itemsById.insert(element.id, item);
     }
@@ -701,6 +724,21 @@ void SchemeEditor::enterChild(int index, int childIndex) {
     if (childIndex >= e.childLayers.size()) return;
     navigation_.append({e.childLayers.at(childIndex), e.id, e.name, childIndex});
     showCurrentLevel();
+}
+
+int SchemeEditor::selectedCompositeIndex() const {
+    const auto selected = selectedIndices();
+    if (selected.size() != 1) return -1;
+    const int index = selected.first();
+    return diagram_.layers.at(navigation_.last().layer).elements.at(index).childLayers.isEmpty() ? -1 : index;
+}
+
+void SchemeEditor::editCompositeComponent() {
+    if (const int index = selectedCompositeIndex(); index >= 0) enterChild(index);
+}
+
+void SchemeEditor::goToParentComponent() {
+    if (canGoToParentComponent()) goToAncestor(int(navigation_.size()) - 2);
 }
 
 void SchemeEditor::goToAncestor(int level) {
@@ -1066,7 +1104,8 @@ void SchemeEditor::selectIds(const QSet<int> &ids) {
 }
 
 void SchemeEditor::selectionChangedInScene() {
-    if (!diagramDirty_ && !diagram_.errorLine && !isFormView()) {
+    // Expand saved groups after the marquee settles. Qt replaces the selection as the marquee moves.
+    if (!diagramDirty_ && !diagram_.errorLine && !isFormView() && ui_.canvas->rubberBandRect().isNull()) {
         const auto &elements = diagram_.layers.at(navigation_.last().layer).elements;
         const auto selected = selectionIds();
         const auto added = selected - previousSelection_;
@@ -1138,6 +1177,73 @@ std::optional<int> SchemeEditor::buildMode() const {
     return {};
 }
 
+bool SchemeEditor::supportsSchemeDebugging() const {
+    const auto pack = packName();
+    if (pack != "cpp" && pack != "_base") return false;
+    const auto updated = diagramDirty_ ? readSchemeDiagram(source()) : SchemeDiagram{};
+    const auto &diagram = diagramDirty_ ? updated : diagram_;
+    if (diagram.errorLine || diagram.layers.isEmpty()) return false;
+    for (const auto &element : diagram.layers.first().elements) {
+        if (pack == "_base") {
+            if (element.name == "hcTplForm" || element.name == "hcTplDialog") return true;
+        } else if (const auto type = projectType(element.name, pack); type != ProjectType::Unknown) {
+            return type == ProjectType::Form || type == ProjectType::Console;
+        }
+    }
+    return false;
+}
+
+void SchemeEditor::clearTracedConnection() {
+    if (!tracedWire_) return;
+    tracedWire_->setPen(tracedWirePen_);
+    tracedWire_->setZValue(-1);
+    tracedWire_ = nullptr;
+}
+
+void SchemeEditor::focusTracedConnection(int from, const QString &source, int to, const QString &target) {
+    if (diagramDirty_ || diagram_.errorLine) return;
+    const auto findWire = [&](int layerIndex) {
+        const auto &layer = diagram_.layers.at(layerIndex);
+        for (int i = 0; i < layer.connections.size(); ++i) {
+            const auto &link = layer.connections.at(i);
+            if (isSourcePort(layer, link, from, source) && isTargetPort(link, to, target)) return i;
+        }
+        return -1;
+    };
+    int wire = findWire(navigation_.last().layer);
+    if (wire < 0) {
+        QList<Level> path{{0, 0, QStringLiteral("ROOT")}};
+        const auto findPath = [&](auto &&visit) -> bool {
+            const int layer = path.last().layer;
+            wire = findWire(layer);
+            if (wire >= 0) return true;
+            for (const auto &element : diagram_.layers.at(layer).elements) {
+                for (int i = 0; i < element.childLayers.size(); ++i) {
+                    path.append({element.childLayers.at(i), element.id, element.name, i});
+                    if (visit(visit)) return true;
+                    path.removeLast();
+                }
+            }
+            return false;
+        };
+        if (!findPath(findPath)) return;
+        navigation_ = std::move(path);
+        drawLayer();
+    }
+    ui_.editorViews->setCurrentWidget(ui_.diagramPage);
+    clearTracedConnection();
+    tracedWire_ = wires_.value(wire);
+    if (!tracedWire_) return;
+    tracedWirePen_ = tracedWire_->pen();
+    const bool dark = palette().color(QPalette::Base).lightness() < 128;
+    QPen pen(dark ? QColor("#ffd166") : QColor("#b44305"), 3);
+    pen.setCosmetic(true);
+    tracedWire_->setPen(pen);
+    // Keep the highlighted wire above other links and behind connection points.
+    tracedWire_->setZValue(-0.75);
+    ui_.canvas->ensureVisible(tracedWire_, 20, 20);
+}
+
 void SchemeEditor::setBuildMode(int mode) {
     const auto current = buildMode();
     if (!current || *current == mode) return;
@@ -1162,6 +1268,7 @@ void SchemeEditor::setBuildMode(int mode) {
 void SchemeEditor::canvasMenu(const QPoint &point) {
     if (!placement_.isEmpty()) { cancelPlacement(); return; }
     if (wireDrag_) { cancelWireDrag(); return; }
+    if (diagramTool_ != DiagramTool::None) { cancelDiagramTool(); return; }
     if (diagramDirty_ || diagram_.errorLine) return;
     auto *hit = ui_.canvas->itemAt(point);
     if (!hit) return;
@@ -1169,6 +1276,16 @@ void SchemeEditor::canvasMenu(const QPoint &point) {
     const auto &layer = diagram_.layers.at(navigation_.last().layer);
     if (auto *item = elementItem(hit)) {
         if (!item->isSelected()) { scene_->clearSelection(); item->setSelected(true); }
+        bool customDelete = false;
+        for (auto *action : contextCommands_) {
+            if (action) {
+                menu.addAction(action);
+                customDelete |= action->objectName() == "actionDelete";
+            } else {
+                menu.addSeparator();
+            }
+        }
+        if (!contextCommands_.isEmpty()) menu.addSeparator();
         const auto &e = layer.elements.at(item->data(0).toInt());
         const int id = e.id;
         if (hit->data(2).isValid()) {
@@ -1207,11 +1324,34 @@ void SchemeEditor::canvasMenu(const QPoint &point) {
         }
         start->setEnabled(!start->isEmpty());
         finish->setEnabled(!finish->isEmpty());
-        if (editState().remove) menu.addAction(trEditor("Delete element"), this, &SchemeEditor::deleteSelection);
+        if (!customDelete && editState().remove) menu.addAction(trEditor("Delete element"), this, &SchemeEditor::deleteSelection);
     } else if (hit->data(1).isValid()) {
         menu.addAction(trEditor("Remove connection"), this, [this, index = hit->data(1).toInt()] { removeConnection(index); });
     }
     if (!menu.isEmpty()) menu.exec(ui_.canvas->viewport()->mapToGlobal(point));
+}
+
+QWidget *SchemeEditor::captureSurface() const {
+    if (editingSource()) return ui_.sourceEditor->viewport();
+    if (isFormView()) return ui_.formScroll->isHidden() ? nullptr : ui_.formScroll->viewport();
+    return diagramActive() ? ui_.canvas->viewport() : nullptr;
+}
+
+void SchemeEditor::reloadElementDefinitions() {
+    if (diagramDirty_) return;
+    drawLayer(true);
+    if (isFormView()) refreshForm();
+}
+
+void SchemeEditor::updateStudioPreferences() {
+    auto settings = studioSettings();
+    ui_.sourceEditor->setLineWrapMode(settings.value("source/wrap", false).toBool() ?
+                                    QPlainTextEdit::WidgetWidth : QPlainTextEdit::NoWrap);
+    auto sourceFont = QApplication::font(ui_.sourceEditor);
+    const auto pointSize = settings.value("source/fontSize", 0).toInt();
+    if (pointSize > 0) sourceFont.setPointSize(pointSize);
+    ui_.sourceEditor->setFont(sourceFont);
+    if (ui_.canvas->scene() && !diagramDirty_) reloadElementDefinitions();
 }
 
 void SchemeEditor::changeEvent(QEvent *event) {
@@ -1222,14 +1362,207 @@ void SchemeEditor::changeEvent(QEvent *event) {
     }
 }
 
+bool SchemeEditor::diagramActive() const {
+    return ui_.editorViews->currentWidget() == ui_.diagramPage && !diagramDirty_ && !diagram_.errorLine;
+}
+
+bool SchemeEditor::canZoom(bool in) const {
+    return diagramActive() && ui_.zoomSlider->value() != (in ? ui_.zoomSlider->maximum() : ui_.zoomSlider->minimum());
+}
+
+void SchemeEditor::changeZoom(int amount) {
+    if (diagramActive()) ui_.zoomSlider->setValue(ui_.zoomSlider->value() + amount);
+}
+
+bool SchemeEditor::hasLinkHints() const {
+    if (!diagramActive()) return false;
+    const auto &elements = diagram_.layers.at(navigation_.last().layer).elements;
+    return std::any_of(elements.cbegin(), elements.cend(), [](const auto &element) { return !element.hints.isEmpty(); });
+}
+
+void SchemeEditor::setLinkHintsVisible(bool visible) {
+    if (linkHintsVisible_ == visible) return;
+    linkHintsVisible_ = visible;
+    if (diagramActive()) drawLayer(true);
+    emit editorActionStateChanged();
+}
+
+void SchemeEditor::drawLinkHints(QGraphicsRectItem *item, const SchemeElement &element,
+                                 const QList<QPair<QString, QString>> &values, const ElementConfig &config) {
+    const auto colors = palette();
+    for (int index = 0; index < element.hints.size(); ++index) {
+        const auto &hint = element.hints.at(index);
+        const auto property = std::find_if(config.properties.cbegin(), config.properties.cend(), [&](const auto &p) {
+            return QString::fromUtf8(p.name).compare(hint.property, Qt::CaseInsensitive) == 0;
+        });
+        const auto saved = std::find_if(values.cbegin(), values.cend(), [&](const auto &p) {
+            return p.first.compare(hint.property, Qt::CaseInsensitive) == 0;
+        });
+        auto value = saved != values.cend() ? saved->second :
+            property != config.properties.cend() ? QString::fromUtf8(property->initial) : QString();
+        if (property != config.properties.cend() && (property->type == data_icon || property->type == data_pixbuf))
+            value = hint.property;
+        QStringList lines;
+        if (decodeSchemeLines(value, lines)) value = lines.join(u'\n');
+        else if (value.startsWith(u'"') && value.endsWith(u'"')) value = value.mid(1, value.size() - 2);
+        else if (property != config.properties.cend() && (property->type == data_combo || property->type == data_comboEx)) {
+            bool ok;
+            const auto option = value.toInt(&ok);
+            if (ok && option >= 0 && option < property->choices.size()) value = QString::fromUtf8(property->choices.at(option));
+        }
+        if (value.isEmpty()) value = trEditor("(empty)");
+
+        auto *box = new QGraphicsRectItem(item);
+        box->setPos(QPointF(hint.offset) - QPointF(3, 3));
+        box->setBrush(colors.brush(QPalette::ToolTipBase));
+        box->setPen(QPen(colors.color(QPalette::Mid), 0));
+        box->setZValue(1);
+        box->setData(HintIndexRole, index);
+        box->setAcceptedMouseButtons(Qt::NoButton);
+        auto *label = new QGraphicsTextItem(value, box);
+        label->setFont(font());
+        label->setDefaultTextColor(colors.color(QPalette::ToolTipText));
+        label->setAcceptedMouseButtons(Qt::NoButton);
+        label->setTextWidth(qBound(36, hint.size.width(), 1200) + 6);
+        auto area = label->boundingRect();
+        area.setHeight(qMax(area.height(), qBound(0, hint.size.height(), 1200) + 6.0));
+        box->setRect(area);
+        auto *connector = new QGraphicsLineItem(QLineF(item->rect().center(), box->mapToParent(area.center())), item);
+        connector->setPen(QPen(colors.color(QPalette::Mid), 0, Qt::DashLine));
+        connector->setFlag(QGraphicsItem::ItemStacksBehindParent);
+        connector->setAcceptedMouseButtons(Qt::NoButton);
+    }
+}
+
+void SchemeEditor::addLinkHint(int index) {
+    const int layer = navigation_.last().layer;
+    const auto element = diagram_.layers.at(layer).elements.at(index);
+    const auto pack = packName();
+    const auto config = elementConfig(editorPackRoot(pack), pack, element.name);
+    QStringList properties{QStringLiteral("@Hint")};
+    for (const auto &property : config.properties) properties.append(QString::fromUtf8(property.name));
+    for (const auto &property : element.properties) properties.append(property.first);
+    properties.removeDuplicates();
+    properties.sort(Qt::CaseInsensitive);
+    const auto revision = document()->revision();
+    const QPointer<SchemeEditor> editor(this);
+    bool accepted;
+    const auto property = QInputDialog::getItem(this, trEditor("Element hint"), trEditor("Property for the hint"),
+                                                properties, 0, false, &accepted);
+    if (!accepted || !editor || revision != document()->revision() || !diagramActive() || navigation_.last().layer != layer) return;
+    const auto x = qRound(elementItems_.at(index)->rect().width()) + 12;
+    const auto y = element.hints.size() * 30;
+    applySourceEdits({{{element.bodyEnd, 0}, QStringLiteral(" AddHint(%1,%2,160,18,%3)\n").arg(x).arg(y).arg(property)}});
+    setLinkHintsVisible(true);
+}
+
+void SchemeEditor::activateDiagramTool(DiagramTool tool) {
+    if (!diagramActive()) return;
+    cancelPlacement();
+    cancelWireDrag();
+    cancelDiagramTool();
+    diagramTool_ = tool;
+    ui_.canvas->setFocus();
+    ui_.canvas->viewport()->setCursor(Qt::CrossCursor);
+    if (tool == DiagramTool::SlideDown || tool == DiagramTool::SlideRight || tool == DiagramTool::SlideDiagonal) {
+        slideGuide_ = scene_->addPath({}, QPen(palette().color(QPalette::Highlight), 0, Qt::DashLine));
+        slideGuide_->setZValue(10);
+        slideGuide_->setAcceptedMouseButtons(Qt::NoButton);
+    }
+}
+
+void SchemeEditor::cancelDiagramTool() {
+    if (diagramTool_ == DiagramTool::None) return;
+    for (const auto &[item, original] : sliding_) item->setPos(original);
+    sliding_.clear();
+    slideStart_.reset();
+    delete slideGuide_;
+    slideGuide_ = nullptr;
+    diagramTool_ = DiagramTool::None;
+    ui_.canvas->viewport()->unsetCursor();
+}
+
+void SchemeEditor::updateSlide(const QPoint &point) {
+    const auto at = ui_.canvas->mapToScene(point);
+    if (slideStart_) {
+        const auto delta = at - *slideStart_;
+        constexpr auto limit = std::numeric_limits<int>::max();
+        for (const auto &[item, original] : sliding_) {
+            const auto next = original + delta;
+            if (qAbs(next.x()) > limit || qAbs(next.y()) > limit) return;
+        }
+        for (const auto &[item, original] : sliding_) item->setPos(original + delta);
+        return;
+    }
+    const auto view = ui_.canvas->mapToScene(ui_.canvas->viewport()->rect()).boundingRect();
+    const bool down = diagramTool_ != DiagramTool::SlideRight;
+    const bool right = diagramTool_ != DiagramTool::SlideDown;
+    QPainterPath guide;
+    if (down) { guide.moveTo(view.left(), at.y()); guide.lineTo(right ? at.x() : view.right(), at.y()); }
+    if (right) { guide.moveTo(at.x(), view.top()); guide.lineTo(at.x(), down ? at.y() : view.bottom()); }
+    slideGuide_->setPath(guide);
+}
+
+bool SchemeEditor::handleDiagramTool(QMouseEvent *event) {
+    const auto point = event->position().toPoint();
+    if (event->type() == QEvent::MouseMove) {
+        if (slideGuide_) updateSlide(point);
+        return true;
+    }
+    if (event->type() == QEvent::MouseButtonRelease && event->button() == Qt::LeftButton && slideStart_) {
+        updateSlide(point);
+        sliding_.clear();
+        cancelDiagramTool();
+        commitPositions();
+        return true;
+    }
+    if (event->type() != QEvent::MouseButtonPress) return true;
+    if (event->button() != Qt::LeftButton) return true;
+    if (slideGuide_) {
+        slideStart_ = ui_.canvas->mapToScene(point);
+        slideGuide_->hide();
+        QSet<int> ids;
+        const auto &elements = diagram_.layers.at(navigation_.last().layer).elements;
+        for (const auto &element : elements)
+            if ((diagramTool_ != DiagramTool::SlideRight && element.position.y() > slideStart_->y()) ||
+                (diagramTool_ != DiagramTool::SlideDown && element.position.x() > slideStart_->x())) ids.insert(element.id);
+        selectIds(ids);
+        for (int index : selectedIndices()) {
+            auto *item = elementItems_.at(index);
+            if (item->flags().testFlag(QGraphicsItem::ItemIsMovable)) sliding_.append({item, item->pos()});
+        }
+        return true;
+    }
+    const auto tool = diagramTool_;
+    cancelDiagramTool();
+    auto *hit = ui_.canvas->itemAt(point);
+    const auto *item = elementItem(hit);
+    if (!item) return true;
+    const int index = item->data(0).toInt();
+    if (tool == DiagramTool::AddHint) {
+        addLinkHint(index);
+    } else {
+        while (hit && !hit->data(HintIndexRole).isValid()) hit = hit->parentItem();
+        if (hit) {
+            const auto &element = diagram_.layers.at(navigation_.last().layer).elements.at(index);
+            applySourceEdits({{element.hints.at(hit->data(HintIndexRole).toInt()).line, {}}});
+        }
+    }
+    return true;
+}
+
 bool SchemeEditor::eventFilter(QObject *watched, QEvent *event) {
     if (event->type() == QEvent::KeyPress && static_cast<QKeyEvent *>(event)->key() == Qt::Key_Escape &&
-        (!placement_.isEmpty() || form_->placementArmed() || wireDrag_)) {
+        (!placement_.isEmpty() || form_->placementArmed() || wireDrag_ || diagramTool_ != DiagramTool::None)) {
         cancelPlacement();
         cancelWireDrag();
+        cancelDiagramTool();
         return true;
     }
     if (watched == ui_.canvas->viewport()) {
+        if (diagramTool_ != DiagramTool::None && (event->type() == QEvent::MouseMove ||
+            event->type() == QEvent::MouseButtonPress || event->type() == QEvent::MouseButtonRelease ||
+            event->type() == QEvent::MouseButtonDblClick)) return handleDiagramTool(static_cast<QMouseEvent *>(event));
         if (!placement_.isEmpty()) {
             if (event->type() == QEvent::Enter || event->type() == QEvent::MouseMove) {
                 ui_.canvas->viewport()->setCursor(placementCursor_);
@@ -1248,6 +1581,12 @@ bool SchemeEditor::eventFilter(QObject *watched, QEvent *event) {
         if (event->type() == QEvent::MouseButtonPress && !diagram_.errorLine) {
             auto *mouse = static_cast<QMouseEvent *>(event);
             auto *point = ui_.canvas->itemAt(mouse->position().toPoint());
+            if (mouse->button() == Qt::LeftButton && mouse->modifiers().testFlag(Qt::ControlModifier)) {
+                if (auto *item = elementItem(point)) {
+                    item->setSelected(!item->isSelected());
+                    return true;
+                }
+            }
             if (mouse->button() == Qt::LeftButton && point && point->data(FrameRole).toBool() &&
                 point->flags().testFlag(QGraphicsItem::ItemIsMovable)) {
                 auto *frame = static_cast<QGraphicsRectItem *>(point);
@@ -1297,6 +1636,7 @@ bool SchemeEditor::eventFilter(QObject *watched, QEvent *event) {
             const auto *mouse = static_cast<QMouseEvent *>(event);
             auto *item = elementItem(ui_.canvas->itemAt(mouse->position().toPoint()));
             if (mouse->button() == Qt::LeftButton && item) {
+                if (mouse->modifiers().testFlag(Qt::ControlModifier)) return true;
                 const auto &element = diagram_.layers.at(navigation_.last().layer).elements.at(item->data(0).toInt());
                 if (element.child >= 0) {
                     enterChild(item->data(0).toInt());

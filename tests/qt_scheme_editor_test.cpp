@@ -60,9 +60,178 @@ QGraphicsPathItem *wire(QGraphicsScene *scene) {
 }
 
 void mouse(QWidget *viewport, QEvent::Type type, const QPoint &position, Qt::MouseButton button,
-           Qt::MouseButtons buttons) {
-    QMouseEvent event(type, position, viewport->mapToGlobal(position), button, buttons, Qt::NoModifier);
+           Qt::MouseButtons buttons, Qt::KeyboardModifiers modifiers = Qt::NoModifier) {
+    QMouseEvent event(type, position, viewport->mapToGlobal(position), button, buttons, modifiers);
     QApplication::sendEvent(viewport, &event);
+}
+
+int checkDiagramSelection() {
+    const QString scheme = QStringLiteral(
+        "Make(cpp)\nAdd(MainForm,1,24,24)\n{\n}\n"
+        "Add(Button,2,110,34)\n{\n}\nAdd(Edit,3,175,65)\n{\n}\n"
+        "Add(Label,4,265,65)\n{\n}\n"
+        "Add(Button,5,110,145)\n{\n @Group=7\n}\nAdd(Button,6,265,145)\n{\n @Group=7\n}\n");
+    SchemeEditor editor(scheme, {}, {});
+    editor.resize(620, 320);
+    editor.show();
+    QApplication::processEvents();
+    auto *canvas = editor.findChild<QGraphicsView *>("canvas");
+    CHECK(canvas);
+    auto *viewport = canvas->viewport();
+    auto *scene = canvas->scene();
+    const auto click = [&](const QPoint &at, Qt::KeyboardModifiers modifiers = Qt::NoModifier) {
+        mouse(viewport, QEvent::MouseButtonPress, at, Qt::LeftButton, Qt::LeftButton, modifiers);
+        mouse(viewport, QEvent::MouseButtonRelease, at, Qt::LeftButton, Qt::NoButton, modifiers);
+    };
+    const auto drag = [&](const QPoint &from, const QPoint &to) {
+        mouse(viewport, QEvent::MouseButtonPress, from, Qt::LeftButton, Qt::LeftButton);
+        mouse(viewport, QEvent::MouseMove, (from + to) / 2, Qt::NoButton, Qt::LeftButton);
+        mouse(viewport, QEvent::MouseMove, to, Qt::NoButton, Qt::LeftButton);
+        mouse(viewport, QEvent::MouseButtonRelease, to, Qt::LeftButton, Qt::NoButton);
+        QApplication::processEvents();
+    };
+    const auto center = [&](int index) { return canvas->mapFromScene(element(scene, index)->sceneBoundingRect().center()); };
+    const auto selected = [&](std::initializer_list<int> indices) {
+        for (const int index : indices)
+            if (!element(scene, index)->isSelected()) return false;
+        return scene->selectedItems().size() == qsizetype(indices.size());
+    };
+
+    drag(canvas->mapFromScene(QPointF(190, 104)), canvas->mapFromScene(QPointF(100, 27)));
+    CHECK(selected({1, 2}) && editor.editState().group);
+    click(center(3), Qt::ControlModifier);
+    CHECK(selected({1, 2, 3}));
+    click(center(3), Qt::ControlModifier);
+    CHECK(selected({1, 2}) && editor.source() == scheme && !editor.document()->isModified());
+    const auto from = center(1);
+    drag(from, from + QPoint(16, 13));
+    CHECK(element(scene, 1)->pos() == QPointF(126, 47) && element(scene, 2)->pos() == QPointF(191, 78));
+    CHECK(element(scene, 3)->pos() == QPointF(265, 65));
+    editor.document()->undo();
+    CHECK(editor.source() == scheme);
+
+    drag(canvas->mapFromScene(QPointF(100, 132)), canvas->mapFromScene(QPointF(152, 181)));
+    CHECK(selected({4, 5}));
+    click(center(4), Qt::ControlModifier);
+    CHECK(selected({}));
+    click(center(1));
+    CHECK(selected({1}));
+    click(canvas->mapFromScene(QPointF(230, 135)));
+    CHECK(selected({}) && editor.source() == scheme);
+    return 0;
+}
+
+int checkEditorMenu(HiasmQtMainWindow &window, const QTemporaryDir &folder) {
+    const auto scheme = QStringLiteral(
+        "Make(cpp)\nAdd(MainForm,1,24,24)\n{\n}\n"
+        "Add(Button,2,98,65)\n{\n Caption=\"First button\"\n}\n"
+        "Add(Button,3,204,132)\n{\n Caption=\"Second button\"\n AddHint(52,0,120,16,Caption)\n}\n"
+        "Add(Edit,4,55,165)\n{\n @Freeze=1\n}\n");
+    QFile file(folder.filePath("editor-menu.sha"));
+    CHECK(file.open(QIODevice::WriteOnly) && file.write(scheme.toUtf8()) > 0);
+    file.close();
+    CHECK(window.openScheme(file.fileName()));
+    auto *editor = qobject_cast<SchemeEditor *>(window.findChild<QTabWidget *>("tabs")->currentWidget());
+    auto *menu = window.findChild<QMenu *>("editorMenu");
+    CHECK(editor && menu && window.menuBar()->actions().at(2) == menu->menuAction());
+    QStringList items;
+    for (auto *action : menu->actions()) {
+        if (action->isSeparator()) continue;
+        items.append(action->menu() ? action->menu()->objectName() : action->objectName());
+    }
+    CHECK(items == QStringList({"actionZoomIn", "actionZoomOut", "actionSlideDown", "actionSlideRight",
+        "actionSlideDiagonal", "actionFind", "actionFindNext", "alignMenu", "actionSelectAll", "actionAddLinkHint",
+        "actionShowLinkHints", "actionRemoveLinkHint"}));
+    const auto action = [&](const char *name) { return window.findChild<QAction *>(QString::fromLatin1(name)); };
+    auto *canvas = editor->findChild<QGraphicsView *>("canvas");
+    auto *scene = canvas->scene();
+    auto *viewport = canvas->viewport();
+    auto *zoom = editor->findChild<QSlider *>("zoomSlider");
+    QApplication::processEvents();
+    CHECK(!action("actionZoomIn")->icon().isNull() && !action("actionFindNext")->isEnabled());
+    action("actionZoomIn")->trigger();
+    CHECK(zoom->value() == 120);
+    action("actionZoomOut")->trigger();
+    CHECK(zoom->value() == 100);
+
+    const auto answer = [&](const QString &text) {
+        QTimer::singleShot(0, &window, [text] {
+            if (auto *input = qobject_cast<QInputDialog *>(QApplication::activeModalWidget())) {
+                input->setTextValue(text);
+                input->accept();
+            }
+        });
+    };
+    answer("Button");
+    action("actionFind")->trigger();
+    CHECK(element(scene, 1)->isSelected() && action("actionFindNext")->isEnabled());
+    action("actionFindNext")->trigger();
+    CHECK(element(scene, 2)->isSelected() && !element(scene, 1)->isSelected());
+    auto *views = editor->findChild<QTabWidget *>("editorViews");
+    views->setCurrentIndex(1);
+    CHECK(!action("actionZoomIn")->isEnabled());
+    answer("Second button");
+    action("actionFind")->trigger();
+    auto *source = editor->findChild<QPlainTextEdit *>("sourceEditor");
+    CHECK(source->textCursor().selectedText() == "Second button");
+    action("actionSelectAll")->trigger();
+    CHECK(source->textCursor().selectionEnd() == source->toPlainText().size());
+    views->setCurrentIndex(0);
+    action("actionSelectAll")->trigger();
+    CHECK(scene->selectedItems().size() == 4);
+    auto *align = menu->findChild<QMenu *>("alignMenu");
+    CHECK(align && align->isEnabled() && align->actions().size() == 6);
+    align->actions().first()->trigger();
+    CHECK(element(scene, 1)->x() == 24 && element(scene, 2)->x() == 24 && element(scene, 3)->x() == 55);
+    editor->document()->undo();
+    CHECK(editor->source() == scheme);
+
+    const auto slide = [&](const char *name, QPoint guide, QPoint delta) {
+        action(name)->trigger();
+        const auto from = canvas->mapFromScene(guide);
+        const auto to = canvas->mapFromScene(guide + delta);
+        mouse(viewport, QEvent::MouseMove, from, Qt::NoButton, Qt::NoButton);
+        mouse(viewport, QEvent::MouseButtonPress, from, Qt::LeftButton, Qt::LeftButton);
+        mouse(viewport, QEvent::MouseMove, to, Qt::NoButton, Qt::LeftButton);
+        mouse(viewport, QEvent::MouseButtonRelease, to, Qt::LeftButton, Qt::NoButton);
+    };
+    slide("actionSlideDown", {80, 105}, {0, 18});
+    CHECK(element(scene, 1)->pos() == QPointF(98, 65) && element(scene, 2)->pos() == QPointF(204, 150));
+    CHECK(element(scene, 3)->pos() == QPointF(55, 165));
+    editor->document()->undo();
+    slide("actionSlideRight", {150, 96}, {17, 0});
+    CHECK(element(scene, 1)->pos() == QPointF(98, 65) && element(scene, 2)->pos() == QPointF(221, 132));
+    editor->document()->undo();
+    slide("actionSlideDiagonal", {150, 52}, {10, 12});
+    CHECK(element(scene, 1)->pos() == QPointF(108, 77) && element(scene, 2)->pos() == QPointF(214, 144));
+    editor->document()->undo();
+    CHECK(editor->source() == scheme);
+
+    const auto label = [&](const QString &text) -> QGraphicsTextItem * {
+        for (auto *item : scene->items())
+            if (auto *note = qgraphicsitem_cast<QGraphicsTextItem *>(item); note && note->toPlainText() == text) return note;
+        return nullptr;
+    };
+    CHECK(label("Second button") && action("actionShowLinkHints")->isChecked());
+    action("actionShowLinkHints")->trigger();
+    CHECK(!label("Second button") && !action("actionRemoveLinkHint")->isEnabled() && editor->source() == scheme);
+    action("actionShowLinkHints")->trigger();
+    CHECK(label("Second button"));
+    action("actionAddLinkHint")->trigger();
+    answer("Caption");
+    const auto press = [&](QGraphicsItem *item) {
+        const auto point = canvas->mapFromScene(item->sceneBoundingRect().center());
+        mouse(viewport, QEvent::MouseButtonPress, point, Qt::LeftButton, Qt::LeftButton);
+        mouse(viewport, QEvent::MouseButtonRelease, point, Qt::LeftButton, Qt::NoButton);
+    };
+    press(element(scene, 1));
+    CHECK(label("First button") && editor->source().contains("AddHint(44,0,160,18,Caption)"));
+    action("actionRemoveLinkHint")->trigger();
+    press(label("First button"));
+    CHECK(!label("First button") && label("Second button") && editor->source() == scheme);
+    editor->document()->undo();
+    CHECK(label("First button"));
+    return 0;
 }
 
 int checkArrayEditor(HiasmQtMainWindow &window, const QTemporaryDir &folder) {
@@ -222,6 +391,7 @@ int main(int argc, char **argv) {
     CHECK(settings.isValid());
     QSettings::setDefaultFormat(QSettings::IniFormat);
     QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, settings.path());
+    if (checkDiagramSelection()) return 1;
     QTranslator translator;
     if (argc == 4 && translator.load(app.applicationDirPath() + "/src/qt/hiasm_ru.qm"))
         app.installTranslator(&translator);
@@ -901,5 +1071,6 @@ int main(int argc, char **argv) {
     CHECK(pictureRestored && dataEditor->source() == withPicture);
     dataEditor->document()->undo();
     CHECK(dataEditor->source() == withIcon);
-    return checkArrayEditor(window, folder);
+    if (checkArrayEditor(window, folder)) return 1;
+    return checkEditorMenu(window, folder);
 }

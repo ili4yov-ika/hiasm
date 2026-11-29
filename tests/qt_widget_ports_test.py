@@ -226,11 +226,14 @@ END_SDK""".splitlines())
         add("StringTableMT", 142, "Redaction=0", "CheckBoxes=0", "ExtIconsCheck=0",
             f"IconsCheck=['Unchecked'={icon},'Checked'={icon}]", "Point(doEndEdit)")
         data(143, "Integer(1)", "142:doEndEdit")
+        add("LayoutSpacer", 144, "Align=4", "Height=8")
 
         (work / "protected.ico").write_bytes(b"existing file")
         scheme.write_text("\n".join(elements) + "\n", encoding="utf-8")
         run(app, "--generate", scheme, source)
         generated = source.read_text(encoding="utf-8")
+        assert 'new HiasmWidgetAlign(form,' in generated
+        assert 'spacer->setObjectName(QStringLiteral("LayoutSpacer144"));' in generated
         for light, dark in (("#FFFFFF", "#171C22"), ("#FFF8EF", "#111A21"),
                             ("#253A63", "#839DCD"), ("#366EC7", "#779EEF")):
             assert f'HiasmColors::themedValue("{light}","{dark}")' in generated

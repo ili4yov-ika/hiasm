@@ -78,7 +78,7 @@ QString packPath() {
     return {};
 }
 
-int compile(const QString &scheme, const QString &output, bool generateOnly) {
+int compile(const QString &scheme, const QString &output, bool generateOnly, bool debug) {
     QFile file(scheme);
     if (!file.open(QIODevice::ReadOnly)) fail(scheme + ": " + file.errorString());
     const auto bytes = file.readAll();
@@ -88,6 +88,7 @@ int compile(const QString &scheme, const QString &output, bool generateOnly) {
     text.replace(QStringLiteral("\r\n"), QStringLiteral("\n")).replace(u'\r', u'\n');
     const auto package = schemePackage(text);
     if (!package.isEmpty() && package != "cpp" && package != "_base" && package != "web" && package != "modules") {
+        if (debug) fail(QStringLiteral("The HiAsm 4 compiler bridge does not support scheme debugging."));
         const auto diagram = readSchemeDiagram(text);
         if (diagram.errorLine) fail(QStringLiteral("Invalid scheme at line %1").arg(diagram.errorLine));
         const auto legacy = legacyProject(package, diagram);
@@ -114,7 +115,7 @@ int compile(const QString &scheme, const QString &output, bool generateOnly) {
     QString library = compilerDir + libName;
     if (!QFileInfo::exists(library))
         library = QCoreApplication::applicationDirPath() + "/packs/cpp/compiler" + libName;
-    const auto generated = generateCppScheme(text, packs, library, QFileInfo(scheme).completeBaseName());
+    const auto generated = generateCppScheme(text, packs, library, QFileInfo(scheme).completeBaseName(), debug);
     if (generateOnly || textArtifact(generated.type)) { writeFile(output, generated.source); return 0; }
 
     QTemporaryDir temp;
@@ -142,7 +143,7 @@ int compile(const QString &scheme, const QString &output, bool generateOnly) {
     if (cmake.isEmpty() || compiler.isEmpty() || ninja.isEmpty())
         fail(QStringLiteral("CMake, Ninja and a compatible C++ compiler are required."));
     const QString build = temp.filePath("build");
-    const QString config = generated.release ? "Release" : "Debug";
+    const QString config = generated.release && !debug ? "Release" : "Debug";
     QStringList configure{"-S", packs + "/cpp/qt", "-B", build, "-G", "Ninja",
                     "-DCMAKE_PREFIX_PATH=" + prefix, "-DCMAKE_BUILD_TYPE=" + config,
                     "-DCMAKE_CXX_COMPILER=" + compiler, "-DCMAKE_MAKE_PROGRAM=" + ninja,
@@ -153,6 +154,8 @@ int compile(const QString &scheme, const QString &output, bool generateOnly) {
                     "-DHIASM_SUFFIX=" + artifactSuffix(generated.type),
                     QString("-DHIASM_CORE=") + (generated.core ? "ON" : "OFF"),
                     QString("-DHIASM_CONSOLE=") + (generated.gui ? "OFF" : "ON")};
+    auto flags = qEnvironmentVariable("HIASM_CXX_FLAGS");
+    if (!flags.isEmpty()) configure << "-DCMAKE_CXX_FLAGS_INIT=" + flags.replace(u'\r', u' ').replace(u'\n', u' ');
     if (web)
         configure << "-DHIASM_WEBENGINE=ON" << "-DHIASM_RUFFLE_DIR=" + ruffle;
 #ifdef Q_OS_WIN
@@ -187,9 +190,9 @@ int compile(const QString &scheme, const QString &output, bool generateOnly) {
 }
 }
 
-int buildSchemeCommand(const QStringList &args, bool generateOnly) {
+int buildSchemeCommand(const QStringList &args, bool generateOnly, bool debug) {
     if (args.size() != 2) {
-        QTextStream(stderr) << "Usage: hiasm --build|--generate <scheme.sha> <output>" << Qt::endl;
+        QTextStream(stderr) << "Usage: hiasm --build|--build-debug|--generate <scheme.sha> <output>" << Qt::endl;
         return 2;
     }
     try {
@@ -198,7 +201,7 @@ int buildSchemeCommand(const QStringList &args, bool generateOnly) {
         if (input == output) fail(QStringLiteral("The output must differ from the scheme"));
         if (isInLegacyInstallation(output.absoluteFilePath()))
             fail(QStringLiteral("Cannot write build output inside a HiAsm 4 installation"));
-        return compile(input.absoluteFilePath(), output.absoluteFilePath(), generateOnly);
+        return compile(input.absoluteFilePath(), output.absoluteFilePath(), generateOnly, debug);
     } catch (const std::exception &e) {
         QTextStream(stderr) << QString::fromUtf8(e.what()) << Qt::endl;
         return 1;

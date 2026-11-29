@@ -241,6 +241,23 @@ TValue *map_section_arg(void *node, TArgs *args, Context &context) {
 	return new TValue(value.c_str());
 }
 
+static std::string tracePortLiteral(const char *name) {
+	std::string literal = "\"";
+	constexpr char hex[] = "0123456789abcdef";
+	for (const auto *byte = reinterpret_cast<const unsigned char *>(name); *byte; ++byte) {
+		literal += "\\x";
+		literal += hex[*byte >> 4];
+		literal += hex[*byte & 15];
+	}
+	return literal + '"';
+}
+
+static std::string traceEventCall(id_point source, id_point target) {
+	return "HiasmTrace::event(" + std::to_string(cgt->elGetEID(cgt->ptGetParent(source))) + ", " +
+		tracePortLiteral(cgt->ptGetName(source)) + ", " + std::to_string(cgt->elGetEID(cgt->ptGetParent(target))) +
+		", " + tracePortLiteral(cgt->ptGetName(target)) + ')';
+}
+
 TValue *map_event(void *node, TArgs *args, Context &context) {
 	CG_LOG_BEGIN
 
@@ -288,9 +305,28 @@ TValue *map_event(void *node, TArgs *args, Context &context) {
 #endif
 			TValue *ret;
 			if(loopCounter < 256) {
+				const auto direct = cgt->ReadIntParam(PARAM_QT_TRACE_EVENTS) ? cgt->ptGetLinkPoint(p) : nullptr;
+				auto *traceBlock = direct ? currentBlockItem() : nullptr;
+				const int offset = traceBlock ? traceBlock->block->count : 0;
+				const int indent = traceBlock ? traceBlock->getLevel() : 0;
 				loopCounter++;
 				ret = erun->run(pe, event_name, _args);
 				loopCounter--;
+				if (traceBlock) {
+					const auto call = traceEventCall(p, direct);
+					// Keep value-returning events inside their C++ expression, including short-circuit calls.
+					const auto type = ret->getType();
+					if (offset == traceBlock->block->count && (type == DATA_STR || type == DATA_INT || type == DATA_REAL)) {
+						const auto expression = '(' + call + ", (" + ret->toCode() + "))";
+						auto *traced = new TValue(expression.c_str(), true);
+						traced->setCodeType(ret->getCodeType());
+						TValue::free(ret);
+						ret = traced;
+					} else {
+						const auto statement = std::string(indent, ' ') + call + ";\n";
+						traceBlock->block->insertValue(offset, new TValue(statement.c_str(), true));
+					}
+				}
 			}
 			else {
 				char buf[256];

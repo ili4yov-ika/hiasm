@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QString>
+#include "studio_tools.h"
 
 struct LegacyProject {
     QString directory;
@@ -10,10 +11,12 @@ struct LegacyProject {
     QString maker;
     QString compiler;
     QString arguments;
+    QString sourceExtension = QStringLiteral("dpr");
 };
 
 struct SchemeDiagram;
 QString schemePackage(const QString &source);
 LegacyProject legacyProject(const QString &package, const SchemeDiagram &diagram);
+QList<CompilerProfile> legacyCompilerProfiles(const QString &package);
 void buildLegacyScheme(const LegacyProject &project, const SchemeDiagram &diagram,
                        const QString &name, const QString &output);

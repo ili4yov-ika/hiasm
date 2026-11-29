@@ -2,6 +2,7 @@
 
 #include <QWidget>
 #include <QCursor>
+#include <QPen>
 #include <QSet>
 #include "scheme_diagram.h"
 #include "ui_SchemeEditor.h"
@@ -10,6 +11,7 @@ class QGraphicsRectItem;
 class QGraphicsScene;
 class QGraphicsPathItem;
 class FormCanvas;
+struct ElementConfig;
 
 struct SchemeEditState {
     bool cut = false;
@@ -38,21 +40,35 @@ struct SchemeFileFormat {
 class SchemeEditor final : public QWidget {
     Q_OBJECT
 public:
+    enum class DiagramTool { None, SlideDown, SlideRight, SlideDiagonal, AddHint, RemoveHint };
     explicit SchemeEditor(const QString &source, const QString &fileName, const SchemeFileFormat &format,
                           QWidget *parent = nullptr);
 
     ~SchemeEditor() override;
     QTextDocument *document() const;
     QString source() const;
+    int currentLayerIndex() const { return navigation_.last().layer; }
+    QWidget *captureSurface() const;
+    void updateStudioPreferences();
+    void reloadElementDefinitions();
+    void setContextCommands(const QList<QAction *> &commands) { contextCommands_ = commands; }
     QByteArray encodedSource() const;
     QString packName() const;
     bool isFormView() const { return ui_.editorViews->currentWidget() == ui_.formPage; }
+    bool hasEditableForm() const { return isFormView() && !ui_.formScroll->isHidden(); }
     void setFormView(bool enabled) { ui_.editorViews->setCurrentWidget(enabled ? ui_.formPage : ui_.diagramPage); }
+    bool canGoToParentComponent() const { return navigation_.size() > 1; }
+    void goToParentComponent();
+    bool canEditCompositeComponent() const { return selectedCompositeIndex() >= 0; }
+    void editCompositeComponent();
     bool insertElement(const QString &name);
     bool armPlacement(const QString &name, const QIcon &icon);
     void showSourceLine(int line);
     std::optional<int> buildMode() const;
     void setBuildMode(int mode);
+    bool supportsSchemeDebugging() const;
+    void focusTracedConnection(int from, const QString &source, int to, const QString &target);
+    void clearTracedConnection();
     QString fileName() const { return fileName_; }
     void setSavedFile(const QString &fileName, const SchemeFileFormat &format) { fileName_ = fileName; format_ = format; }
     QList<QPair<QString, QString>> selectedProperties() const;
@@ -77,10 +93,24 @@ public:
     QString selectedValue(const QString &name) const;
     void setSelectionValue(const QString &name, const QString &value);
     void chooseReplacement();
+    bool diagramActive() const;
+    bool canSearch() const { return editingSource() || diagramActive(); }
+    bool canZoom(bool in) const;
+    void changeZoom(int amount);
+    void activateDiagramTool(DiagramTool tool);
+    bool canAlignSelection() const;
+    void alignSelection(Qt::Alignment edge);
+    void selectAll();
+    QString searchText() const { return searchText_; }
+    bool findNext(const QString &text, bool restart);
+    bool linkHintsVisible() const { return linkHintsVisible_; }
+    void setLinkHintsVisible(bool visible);
+    bool hasLinkHints() const;
     static constexpr int firstPropertyRow = 4; // Element, ID, X and Y precede serialized properties.
 
 signals:
     void selectionChanged();
+    void editorActionStateChanged();
     void primaryPropertyRequested();
 
 protected:
@@ -97,6 +127,7 @@ private:
     };
     bool editingSource() const;
     QList<int> selectedIndices() const;
+    int selectedCompositeIndex() const;
     QSet<int> selectionIds() const;
     void selectIds(const QSet<int> &ids);
     void selectionChangedInScene();
@@ -136,16 +167,33 @@ private:
     void cancelWireDrag();
     void removeConnection(int index);
     void canvasMenu(const QPoint &point);
+    void cancelDiagramTool();
+    bool handleDiagramTool(QMouseEvent *event);
+    void updateSlide(const QPoint &point);
+    void addLinkHint(int index);
+    void drawLinkHints(QGraphicsRectItem *item, const SchemeElement &element,
+                       const QList<QPair<QString, QString>> &values, const ElementConfig &config);
     bool portUsed(int id, const QString &name) const;
     QGraphicsRectItem *resizePreview_ = nullptr;
     Qt::Edges resizeEdges_;
     int resizeIndex_ = -1;
     std::optional<WireDrag> wireDrag_;
     QList<QGraphicsPathItem *> wires_;
+    QList<QAction *> contextCommands_;
+    QGraphicsPathItem *tracedWire_ = nullptr;
+    QPen tracedWirePen_;
     int pendingSource_ = 0;
     QString pendingPort_;
     QString placement_;
     QCursor placementCursor_;
+    DiagramTool diagramTool_ = DiagramTool::None;
+    QGraphicsPathItem *slideGuide_ = nullptr;
+    std::optional<QPointF> slideStart_;
+    QList<QPair<QGraphicsRectItem *, QPointF>> sliding_;
+    bool linkHintsVisible_ = true;
+    QString searchText_;
+    int searchLayer_ = -1;
+    int searchIndex_ = -1;
 
     Ui::SchemeEditor ui_;
     QGraphicsScene *scene_;

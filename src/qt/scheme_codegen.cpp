@@ -1,5 +1,6 @@
 #include "scheme_codegen.h"
 #include "element_config.h"
+#include "package_paths.h"
 #include "../../packs/cpp/qt/widget_theme_colors.h"
 #include <QJsonDocument>
 #include <QJsonArray>
@@ -22,6 +23,11 @@
 namespace {
 [[noreturn]] void fail(const QString &message) {
     throw std::runtime_error(message.toStdString());
+}
+
+QByteArray encodedFormIcon(const QString &packs, const QString &pack) {
+    QFile file(packageFormIconPath(packs, pack));
+    return file.open(QIODevice::ReadOnly) ? file.readAll().toBase64() : QByteArray();
 }
 
 struct Property {
@@ -116,6 +122,7 @@ struct Model {
     QByteArray codePath;
     QByteArray project;
     QStringList errors;
+    bool trace = false;
 };
 
 // The RTCG ABI has no host-context parameter. Each build has its own helper process.
@@ -443,6 +450,10 @@ TCodeGenTools callbacks() {
     t.elLinkIs = [](id_element) { return false; };
     t.elLinkMain = [](id_element) -> id_element { return nullptr; };
     t.GetParam = [](short index, void *out) {
+        if (index == PARAM_QT_TRACE_EVENTS) {
+            *static_cast<int *>(out) = active->trace;
+            return 0;
+        }
         if (index == PARAM_BUILD_CONTER) return 1;
         if (index != PARAM_CODE_PATH && index != PARAM_PROJECT_NAME) return 1;
         qstrncpy(static_cast<char *>(out), index == PARAM_CODE_PATH ? active->codePath.constData() :
@@ -457,7 +468,7 @@ TCodeGenTools callbacks() {
 }
 }
 
-static GeneratedScheme generateCoreScheme(const SchemeDiagram &diagram, const QString &packs) {
+static GeneratedScheme generateCoreScheme(const SchemeDiagram &diagram, const QString &packs, bool trace) {
     using Endpoint = QPair<int, QString>;
     QHash<Endpoint, Endpoint> wires;
     QHash<int, int> mirrors;
@@ -497,7 +508,8 @@ static GeneratedScheme generateCoreScheme(const SchemeDiagram &diagram, const QS
             const int parent = content >= 0 ? content : layerParent.value(i, -1);
             if (e.child < 0) { append(e, parent); continue; }
             const auto config = elementConfig(packs, "_base", e.name);
-            if (config.className != "HCMultiElement") fail(QStringLiteral("Unsupported Core container: %1").arg(e.name));
+            if (config.className != "HCMultiElement" && e.name != "hcChildForm")
+                fail(QStringLiteral("Unsupported Core container: %1").arg(e.name));
             int frame = -1, wrapper = -1;
             for (const auto &child : diagram.layers.at(e.child).elements) {
                 if (child.name == "hcEditMulti") frame = child.id;
@@ -547,8 +559,11 @@ static GeneratedScheme generateCoreScheme(const SchemeDiagram &diagram, const QS
             kind != "HCSaveDialog" && kind != "HCPopupMenu" && kind != "HCDoData" && kind != "HCConsole" && kind != "HCMemory")
             fail(QStringLiteral("Unsupported Core element: %1").arg(e.name));
         if (kind == "HCWE_Form" || kind == "HCWE_MainForm" || kind == "HCWE_Dialog") {
-            if (root != -1) fail(QStringLiteral("Multiple top-level Core forms"));
-            root = e.id;
+            const auto &topLevel = diagram.layers.first().elements;
+            if (std::any_of(topLevel.cbegin(), topLevel.cend(), [&](const auto &item) { return item.id == e.id; })) {
+                if (root != -1) fail(QStringLiteral("Multiple top-level Core forms"));
+                root = e.id;
+            }
         }
         configs.insert(e.id, config);
         QJsonObject props;
@@ -585,7 +600,10 @@ static GeneratedScheme generateCoreScheme(const SchemeDiagram &diagram, const QS
             fail(QStringLiteral("Invalid Core link: %1 -> %2").arg(link.sourcePoint,link.targetPoint));
         links.append(QJsonArray{from,link.sourcePoint,link.targetId,link.targetPoint});
     }
-    const QJsonDocument model(QJsonObject{{"root",root},{"nodes",nodes},{"links",links}});
+    QJsonObject project{{"root",root},{"nodes",nodes},{"links",links},
+        {"formIcon", QString::fromLatin1(encodedFormIcon(packs, "_base"))}};
+    if (trace) project.insert("trace", true);
+    const QJsonDocument model(project);
     GeneratedScheme result;
     result.type = ProjectType::Form;
     result.gui = result.core = true;
@@ -599,7 +617,7 @@ static GeneratedScheme generateCoreScheme(const SchemeDiagram &diagram, const QS
 }
 
 GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
-                                  const QString &library, const QString &projectName) {
+                                  const QString &library, const QString &projectName, bool trace) {
     static const QRegularExpression make(QStringLiteral(R"(^\s*Make\((cpp|_base|web|modules)\)\s*$)"),
                                          QRegularExpression::MultilineOption);
     const auto pack = make.match(source).captured(1);
@@ -642,7 +660,7 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
             diagram.layers[layerIndex].elements[elementIndex] = std::move(element);
         }
     }
-    if (coreProject) return generateCoreScheme(diagram, packs);
+    if (coreProject) return generateCoreScheme(diagram, packs, trace);
     if (pack == "cpp") {
         for (auto &layer : diagram.layers) {
             QHash<QString, QList<SchemeConnection>> destinations;
@@ -845,6 +863,9 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
     if (!entry) fail(QStringLiteral("Project entry element not found"));
     GeneratedScheme result;
     result.type = projectType(QString::fromUtf8(entry->name),pack);
+    if (trace && (pack != "cpp" || (result.type != ProjectType::Console && result.type != ProjectType::Form)))
+        fail(QStringLiteral("Scheme debugging requires a native C++ form or console project."));
+    model.trace = trace;
     result.gui = result.type == ProjectType::Form;
     result.webWidgets = pack == "cpp" ? schemeWebWidgets(diagram) : SchemeWebWidgets{};
     if (result.webWidgets.needsWebEngine() && !result.gui)
@@ -901,6 +922,28 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
                 if (ancestors.contains(ancestor)) fail(QStringLiteral("Cyclic layout reference"));
                 ancestors.insert(ancestor);
             }
+        }
+        QJsonArray alignItems;
+        bool usesAlign = false;
+        const auto collectAlign = [&](auto &&collect, const Sdk &sdk) -> void {
+            for (auto *member : sdk.elements) {
+                const auto *alignment = named(member->props, "Align");
+                if (alignment && !layoutParents.contains(member)) {
+                    const int side = qBound(0, alignment->number, 5);
+                    if (member->name == "LayoutSpacer" && side != 0) {
+                        member->props.push_back({"qtDockSpacer", data_int, {}, "1", {}});
+                        member->props.back().decode();
+                    }
+                    alignItems.append(QJsonArray{QString::fromUtf8(member->name + QByteArray::number(member->id)), side});
+                    usesAlign |= side != 0 || member->name == "Splitter";
+                }
+                for (const auto *child : member->childSdks) collect(collect, *child);
+            }
+        };
+        collectAlign(collectAlign, sdks.front());
+        if (usesAlign) {
+            entry->props.push_back({"qtAlignItems", data_str, {}, QJsonDocument(alignItems).toJson(QJsonDocument::Compact), {}});
+            entry->props.back().decode();
         }
     }
     for (auto &n : model.nodes) {
@@ -1195,6 +1238,9 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         auto *backend = named(entry->props, "Backend");
         if (!backend) fail(QStringLiteral("MainForm has no Backend property"));
         backend->number = 1;
+        const auto icon = encodedFormIcon(packs, pack);
+        entry->props.push_back({"qtFormIconData", data_str, {}, icon, {}});
+        entry->props.back().decode();
         for (auto &element : model.nodes) for (auto &property : element.props) {
             if (property.type != data_color) continue;
             if (property.darkColor.isEmpty() && !property.value.toLower().startsWith("cl") &&
@@ -1241,6 +1287,7 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
     if (status || !request.result || !model.errors.isEmpty())
         fail(QStringLiteral("RTCG (%1): %2").arg(status).arg(model.errors.join(u'\n')));
     result.source = static_cast<const char *>(request.result);
+    if (trace) result.source.prepend("#include \"scheme_trace.h\"\n");
     if (result.gui && result.source.contains("HiasmColors::"))
         result.source.prepend("#include \"widget_theme_colors.h\"\n");
     if (result.gui && result.source.contains("new HiasmVisualShape("))

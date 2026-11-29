@@ -1,7 +1,10 @@
 #include "form_canvas.h"
+#include "../../packs/cpp/qt/align_geometry.h"
+#include "package_paths.h"
 #include "appearance.h"
 #include "element_config.h"
 #include "property_image_editor.h"
+#include "studio_tools.h"
 #include "../../packs/cpp/qt/widget_theme_colors.h"
 #include "../../packs/cpp/qt/visual_shape.h"
 
@@ -443,6 +446,16 @@ QWidget *previewControl(const QString &kind, const Values &v, QWidget *parent) {
         spin->setValue(v.value("Position").toInt());
         return spin;
     }
+    if (kind == "PageControl") {
+        auto *tabs = new QTabWidget(parent);
+        tabs->setDocumentMode(v.value("Buttons", "1") == "0");
+        QStringList pages;
+        decodeSchemeLines(v.value("Childrens"), pages);
+        for (const auto &title : pages) tabs->addTab(new QWidget, title);
+        const auto selected = pages.indexOf(displayString(v.value("Selected")));
+        if (selected >= 0) tabs->setCurrentIndex(selected);
+        return tabs;
+    }
     if (kind == "Tab") {
         auto *tabs = new QTabWidget(parent);
         const bool vertical = v.value("Vertical", "1") == "0";
@@ -605,7 +618,7 @@ public:
         opt.initFrom(this);
         opt.rect = rect();
         opt.text = windowTitle();
-        opt.icon = QIcon(":/hiasm/logo.png");
+        opt.icon = windowIcon();
         opt.titleBarFlags = frameFlags;
         opt.titleBarState = Qt::WindowActive;
         opt.state |= QStyle::State_Active;
@@ -690,6 +703,7 @@ FormCanvas::FormCanvas(QWidget *parent) : QWidget(parent), frame_(new QFrame(thi
         auto *close = new QShortcut(QKeySequence(Qt::Key_Escape), preview);
         connect(close, &QShortcut::activated, preview, &QWidget::close);
         preview->setWindowTitle(title_->windowTitle());
+        preview->setWindowIcon(title_->windowIcon());
         preview->setWindowOpacity(previewOpacity_);
         preview->setAlignment(Qt::AlignTop | Qt::AlignLeft);
         preview->setPixmap(surface_->grab());
@@ -787,6 +801,10 @@ bool FormCanvas::setLayer(const SchemeDiagram &diagram, int layer, const QString
     static_cast<QFrame *>(frame_)->setFrameStyle(margins_.isNull() ? QFrame::NoFrame : QFrame::StyledPanel | QFrame::Raised);
     title_->setVisible(titled);
     title_->setWindowTitle(displayString(values.value("Caption")));
+    auto icon = previewIcon(values.value("Icon"));
+    if (icon.isNull()) icon = QIcon(packageFormIconPath(root, pack));
+    if (icon.isNull()) icon = QIcon(":/hiasm/logo.png");
+    title_->setWindowIcon(icon);
     surface_->setFont(font());
     frame_->setPalette(windowPalette);
     title_->setPalette(windowPalette);
@@ -820,9 +838,10 @@ bool FormCanvas::setLayer(const SchemeDiagram &diagram, int layer, const QString
             if (i == current.host) continue;
             const auto &e = items.at(i);
             auto cfg = configFor(e);
+            const bool pageControl = pack == "cpp" && e.name == "PageControl";
             int propLayer = current.layer, propIndex = i;
-            if (e.child >= 0) {
-                if (current.layer == layer) childIndices_.append(i);
+            if (e.child >= 0 && current.layer == layer) childIndices_.append(i);
+            if (e.child >= 0 && !pageControl) {
                 if (cfg.sub.isEmpty()) continue;
                 propLayer = e.child;
                 propIndex = hostIndex(diagram.layers.at(propLayer), QString::fromUtf8(cfg.sub));
@@ -835,7 +854,7 @@ bool FormCanvas::setLayer(const SchemeDiagram &diagram, int layer, const QString
                 if (const auto *original = linkedOriginal(diagram.layers.at(propLayer), target))
                     resolved.properties = linkedProperties(target, *original);
             const auto properties = formProperties(resolved, cfg, pack == "cpp" && dark);
-            const auto kind = previewKind(target.name, cfg);
+            const auto kind = pageControl ? e.name : previewKind(target.name, cfg);
             if (kind == "Form" || kind == "Dialog" || target.name == "MainForm" ||
                 (cfg.editClass.isEmpty() && !cfg.className.startsWith("HCWE_"))) continue;
             auto *widget = previewControl(kind, properties, current.parent);
@@ -854,7 +873,7 @@ bool FormCanvas::setLayer(const SchemeDiagram &diagram, int layer, const QString
                               e.value("@Freeze") == "1" || target.linkOwner.has_value()});
             group.controls.append(index);
             if (current.layer == layer) activeControls_[i] = index;
-            if (e.child >= 0) {
+            if (e.child >= 0 && !pageControl) {
                 auto *scroll = qobject_cast<QScrollArea *>(widget);
                 pending.append({e.child, propIndex, scroll && scroll->widget() ? scroll->widget() : widget, scroll});
             }
@@ -878,20 +897,21 @@ void FormCanvas::arrange() {
                 if (controls_[i].align == 0) bounds = bounds.united(controls_[i].requested);
             group.parent->setMinimumSize(qMax(0, bounds.right() + 1), qMax(0, bounds.bottom() + 1));
         }
-        auto free = group.parent->rect();
-        for (int i : group.controls) {
-            const auto &c = controls_[i];
-            auto r = c.requested;
-            switch (c.align) {
-            case 1: r = QRect(free.topLeft(), QSize(qMin(r.width(), free.width()), free.height())); free.setLeft(r.right()+1); break;
-            case 2: r = QRect(free.topLeft(), QSize(free.width(), qMin(r.height(), free.height()))); free.setTop(r.bottom()+1); break;
-            case 3: r = QRect(free.topRight() + QPoint(1-qMin(r.width(),free.width()),0), QSize(qMin(r.width(),free.width()),free.height())); free.setRight(r.left()-1); break;
-            case 4: r = QRect(free.bottomLeft() + QPoint(0,1-qMin(r.height(),free.height())), QSize(free.width(),qMin(r.height(),free.height()))); free.setBottom(r.top()-1); break;
-            case 5: continue;
+        auto free = pack_ == "cpp" ? group.parent->contentsRect() : group.parent->rect();
+        for (int pass = 0; pass < 3; ++pass) {
+            for (int i : group.controls) {
+                const auto &c = controls_[i];
+                const int side = c.align;
+                if (side == HiasmAlign::None) {
+                    if (pass == 0) c.widget->setGeometry(c.requested);
+                    continue;
+                }
+                const int order = pack_ == "cpp" || side == HiasmAlign::Client ? HiasmAlign::pass(side) : 0;
+                if (order != pass) continue;
+                const int extent = HiasmAlign::vertical(side) ? c.requested.height() : c.requested.width();
+                c.widget->setGeometry(HiasmAlign::take(free, side, extent));
             }
-            c.widget->setGeometry(r);
         }
-        for (int i : group.controls) if (controls_[i].align == 5) controls_[i].widget->setGeometry(free);
     }
     setMinimumSize(frame_->size() + QSize(20,20));
 }
@@ -983,6 +1003,62 @@ Qt::Edges FormCanvas::resizeEdges() const {
     return Qt::TopEdge | Qt::BottomEdge | Qt::LeftEdge | Qt::RightEdge;
 }
 
+FormCanvas::Bindings FormCanvas::bindings() {
+    return Bindings::fromInt(studioSettings().value("form/bindings", 0).toInt());
+}
+
+void FormCanvas::setBinding(Binding binding, bool enabled) {
+    auto modes = bindings();
+    modes.setFlag(binding, enabled);
+    studioSettings().setValue("form/bindings", modes.toInt());
+}
+
+QPoint FormCanvas::snapDrag(const Control &control, QPoint delta) const {
+    if (!dragBindings_ || delta.isNull() || selected_ == formIndex_) return delta;
+    const auto *parent = control.widget->parentWidget();
+    const auto solveAxis = [&](bool horizontal) {
+        const auto firstEdge = horizontal ? Qt::LeftEdge : Qt::TopEdge;
+        const auto lastEdge = horizontal ? Qt::RightEdge : Qt::BottomEdge;
+        const bool moveFirst = !edges_ || edges_.testFlag(firstEdge);
+        const bool moveLast = !edges_ || edges_.testFlag(lastEdge);
+        if (!moveFirst && !moveLast) return 0;
+        const auto from = [horizontal](const QRectF &rect) { return horizontal ? rect.left() : rect.top(); };
+        const auto to = [horizontal](const QRectF &rect) { return horizontal ? rect.right() : rect.bottom(); };
+        const int motion = horizontal ? delta.x() : delta.y();
+        const qreal first = from(initialWidgetGeometry_) + (moveFirst ? motion : 0);
+        const qreal last = to(initialWidgetGeometry_) + (moveLast ? motion : 0);
+        constexpr int padding = 5;
+        int correction = 0, distance = 6;
+        const auto tryGuide = [&](qreal moving, qreal guide, int scale = 1) {
+            const auto gap = (guide - moving) * scale;
+            if (qAbs(gap) >= distance) return;
+            correction = qRound(gap);
+            distance = qAbs(correction);
+        };
+        const auto compare = [&](const QRectF &target, bool container) {
+            const auto start = from(target), end = to(target);
+            if (dragBindings_.testFlag(BindEdges)) {
+                for (const auto edge : {start, end}) {
+                    if (moveFirst) tryGuide(first, edge);
+                    if (moveLast) tryGuide(last, edge);
+                }
+            }
+            if (dragBindings_.testFlag(BindCenter))
+                tryGuide((first + last) / 2, (start + end) / 2, edges_ ? 2 : 1);
+            if (dragBindings_.testFlag(BindPadding)) {
+                if (moveFirst) tryGuide(first, (container ? start : end) + padding);
+                if (moveLast) tryGuide(last, (container ? end : start) - padding);
+            }
+        };
+        for (const auto &candidate : controls_)
+            if (candidate.widget != control.widget && candidate.widget->parentWidget() == parent && !candidate.widget->isHidden())
+                compare(candidate.widget->geometry(), false);
+        compare(parent->contentsRect(), true);
+        return correction;
+    };
+    return delta + QPoint(solveAxis(true), solveAxis(false));
+}
+
 void FormCanvas::mousePressEvent(QMouseEvent *event) {
     if (event->button() == Qt::RightButton && placementArmed()) {
         armPlacement({});
@@ -1008,7 +1084,9 @@ void FormCanvas::mousePressEvent(QMouseEvent *event) {
     if (selected_ < 0) return;
     const auto &c = controls_[activeControls_[selected_]];
     initial_ = c.requested;
+    initialWidgetGeometry_ = c.widget->geometry();
     dragging_ = !c.frozen && (edges_ || (!c.align && selected_ != formIndex_));
+    if (dragging_) dragBindings_ = bindings();
 }
 
 void FormCanvas::mouseMoveEvent(QMouseEvent *event) {
@@ -1025,7 +1103,8 @@ void FormCanvas::mouseMoveEvent(QMouseEvent *event) {
         return;
     }
     if (selected_ < 0) return;
-    const auto delta = event->position().toPoint() - press_;
+    auto &c = controls_[activeControls_[selected_]];
+    const auto delta = snapDrag(c, event->position().toPoint() - press_);
     auto rect = initial_;
     if (!edges_) rect.translate(delta);
     else {
@@ -1034,7 +1113,6 @@ void FormCanvas::mouseMoveEvent(QMouseEvent *event) {
         if (edges_.testFlag(Qt::TopEdge)) rect.setTop(qBound(rect.bottom()-16383,rect.top()+delta.y(),rect.bottom()-7));
         if (edges_.testFlag(Qt::BottomEdge)) rect.setHeight(qBound(8,rect.height()+delta.y(),16384));
     }
-    auto &c = controls_[activeControls_[selected_]];
     if (c.align) rect.moveTopLeft(initial_.topLeft());
     c.requested = rect;
     if (selected_ == formIndex_) frame_->resize((rect.size() + decoration_).expandedTo(

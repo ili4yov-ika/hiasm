@@ -1,11 +1,14 @@
 #include "core_widgets.h"
+#include "scheme_trace.h"
 
 #include <QApplication>
 #include <QHash>
+#include <QIcon>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QMap>
+#include <QPixmap>
 #include <QScopedValueRollback>
 #include <QTextStream>
 #include <QTimer>
@@ -15,6 +18,7 @@ extern "C" const HiasmQtWidgets *hiasm_qt_widgets(unsigned version);
 
 namespace {
 struct Node {
+    int id = 0;
     QByteArray kind;
     QHash<QByteArray,QByteArray> properties;
     QHash<QByteArray,QPair<int,QByteArray>> links;
@@ -27,6 +31,7 @@ struct Runtime {
     const HiasmQtWidgets *api = hiasm_qt_widgets(2);
     QMap<int,Node> nodes;
     bool ready = false;
+    bool trace = false;
     int depth = 0;
 
     QVariant input(const Node &node, const QByteArray &name, const QVariant &incoming) {
@@ -58,6 +63,7 @@ struct Runtime {
         if (name == "onClick" && !value.isValid()) value = input(node, "Data", {});
         auto &target = nodes[link->first];
         const auto &command = link->second;
+        if (trace) HiasmTrace::event(node.id, name.constData(), target.id, command.constData());
         if (target.kind == "HCDoData" && command == "doData") {
             event(target, "onEventData", input(target, "Data", value));
             return;
@@ -95,12 +101,17 @@ int runCore(int argc, char **argv, const QByteArray &model) {
     app.setQuitOnLastWindowClosed(false);
     Runtime runtime;
     const auto project = QJsonDocument::fromJson(model).object();
+    runtime.trace = project.value("trace").toBool();
+    QPixmap icon;
+    if (icon.loadFromData(QByteArray::fromBase64(project.value("formIcon").toString().toLatin1())))
+        app.setWindowIcon(QIcon(icon));
     QList<int> creationOrder;
     for (const auto &value : project.value("nodes").toArray()) {
         const auto object = value.toObject();
         const int id = object.value("id").toInt();
         creationOrder.append(id);
         auto &node = runtime.nodes[id];
+        node.id = id;
         node.parent = object.value("parent").toInt(-1);
         node.kind = object.value("kind").toString().toUtf8();
         const auto properties = object.value("props").toObject();

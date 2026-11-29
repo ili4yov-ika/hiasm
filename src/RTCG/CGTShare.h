@@ -87,6 +87,7 @@
 #define  PARAM_SDE_HEIGHT         10
 #define  PARAM_COMPILER           11
 #define  PARAM_BUILD_CONTER       12
+#define  PARAM_QT_TRACE_EVENTS    100
 
 // ������ ��� ������ � ����������� ��������������
 #define  CG_SUCCESS          0

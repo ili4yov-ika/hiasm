@@ -48,7 +48,33 @@
    <attribute name="dockWidgetArea"><number>8</number></attribute>
    <widget class="QWidget" name="debugDockContents">
     <layout class="QVBoxLayout" name="debugLayout">
-     <item><widget class="QPlainTextEdit" name="debugOutput"><property name="readOnly"><bool>true</bool></property></widget></item>
+     <property name="leftMargin"><number>4</number></property><property name="topMargin"><number>4</number></property>
+     <property name="rightMargin"><number>4</number></property><property name="bottomMargin"><number>4</number></property>
+     <item><layout class="QHBoxLayout" name="debugToolbar">
+      <item><widget class="QLabel" name="debugStatus"><property name="text"><string>Ready</string></property></widget></item>
+      <item><spacer name="debugToolbarSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>0</height></size></property></spacer></item>
+      <item><widget class="QToolButton" name="debugContinue"><property name="text"><string>Continue</string></property><property name="enabled"><bool>false</bool></property></widget></item>
+      <item><widget class="QToolButton" name="debugStep"><property name="text"><string>Step</string></property><property name="enabled"><bool>false</bool></property></widget></item>
+      <item><widget class="QToolButton" name="debugStop"><property name="toolButtonStyle"><enum>Qt::ToolButtonTextBesideIcon</enum></property></widget></item>
+      <item><widget class="QToolButton" name="debugClear"><property name="text"><string>Clear log</string></property></widget></item>
+     </layout></item>
+     <item><widget class="QTabWidget" name="debugTabs">
+      <property name="documentMode"><bool>true</bool></property>
+      <widget class="QWidget" name="debugLogPage"><attribute name="title"><string>Log</string></attribute>
+       <layout class="QVBoxLayout" name="debugLogLayout">
+        <property name="leftMargin"><number>0</number></property><property name="topMargin"><number>0</number></property>
+        <property name="rightMargin"><number>0</number></property><property name="bottomMargin"><number>0</number></property>
+        <item><widget class="QPlainTextEdit" name="debugOutput"><property name="readOnly"><bool>true</bool></property></widget></item>
+       </layout>
+      </widget>
+      <widget class="QWidget" name="debugTracePage"><attribute name="title"><string>Trace</string></attribute>
+       <layout class="QVBoxLayout" name="debugTraceLayout">
+        <property name="leftMargin"><number>0</number></property><property name="topMargin"><number>0</number></property>
+        <property name="rightMargin"><number>0</number></property><property name="bottomMargin"><number>0</number></property>
+        <item><widget class="QTreeWidget" name="debugTrace"><property name="rootIsDecorated"><bool>false</bool></property><property name="alternatingRowColors"><bool>true</bool></property></widget></item>
+       </layout>
+      </widget>
+     </widget></item>
     </layout>
    </widget>
   </widget>
@@ -114,12 +140,40 @@
     <addaction name="actionCreateElement"/>
     <addaction name="replaceMenu"/>
    </widget>
-   <widget class="QMenu" name="buildMenu"><property name="title"><string>Build</string></property><addaction name="actionBuild"/><addaction name="actionRun"/><addaction name="actionStop"/></widget>
+   <widget class="QMenu" name="editorMenu">
+    <property name="title"><string>Editor</string></property>
+    <widget class="QMenu" name="alignMenu"><property name="title"><string>Alignment</string></property></widget>
+    <addaction name="actionZoomIn"/><addaction name="actionZoomOut"/><addaction name="separator"/>
+    <addaction name="actionSlideDown"/><addaction name="actionSlideRight"/><addaction name="actionSlideDiagonal"/><addaction name="separator"/>
+    <addaction name="actionFind"/><addaction name="actionFindNext"/><addaction name="alignMenu"/><addaction name="separator"/>
+    <addaction name="actionSelectAll"/><addaction name="separator"/>
+    <addaction name="actionAddLinkHint"/><addaction name="actionShowLinkHints"/><addaction name="actionRemoveLinkHint"/>
+   </widget>
+   <widget class="QMenu" name="runMenu"><property name="title"><string>Launch</string></property>
+    <addaction name="actionRun"/><addaction name="actionDebug"/><addaction name="actionAnimatedDebug"/>
+    <addaction name="actionTrace"/><addaction name="actionStop"/><addaction name="actionBuild"/>
+   </widget>
+   <widget class="QMenu" name="serviceMenu"><property name="title"><string>Tools</string></property>
+    <addaction name="actionStudioSettings"/><addaction name="actionCommandEditor"/><addaction name="actionCompilers"/>
+    <addaction name="actionPackages"/><addaction name="actionElementEditor"/><addaction name="separator"/>
+    <addaction name="actionSchemeStatistics"/><addaction name="actionScreenshot"/>
+   </widget>
    <widget class="QMenu" name="viewMenu"><property name="title"><string>View</string></property><addaction name="actionFormEdit"/></widget>
-   <widget class="QMenu" name="helpMenu"><property name="title"><string>Help</string></property><addaction name="actionAbout"/></widget>
-   <addaction name="fileMenu"/><addaction name="editMenu"/><addaction name="buildMenu"/><addaction name="viewMenu"/><addaction name="helpMenu"/>
+   <widget class="QMenu" name="helpMenu"><property name="title"><string>Help</string></property><addaction name="actionHelp"/><addaction name="actionAbout"/></widget>
+   <addaction name="fileMenu"/><addaction name="editMenu"/><addaction name="editorMenu"/><addaction name="runMenu"/><addaction name="serviceMenu"/><addaction name="viewMenu"/><addaction name="helpMenu"/>
   </widget>
-  <widget class="QToolBar" name="mainToolbar"><property name="windowTitle"><string>Main toolbar</string></property><addaction name="actionNew"/><addaction name="actionOpen"/><addaction name="actionSave"/><addaction name="actionFormEdit"/><addaction name="separatorTool1"/><addaction name="actionBuild"/><addaction name="actionRun"/><addaction name="actionStop"/></widget>
+  <widget class="QToolBar" name="mainToolbar">
+   <property name="windowTitle"><string>Main toolbar</string></property>
+   <addaction name="actionNew"/><addaction name="actionOpen"/><addaction name="actionSave"/>
+   <addaction name="separator"/>
+   <addaction name="actionFormEdit"/><addaction name="actionBindEdges"/><addaction name="actionBindCenter"/><addaction name="actionBindPadding"/>
+   <addaction name="separator"/>
+   <addaction name="actionParentComponent"/><addaction name="actionEditComponent"/><addaction name="actionDelete"/>
+   <addaction name="separator"/>
+   <addaction name="actionRun"/><addaction name="actionDebug"/><addaction name="actionTrace"/><addaction name="actionStop"/><addaction name="actionBuild"/>
+   <addaction name="separator"/>
+   <addaction name="actionStudioSettings"/><addaction name="actionHelp"/><addaction name="actionAbout"/>
+  </widget>
   <widget class="QStatusBar" name="statusBar"/>
   <action name="actionNew"><property name="text"><string>New</string></property><property name="shortcut"><string>Ctrl+N</string></property></action>
   <action name="actionOpen"><property name="text"><string>Open...</string></property><property name="shortcut"><string>Ctrl+O</string></property></action>
@@ -148,14 +202,40 @@
   <action name="actionSaveTemplate"><property name="text"><string>Add template</string></property></action>
   <action name="actionCreateElement"><property name="text"><string>Create element</string></property></action>
   <action name="actionChooseReplacement"><property name="text"><string>Choose element…</string></property></action>
+  <action name="actionZoomIn"><property name="text"><string>Zoom in</string></property></action>
+  <action name="actionZoomOut"><property name="text"><string>Zoom out</string></property></action>
+  <action name="actionSlideDown"><property name="text"><string>Slide down</string></property></action>
+  <action name="actionSlideRight"><property name="text"><string>Slide right</string></property></action>
+  <action name="actionSlideDiagonal"><property name="text"><string>Slide diagonally</string></property></action>
+  <action name="actionFind"><property name="text"><string>Find</string></property></action>
+  <action name="actionFindNext"><property name="text"><string>Find next</string></property></action>
+  <action name="actionSelectAll"><property name="text"><string>Select all</string></property></action>
+  <action name="actionAddLinkHint"><property name="text"><string>Element hint</string></property></action>
+  <action name="actionShowLinkHints"><property name="text"><string>Show LH</string></property><property name="checkable"><bool>true</bool></property></action>
+  <action name="actionRemoveLinkHint"><property name="text"><string>Remove LH</string></property></action>
   <action name="actionFormEdit"><property name="text"><string>Form editor</string></property><property name="checkable"><bool>true</bool></property></action>
-  <action name="actionBuild"><property name="text"><string>Build</string></property><property name="shortcut"><string>F7</string></property></action>
+  <action name="actionBindEdges"><property name="text"><string>Snap to edges</string></property><property name="checkable"><bool>true</bool></property><property name="enabled"><bool>false</bool></property></action>
+  <action name="actionBindCenter"><property name="text"><string>Snap to centers</string></property><property name="checkable"><bool>true</bool></property><property name="enabled"><bool>false</bool></property></action>
+  <action name="actionBindPadding"><property name="text"><string>Snap to spacing</string></property><property name="checkable"><bool>true</bool></property><property name="enabled"><bool>false</bool></property></action>
+  <action name="actionParentComponent"><property name="text"><string>Return to parent component</string></property><property name="enabled"><bool>false</bool></property></action>
+  <action name="actionEditComponent"><property name="text"><string>Edit composite component</string></property><property name="enabled"><bool>false</bool></property></action>
+  <action name="actionBuild"><property name="text"><string>Compile</string></property><property name="shortcut"><string>F7</string></property></action>
   <action name="actionRun"><property name="text"><string>Run</string></property><property name="shortcut"><string>F9</string></property></action>
-  <action name="actionStop"><property name="text"><string>Stop</string></property><property name="enabled"><bool>false</bool></property><property name="shortcut"><string>Shift+F9</string></property></action>
+  <action name="actionDebug"><property name="text"><string>Debug mode</string></property></action>
+  <action name="actionAnimatedDebug"><property name="text"><string>Animated debugging</string></property></action>
+  <action name="actionTrace"><property name="text"><string>Trace</string></property></action>
+  <action name="actionStop"><property name="text"><string>Stop execution</string></property><property name="enabled"><bool>false</bool></property><property name="shortcut"><string>Shift+F9</string></property></action>
   <action name="actionAbout"><property name="text"><string>About HiAsm</string></property></action>
+  <action name="actionHelp"><property name="text"><string>Help contents</string></property><property name="shortcut"><string>F1</string></property></action>
+  <action name="actionStudioSettings"><property name="text"><string>Settings</string></property></action>
+  <action name="actionCommandEditor"><property name="text"><string>Command editor</string></property></action>
+  <action name="actionCompilers"><property name="text"><string>Compilers</string></property></action>
+  <action name="actionPackages"><property name="text"><string>Packages</string></property></action>
+  <action name="actionElementEditor"><property name="text"><string>Element editor</string></property></action>
+  <action name="actionSchemeStatistics"><property name="text"><string>Statistics</string></property></action>
+  <action name="actionScreenshot"><property name="text"><string>Screenshot</string></property></action>
   <action name="separatorFile1"><property name="separator"><bool>true</bool></property></action>
   <action name="separatorFile2"><property name="separator"><bool>true</bool></property></action>
-  <action name="separatorTool1"><property name="separator"><bool>true</bool></property></action>
  </widget>
  <resources/>
  <connections/>

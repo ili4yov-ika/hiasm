@@ -134,6 +134,12 @@ void TBlockItem::addValue(TValue *item) {
 	items[count - 1] = item;
 }
 
+void TBlockItem::insertValue(int index, TValue *item) {
+	addValue(item);
+	for (int i = count - 1; i > index; --i) items[i] = items[i - 1];
+	items[index] = item;
+}
+
 std::string TBlockItem::asText() {
 	std::string str;
 	for (int i = 0; i < count; i++)

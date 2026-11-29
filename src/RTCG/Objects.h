@@ -77,6 +77,7 @@ public:
 	~TBlockItem();
 
 	void addValue(TValue *item);
+	void insertValue(int index, TValue *item);
 	void clear();
 	std::string asText();
 	std::string asCode();

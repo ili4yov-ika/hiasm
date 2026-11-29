@@ -1,3 +1,9 @@
 func doStart
-  // The owning layout reserves the space without creating a widget.
+  // Named layouts already reserve space for their own spacer items.
+  if(is_qt_project() and get('qtDockSpacer') == 1)
+    println('{ auto *spacer = new QWidget(widgetParent);')
+    println('spacer->setObjectName(QStringLiteral("LayoutSpacer', _id_, '"));')
+    println('spacer->setAttribute(Qt::WA_TransparentForMouseEvents);')
+    println('spacer->setGeometry(', Left, ', ', Top, ', ', Width, ', ', Height, '); }')
+  end
 end

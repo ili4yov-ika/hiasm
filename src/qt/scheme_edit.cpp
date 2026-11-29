@@ -8,6 +8,7 @@
 #include <QClipboard>
 #include <QFile>
 #include <QFileInfo>
+#include <QGraphicsItem>
 #include <QInputDialog>
 #include <QLineEdit>
 #include <QMessageBox>
@@ -109,6 +110,91 @@ void SchemeEditor::applySourceEdits(TextEdits edits) {
         cursor.insertText(value);
     }
     cursor.endEditBlock();
+}
+
+void SchemeEditor::selectAll() {
+    if (editingSource()) {
+        ui_.sourceEditor->selectAll();
+        return;
+    }
+    if (!diagramActive()) return;
+    QSet<int> ids;
+    for (const auto &element : diagram_.layers.at(navigation_.last().layer).elements) ids.insert(element.id);
+    selectIds(ids);
+}
+
+bool SchemeEditor::findNext(const QString &text, bool restart) {
+    if (text.isEmpty() || !canSearch()) return false;
+    restart |= searchText_ != text;
+    if (restart) searchLayer_ = -1;
+    searchText_ = text;
+    emit editorActionStateChanged();
+    if (editingSource()) {
+        const auto start = restart ? QTextCursor(document()) : ui_.sourceEditor->textCursor();
+        auto match = document()->find(text, start);
+        if (match.isNull() && !restart) match = document()->find(text, 0);
+        if (match.isNull()) return false;
+        ui_.sourceEditor->setTextCursor(match);
+        ui_.sourceEditor->ensureCursorVisible();
+        return true;
+    }
+    const int layer = navigation_.last().layer;
+    const auto &elements = diagram_.layers.at(layer).elements;
+    int first = restart || searchLayer_ != layer ? 0 : searchIndex_ + 1;
+    for (int i = 0; i < elements.size(); ++i) {
+        const int index = (first + i) % elements.size();
+        const auto &element = elements.at(index);
+        if (element.name.contains(text, Qt::CaseInsensitive) || QString::number(element.id) == text ||
+            std::any_of(element.properties.cbegin(), element.properties.cend(), [&](const auto &p) {
+                return p.first.contains(text, Qt::CaseInsensitive) || p.second.contains(text, Qt::CaseInsensitive);
+            })) {
+            searchLayer_ = layer;
+            searchIndex_ = index;
+            selectIds({element.id});
+            ui_.canvas->ensureVisible(elementItems_.at(index));
+            return true;
+        }
+    }
+    return false;
+}
+
+bool SchemeEditor::canAlignSelection() const {
+    if (!diagramActive()) return false;
+    const auto indices = selectedIndices();
+    return indices.size() > 1 && std::any_of(indices.cbegin(), indices.cend(), [this](int index) {
+        return elementItems_.at(index)->flags().testFlag(QGraphicsItem::ItemIsMovable);
+    });
+}
+
+void SchemeEditor::alignSelection(Qt::Alignment edge) {
+    if (!canAlignSelection()) return;
+    const auto indices = selectedIndices();
+    QRectF bounds;
+    for (int index : indices) {
+        const auto *item = elementItems_.at(index);
+        bounds = bounds.united(item->mapRectToScene(item->rect()));
+    }
+    TextEdits edits;
+    const auto &elements = diagram_.layers.at(navigation_.last().layer).elements;
+    const bool horizontal = edge.testAnyFlags(Qt::AlignHorizontal_Mask);
+    for (int index : indices) {
+        const auto *item = elementItems_.at(index);
+        if (!item->flags().testFlag(QGraphicsItem::ItemIsMovable)) continue;
+        const auto rect = item->rect();
+        qreal coordinate;
+        if (horizontal) {
+            coordinate = edge == Qt::AlignLeft ? bounds.left() : edge == Qt::AlignRight ?
+                bounds.right() - rect.width() : bounds.center().x() - rect.width() / 2;
+        } else {
+            coordinate = edge == Qt::AlignTop ? bounds.top() : edge == Qt::AlignBottom ?
+                bounds.bottom() - rect.height() : bounds.center().y() - rect.height() / 2;
+        }
+        if (qAbs(coordinate) > std::numeric_limits<int>::max()) return;
+        const auto &element = elements.at(index);
+        if (coordinate != (horizontal ? element.position.x() : element.position.y()))
+            edits.append({horizontal ? element.xText : element.yText, QString::number(coordinate, 'g', 16)});
+    }
+    applySourceEdits(edits);
 }
 
 SchemeEditState SchemeEditor::editState() const {

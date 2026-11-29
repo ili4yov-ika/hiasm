@@ -1,6 +1,7 @@
 #include "main_window.h"
 #include "scheme_editor.h"
 #include "form_canvas.h"
+#include "../packs/cpp/qt/widget_align.h"
 #include <QApplication>
 #include <QComboBox>
 #include <QDragEnterEvent>
@@ -12,6 +13,7 @@
 #include <QLineEdit>
 #include <QKeyEvent>
 #include <QMenu>
+#include <QMessageBox>
 #include <QMouseEvent>
 #include <QMimeData>
 #include <QSettings>
@@ -40,6 +42,183 @@ void drag(QWidget *widget, QPoint from, QPoint to) {
     send(QEvent::MouseButtonPress, from, Qt::LeftButton, Qt::LeftButton);
     send(QEvent::MouseMove, to, Qt::NoButton, Qt::LeftButton);
     send(QEvent::MouseButtonRelease, to, Qt::LeftButton, Qt::NoButton);
+}
+
+int checkToolbar() {
+    const QStringList requested{"actionBindEdges", "actionBindCenter", "actionBindPadding", "actionParentComponent",
+        "actionEditComponent", "actionDelete", "actionDebug", "actionTrace", "actionStudioSettings", "actionHelp", "actionAbout"};
+    QTemporaryDir temp;
+    CHECK(temp.isValid());
+    QFile file(temp.filePath("Toolbar.sha"));
+    CHECK(file.open(QIODevice::WriteOnly));
+    const QByteArray fixture = "Make(cpp)\nAdd(MainForm,1,10,10)\n{\n Width=380\n Height=260\n ClientSize=0\n}\n"
+        "Add(Button,2,60,10)\n{\n Left=90\n Top=30\n Width=70\n Height=36\n}\n"
+        "Add(Button,3,110,10)\n{\n Left=40\n Top=100\n Width=40\n Height=22\n}\n"
+        "Add(ChildPanel,4,160,10)\n{\n}\nBEGIN_SDK\n Add(EditMulti,5,14,14)\n {\n }\n"
+        " Add(Panel,6,56,56)\n {\n  Left=220\n  Top=165\n  Width=130\n  Height=60\n }\nEND_SDK\n";
+    CHECK(file.write(fixture) == fixture.size());
+    file.close();
+    HiasmQtMainWindow window;
+    const auto action = [&](const char *name) { return window.findChild<QAction *>(QString::fromLatin1(name)); };
+    auto *toolbar = window.findChild<QToolBar *>("mainToolbar");
+    CHECK(toolbar);
+    for (const auto &name : requested) {
+        auto *command = window.findChild<QAction *>(name);
+        CHECK(command && toolbar->actions().contains(command) && !command->icon().isNull());
+    }
+    CHECK(window.findChild<QMenu *>("helpMenu")->actions().first() == action("actionHelp"));
+    bool helpOpened = false;
+    QTimer::singleShot(0, &window, [&] {
+        if (auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+            helpOpened = !box->text().isEmpty();
+            box->accept();
+        }
+    });
+    action("actionHelp")->trigger();
+    CHECK(helpOpened && window.openScheme(file.fileName()));
+    window.show();
+    QApplication::processEvents();
+    auto *editor = qobject_cast<SchemeEditor *>(window.findChild<QTabWidget *>("tabs")->currentWidget());
+    auto *canvas = editor->findChild<FormCanvas *>("formDesigner");
+    auto *edges = action("actionBindEdges"), *centers = action("actionBindCenter"), *padding = action("actionBindPadding");
+    auto *parent = action("actionParentComponent"), *component = action("actionEditComponent");
+    CHECK(!edges->isEnabled() && !parent->isEnabled() && !component->isEnabled());
+    action("actionFormEdit")->trigger();
+    CHECK(edges->isEnabled() && centers->isEnabled() && padding->isEnabled());
+    const auto control = [&](int id) { return canvas->findChild<QWidget *>(QStringLiteral("control_%1").arg(id)); };
+    const auto centerInCanvas = [&](int id) { return control(id)->mapTo(canvas, control(id)->rect().center()); };
+    const auto moveButton = [&](int dx) { const auto from = centerInCanvas(3); drag(canvas, from, from + QPoint(dx, 0)); };
+    CHECK(control(2) && control(3) && control(4));
+    edges->trigger();
+    moveButton(47);
+    CHECK(control(3)->x() == 90);
+    editor->document()->undo();
+    const auto resizeHandle = control(3)->mapTo(canvas, QPoint(control(3)->rect().right(), control(3)->rect().center().y()));
+    drag(canvas, resizeHandle, resizeHandle + QPoint(8, 0));
+    CHECK(control(3)->width() == 50);
+    editor->document()->undo();
+    edges->trigger();
+
+    centers->trigger();
+    moveButton(62);
+    CHECK(control(3)->x() == 105);
+    editor->document()->undo();
+    centers->trigger();
+
+    padding->trigger();
+    moveButton(122);
+    CHECK(control(3)->x() == 165);
+    editor->document()->undo();
+    moveButton(-33);
+    CHECK(control(3)->x() == 5);
+    editor->document()->undo();
+    padding->trigger();
+
+    const auto child = centerInCanvas(4);
+    drag(canvas, child, child);
+    CHECK(component->isEnabled());
+    component->trigger();
+    CHECK(editor->isFormView() && editor->currentLayerIndex() == 1 && parent->isEnabled());
+    parent->trigger();
+    CHECK(editor->currentLayerIndex() == 0 && !parent->isEnabled() && component->isEnabled());
+    action("actionFormEdit")->trigger();
+    CHECK(!edges->isEnabled() && component->isEnabled());
+    component->trigger();
+    CHECK(editor->diagramActive() && editor->currentLayerIndex() == 1);
+    parent->trigger();
+    CHECK(editor->source() == QString::fromUtf8(fixture));
+
+    auto settings = studioSettings();
+    settings.setValue("commands/layouts", QVariantMap{{"toolbar", QStringList{"actionOpen", "actionSave"}}});
+    settings.remove("commands/toolbarVersion");
+    {
+        HiasmQtMainWindow migrated;
+        const auto migratedActions = migrated.findChild<QToolBar *>("mainToolbar")->actions();
+        CHECK(migratedActions.at(0)->objectName() == "actionOpen" && migratedActions.at(1)->objectName() == "actionSave");
+        for (const auto &name : requested) CHECK(migratedActions.contains(migrated.findChild<QAction *>(name)));
+    }
+    CHECK(settings.value("commands/toolbarVersion").toInt() == 1);
+    settings.remove("commands/layouts");
+    return 0;
+}
+
+int checkAlignment(QApplication &app) {
+    const auto diagram = readSchemeDiagram(QStringLiteral(R"(Make(cpp)
+Add(MainForm,1,0,0)
+{
+ Width=400
+ Height=240
+ ClientSize=0
+}
+Add(Panel,2,0,0)
+{
+ Align=1
+ Width=60
+}
+Add(Memo,3,0,0)
+{
+ Align=5
+}
+Add(ToolBar,4,0,0)
+{
+ Align=2
+ Height=24
+}
+Add(PageControl,5,0,0)
+{
+ Align=4
+ Height=40
+ Childrens=#4:Page|
+}
+BEGIN_SDK
+ Add(EditPolyMulti,6,0,0)
+ {
+ }
+END_SDK
+BEGIN_SDK
+ Add(PagePanel,7,0,0)
+ {
+ }
+END_SDK
+)"));
+    FormCanvas preview;
+    CHECK(preview.setLayer(diagram, 0, "cpp", {}));
+    const auto *panel = preview.findChild<QWidget *>("control_2");
+    const auto *memo = preview.findChild<QWidget *>("control_3");
+    const auto *bar = preview.findChild<QWidget *>("control_4");
+    const auto *pages = preview.findChild<QTabWidget *>("control_5");
+    CHECK(panel && panel->geometry() == QRect(0, 24, 60, 176));
+    CHECK(memo && memo->geometry() == QRect(60, 24, 340, 176));
+    CHECK(bar && bar->geometry() == QRect(0, 0, 400, 24));
+    CHECK(pages && pages->geometry() == QRect(0, 200, 400, 40) && pages->tabText(0) == "Page");
+    CHECK(preview.propertyTarget(4) == qMakePair(0, 4));
+
+    QWidget form;
+    form.resize(400, 240);
+    QWidget left(&form), client(&form), top(&form), right(&form), bottom(&form), absolute(&form), inner(&left);
+    left.setObjectName("left"); left.resize(60, 40);
+    client.setObjectName("client");
+    top.setObjectName("top"); top.resize(20, 24);
+    right.setObjectName("right"); right.resize(40, 20);
+    bottom.setObjectName("bottom"); bottom.resize(20, 20);
+    absolute.setObjectName("absolute"); absolute.setGeometry(7, 8, 32, 21);
+    inner.setObjectName("inner");
+    HiasmWidgetAlign alignment(form, R"([["left",1],["client",5],["top",2],["right",3],["bottom",4],["absolute",0],["inner",5]])");
+    form.show();
+    app.processEvents();
+    CHECK(left.geometry() == QRect(0, 24, 60, 196) && client.geometry() == QRect(60, 24, 300, 196));
+    CHECK(inner.geometry() == left.contentsRect());
+    CHECK(absolute.geometry() == QRect(7, 8, 32, 21));
+    form.resize(470, 260);
+    CHECK(right.geometry() == QRect(430, 24, 40, 216) && bottom.geometry() == QRect(0, 240, 470, 20));
+    top.hide();
+    CHECK(client.geometry() == QRect(60, 0, 370, 240));
+    top.show();
+    form.resize(35, 130);
+    CHECK(left.width() == 35 && client.width() == 0);
+    form.resize(470, 260);
+    CHECK(left.width() == 60 && client.geometry() == QRect(60, 24, 370, 216));
+    return 0;
 }
 
 int checkFormHierarchy(QApplication &app, const QString &path, const QStringList &snapshots) {
@@ -255,6 +434,7 @@ int main(int argc,char **argv) {
     QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,settings.path());
     if (app.arguments().at(1) == "--hierarchy" && argc >= 3)
         return checkFormHierarchy(app, app.arguments().at(2), app.arguments().mid(3));
+    if (checkAlignment(app) || checkToolbar()) return 1;
     HiasmQtMainWindow window;
     CHECK(window.openScheme(app.arguments().at(1)));
     auto *viewMenu = window.findChild<QMenu *>("viewMenu");
@@ -314,6 +494,8 @@ int main(int argc,char **argv) {
     core->findChild<QTabWidget *>("editorViews")->setCurrentWidget(core->findChild<QWidget *>("formPage"));
     auto *coreButton = core->findChild<QPushButton *>("control_2");
     CHECK(coreButton && coreButton->text() == "Core" && coreButton->size() == QSize(55,25));
+    auto *coreTitle = core->findChild<QWidget *>("formTitle");
+    CHECK(coreTitle && coreTitle->windowIcon().availableSizes() == QList<QSize>{QSize(16, 16)});
     FormCanvas framePreview;
     framePreview.show();
     const auto preview = [&](int border, int clientSize) {
@@ -327,6 +509,7 @@ int main(int argc,char **argv) {
     auto *title = framePreview.findChild<QWidget *>("formTitle");
     auto *clientArea = framePreview.findChild<QWidget *>("formClient");
     CHECK(frame && title && clientArea && title->isVisible() && clientArea->size() == QSize(320,180));
+    CHECK(title->windowIcon().availableSizes() == QList<QSize>{QSize(24, 24)});
     CHECK(frame->height() > clientArea->height() && clientArea->palette().color(QPalette::Window) == QColor("#123456"));
     CHECK(preview(2, 1) && frame->size() == QSize(320,180) && title->isVisible());
     CHECK(preview(0, 1) && title->isHidden() && clientArea->geometry() == frame->rect());
@@ -345,6 +528,7 @@ int main(int argc,char **argv) {
         framePreview.customContextMenuRequested(QPoint(20,20));
         auto *native = framePreview.findChild<QWidget *>("nativeFormPreview");
         CHECK(native && native->isWindow() && native->size() == QSize(320,180));
+        CHECK(native->windowIcon().cacheKey() == title->windowIcon().cacheKey());
         CHECK(native->windowFlags().testFlag(Qt::FramelessWindowHint) == (border == 0));
         CHECK(qAbs(native->windowOpacity() - 0.8) < 0.01);
         native->close();

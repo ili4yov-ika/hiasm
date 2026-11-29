@@ -8,6 +8,8 @@
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QFile>
+#include <QFileDialog>
+#include <QFontDatabase>
 #include <QGraphicsItem>
 #include <QGraphicsScene>
 #include <QGraphicsView>
@@ -21,6 +23,7 @@
 #include <QPushButton>
 #include <QPointer>
 #include <QSplitter>
+#include <QSpinBox>
 #include <QTimer>
 #include <QSettings>
 #include <QSqlDatabase>
@@ -31,6 +34,7 @@
 #include <QThread>
 #include <QToolButton>
 #include <QTranslator>
+#include <QCheckBox>
 #include <QUrl>
 #include <algorithm>
 #include <cstdio>
@@ -169,15 +173,155 @@ const char *testEditCommands(HiasmQtMainWindow &window, QTabWidget *tabs, const 
     tabs->tabCloseRequested(tabs->currentIndex());
     return nullptr;
 }
+
+int testToolsMenu(const QTemporaryDir &temp, const QString &snapshotFolder) {
+    HiasmQtMainWindow window;
+    window.show();
+    QApplication::processEvents();
+    auto *menu = window.findChild<QMenu *>("serviceMenu");
+    const auto action = [&](const char *name) { return window.findChild<QAction *>(QString::fromLatin1(name)); };
+    QStringList ids;
+    for (auto *item : menu->actions()) if (!item->isSeparator()) ids.append(item->objectName());
+    if (ids != QStringList{"actionStudioSettings", "actionCommandEditor", "actionCompilers", "actionPackages",
+                           "actionElementEditor", "actionSchemeStatistics", "actionScreenshot"}) return fail("Tools menu order");
+
+    const auto snapshot = [&](QWidget *widget, const QString &name) {
+        if (!snapshotFolder.isEmpty()) widget->grab().save(QDir(snapshotFolder).filePath(name + ".png"));
+    };
+    const auto run = [&](const char *command, const char *name, auto check) {
+        bool passed = false;
+        QTimer::singleShot(0, &window, [&] {
+            if (auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget())) {
+                snapshot(dialog, QString::fromLatin1(name));
+                passed = dialog->objectName() == name && check(*dialog);
+                if (passed) dialog->accept();
+                else dialog->reject();
+            }
+        });
+        action(command)->trigger();
+        return passed;
+    };
+    if (!run("actionStudioSettings", "studioPreferences", [](QDialog &dialog) {
+        auto *categories = dialog.findChild<QListWidget *>("settingsCategories");
+        if (!categories || categories->count() != 7) return false;
+        categories->setCurrentRow(1);
+        auto *zoom = dialog.findChild<QSpinBox *>("editor/initialZoom");
+        auto *grid = dialog.findChild<QCheckBox *>("editor/grid");
+        if (!zoom || !grid) return false;
+        zoom->setValue(135);
+        grid->setChecked(false);
+        return true;
+    })) return fail("Environment settings dialog");
+
+    QFile scheme(temp.filePath("Service.sha"));
+    if (!scheme.open(QIODevice::WriteOnly)) return fail("Create statistics scheme");
+    scheme.write("Make(cpp)\nAdd(MainForm,1,10,10)\n{\n}\nAdd(Button,2,100,70)\n{\n link(onClick,3:doText,[])\n}\nAdd(Edit,3,200,70)\n{\n}\n");
+    scheme.close();
+    if (!window.openScheme(scheme.fileName())) return fail("Open statistics scheme");
+    auto *editor = window.findChild<QTabWidget *>("tabs")->currentWidget();
+    if (editor->findChild<QSlider *>("zoomSlider")->value() != 135 ||
+        editor->findChild<QGraphicsView *>("canvas")->scene()->backgroundBrush().style() != Qt::SolidPattern)
+        return fail("Environment preferences applied to scheme");
+
+    if (!run("actionCommandEditor", "commandEditor", [](QDialog &dialog) {
+        auto *target = dialog.findChild<QComboBox *>("commandLayoutTarget");
+        auto *list = dialog.findChild<QListWidget *>("availableCommands");
+        target->setCurrentIndex(target->findData("file"));
+        for (int i = 0; i < list->count(); ++i) {
+            if (list->item(i)->data(Qt::UserRole) != "actionSchemeStatistics") continue;
+            list->setCurrentRow(i);
+            dialog.findChild<QPushButton *>("insertCommand")->click();
+            return true;
+        }
+        return false;
+    }) || !window.findChild<QMenu *>("fileMenu")->actions().contains(action("actionSchemeStatistics")))
+        return fail("Command layout must update the live menu");
+
+    if (!run("actionCompilers", "compilerSettings", [&](QDialog &dialog) {
+        QTimer::singleShot(0, &dialog, [] {
+            if (auto *name = qobject_cast<QInputDialog *>(QApplication::activeModalWidget())) {
+                name->setTextValue("Fixture profile");
+                name->accept();
+            }
+        });
+        dialog.findChild<QPushButton *>("addCompilerProfile")->click();
+        auto *arguments = dialog.findChild<QPlainTextEdit *>("compilerArguments");
+        auto *profile = dialog.findChild<QComboBox *>("compilerProfile");
+        if (profile->currentText() != "Fixture profile") return false;
+        arguments->setPlainText("-DHIASM_PROFILE_TEST=1");
+        dialog.findChild<QPushButton *>("saveCompilerProfile")->click();
+        return true;
+    }) || !run("actionPackages", "packageCompilerSettings", [](QDialog &dialog) {
+        auto *list = dialog.findChild<QListWidget *>("packageCompilers");
+        const auto matches = list->findItems("Fixture profile", Qt::MatchExactly);
+        if (matches.size() != 1) return false;
+        matches.first()->setCheckState(Qt::Checked);
+        return true;
+    }) || selectedNativeCompiler("cpp").arguments != "-DHIASM_PROFILE_TEST=1") return fail("Compiler profile and package selection");
+
+    QFile definition(temp.filePath("Fixture.ini"));
+    const QByteArray ini = "\xef\xbb\xbf[About]\r\nAuthor=Before\r\n[Property]\r\n@Value=Example|2|one|a,b\r\n"
+                           "[Methods]\r\n*onDone=Done|2|0\r\n[Unknown]\r\nKeep=untouched\r\n";
+    if (!definition.open(QIODevice::WriteOnly) || definition.write(ini) != ini.size()) return fail("Create element definition fixture");
+    definition.close();
+    if (!run("actionElementEditor", "elementDefinitionEditor", [&](QDialog &dialog) {
+        QTimer::singleShot(0, &dialog, [&] {
+            if (auto *open = qobject_cast<QFileDialog *>(QApplication::activeModalWidget())) {
+                open->selectFile(definition.fileName());
+                static_cast<QDialog *>(open)->accept();
+            }
+        });
+        dialog.findChild<QPushButton *>("loadElementDefinition")->click();
+        auto *author = dialog.findChild<QLineEdit *>("About/Author");
+        auto *properties = dialog.findChild<QListWidget *>("propertyMembers");
+        auto *methods = dialog.findChild<QListWidget *>("methodMembers");
+        if (!author || author->text() != "Before" || properties->count() != 1 || methods->count() != 1) return false;
+        author->setText("After");
+        author->textEdited(author->text());
+        dialog.findChild<QPushButton *>("saveElementDefinition")->click();
+        return true;
+    }) || !definition.open(QIODevice::ReadOnly) || definition.readAll() != QByteArray(ini).replace("Author=Before", "Author=After"))
+        return fail("Element editor must preserve encoding and untouched sections");
+
+    if (!run("actionSchemeStatistics", "schemeStatistics", [](QDialog &dialog) {
+        dialog.findChild<QPushButton *>("copySchemeStatistics")->click();
+        const auto lines = QApplication::clipboard()->text().split(u'\n');
+        return lines.size() == 6 && lines.first().endsWith("\t3") && lines.last().endsWith("\t2");
+    })) return fail("Scheme statistics");
+
+    const auto png = temp.filePath("captured.png");
+    QTimer::singleShot(0, &window, [&] {
+        if (auto *save = qobject_cast<QFileDialog *>(QApplication::activeModalWidget())) {
+            save->selectFile(png);
+            static_cast<QDialog *>(save)->accept();
+        }
+    });
+    action("actionScreenshot")->trigger();
+    if (QImage(png).isNull()) return fail("Screenshot must create a readable PNG");
+    return 0;
+}
 }
 
 int main(int argc, char **argv) {
+    const bool tools = argc >= 2 && QByteArray(argv[1]) == "--tools";
+    if (tools) QApplication::setAttribute(Qt::AA_DontUseNativeDialogs);
     QApplication app(argc, argv);
     QTemporaryDir temp;
     if (!temp.isValid()) return fail("Temporary directory unavailable");
     QSettings::setDefaultFormat(QSettings::IniFormat);
     QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, temp.path());
     QTranslator translator;
+    if (tools) {
+        if (argc >= 3 && translator.load(app.applicationDirPath() + "/src/qt/hiasm_ru.qm")) app.installTranslator(&translator);
+#ifdef Q_OS_WIN
+        if (argc >= 3) {
+            const int id = QFontDatabase::addApplicationFont(qEnvironmentVariable("WINDIR") + "/Fonts/segoeui.ttf");
+            const auto families = QFontDatabase::applicationFontFamilies(id);
+            if (!families.isEmpty()) QApplication::setFont(QFont(families.first(), 9));
+        }
+#endif
+        return testToolsMenu(temp, app.arguments().value(2));
+    }
     const bool capture = argc >= 2;
     if (capture && translator.load(app.applicationDirPath() + "/src/qt/hiasm_ru.qm"))
         app.installTranslator(&translator);

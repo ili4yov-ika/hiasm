@@ -84,6 +84,36 @@ QString schemePackage(const QString &source) {
     return {};
 }
 
+QList<CompilerProfile> legacyCompilerProfiles(const QString &package) {
+    for (const auto &dir : legacyPackDirectories()) {
+        if (dir.fileName().compare(package, Qt::CaseInsensitive) != 0) continue;
+        const auto root = QDir::cleanPath(QDir(dir.absolutePath()).absoluteFilePath(".."));
+        Catalog catalog;
+        catalog.db.setConnectOptions("QSQLITE_OPEN_READONLY");
+        catalog.db.setDatabaseName(QDir(root).filePath("Int/hiasm.db"));
+        if (!catalog.db.open()) return {};
+        QSqlQuery query(catalog.db);
+        query.prepare("SELECT c.id, CAST(c.name AS BLOB), c.ext, CAST(c.path AS BLOB), CAST(c.cmd AS BLOB), pc.active "
+                      "FROM compilers c JOIN pack_compilers pc ON pc.cmp_id=c.id JOIN packs p ON p.id=pc.pack_id "
+                      "WHERE lower(p.codename)=:package ORDER BY c.id");
+        query.bindValue(":package", package);
+        if (!query.exec()) return {};
+        const auto overrides = studioSettings().value("build/legacyOverrides").toMap();
+        QList<CompilerProfile> profiles;
+        while (query.next()) {
+            const auto id = QStringLiteral("legacy:%1:%2").arg(root, query.value(0).toString());
+            const auto values = overrides.value(id).toMap();
+            profiles.append({id, decodePackageText(query.value(1).toByteArray()),
+                values.value("extension", query.value(2)).toString(),
+                values.value("program", decodePackageText(query.value(3).toByteArray())).toString(),
+                values.value("arguments", decodePackageText(query.value(4).toByteArray())).toString(), root,
+                query.value(5).toBool()});
+        }
+        return profiles;
+    }
+    return {};
+}
+
 LegacyProject legacyProject(const QString &package, const SchemeDiagram &diagram) {
     if (package.isEmpty()) return {};
     for (const auto &root : nativePackRoots()) {
@@ -119,9 +149,21 @@ LegacyProject legacyProject(const QString &package, const SchemeDiagram &diagram
         }
         if (!diagram.layers.isEmpty()) {
             for (const auto &element : diagram.layers.first().elements)
-                for (const auto &item : entries)
+                for (auto item : entries)
                     if (element.name.compare(item.entry, Qt::CaseInsensitive) == 0) {
                         static const QRegularExpression extension("^[A-Za-z0-9]+$");
+                        const auto selected = compilerSelection(package);
+                        const auto overrides = studioSettings().value("build/legacyOverrides").toMap();
+                        if (!selected.isEmpty() || !overrides.isEmpty())
+                            for (const auto &profile : legacyCompilerProfiles(package)) {
+                                if (profile.id != selected && !(selected.isEmpty() && profile.active && overrides.contains(profile.id))) continue;
+                                if (!extension.match(profile.extension).hasMatch())
+                                    fail(QStringLiteral("Invalid compiler source extension: %1").arg(profile.extension));
+                                item.compiler = profile.program;
+                                item.arguments = profile.arguments;
+                                item.sourceExtension = profile.extension;
+                                break;
+                            }
                         if (!extension.match(item.suffix).hasMatch() || item.maker.isEmpty() || item.compiler.isEmpty())
                             fail(QStringLiteral("HiAsm 4 project %1 has no build configuration in Int/hiasm.db").arg(item.entry));
                         return item;
@@ -151,7 +193,7 @@ void buildLegacyScheme(const LegacyProject &project, const SchemeDiagram &diagra
     const QDir work(temp.path()), root(project.root), pack(project.directory);
     const auto path = [](const QString &value) { return QDir::toNativeSeparators(QDir::cleanPath(value)); };
     const auto workPath = [&](const QString &file) { return path(work.filePath(file)); };
-    const auto source = workPath("HiAsm.dpr");
+    const auto source = workPath("HiAsm." + project.sourceExtension);
     const auto staged = workPath("result/HiAsm." + project.suffix);
     const auto bridge = workPath("host/hiasm4_cgbridge.exe");
     const auto maker = path(pack.filePath("make/" + project.maker));

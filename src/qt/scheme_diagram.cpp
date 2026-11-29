@@ -43,6 +43,7 @@ SchemeDiagram readSchemeDiagram(const QString &source) {
     static const QRegularExpression add(R"(^Add\(([^,]+),([^,]+),\s*([^,\s]+)\s*,\s*([^,\s)]+)\s*\)$)");
     static const QRegularExpression link(R"(^link\(([^,]+),([^:]+):([^,]+),\[(.*)\]\)$)");
     static const QRegularExpression bend(R"(\(\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\))");
+    static const QRegularExpression hint(R"(^AddHint\(\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*([^,)]+)\)$)");
     SchemeDiagram diagram;
     diagram.layers.append(SchemeLayer{});
     diagram.layers[0].insertionOffset = source.size();
@@ -123,6 +124,10 @@ SchemeDiagram readSchemeDiagram(const QString &source) {
             } else if (directive.startsWith("Point(") && directive.endsWith(')')) {
                 layer.elements.last().explicitPorts.append(directive.mid(6, directive.size() - 7).trimmed());
                 layer.elements.last().explicitPortLines.append({start, qMin(lineStart, source.size()) - start});
+            } else if (const auto match = hint.match(directive); match.hasMatch()) {
+                layer.elements.last().hints.append({{match.captured(1).toInt(), match.captured(2).toInt()},
+                    {match.captured(3).toInt(), match.captured(4).toInt()}, match.captured(5).trimmed(),
+                    {start, qMin(lineStart, source.size()) - start}});
             } else if (const auto equals = line.indexOf(u'='); equals > 0) {
                 layer.elements.last().properties.append({line.first(equals).trimmed(), line.sliced(equals + 1)});
                 layer.elements.last().propertyValues.append({lineStart - line.size() + equals, line.size() - equals - 1});

@@ -16,4 +16,4 @@ struct GeneratedScheme {
 
 // Throws std::runtime_error with a diagnostic when the project cannot be built.
 GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
-                                  const QString &library, const QString &projectName);
+                                  const QString &library, const QString &projectName, bool trace = false);

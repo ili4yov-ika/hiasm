@@ -2,12 +2,20 @@
 
 #include <QList>
 #include <QPointF>
+#include <QSize>
 #include <QString>
 #include <optional>
 
 struct SchemeTextSpan {
     qsizetype start;
     qsizetype length;
+};
+
+struct SchemeLinkHint {
+    QPoint offset;
+    QSize size;
+    QString property;
+    SchemeTextSpan line;
 };
 
 struct SchemeElement {
@@ -29,6 +37,7 @@ struct SchemeElement {
     std::optional<int> linkOwner;
     SchemeTextSpan linkOwnerText{};
     SchemeTextSpan linkOwnerLine{};
+    QList<SchemeLinkHint> hints;
 
     int propertyIndex(const QString &name) const;
     QString value(const QString &name) const;

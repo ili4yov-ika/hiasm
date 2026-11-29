@@ -66,6 +66,14 @@ QString packageDatabase(const QString &directory) {
     return {};
 }
 
+QString packageFormIconPath(const QString &root, const QString &pack) {
+    if (root.isEmpty()) return {};
+    const QDir packages(root);
+    if (pack == "cpp") return packages.filePath("cpp/icon/Application.ico");
+    if (pack == "_base") return packages.filePath("_base/icon/hiasm.png");
+    return {};
+}
+
 static QString expandRoot(QString path) {
     static const QRegularExpression variable(QStringLiteral(R"(%([^%]+)%|\$\{([^}]+)\})"));
     auto matches = variable.globalMatch(path);

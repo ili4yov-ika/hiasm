@@ -3,6 +3,18 @@
 <TS version="2.1" language="ru_RU" sourcelanguage="en">
 <context>
     <name>MainWindow</name>
+    <message><source>Tools</source><translation>Сервис</translation></message>
+    <message><source>Settings</source><translation>Настройка</translation></message>
+    <message><source>Command editor</source><translation>Редактор команд</translation></message>
+    <message><source>Compilers</source><translation>Компиляторы</translation></message>
+    <message><source>Packages</source><translation>Пакеты</translation></message>
+    <message><source>Element editor</source><translation>Редактор элемента</translation></message>
+    <message><source>Statistics</source><translation>Статистика</translation></message>
+    <message><source>Screenshot</source><translation>Скриншот</translation></message>
+    <message><source>Element context menu</source><translation>Контекстное меню элемента рабочего стола</translation></message>
+    <message><source>PNG image (*.png)</source><translation>Изображение PNG (*.png)</translation></message>
+    <message><source>Could not save the screenshot.</source><translation>Не удалось сохранить скриншот.</translation></message>
+    <message><source>Screenshot saved to %1.</source><translation>Скриншот сохранён в %1.</translation></message>
     <message><source>Choose color</source><translation>Выбор цвета</translation></message>
     <message><source>(for the dark theme)</source><translation>(для тёмной темы)</translation></message>
     <message><source>Use the light theme color</source><translation>Как в светлой теме</translation></message>
@@ -37,8 +49,34 @@
     <message><source>Open...</source><translation>Открыть...</translation></message>
     <message><source>Save</source><translation>Сохранить</translation></message>
     <message><source>Close</source><translation>Закрыть</translation></message>
-    <message><source>About HiAsm</source><translation>О программе HiAsm</translation></message>
+    <message><source>About HiAsm</source><translation>О программе</translation></message>
+    <message><source>Help contents</source><translation>Помощь</translation></message>
+    <message><source>Help is being prepared.</source><translation>Справка пока готовится.</translation></message>
+    <message><source>Snap to edges</source><translation>Привязка по габаритам</translation></message>
+    <message><source>Snap to centers</source><translation>Привязка по центру</translation></message>
+    <message><source>Snap to spacing</source><translation>Привязка по отступу</translation></message>
+    <message><source>Return to parent component</source><translation>Вернуться к родительскому компоненту</translation></message>
+    <message><source>Edit composite component</source><translation>Редактировать составной компонент</translation></message>
     <message><source>Run</source><translation>Запустить</translation></message>
+    <message><source>Launch</source><translation>Запуск</translation></message>
+    <message><source>Compile</source><translation>Компилировать</translation></message>
+    <message><source>Debug mode</source><translation>Режим Отладка</translation></message>
+    <message><source>Animated debugging</source><translation>Анимационная отладка</translation></message>
+    <message><source>Trace</source><translation>Трассировка</translation></message>
+    <message><source>Stop execution</source><translation>Остановить</translation></message>
+    <message><source>Log</source><translation>Журнал</translation></message>
+    <message><source>Event number</source><translation>№</translation></message>
+    <message><source>From</source><translation>Откуда</translation></message>
+    <message><source>To</source><translation>Куда</translation></message>
+    <message><source>Continue</source><translation>Продолжить</translation></message>
+    <message><source>Step</source><translation>Шаг</translation></message>
+    <message><source>Clear log</source><translation>Очистить</translation></message>
+    <message><source>Compiling scheme</source><translation>Компиляция схемы</translation></message>
+    <message><source>Running scheme</source><translation>Схема выполняется</translation></message>
+    <message><source>Paused at %1</source><translation>Пауза на %1</translation></message>
+    <message><source>Could not start the process.</source><translation>Не удалось запустить процесс.</translation></message>
+    <message><source>Execution stopped.</source><translation>Выполнение остановлено.</translation></message>
+    <message><source>The process crashed.</source><translation>Процесс аварийно завершился.</translation></message>
     <message><source>Form editor</source><translation>Редактор формы</translation></message>
     <message><source>[Array]</source><translation>[Массив]</translation></message>
     <message><source>Array editor</source><translation>Редактор массива</translation></message>
@@ -49,6 +87,27 @@
     <message><source>File</source><translation>Файл</translation></message>
     <message><source>Exit</source><translation>Выход</translation></message>
     <message><source>Edit</source><translation>Правка</translation></message>
+    <message><source>Editor</source><translation>Редактор</translation></message>
+    <message><source>Zoom in</source><translation>Увеличить</translation></message>
+    <message><source>Zoom out</source><translation>Уменьшить</translation></message>
+    <message><source>Slide down</source><translation>Сдвинуть вниз</translation></message>
+    <message><source>Slide right</source><translation>Сдвинуть вправо</translation></message>
+    <message><source>Slide diagonally</source><translation>Сдвинуть по диагонали</translation></message>
+    <message><source>Find</source><translation>Поиск</translation></message>
+    <message><source>Find next</source><translation>Найти далее</translation></message>
+    <message><source>Search for</source><translation>Что искать</translation></message>
+    <message><source>No matches found.</source><translation>Совпадений нет.</translation></message>
+    <message><source>Alignment</source><translation>Выравнивание</translation></message>
+    <message><source>Align left</source><translation>По левому краю</translation></message>
+    <message><source>Center horizontally</source><translation>По центру горизонтали</translation></message>
+    <message><source>Align right</source><translation>По правому краю</translation></message>
+    <message><source>Align top</source><translation>По верхнему краю</translation></message>
+    <message><source>Center vertically</source><translation>По центру вертикали</translation></message>
+    <message><source>Align bottom</source><translation>По нижнему краю</translation></message>
+    <message><source>Select all</source><translation>Выделить все</translation></message>
+    <message><source>Element hint</source><translation>Подсказка к элементу</translation></message>
+    <message><source>Show LH</source><translation>Отображение LH</translation></message>
+    <message><source>Remove LH</source><translation>Удалить LH</translation></message>
     <message><source>Undo</source><translation>Отменить</translation></message>
     <message><source>Redo</source><translation>Повторить</translation></message>
     <message><source>Cut</source><translation>Вырезать</translation></message>
@@ -248,6 +307,9 @@ Artwork: Nic</source><translation>Руководитель проекта — Di
 </context>
 <context>
     <name>SchemeEditor</name>
+    <message><source>Element hint</source><translation>Подсказка к элементу</translation></message>
+    <message><source>Property for the hint</source><translation>Свойство для подсказки</translation></message>
+    <message><source>(empty)</source><translation>(пусто)</translation></message>
     <message><source>Paste elements</source><translation>Вставка элементов</translation></message>
     <message><source>The clipboard does not contain elements that can be inserted in this scheme.</source><translation>В буфере обмена нет элементов, которые можно вставить в эту схему.</translation></message>
     <message><source>Connect elements</source><translation>Соединить элементы</translation></message>
@@ -289,5 +351,140 @@ Double-click to open the nested scheme</source><translation>%1 (%2)
     <message><source>Follow system</source><translation>Системная</translation></message>
     <message><source>Light</source><translation>Светлая</translation></message>
     <message><source>Dark</source><translation>Тёмная</translation></message>
+</context>
+<context>
+    <name>StudioTools</name>
+    <message><source>Choose a path outside HiAsm 4.</source><translation>Выберите путь вне установки HiAsm 4.</translation></message>
+    <message><source>Autosave and session</source><translation>Автосохранение и сеанс</translation></message>
+    <message><source>Projects</source><translation>Проекты</translation></message>
+    <message><source>OK</source><translation>ОК</translation></message>
+    <message><source>Cancel</source><translation>Отмена</translation></message>
+    <message><source>Close</source><translation>Закрыть</translation></message>
+    <message><source>Help</source><translation>Помощь</translation></message>
+    <message><source>Export</source><translation>Экспорт</translation></message>
+    <message><source>Import</source><translation>Импорт</translation></message>
+    <message><source>JSON files (*.json)</source><translation>Файлы JSON (*.json)</translation></message>
+    <message><source>Could not read the JSON file.</source><translation>Не удалось прочитать файл JSON.</translation></message>
+    <message><source>C++ package</source><translation>Пакет C++</translation></message>
+    <message><source>Qt toolchain</source><translation>Инструментарий Qt</translation></message>
+    <message><source>Environment settings</source><translation>Редактор настроек среды</translation></message>
+    <message><source>General</source><translation>Общие</translation></message>
+    <message><source>Editor</source><translation>Редактор</translation></message>
+    <message><source>Code editor</source><translation>Редактор кода</translation></message>
+    <message><source>Interface</source><translation>Интерфейс</translation></message>
+    <message><source>Integration</source><translation>Интеграция</translation></message>
+    <message><source>Debugging</source><translation>Отладка</translation></message>
+    <message><source>User</source><translation>Пользователь</translation></message>
+    <message><source>Setting</source><translation>Настройка</translation></message>
+    <message><source>Value</source><translation>Значение</translation></message>
+    <message><source>Autosave interval (min)</source><translation>Интервал автосохранения (мин)</translation></message>
+    <message><source>Save modified named schemes periodically. Zero disables autosave.</source><translation>Периодически сохранять изменённые схемы с именем файла. Ноль отключает автосохранение.</translation></message>
+    <message><source>Restore open documents</source><translation>Восстанавливать открытые документы</translation></message>
+    <message><source>Reopen saved documents from the last session.</source><translation>Открывать сохранённые документы из прошлого сеанса.</translation></message>
+    <message><source>Restore active tab</source><translation>Восстанавливать активную вкладку</translation></message>
+    <message><source>Select the last active document when restoring a session.</source><translation>Выбирать последний активный документ после восстановления сеанса.</translation></message>
+    <message><source>Initial zoom (%)</source><translation>Начальный масштаб (%)</translation></message>
+    <message><source>Set the starting scale of newly opened diagrams.</source><translation>Задаёт начальный масштаб новых вкладок схем.</translation></message>
+    <message><source>Show diagram grid</source><translation>Показывать сетку схемы</translation></message>
+    <message><source>Show dots behind the scheme elements.</source><translation>Показывает точечную сетку на фоне схемы.</translation></message>
+    <message><source>Wrap long lines</source><translation>Переносить длинные строки</translation></message>
+    <message><source>Wrap source lines at the right edge of the editor.</source><translation>Переносить строки исходника у правого края редактора.</translation></message>
+    <message><source>Source font size</source><translation>Размер шрифта исходника</translation></message>
+    <message><source>Zero uses the default font size.</source><translation>Ноль соответствует размеру шрифта по умолчанию.</translation></message>
+    <message><source>Theme</source><translation>Тема</translation></message>
+    <message><source>Set the application colours.</source><translation>Задаёт цвета интерфейса.</translation></message>
+    <message><source>Start terminal in project directory</source><translation>Открывать терминал в папке проекта</translation></message>
+    <message><source>Use the active scheme folder when opening a shell.</source><translation>Использовать папку активной схемы при открытии оболочки.</translation></message>
+    <message><source>Animation delay (ms)</source><translation>Задержка анимации (мс)</translation></message>
+    <message><source>Delay between highlighted transitions.</source><translation>Время между подсвечиваемыми переходами.</translation></message>
+    <message><source>Author</source><translation>Автор</translation></message>
+    <message><source>E-mail</source><translation>Электронная почта</translation></message>
+    <message><source>Default author for new element definitions.</source><translation>Имя автора для новых определений элементов.</translation></message>
+    <message><source>Default e-mail for new element definitions.</source><translation>Адрес электронной почты для новых определений элементов.</translation></message>
+    <message><source>Interface language after restart</source><translation>Язык интерфейса после перезапуска</translation></message>
+    <message><source>Defaults</source><translation>По умолчанию</translation></message>
+    <message><source>Changes apply after clicking OK. The interface language changes on the next start.</source><translation>Изменения применяются после нажатия ОК. Язык интерфейса сменится при следующем запуске.</translation></message>
+    <message><source>Follow system</source><translation>Системная</translation></message>
+    <message><source>Light</source><translation>Светлая</translation></message>
+    <message><source>Dark</source><translation>Тёмная</translation></message>
+    <message><source>Command editor</source><translation>Редактор команд</translation></message>
+    <message><source>Command lists</source><translation>Списки команд</translation></message>
+    <message><source>Add command</source><translation>Добавить команду</translation></message>
+    <message><source>Remove command</source><translation>Убрать команду</translation></message>
+    <message><source>Choose a menu or toolbar, add commands and arrange their order. Changes apply after clicking OK.</source><translation>Выберите меню или панель, добавьте команды и измените их порядок. Изменения применяются после нажатия ОК.</translation></message>
+    <message><source>Move up</source><translation>Выше</translation></message>
+    <message><source>Move down</source><translation>Ниже</translation></message>
+    <message><source>Compiler settings</source><translation>Настройка компиляторов</translation></message>
+    <message><source>Automatic</source><translation>Автоматически</translation></message>
+    <message><source>Browse...</source><translation>Обзор…</translation></message>
+    <message><source>Compiler</source><translation>Компилятор</translation></message>
+    <message><source>Extension</source><translation>Расширение</translation></message>
+    <message><source>Path</source><translation>Путь</translation></message>
+    <message><source>Command line</source><translation>Командная строка</translation></message>
+    <message><source>Save a compiler profile here. Choose which profile a package uses in Tools → Packages.</source><translation>Сохраните профиль компилятора. Выберите профиль для пакета через меню «Сервис → Пакеты».</translation></message>
+    <message><source>Additional flags passed to the C++ compiler by CMake.</source><translation>Дополнительные флаги, которые CMake передаёт компилятору C++.</translation></message>
+    <message><source>HiAsm 4 macros: %fname%, %oname%, %opath%, %upath%, %curdir%. Changes are stored in HiAsm Studio.</source><translation>Макросы HiAsm 4: %fname%, %oname%, %opath%, %upath%, %curdir%. Изменения хранятся в HiAsm Studio.</translation></message>
+    <message><source>Add compiler</source><translation>Добавить компилятор</translation></message>
+    <message><source>Name</source><translation>Имя</translation></message>
+    <message><source>Add</source><translation>Добавить</translation></message>
+    <message><source>Save</source><translation>Сохранить</translation></message>
+    <message><source>Enter a valid extension and compiler path.</source><translation>Укажите корректное расширение и путь к компилятору.</translation></message>
+    <message><source>Packages</source><translation>Пакеты</translation></message>
+    <message><source>Native RTCG generator</source><translation>Встроенный генератор RTCG</translation></message>
+    <message><source>Package default</source><translation>Компилятор пакета по умолчанию</translation></message>
+    <message><source>Scheme statistics</source><translation>Статистика схемы</translation></message>
+    <message><source>Invalid scheme at line %1.</source><translation>Ошибка в схеме на строке %1.</translation></message>
+    <message><source>Total elements</source><translation>Всего элементов</translation></message>
+    <message><source>In current container</source><translation>В текущем контейнере</translation></message>
+    <message><source>Total containers</source><translation>Всего контейнеров</translation></message>
+    <message><source>Environment elements</source><translation>Элементов среды</translation></message>
+    <message><source>Linked instances</source><translation>Ссылочных элементов</translation></message>
+    <message><source>Connected points</source><translation>Соединённых точек</translation></message>
+    <message><source>Copy</source><translation>Копировать</translation></message>
+</context>
+<context>
+    <name>ElementEditor</name>
+    <message><source>Properties</source><translation>Свойства</translation></message>
+    <message><source>Methods</source><translation>Методы</translation></message>
+    <message><source>Add</source><translation>Добавить</translation></message>
+    <message><source>Delete</source><translation>Удалить</translation></message>
+    <message><source>Keep the optional flags at the start of the name (+, @, *).</source><translation>Знаки +, @ и * в начале имени задают флаги элемента.</translation></message>
+    <message><source>Numeric type used by HiAsm INI files.</source><translation>Числовой тип из конфигурации HiAsm.</translation></message>
+    <message><source>1 — work, 2 — event, 3 — variable, 4 — data.</source><translation>1 — действие, 2 — событие, 3 — переменная, 4 — данные.</translation></message>
+    <message><source>Name</source><translation>Имя</translation></message>
+    <message><source>Type</source><translation>Тип</translation></message>
+    <message><source>Default value</source><translation>Значение по умолчанию</translation></message>
+    <message><source>Data type</source><translation>Тип данных</translation></message>
+    <message><source>List</source><translation>Список</translation></message>
+    <message><source>Additional values</source><translation>Дополнительные значения</translation></message>
+    <message><source>Description</source><translation>Описание</translation></message>
+    <message><source>Element editor</source><translation>Редактор элемента</translation></message>
+    <message><source>Tabs</source><translation>Палитра</translation></message>
+    <message><source>Tab</source><translation>Вкладка</translation></message>
+    <message><source>Hint</source><translation>Подсказка</translation></message>
+    <message><source>About</source><translation>Об элементе</translation></message>
+    <message><source>Version</source><translation>Версия</translation></message>
+    <message><source>Author</source><translation>Автор</translation></message>
+    <message><source>E-mail</source><translation>Электронная почта</translation></message>
+    <message><source>Class</source><translation>Класс</translation></message>
+    <message><source>Inherit</source><translation>Наследование</translation></message>
+    <message><source>Sub</source><translation>Вложенный элемент</translation></message>
+    <message><source>Interfaces</source><translation>Интерфейсы</translation></message>
+    <message><source>Edit</source><translation>Редактор формы</translation></message>
+    <message><source>C++ package</source><translation>Пакет C++</translation></message>
+    <message><source>Package</source><translation>Пакет</translation></message>
+    <message><source>Open element template</source><translation>Открыть шаблон элемента</translation></message>
+    <message><source>Save</source><translation>Сохранить</translation></message>
+    <message><source>Load</source><translation>Загрузить</translation></message>
+    <message><source>Reset</source><translation>Сбросить</translation></message>
+    <message><source>Save as…</source><translation>Сохранить как…</translation></message>
+    <message><source>Close</source><translation>Закрыть</translation></message>
+    <message><source>Load element</source><translation>Загрузить элемент</translation></message>
+    <message><source>Element definitions (*.ini)</source><translation>Определения элементов (*.ini)</translation></message>
+    <message><source>Discard unsaved changes?</source><translation>Отменить несохранённые изменения?</translation></message>
+    <message><source>Could not read the element definition.</source><translation>Не удалось прочитать определение элемента.</translation></message>
+    <message><source>Save element</source><translation>Сохранить элемент</translation></message>
+    <message><source>Could not save the element definition. Choose a writable path outside HiAsm 4.</source><translation>Не удалось сохранить определение. Выберите доступный для записи путь вне установки HiAsm 4.</translation></message>
+    <message><source>No template file for this element.</source><translation>Файл шаблона для этого элемента не найден.</translation></message>
 </context>
 </TS>

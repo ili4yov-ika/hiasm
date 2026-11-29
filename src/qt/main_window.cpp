@@ -204,7 +204,7 @@ bool writeSchemeFile(const QString &path, const QByteArray &contents) {
 }
 }
 
-HiasmQtMainWindow::HiasmQtMainWindow(QWidget *parent) : QMainWindow(parent) {
+HiasmQtMainWindow::HiasmQtMainWindow(QWidget *parent, bool restoreSession) : QMainWindow(parent) {
     ui_.setupUi(this);
     createActions();
     createDocks();
@@ -218,19 +218,46 @@ HiasmQtMainWindow::HiasmQtMainWindow(QWidget *parent) : QMainWindow(parent) {
     });
 
     createMenus();
+    initializeCommandLayouts();
+    autosave_ = new QTimer(this);
+    connect(autosave_, &QTimer::timeout, this, [this] {
+        if (process_) return;
+        for (int i = 0; i < ui_.tabs->count(); ++i) {
+            auto *editor = qobject_cast<SchemeEditor *>(ui_.tabs->widget(i));
+            if (editor && editor->document()->isModified() && !editor->fileName().isEmpty() &&
+                !isInLegacyInstallation(editor->fileName())) saveEditor(editor, editor->fileName());
+        }
+    });
+    updateStudioPreferences();
     statusBar()->showMessage(trMain("Ready"));
-    createFromTemplate(QStringLiteral(":/hiasm/templates/cpp/MainForm.sha"));
+    if (restoreSession) restoreStudioSession();
+    if (!ui_.tabs->count()) createFromTemplate(QStringLiteral(":/hiasm/templates/cpp/MainForm.sha"));
 }
 
 void HiasmQtMainWindow::createActions() {
     ui_.mainToolbar->setIconSize(QSize(20,20));
     for (auto *action : ui_.mainToolbar->actions()) {
-        if (action->isSeparator()) continue;
+        if (action->isSeparator() || !action->icon().isNull()) continue;
         const auto name = action->objectName().mid(6).toLower();
         action->setIcon(QIcon(":/hiasm/actions/" + name + ".png"));
     }
     connect(ui_.actionFormEdit, &QAction::triggered, this, [this](bool enabled) {
         if (auto *editor = currentEditor()) editor->setFormView(enabled);
+    });
+    const QPair<QAction *, FormCanvas::Binding> bindings[] = {
+        {ui_.actionBindEdges, FormCanvas::BindEdges}, {ui_.actionBindCenter, FormCanvas::BindCenter},
+        {ui_.actionBindPadding, FormCanvas::BindPadding}
+    };
+    const auto enabledBindings = FormCanvas::bindings();
+    for (const auto &[action, binding] : bindings) {
+        action->setChecked(enabledBindings.testFlag(binding));
+        connect(action, &QAction::toggled, this, [mode = binding](bool enabled) { FormCanvas::setBinding(mode, enabled); });
+    }
+    connect(ui_.actionParentComponent, &QAction::triggered, this, [this] {
+        if (auto *editor = currentEditor()) editor->goToParentComponent();
+    });
+    connect(ui_.actionEditComponent, &QAction::triggered, this, [this] {
+        if (auto *editor = currentEditor()) editor->editCompositeComponent();
     });
     saveAction_ = ui_.actionSave;
     connect(saveAction_, &QAction::triggered, this, &HiasmQtMainWindow::saveScheme);
@@ -248,18 +275,206 @@ void HiasmQtMainWindow::createActions() {
         if (auto *editor = currentEditor()) editor->document()->redo();
     });
     createEditMenu();
+    createEditorMenu();
+    createToolsMenu();
     runAction_ = ui_.actionRun;
     connect(runAction_, &QAction::triggered, this, &HiasmQtMainWindow::runCurrent);
+    ui_.actionDebug->setIcon(QIcon(":/hiasm/actions/debug.png"));
+    ui_.actionTrace->setIcon(QIcon(":/hiasm/actions/trace.png"));
+    connect(ui_.actionDebug, &QAction::triggered, this, [this] { startBuild(LaunchMode::Debug); });
+    connect(ui_.actionAnimatedDebug, &QAction::triggered, this, [this] { startBuild(LaunchMode::Animated); });
+    connect(ui_.actionTrace, &QAction::triggered, this, [this] { startBuild(LaunchMode::Trace); });
+    connect(ui_.runMenu, &QMenu::aboutToShow, this, &HiasmQtMainWindow::updateDebugActions);
     connect(ui_.actionStop, &QAction::triggered, this, [this] {
-        if (process_) process_->kill();
+        if (!process_) return;
+        process_->setProperty("stopRequested", true);
+        process_->kill();
     });
     buildAction_ = ui_.actionBuild;
     connect(buildAction_, &QAction::triggered, this, &HiasmQtMainWindow::buildCurrent);
     connect(ui_.actionNew, &QAction::triggered, this, &HiasmQtMainWindow::newScheme);
     connect(ui_.actionOpen, &QAction::triggered, this, &HiasmQtMainWindow::openSchemeDialog);
     connect(ui_.actionAbout, &QAction::triggered, this, &HiasmQtMainWindow::showAbout);
+    connect(ui_.actionHelp, &QAction::triggered, this, [this] {
+        QMessageBox::information(this, trMain("Help contents"), trMain("Help is being prepared."));
+    });
     connect(ui_.actionExit, &QAction::triggered, this, &QWidget::close);
     connect(ui_.actionProjectManager, &QAction::triggered, this, &HiasmQtMainWindow::newScheme);
+}
+
+void HiasmQtMainWindow::createToolsMenu() {
+    ui_.actionStudioSettings->setIcon(QIcon(":/hiasm/actions/setup.png"));
+    ui_.actionPackages->setIcon(QIcon(":/hiasm/actions/pack.png"));
+    ui_.actionSchemeStatistics->setIcon(QIcon(":/hiasm/actions/stinfo.png"));
+    ui_.actionScreenshot->setIcon(QIcon(":/hiasm/actions/capture.png"));
+    connect(ui_.actionStudioSettings, &QAction::triggered, this, [this] {
+        if (editStudioPreferences(this)) updateStudioPreferences();
+    });
+    connect(ui_.actionCommandEditor, &QAction::triggered, this, [this] {
+        QList<CommandTarget> targets;
+        for (const auto &[target, surface] : commandSurfaces()) targets.append(target);
+        if (!editCommandLayouts(this, targets, commandActions_, commandDefaults_, commandLayouts_)) return;
+        QVariantMap values;
+        for (auto it = commandLayouts_.cbegin(); it != commandLayouts_.cend(); ++it) values.insert(it.key(), it.value());
+        studioSettings().setValue("commands/layouts", values);
+        applyCommandLayouts();
+    });
+    const auto currentPack = [this] { return currentEditor() ? currentEditor()->packName() : QStringLiteral("cpp"); };
+    connect(ui_.actionCompilers, &QAction::triggered, this, [this, currentPack] {
+        if (editCompilerProfiles(this, currentPack())) updateBuildSettings();
+    });
+    connect(ui_.actionPackages, &QAction::triggered, this, [this, currentPack] {
+        if (editPackageCompilers(this, currentPack())) updateBuildSettings();
+    });
+    connect(ui_.actionElementEditor, &QAction::triggered, this, [this, currentPack] {
+        const auto properties = currentEditor() ? currentEditor()->selectedProperties() : QList<QPair<QString, QString>>{};
+        if (!editElementDefinition(this, currentPack(), properties.value(0).second)) return;
+        palettePack_.clear();
+        updatePalette();
+        for (int i = 0; i < ui_.tabs->count(); ++i)
+            if (auto *editor = qobject_cast<SchemeEditor *>(ui_.tabs->widget(i))) editor->reloadElementDefinitions();
+        updateProperties();
+    });
+    connect(ui_.actionSchemeStatistics, &QAction::triggered, this, [this] {
+        if (const auto *editor = currentEditor()) showSchemeStatistics(this, *editor);
+    });
+    connect(ui_.actionScreenshot, &QAction::triggered, this, &HiasmQtMainWindow::captureScreenshot);
+    connect(ui_.serviceMenu, &QMenu::aboutToShow, this, [this] {
+        const auto *editor = currentEditor();
+        ui_.actionSchemeStatistics->setEnabled(editor != nullptr);
+        ui_.actionScreenshot->setEnabled(editor && editor->captureSurface());
+    });
+}
+
+QList<QPair<CommandTarget, QWidget *>> HiasmQtMainWindow::commandSurfaces() const {
+    return {{{"context", trMain("Element context menu")}, nullptr},
+        {{"file", ui_.fileMenu->title()}, ui_.fileMenu}, {{"edit", ui_.editMenu->title()}, ui_.editMenu},
+        {{"editor", ui_.editorMenu->title()}, ui_.editorMenu}, {{"run", ui_.runMenu->title()}, ui_.runMenu},
+        {{"toolbar", ui_.mainToolbar->windowTitle()}, ui_.mainToolbar}};
+}
+
+void HiasmQtMainWindow::initializeCommandLayouts() {
+    for (auto *action : findChildren<QAction *>())
+        if (action->objectName().startsWith("action") && !action->isSeparator()) commandActions_.insert(action->objectName(), action);
+    commandDefaults_["context"] = {"actionCopy", "actionCut", "actionComment", "-", "actionDelete",
+        "actionBringToFront", "actionSendToBack"};
+    for (const auto &[target, surface] : commandSurfaces()) {
+        if (!surface) continue;
+        QStringList entries;
+        for (auto *action : surface->actions()) {
+            const auto id = action->menu() ? action->menu()->objectName() : action->objectName();
+            if (action->isSeparator()) entries.append("-");
+            else if (!id.isEmpty()) {
+                commandActions_.insert(id, action);
+                entries.append(id);
+            }
+        }
+        commandDefaults_.insert(target.id, entries);
+    }
+    auto settings = studioSettings();
+    auto stored = settings.value("commands/layouts").toMap();
+    if (settings.value("commands/toolbarVersion", 0).toInt() < 1) {
+        if (stored.contains("toolbar")) {
+            const QStringList added{"actionBindEdges", "actionBindCenter", "actionBindPadding", "actionParentComponent",
+                "actionEditComponent", "actionDelete", "actionDebug", "actionTrace", "actionStudioSettings", "actionHelp", "actionAbout"};
+            auto toolbar = stored.value("toolbar").toStringList();
+            QStringList missing;
+            for (const auto &id : added)
+                if (!toolbar.contains(id)) missing.append(id);
+            if (!missing.isEmpty()) {
+                if (!toolbar.isEmpty() && toolbar.last() != "-") toolbar.append("-");
+                stored.insert("toolbar", toolbar + missing);
+                settings.setValue("commands/layouts", stored);
+            }
+        }
+        settings.setValue("commands/toolbarVersion", 1);
+    }
+    for (auto it = stored.cbegin(); it != stored.cend(); ++it)
+        if (commandDefaults_.contains(it.key())) commandLayouts_.insert(it.key(), it.value().toStringList());
+    applyCommandLayouts();
+}
+
+void HiasmQtMainWindow::applyCommandLayouts() {
+    contextCommands_.clear();
+    for (const auto &[target, surface] : commandSurfaces()) {
+        const auto entries = commandLayouts_.value(target.id, commandDefaults_.value(target.id));
+        if (surface) {
+            for (auto *action : surface->actions()) {
+                surface->removeAction(action);
+                if (action->property("studioSeparator").toBool()) action->deleteLater();
+            }
+        }
+        for (const auto &id : entries) {
+            if (!surface) {
+                if (id == "-" || commandActions_.contains(id)) contextCommands_.append(commandActions_.value(id));
+            } else if (id == "-") {
+                auto *separator = new QAction(surface);
+                separator->setSeparator(true);
+                separator->setProperty("studioSeparator", true);
+                surface->addAction(separator);
+            } else if (auto *action = commandActions_.value(id)) {
+                surface->addAction(action);
+            }
+        }
+    }
+    for (int i = 0; i < ui_.tabs->count(); ++i)
+        if (auto *editor = qobject_cast<SchemeEditor *>(ui_.tabs->widget(i))) editor->setContextCommands(contextCommands_);
+}
+
+void HiasmQtMainWindow::updateStudioPreferences() {
+    auto settings = studioSettings();
+    const auto theme = settings.value("appearance/theme", "system").toString();
+    if (auto *action = findChild<QAction *>("theme_" + theme); action && !action->isChecked()) action->trigger();
+    for (int i = 0; i < ui_.tabs->count(); ++i)
+        if (auto *editor = qobject_cast<SchemeEditor *>(ui_.tabs->widget(i))) editor->updateStudioPreferences();
+    const auto minutes = qBound(0, settings.value("general/autosaveMinutes", 0).toInt(), 120);
+    if (minutes) autosave_->start(minutes * 60000);
+    else autosave_->stop();
+    updateProjectPanels();
+}
+
+void HiasmQtMainWindow::restoreStudioSession() {
+    auto settings = studioSettings();
+    if (!settings.value("general/restoreDocuments", false).toBool()) return;
+    for (const auto &path : settings.value("session/documents").toStringList())
+        if (QFileInfo(path).isFile()) openFromPanel(path);
+    if (settings.value("general/restoreActive", true).toBool()) {
+        const auto active = settings.value("session/active").toString();
+        if (!active.isEmpty() && QFileInfo(active).isFile() && openFromPanel(active)) return;
+    }
+    if (ui_.tabs->count()) ui_.tabs->setCurrentIndex(0);
+}
+
+void HiasmQtMainWindow::saveStudioSession() {
+    auto settings = studioSettings();
+    if (!settings.value("general/restoreDocuments", false).toBool()) return;
+    QStringList paths;
+    for (int i = 0; i < ui_.tabs->count(); ++i)
+        if (const auto *editor = qobject_cast<SchemeEditor *>(ui_.tabs->widget(i)); editor && !editor->fileName().isEmpty())
+            paths.append(editor->fileName());
+    settings.setValue("session/documents", paths);
+    settings.setValue("session/active", currentEditor() ? currentEditor()->fileName() : QString());
+}
+
+void HiasmQtMainWindow::captureScreenshot() {
+    auto *editor = currentEditor();
+    auto *surface = editor ? editor->captureSurface() : nullptr;
+    if (!surface) return;
+    const auto picture = surface->grab();
+    const QFileInfo scheme(editor->fileName());
+    const auto directory = editor->fileName().isEmpty() || isInLegacyInstallation(editor->fileName()) ? QDir::home() : scheme.absoluteDir();
+    QFileDialog dialog(this, trMain("Screenshot"), directory.filePath(editor->fileName().isEmpty() ? "Scheme.png" : scheme.completeBaseName() + ".png"),
+                       trMain("PNG image (*.png)"));
+    dialog.setAcceptMode(QFileDialog::AcceptSave);
+    dialog.setDefaultSuffix("png");
+    if (dialog.exec() != QDialog::Accepted) return;
+    const auto destination = dialog.selectedFiles().first();
+    QSaveFile file(destination);
+    if (isInLegacyInstallation(destination) || picture.isNull() || !file.open(QIODevice::WriteOnly) || !picture.save(&file, "PNG") || !file.commit()) {
+        QMessageBox::warning(this, trMain("Screenshot"), trMain("Could not save the screenshot."));
+        return;
+    }
+    statusBar()->showMessage(trMain("Screenshot saved to %1.").arg(destination), 5000);
 }
 
 void HiasmQtMainWindow::createEditMenu() {
@@ -318,6 +533,10 @@ void HiasmQtMainWindow::updateEditActions() {
     ui_.actionUndo->setEnabled(editor && editor->document()->isUndoAvailable());
     ui_.actionRedo->setEnabled(editor && editor->document()->isRedoAvailable());
     const auto state = editor ? editor->editState() : SchemeEditState{};
+    const bool hasForm = editor && editor->hasEditableForm();
+    for (auto *action : {ui_.actionBindEdges, ui_.actionBindCenter, ui_.actionBindPadding}) action->setEnabled(hasForm);
+    ui_.actionParentComponent->setEnabled(editor && editor->canGoToParentComponent());
+    ui_.actionEditComponent->setEnabled(editor && editor->canEditCompositeComponent());
     ui_.actionCut->setEnabled(state.cut);
     ui_.actionCopy->setEnabled(state.copy);
     ui_.actionPaste->setEnabled(state.paste);
@@ -339,6 +558,80 @@ void HiasmQtMainWindow::updateEditActions() {
     ui_.actionCreateElement->setEnabled(!root.isEmpty() && QFileInfo(root + "/cpp/code").isWritable() &&
         QDir(root) == QDir(editorPackRoot("cpp")));
     ui_.replaceMenu->setEnabled(state.replace);
+    updateEditorActions();
+}
+
+void HiasmQtMainWindow::createEditorMenu() {
+    const auto bind = [this](QAction *action, auto command) {
+        connect(action, &QAction::triggered, this, [this, command](bool checked) {
+            if (auto *editor = currentEditor()) command(*editor, checked);
+        });
+    };
+    const auto icon = [](const char *name) { return QIcon(QStringLiteral(":/hiasm/actions/%1.png").arg(QString::fromLatin1(name))); };
+    const QPair<QAction *, const char *> icons[] = {
+        {ui_.actionZoomIn, "zoomin"}, {ui_.actionZoomOut, "zoomout"}, {ui_.actionSlideDown, "slidedown"},
+        {ui_.actionSlideRight, "slideright"}, {ui_.actionSlideDiagonal, "slidediag"}, {ui_.actionFind, "search"},
+        {ui_.actionAddLinkHint, "makehint"}, {ui_.actionRemoveLinkHint, "remove_lh"}
+    };
+    for (const auto &[action, name] : icons) action->setIcon(icon(name));
+    ui_.alignMenu->setIcon(icon("align"));
+
+    bind(ui_.actionZoomIn, [](SchemeEditor &editor, bool) { editor.changeZoom(20); });
+    bind(ui_.actionZoomOut, [](SchemeEditor &editor, bool) { editor.changeZoom(-20); });
+    using Tool = SchemeEditor::DiagramTool;
+    const QPair<QAction *, Tool> tools[] = {{ui_.actionSlideDown, Tool::SlideDown}, {ui_.actionSlideRight, Tool::SlideRight},
+        {ui_.actionSlideDiagonal, Tool::SlideDiagonal}, {ui_.actionAddLinkHint, Tool::AddHint}, {ui_.actionRemoveLinkHint, Tool::RemoveHint}};
+    for (const auto &[action, tool] : tools)
+        bind(action, [selectedTool = tool](SchemeEditor &editor, bool) { editor.activateDiagramTool(selectedTool); });
+    const QPair<Qt::Alignment, QString> edges[] = {
+        {Qt::AlignLeft, trMain("Align left")}, {Qt::AlignHCenter, trMain("Center horizontally")},
+        {Qt::AlignRight, trMain("Align right")}, {Qt::AlignTop, trMain("Align top")},
+        {Qt::AlignVCenter, trMain("Center vertically")}, {Qt::AlignBottom, trMain("Align bottom")}
+    };
+    for (const auto &[edge, name] : edges)
+        bind(ui_.alignMenu->addAction(name), [alignment = edge](SchemeEditor &editor, bool) { editor.alignSelection(alignment); });
+    bind(ui_.actionSelectAll, [](SchemeEditor &editor, bool) { editor.selectAll(); });
+    bind(ui_.actionShowLinkHints, [](SchemeEditor &editor, bool checked) { editor.setLinkHintsVisible(checked); });
+    ui_.actionFind->setShortcuts(QKeySequence::Find);
+    ui_.actionFindNext->setShortcut(QKeySequence(Qt::Key_F3));
+    ui_.actionSelectAll->setShortcuts(QKeySequence::SelectAll);
+    for (auto *action : {ui_.actionFind, ui_.actionFindNext, ui_.actionSelectAll})
+        action->setShortcutContext(Qt::WidgetWithChildrenShortcut);
+    connect(ui_.actionFind, &QAction::triggered, this, [this] { findInEditor(false); });
+    connect(ui_.actionFindNext, &QAction::triggered, this, [this] { findInEditor(true); });
+    connect(ui_.editorMenu, &QMenu::aboutToShow, this, &HiasmQtMainWindow::updateEditorActions);
+    updateEditorActions();
+}
+
+void HiasmQtMainWindow::updateEditorActions() {
+    const auto *editor = currentEditor();
+    const bool diagram = editor && editor->diagramActive();
+    const bool search = editor && editor->canSearch();
+    ui_.actionZoomIn->setEnabled(diagram && editor->canZoom(true));
+    ui_.actionZoomOut->setEnabled(diagram && editor->canZoom(false));
+    ui_.actionSlideDown->setEnabled(diagram);
+    ui_.actionSlideRight->setEnabled(diagram);
+    ui_.actionSlideDiagonal->setEnabled(diagram);
+    ui_.alignMenu->setEnabled(diagram && editor->canAlignSelection());
+    ui_.actionFind->setEnabled(search);
+    ui_.actionFindNext->setEnabled(search && !editor->searchText().isEmpty());
+    ui_.actionSelectAll->setEnabled(search);
+    ui_.actionAddLinkHint->setEnabled(diagram);
+    ui_.actionShowLinkHints->setEnabled(diagram);
+    ui_.actionShowLinkHints->setChecked(editor && editor->linkHintsVisible());
+    ui_.actionRemoveLinkHint->setEnabled(diagram && editor->linkHintsVisible() && editor->hasLinkHints());
+}
+
+void HiasmQtMainWindow::findInEditor(bool next) {
+    const QPointer<SchemeEditor> editor(currentEditor());
+    if (!editor || !editor->canSearch()) return;
+    auto text = editor->searchText();
+    if (!next) {
+        bool accepted;
+        text = QInputDialog::getText(this, trMain("Find"), trMain("Search for"), QLineEdit::Normal, text, &accepted);
+        if (!accepted || !editor || editor != currentEditor()) return;
+    }
+    if (!text.isEmpty() && !editor->findNext(text, !next)) statusBar()->showMessage(trMain("No matches found."), 4000);
 }
 
 void HiasmQtMainWindow::editSelectionComment() {
@@ -432,8 +725,11 @@ void HiasmQtMainWindow::createCustomElement() {
         return ok;
     };
     const auto script = pack.filePath("code/" + scriptName);
-    const auto config = QStringLiteral("[Type]\nClass=Element\nInfo=%1\n"
-                                       "[Methods]\ndoWork=Input|1|0\nonEvent=Output|2|0\n").arg(info->text().simplified());
+    auto preferences = studioSettings();
+    const auto config = QStringLiteral("[About]\nAuthor=%1\nMail=%2\n\n[Type]\nClass=Element\nInfo=%3\n"
+                                       "[Methods]\ndoWork=Input|1|0\nonEvent=Output|2|0\n")
+        .arg(preferences.value("user/name").toString().simplified(), preferences.value("user/email").toString().simplified(),
+             info->text().simplified());
     bool saved = false;
     if (QDir().mkpath(custom.path()) && writeNew(script, "func doWork(_data)\n  event(onEvent, _data)\nend\n")) {
         saved = writeNew(custom.filePath(fileName), config.toUtf8());
@@ -531,6 +827,19 @@ void HiasmQtMainWindow::createDocks() {
     });
     ui_.properties->setAlternatingRowColors(false);
     ui_.debugOutput->setMaximumBlockCount(5000);
+    ui_.debugOutput->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
+    ui_.debugTrace->setHeaderLabels({trMain("Event number"), trMain("From"), trMain("To")});
+    ui_.debugTrace->header()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
+    ui_.debugTrace->header()->setSectionResizeMode(1, QHeaderView::Stretch);
+    ui_.debugStop->setDefaultAction(ui_.actionStop);
+    connect(ui_.debugClear, &QToolButton::clicked, this, [this] {
+        ui_.debugOutput->clear();
+        ui_.debugTrace->clear();
+        if (debugEditor_) debugEditor_->clearTracedConnection();
+    });
+    connect(ui_.debugContinue, &QToolButton::clicked, this, [this] { resumeDebugging(false); });
+    connect(ui_.debugStep, &QToolButton::clicked, this, [this] { resumeDebugging(true); });
+    connect(ui_.debugTrace, &QTreeWidget::itemActivated, this, [this](QTreeWidgetItem *item) { focusTrace(item); });
 
     auto *catalog = new ProjectTree(this);
     catalog->setObjectName("projectCatalog");
@@ -576,14 +885,19 @@ void HiasmQtMainWindow::createDocks() {
     compiler->setText(QSettings(QSettings::defaultFormat(), QSettings::UserScope, "HiAsm", "Studio")
         .value("build/compiler").toString());
     auto *pick = new QPushButton(trMain("Browse..."), ui_.buildSettingsDockContents);
+    pick->setObjectName("browseBuildCompiler");
     auto *compilerRow = new QHBoxLayout;
     compilerRow->addWidget(compiler, 1);
     compilerRow->addWidget(pick);
     buildLayout->addWidget(new QLabel(trMain("C++ compiler"), ui_.buildSettingsDockContents));
     buildLayout->addLayout(compilerRow);
-    const auto saveCompiler = [compiler] {
-        QSettings(QSettings::defaultFormat(), QSettings::UserScope, "HiAsm", "Studio")
-            .setValue("build/compiler", compiler->text().trimmed());
+    const auto saveCompiler = [this, compiler] {
+        const auto pack = currentEditor() ? currentEditor()->packName() : QString();
+        if (pack != "cpp" && pack != "_base") return;
+        auto profile = selectedNativeCompiler(pack);
+        if (profile.program == compiler->text().trimmed()) return;
+        profile.program = compiler->text().trimmed();
+        saveCompilerProfile(profile);
     };
     connect(compiler, &QLineEdit::editingFinished, this, saveCompiler);
     connect(pick, &QPushButton::clicked, this, [this, compiler, saveCompiler] {
@@ -1269,8 +1583,10 @@ bool HiasmQtMainWindow::openScheme(const QString &fileName) {
 
 void HiasmQtMainWindow::addEditor(SchemeEditor *editor) {
     const auto fileName = editor->fileName();
+    editor->setContextCommands(contextCommands_);
     editor->addActions({ui_.actionUndo, ui_.actionRedo, ui_.actionCut, ui_.actionCopy, ui_.actionPaste,
-                        ui_.actionDelete, ui_.actionGroup, ui_.actionUngroup});
+                        ui_.actionDelete, ui_.actionGroup, ui_.actionUngroup, ui_.actionFind, ui_.actionFindNext, ui_.actionSelectAll});
+    connect(editor, &SchemeEditor::editorActionStateChanged, this, &HiasmQtMainWindow::updateEditorActions);
     connect(editor->document(), &QTextDocument::undoAvailable, this, &HiasmQtMainWindow::updateEditActions);
     connect(editor->document(), &QTextDocument::redoAvailable, this, &HiasmQtMainWindow::updateEditActions);
     connect(editor, &SchemeEditor::selectionChanged, this, &HiasmQtMainWindow::updateEditActions);
@@ -1395,22 +1711,24 @@ void HiasmQtMainWindow::closeEvent(QCloseEvent *event) {
         process_->kill();
         process_->waitForFinished(3000);
     }
+    saveStudioSession();
     QMainWindow::closeEvent(event);
 }
 
 void HiasmQtMainWindow::runCurrent() {
-    startBuild(true);
+    startBuild(LaunchMode::Run);
 }
 
 void HiasmQtMainWindow::buildCurrent() {
-    startBuild(false);
+    startBuild(LaunchMode::Build);
 }
 
 void HiasmQtMainWindow::updateProjectPanels() {
     auto *editor = currentEditor();
     const auto path = editor ? editor->fileName() : QString();
     repository_->setProject(path, editor != nullptr);
-    terminal_->setProjectDirectory(path.isEmpty() ? QString() : QFileInfo(path).absolutePath());
+    terminal_->setProjectDirectory(path.isEmpty() || !studioSettings().value("integration/projectTerminal", true).toBool() ?
+                                  QString() : QFileInfo(path).absolutePath());
     updateBuildSettings();
 }
 
@@ -1425,6 +1743,63 @@ void HiasmQtMainWindow::updateBuildSettings() {
     buildMode_->setEnabled(mode.has_value());
     buildMode_->setCurrentIndex(mode ? qBound(0, *mode, 1) : -1);
     buildButton_->setEnabled(editor && !process_ && !pack.isEmpty());
+    auto *compilerField = findChild<QLineEdit *>("buildCompiler");
+    const bool nativeCompiler = pack == "cpp" || pack == "_base";
+    compilerField->setReadOnly(!nativeCompiler);
+    findChild<QPushButton *>("browseBuildCompiler")->setEnabled(nativeCompiler);
+    if (!compilerField->hasFocus()) compilerField->setText(nativeCompiler ? selectedNativeCompiler(pack).program : QString());
+    updateDebugActions();
+}
+
+void HiasmQtMainWindow::updateDebugActions() {
+    const auto *editor = currentEditor();
+    const bool enabled = editor && !process_ && editor->supportsSchemeDebugging();
+    for (auto *action : {ui_.actionDebug, ui_.actionAnimatedDebug, ui_.actionTrace}) action->setEnabled(enabled);
+}
+
+void HiasmQtMainWindow::setDebugPaused(bool paused) {
+    debugPaused_ = paused;
+    ui_.debugStep->setEnabled(paused);
+    ui_.debugContinue->setEnabled(paused);
+}
+
+void HiasmQtMainWindow::resumeDebugging(bool step) {
+    if (!process_ || !debugPaused_) return;
+    if (process_->write(step ? "step\n" : "continue\n") < 0) return;
+    setDebugPaused(false);
+    ui_.debugStatus->setText(trMain("Running scheme"));
+}
+
+bool HiasmQtMainWindow::recordTrace(const QByteArray &line, LaunchMode mode) {
+    const QByteArray prefix("\036HIASM_EVENT\t");
+    if (!line.startsWith(prefix)) return false;
+    const auto fields = line.sliced(prefix.size()).trimmed().split('\t');
+    if (fields.size() != 5) return false;
+    bool sourceOk, targetOk;
+    const int source = fields.at(0).toInt(&sourceOk), target = fields.at(2).toInt(&targetOk);
+    if (!sourceOk || !targetOk || (fields.at(4) != "0" && fields.at(4) != "1")) return false;
+    const auto sourcePort = QString::fromUtf8(fields.at(1)), targetPort = QString::fromUtf8(fields.at(3));
+    auto *item = new QTreeWidgetItem(ui_.debugTrace, {QString::number(++traceSequence_),
+        QStringLiteral("%1.%2").arg(source).arg(sourcePort), QStringLiteral("%1.%2").arg(target).arg(targetPort)});
+    item->setData(1, Qt::UserRole, source);
+    item->setData(2, Qt::UserRole, target);
+    item->setData(1, Qt::UserRole + 1, sourcePort);
+    item->setData(2, Qt::UserRole + 1, targetPort);
+    if (ui_.debugTrace->topLevelItemCount() > 2000) delete ui_.debugTrace->takeTopLevelItem(0);
+    const bool paused = mode == LaunchMode::Debug && fields.at(4) == "1";
+    if (paused) {
+        setDebugPaused(true);
+        ui_.debugStatus->setText(trMain("Paused at %1").arg(item->text(1)));
+    }
+    if ((paused || mode == LaunchMode::Animated) && debugEditor_ == currentEditor()) focusTrace(item);
+    return true;
+}
+
+void HiasmQtMainWindow::focusTrace(QTreeWidgetItem *item) {
+    if (!debugEditor_ || debugEditor_->document()->revision() != debugRevision_) return;
+    ui_.tabs->setCurrentWidget(debugEditor_);
+    debugEditor_->focusTracedConnection(item->data(1, Qt::UserRole).toInt(), item->data(1, Qt::UserRole + 1).toString(),
+                                       item->data(2, Qt::UserRole).toInt(), item->data(2, Qt::UserRole + 1).toString());
 }
 
 void HiasmQtMainWindow::showBuildError(const QString &scheme, const QString &message, int line) {
@@ -1437,9 +1812,12 @@ void HiasmQtMainWindow::showBuildError(const QString &scheme, const QString &mes
     ui_.errorsDock->raise();
 }
 
-void HiasmQtMainWindow::startBuild(bool run) {
+void HiasmQtMainWindow::startBuild(LaunchMode mode) {
     auto *editor = currentEditor();
     if (process_ || !editor) return;
+    const bool tracing = tracedRun(mode);
+    const bool run = mode != LaunchMode::Build;
+    if (tracing && !editor->supportsSchemeDebugging()) return;
     ui_.errors->clear();
     buildErrorEditor_ = editor;
     const auto pack = editor->packName();
@@ -1485,8 +1863,9 @@ void HiasmQtMainWindow::startBuild(bool run) {
 #else
     const QString webBuildDir = QStringLiteral("build/qt-webengine");
 #endif
-    const QString buildDir = legacyBuild ? QStringLiteral("build")
+    QString buildDir = legacyBuild ? QStringLiteral("build")
         : webWidgets ? webBuildDir : QStringLiteral("build/qt-native");
+    if (tracing) buildDir += "-debug";
     if (isInLegacyInstallation(directory.filePath(buildDir)) || !directory.mkpath(buildDir) || !directory.cd(buildDir)) {
         showBuildError(fileName, trMain("Could not create the build directory."));
         return;
@@ -1502,14 +1881,21 @@ void HiasmQtMainWindow::startBuild(bool run) {
         !textArtifact(type) && !sharedArtifact(type) && type != ProjectType::WindowsService;
     ui_.debugDock->show();
     ui_.debugDock->raise();
+    ui_.debugTabs->setCurrentWidget(ui_.debugLogPage);
     ui_.debugOutput->clear();
+    ui_.debugTrace->clear();
+    traceSequence_ = 0;
+    if (debugEditor_) debugEditor_->clearTracedConnection();
+    debugEditor_ = tracing ? editor : nullptr;
+    debugRevision_ = editor->document()->revision();
     if (run && !standalone) ui_.debugOutput->appendPlainText(trMain("This project builds an artifact for an external host."));
-    startProcess(builder, {"--build", scheme.absoluteFilePath(), output}, legacyBuild ? directory.absolutePath() : scheme.absolutePath(),
-                 fileName, run && standalone ? output : QString(), workspace);
+    startProcess(builder, {tracing ? "--build-debug" : "--build", scheme.absoluteFilePath(), output},
+                 legacyBuild ? directory.absolutePath() : scheme.absolutePath(), mode, fileName,
+                 run && standalone ? output : QString(), workspace);
 }
 
 void HiasmQtMainWindow::startProcess(const QString &program, const QStringList &args,
-                                     const QString &directory, std::optional<QString> scheme, const QString &runAfter,
+                                     const QString &directory, LaunchMode mode, std::optional<QString> scheme, const QString &runAfter,
                                      const std::shared_ptr<QTemporaryDir> &workspace) {
     auto *p = new QProcess(this);
     // Keep the working directory alive until the process stops, even if the draft tab closes.
@@ -1517,21 +1903,38 @@ void HiasmQtMainWindow::startProcess(const QString &program, const QStringList &
         connect(p, &QObject::destroyed, [keep = workspace]() mutable { keep.reset(); });
     process_ = p;
     const bool building = scheme.has_value();
+    const bool tracing = !building && tracedRun(mode);
     ui_.actionStop->setEnabled(!building);
+    ui_.debugStatus->setText(trMain(building ? "Compiling scheme" : "Running scheme"));
     updateWindowTitle();
     updateBuildSettings();
     p->setWorkingDirectory(directory);
     auto env = QProcessEnvironment::systemEnvironment();
+    env.remove("HIASM_TRACE_MODE");
+    if (tracing) env.insert("HIASM_TRACE_MODE", mode == LaunchMode::Debug ? "debug" :
+        mode == LaunchMode::Animated ? "animated" : "trace");
+    if (tracing && mode == LaunchMode::Animated)
+        env.insert("HIASM_TRACE_DELAY_MS", QString::number(qBound(20, studioSettings().value("debug/animationMs", 180).toInt(), 2000)));
     const QString appDir = QCoreApplication::applicationDirPath();
     env.insert("PATH", appDir + QDir::listSeparator() + env.value("PATH"));
     const auto programDir = QFileInfo(program).absolutePath();
     if (!building && QDir(programDir + "/platforms").exists()) env.insert("QT_PLUGIN_PATH", programDir);
     else if (QDir(appDir + "/platforms").exists()) env.insert("QT_PLUGIN_PATH", appDir);
-    const auto compiler = findChild<QLineEdit *>("buildCompiler")->text().trimmed();
-    if (building && !compiler.isEmpty()) env.insert("CXX", compiler);
+    if (building && currentEditor()) {
+        const auto pack = currentEditor()->packName();
+        if (pack == "cpp" || pack == "_base") {
+            const auto compiler = selectedNativeCompiler(pack);
+            if (!compiler.program.isEmpty()) env.insert("CXX", compiler.program);
+            if (!compiler.arguments.isEmpty()) env.insert("HIASM_CXX_FLAGS", compiler.arguments);
+        }
+    }
     p->setProcessEnvironment(env);
-    auto *log = building ? ui_.debugOutput : terminal_->showRunOutput();
-    if (!building) {
+    auto *log = building || tracing ? ui_.debugOutput : terminal_->showRunOutput();
+    if (tracing) {
+        ui_.debugDock->show();
+        ui_.debugDock->raise();
+        ui_.debugTabs->setCurrentWidget(ui_.debugTracePage);
+    } else if (!building) {
         ui_.terminalDock->show();
         ui_.terminalDock->raise();
     }
@@ -1546,33 +1949,70 @@ void HiasmQtMainWindow::startProcess(const QString &program, const QStringList &
     const auto stdoutDecoder = std::make_shared<QStringDecoder>(QStringDecoder::Utf8);
     const auto stderrDecoder = std::make_shared<QStringDecoder>(QStringDecoder::Utf8);
     const auto buildOutput = std::make_shared<QString>();
-    connect(p, &QProcess::readyReadStandardOutput, this, [p, append, stdoutDecoder, buildOutput, building] {
+    const auto readOutput = [p, append, stdoutDecoder, buildOutput, building] {
         const QString output = (*stdoutDecoder)(p->readAllStandardOutput());
         append(output);
         if (building) *buildOutput = (*buildOutput + output).right(65536);
-    });
-    connect(p, &QProcess::readyReadStandardError, this, [p, append, stderrDecoder, diagnostics, building] {
-        const QString output = (*stderrDecoder)(p->readAllStandardError());
-        append(output);
-        if (building) *diagnostics = (*diagnostics + output).right(65536);
-    });
+    };
+    const auto traceBuffer = std::make_shared<QByteArray>();
+    const auto readError = [this, p, append, stderrDecoder, diagnostics, building, tracing, traceBuffer, mode] {
+        auto bytes = p->readAllStandardError();
+        if (!tracing) {
+            const QString output = (*stderrDecoder)(bytes);
+            append(output);
+            if (building) *diagnostics = (*diagnostics + output).right(65536);
+            return;
+        }
+        *traceBuffer += bytes;
+        constexpr auto marker = "\036HIASM_EVENT\t";
+        qsizetype start = 0;
+        while (true) {
+            const auto end = traceBuffer->indexOf('\n', start);
+            if (end < 0) break;
+            const auto line = traceBuffer->mid(start, end - start + 1);
+            const auto record = line.indexOf(marker);
+            if (record >= 0 && recordTrace(line.sliced(record), mode)) {
+                if (record > 0) append((*stderrDecoder)(line.first(record)));
+            } else {
+                append((*stderrDecoder)(line));
+            }
+            start = end + 1;
+        }
+        traceBuffer->remove(0, start);
+        if (traceBuffer->size() > 65536) {
+            append((*stderrDecoder)(traceBuffer->first(traceBuffer->size() - 4096)));
+            *traceBuffer = traceBuffer->last(4096);
+        }
+        if (start) ui_.debugTrace->scrollToBottom();
+    };
+    connect(p, &QProcess::readyReadStandardOutput, this, readOutput);
+    connect(p, &QProcess::readyReadStandardError, this, readError);
     auto clearProcess = [this, p] {
         process_ = nullptr;
         ui_.actionStop->setEnabled(false);
+        setDebugPaused(false);
         p->deleteLater();
         updateWindowTitle();
         updateBuildSettings();
         if (closeAfterBuild_) QMetaObject::invokeMethod(this, &QWidget::close, Qt::QueuedConnection);
     };
     connect(p, &QProcess::errorOccurred, this, [this, p, log, scheme, clearProcess](QProcess::ProcessError error) {
-        log->appendPlainText(p->errorString());
+        if (!p->property("stopRequested").toBool()) log->appendPlainText(p->errorString());
         if (error != QProcess::FailedToStart) return;
+        ui_.debugStatus->setText(trMain("Could not start the process."));
         if (scheme) showBuildError(*scheme, p->errorString());
         clearProcess();
     });
-    connect(p, &QProcess::finished, this, [this, log, directory, scheme, runAfter, workspace, diagnostics, buildOutput, clearProcess](int code, QProcess::ExitStatus status) {
+    connect(p, &QProcess::finished, this, [this, p, log, directory, mode, scheme, runAfter, workspace, diagnostics,
+            buildOutput, clearProcess, readOutput, readError, append, stderrDecoder, traceBuffer](int code, QProcess::ExitStatus status) {
+        readOutput();
+        readError();
+        if (!traceBuffer->isEmpty()) append((*stderrDecoder)(*traceBuffer));
+        const bool stopped = p->property("stopRequested").toBool();
         clearProcess();
-        const auto exitMessage = trMain("Process exited with code %1.").arg(code);
+        const auto exitMessage = stopped ? trMain("Execution stopped.") : status == QProcess::CrashExit ?
+            trMain("The process crashed.") : trMain("Process exited with code %1.").arg(code);
+        ui_.debugStatus->setText(exitMessage);
         log->appendPlainText(exitMessage);
         if (code != 0 || status != QProcess::NormalExit) {
             if (!scheme) return;
@@ -1586,7 +2026,7 @@ void HiasmQtMainWindow::startProcess(const QString &program, const QStringList &
                 if (!trimmed.isEmpty()) showBuildError(*scheme, trimmed);
             }
         } else if (!closeAfterBuild_ && !runAfter.isEmpty()) {
-            startProcess(runAfter, {}, directory, std::nullopt, {}, workspace);
+            startProcess(runAfter, {}, directory, mode, std::nullopt, {}, workspace);
         }
     });
     p->start(program, args);
