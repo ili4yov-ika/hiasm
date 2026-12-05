@@ -1,0 +1,34 @@
+include('qtGraphics')
+
+func Target()
+  return('static_cast<HiasmGraphics::Raster *>(form.findChild<QObject *>(QStringLiteral("Img_Shift' && _id_ && '")))')
+end
+
+func doStart
+  println('{ auto *raster = new HiasmGraphics::Raster(widgetParent);')
+  println('raster->setObjectName(QStringLiteral("Img_Shift', _id_, '"));')
+  println('raster->data = ', get('DirectShift'), ';')
+  println('}')
+end
+
+func doLoad(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('target->second = ', Source('Bitmap', _data), ';')
+  println('}')
+end
+
+func doShift(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('const auto source = ', Source('ToShiftBmp', _data), ';')
+  println('target->image = HiasmGraphics::shift(source.isNull() ? target->second : source, target->data, ', Integer('Pixels', _data, 1), ', ', ColorArg('BackgroundColor', _data, 2), ');')
+  GraphicsEvent(onResult, 'target->image')
+  println('}')
+end
+
+func doDirectShift(_data)
+  println(Target(), '->data = ', Integer('DirectShift', _data, 0), ';')
+end
+
+func Result()
+  return(Target() && '->image')
+end

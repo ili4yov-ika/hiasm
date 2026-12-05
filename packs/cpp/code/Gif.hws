@@ -1,0 +1,93 @@
+include('qtGraphics')
+
+func Target()
+  return('static_cast<HiasmGraphics::Animation *>(form.findChild<QObject *>(QStringLiteral("Gif' && _id_ && '")))')
+end
+
+func doStart
+  println('{ auto *raster = new HiasmGraphics::Animation(widgetParent);')
+  println('raster->setObjectName(QStringLiteral("Gif', _id_, '"));')
+  println('raster->loaded = [&form] {')
+  event(onLoad)
+  println('}; raster->drawn = [&form](QImage &image) {')
+  GraphicsEvent(onDraw, 'image')
+  println('};')
+  println('}')
+end
+
+func doLoadFromFile(_data)
+  println('{ auto *target = ', Target(), ';')
+  Configure()
+  println('target->open(HiasmGraphics::fileBytes(', Text('FileName', _data, 0), '));')
+  println('}')
+end
+
+func doLoadFromStream(_data)
+  println('{ auto *target = ', Target(), ';')
+  Configure()
+  println('target->open(', StreamArg('Stream', _data), ');')
+  println('}')
+end
+
+func doSetFrame(_data)
+  println('{ auto *target = ', Target(), ';')
+  Configure()
+  println('target->setFrame(', Input('Frame', _data, 0, '0'), '.toInt());')
+  println('}')
+end
+
+func doPlay(_data)
+  println('{ auto *target = ', Target(), ';')
+  Configure()
+  println('target->play();')
+  println('}')
+end
+
+func doStop(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('target->stop();')
+  println('}')
+end
+
+func doNextFrame(_data)
+  println('{ auto *target = ', Target(), ';')
+  Configure()
+  println('target->next();')
+  println('}')
+end
+
+func doDrawSource(_data)
+  SetOption('DrawSource', _data)
+end
+
+func doAutoAnimation(_data)
+  SetOption('AutoAnimation', _data)
+end
+
+func doDefaultDelay(_data)
+  SetOption('DefaultDelay', _data)
+end
+
+func Configure()
+  println('target->surface = ', NumSetting('DrawSource'), ' == 2 ? nullptr : ', Destination('Bitmap', ''), ';')
+  println('target->position = QPoint(', Integer('X', '', 0), ', ', Integer('Y', '', 0), ');')
+  println('target->fill = ', ColorArg('BkColor', '', 0), ';')
+  println('target->automatic = HiasmGraphics::flag(', EnumSetting('AutoAnimation'), ');')
+  println('target->interval = ', Input('NewDelay', '', 0, NumSetting('DefaultDelay')), '.toInt();')
+end
+
+func GIFWidth()
+  return(Target() && '->size().width()')
+end
+
+func GIFHeight()
+  return(Target() && '->size().height()')
+end
+
+func CurFrame()
+  return(Target() && '->index()')
+end
+
+func FrameCount()
+  return(Target() && '->count()')
+end

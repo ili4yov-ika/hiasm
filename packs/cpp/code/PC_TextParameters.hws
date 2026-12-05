@@ -1,0 +1,20 @@
+include('qtGraphics')
+
+func DocumentTarget()
+  return('HiasmGraphics::Document::named(form, QStringLiteral(' && cstr(get('qtDocumentTarget')) && '))')
+end
+
+func doSet(_data)
+  println('{ if (auto *document = ', DocumentTarget(), ') { document->parameters(', Text('Parameters', _data, 0), ');')
+  event(onSet)
+  println('} }')
+end
+
+func doEnum(_data)
+  println('{ if (auto *document = ', DocumentTarget(), ') { const auto values = document->replacements;')
+  println('for (auto pos = values.cbegin(); pos != values.cend(); ++pos) { const QVariantList value{pos.key(), pos.value()};')
+  GraphicsEvent(onEnum, 'value')
+  println('}')
+  event(onEndEnum)
+  println('} }')
+end

@@ -7,7 +7,12 @@ func Arg(name)
 end
 
 func Expr()
-  return('((' && Arg('Y') && ' << 16) | (' && Arg('X') && ' & 0xFFFF))')
+  if(is_qt_project())
+    return('((quint32(qt_text(' && Arg('Y') && ').toInt()) & 0xFFFFu) << 16 |' &&
+      ' (quint32(qt_text(' && Arg('X') && ').toInt()) & 0xFFFFu))')
+  end
+  return('((static_cast<unsigned>(' && Arg('Y') && ') & 0xFFFFu) << 16 |' &&
+    ' (static_cast<unsigned>(' && Arg('X') && ') & 0xFFFFu))')
 end
 
 func Point()

@@ -1,0 +1,45 @@
+include('qtGraphics')
+
+func Target()
+  return('static_cast<HiasmGraphics::Raster *>(form.findChild<QObject *>(QStringLiteral("Img_Loader' && _id_ && '")))')
+end
+
+func doStart
+  println('{ auto *raster = new HiasmGraphics::Raster(widgetParent);')
+  println('raster->setObjectName(QStringLiteral("Img_Loader', _id_, '"));')
+  println('}')
+end
+
+func doLoad(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('target->image = HiasmGraphics::load(', Text('FileName', _data, 0), ');')
+  println('target->size = target->image.size();')
+  println('if (!target->image.isNull()) {')
+  GraphicsEvent(onLoad, 'target->image')
+  println('}')
+  println('}')
+end
+
+func doSize(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('QImageReader reader(', Text('FileName', _data, 0), '); target->size = reader.size();')
+  println('const QVariantList dimensions{target->size.width(), target->size.height()};')
+  GraphicsEvent(onSize, 'dimensions')
+  println('}')
+end
+
+func Bitmap()
+  return(Target() && '->image')
+end
+
+func ImageWidth()
+  return(Target() && '->size.width()')
+end
+
+func ImageHeight()
+  return(Target() && '->size.height()')
+end
+
+func Busy()
+  return(Target() && '->data')
+end

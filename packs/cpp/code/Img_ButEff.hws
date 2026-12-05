@@ -1,0 +1,22 @@
+include('qtGraphics')
+
+func Target()
+  return('static_cast<HiasmGraphics::Raster *>(form.findChild<QObject *>(QStringLiteral("Img_ButEff' && _id_ && '")))')
+end
+
+func doStart
+  println('{ auto *raster = new HiasmGraphics::Raster(widgetParent);')
+  println('raster->setObjectName(QStringLiteral("Img_ButEff', _id_, '"));')
+  println('}')
+end
+
+func doButton(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('target->image = HiasmGraphics::filter(', Source('Bitmap', _data), ', HiasmGraphics::Filter::Bevel', ', ', Integer('Depth', _data, 1), ', ', Integer('Contrast', _data, 2), ');')
+  GraphicsEvent(onResult, 'target->image')
+  println('}')
+end
+
+func Result()
+  return(Target() && '->image')
+end

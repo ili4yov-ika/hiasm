@@ -1,3 +1,5 @@
+include('qtGraphics')
+
 func Value(name)
   if(linked(name))
     return(d(name))
@@ -10,12 +12,29 @@ func Expr()
   return('((' && Value('B') && ' << 16) | (' && Value('G') && ' << 8) | ' && Value('R') && ')')
 end
 
+func ColorComponents(_data)
+  return('HiasmGraphics::bgr(QColor(qBound(0, ' && Integer('R', _data, 0) &&
+    ', 255), qBound(0, ' && Integer('G', _data, 1) && ', 255), qBound(0, ' && Integer('B', _data, 2) && ', 255)))')
+end
+
 func doRGB(_data)
-  println('auto hiasm_rgb', _id_, ' = ', Expr(), ';')
-  event(onRGB, 'hiasm_rgb' && _id_)
+  if(is_qt_project())
+    println('{ const int rgb = ', ColorComponents(_data), '; form.setProperty("graphicsRgb', _id_, '", rgb);')
+    GraphicsEvent(onRGB, 'rgb')
+    println('}')
+  else
+    println('auto hiasm_rgb', _id_, ' = ', Expr(), ';')
+    event(onRGB, 'hiasm_rgb' && _id_)
+  end
 end
 
 func Color()
+  if(is_qt_project())
+    if(linked('doRGB'))
+      return('form.property("graphicsRgb' && _id_ && '").toInt()')
+    end
+    return(ColorComponents(''))
+  end
   if(linked('doRGB'))
     return('hiasm_rgb' && _id_)
   else

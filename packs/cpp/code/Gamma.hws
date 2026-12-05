@@ -1,0 +1,22 @@
+include('qtGraphics')
+
+func Target()
+  return('static_cast<HiasmGraphics::Raster *>(form.findChild<QObject *>(QStringLiteral("Gamma' && _id_ && '")))')
+end
+
+func doStart
+  println('{ auto *raster = new HiasmGraphics::Raster(widgetParent);')
+  println('raster->setObjectName(QStringLiteral("Gamma', _id_, '"));')
+  println('}')
+end
+
+func doGamma(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('target->image = HiasmGraphics::filter(', Source('Bitmap', _data), ', HiasmGraphics::Filter::Gamma', ', ', Integer('Level', _data, 1), ');')
+  GraphicsEvent(onResult, 'target->image')
+  println('}')
+end
+
+func Result()
+  return(Target() && '->image')
+end

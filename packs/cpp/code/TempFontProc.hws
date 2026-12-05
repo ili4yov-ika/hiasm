@@ -1,0 +1,63 @@
+include('qtGraphics')
+
+func Target()
+  return('static_cast<HiasmGraphics::FontRegistry *>(form.findChild<QObject *>(QStringLiteral("TempFontProc' && _id_ && '")))')
+end
+
+func doStart
+  println('{ auto *raster = new HiasmGraphics::FontRegistry(widgetParent);')
+  println('raster->setObjectName(QStringLiteral("TempFontProc', _id_, '"));')
+  println('}')
+end
+
+func doInstall(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('if (target->install(', Text('FileName', _data, 0), ', {}, QString())) {')
+  GraphicsEvent(onInstall, 'target->family(target->count() - 1)')
+  println('}')
+  println('}')
+end
+
+func doInstallfromStream(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('auto bytes = ', StreamArg('FontStream', _data), ';')
+  println('if (bytes.isEmpty()) bytes = HiasmGraphics::embedded(qt_text(', cstr(get('FontStream')), '));')
+  println('if (target->install(QString(), bytes, qt_text(', cstr(get('Prefix')), '))) {')
+  GraphicsEvent(onInstall, 'target->family(target->count() - 1)')
+  println('}')
+  println('}')
+end
+
+func doUninstall(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('target->remove(', Integer('Index', _data, 0), ');')
+  println('}')
+end
+
+func doUninstallByFileName(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('target->remove(', Text('TempFName', _data, 0), ');')
+  println('}')
+end
+
+func doClear(_data)
+  println(Target(), '->clear();')
+end
+
+func doInSendMessage(_data)
+  SetOption('InSendMessage', _data)
+end
+
+func Matrix()
+  return('[](HiasmGraphics::FontRegistry *fonts) -> HiasmQtMatrix { return {' &&
+   '[fonts]{ return 2; }, [fonts]{return fonts->count(); }, [fonts](int x,int y){ return QVariant(x == 0 ? fonts->family(y) : fonts->filename(y)); }, {}}; }(' &&
+   Target() && ')')
+end
+
+func Count()
+  return(Target() && '->count()')
+end
+
+func FontName()
+  return(Target() && '->family(0)')
+end

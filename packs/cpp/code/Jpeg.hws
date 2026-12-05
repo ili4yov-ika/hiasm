@@ -1,0 +1,103 @@
+include('qtGraphics')
+
+func Target()
+  return('static_cast<HiasmGraphics::Codec *>(form.findChild<QObject *>(QStringLiteral("Jpeg' && _id_ && '")))')
+end
+
+func doStart
+  println('{ auto *raster = new HiasmGraphics::Codec(widgetParent);')
+  println('raster->setObjectName(QStringLiteral("Jpeg', _id_, '"));')
+  println('{ const auto embedded = qt_bitmap(qt_text(', cstr(get('Jpeg')), '), "jpeg"); if (!embedded.isNull()) raster->setImage(embedded); }')
+  println('}')
+end
+
+func doLoad(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('target->decodeImage(HiasmGraphics::fileBytes(', Text('FileName', _data, 0), '));')
+  println('}')
+end
+
+func doSave(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('HiasmGraphics::write(target->image, ', Text('FileName', _data, 0), ', "jpeg", ', Integer('Quality', _data, 1), ');')
+  println('}')
+end
+
+func doLoadFromStream(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('target->decodeImage(', StreamArg('Stream', _data), ');')
+  println('}')
+end
+
+func doSaveToStream(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('target->stream = HiasmGraphics::encode(target->image, "jpeg", ', Integer('Quality', _data, 1), ');')
+  if(linked('Stream'))
+    println('HiasmGraphics::storeStream(', d('Stream'), ', target->stream);')
+  end
+  println('}')
+end
+
+func doLoadFromBitmap(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('target->original.clear(); target->setImage(', Source('Bitmap', _data), ');')
+  println('}')
+end
+
+func doBitmap(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('if (!target->image.isNull()) {')
+  GraphicsEvent(onBitmap, 'target->image')
+  println('}')
+  println('}')
+end
+
+func doReadTags(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('target->tags = HiasmGraphics::exif(target->original);')
+  println('}')
+end
+
+func Width()
+  return(Target() && '->image.width()')
+end
+
+func Height()
+  return(Target() && '->image.height()')
+end
+
+func idDescription()
+  return(Target() && '->tags.value(QStringLiteral("Description"))')
+end
+
+func idMake()
+  return(Target() && '->tags.value(QStringLiteral("Make"))')
+end
+
+func idModel()
+  return(Target() && '->tags.value(QStringLiteral("Model"))')
+end
+
+func idOrientation()
+  return(Target() && '->tags.value(QStringLiteral("Orientation"))')
+end
+
+func idDateTime()
+  return(Target() && '->tags.value(QStringLiteral("DateTime"))')
+end
+
+func idCopyright()
+  return(Target() && '->tags.value(QStringLiteral("Copyright"))')
+end
+
+func idUserComments()
+  return(Target() && '->tags.value(QStringLiteral("UserComments"))')
+end
+
+func idExposureTime()
+  return(Target() && '->tags.value(QStringLiteral("ExposureTime"))')
+end
+
+func idFocalLength()
+  return(Target() && '->tags.value(QStringLiteral("FocalLength"))')
+end

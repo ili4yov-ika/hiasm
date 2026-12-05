@@ -1,0 +1,89 @@
+func Input(name, data, index, fallback)
+  if(linked(name))
+    return('HiasmGraphics::value(' && d(name) && ')')
+  end
+  if(len(data) > 0)
+    return('HiasmGraphics::argument(' && cstr(data) && ', ' && index && ', ' && fallback && ')')
+  end
+  return('HiasmGraphics::value(' && fallback && ')')
+end
+
+func Option(name)
+  return(Input(name, '', 0, cstr(get(name))))
+end
+
+func Integer(name, data, index)
+  return(Input(name, data, index, cstr(get(name))) && '.toInt()')
+end
+
+func RealArgument(name, data, index)
+  return(Input(name, data, index, cstr(get(name))) && '.toDouble()')
+end
+
+func Text(name, data, index)
+  return(Input(name, data, index, cstr(get(name))) && '.toString()')
+end
+
+func ColorArg(name, data, index)
+  return('HiasmGraphics::color(' && Input(name, data, index, cstr(get(name))) && ')')
+end
+
+func Source(name, data)
+  if(linked(name))
+    return('HiasmGraphics::picture(' && d(name) && ')')
+  end
+  if(len(data) == 0)
+    return('QImage()')
+  end
+  return('HiasmGraphics::picture(' && cstr(data) && ')')
+end
+
+func Destination(name, data)
+  if(linked(name))
+    return('HiasmGraphics::canvas(' && d(name) && ')')
+  end
+  if(len(data) > 0)
+    return('HiasmGraphics::canvas(' && cstr(data) && ')')
+  end
+  return('static_cast<QImage *>(nullptr)')
+end
+
+func StreamArg(name, data)
+  return('HiasmGraphics::bytes(' && Input(name, data, 0, 'QByteArray()') && ')')
+end
+
+func PointArg(name, data, index)
+  return('HiasmGraphics::unpack(' && Input(name, data, index, cstr(get(name))) && ')')
+end
+
+func TransformArg(name)
+  if(linked(name))
+    return('HiasmGraphics::transform(HiasmGraphics::value(' && d(name) && '))')
+  end
+  return('HiasmGraphics::Transform()')
+end
+
+func Setting(name, fallback)
+  return('HiasmGraphics::argument(form.property("graphics' && _id_ && name && '"), 0, ' && fallback && ')')
+end
+
+func EnumSetting(name)
+  return(Setting(name, 'QStringLiteral("' && get(name) && '")'))
+end
+
+func NumSetting(name)
+  return(Setting(name, cstr(get(name))) && '.toInt()')
+end
+
+func SetOption(name, data)
+  println('form.setProperty("graphics', _id_, name, '", HiasmGraphics::value(', cstr(data), '));')
+end
+
+func GraphicsEvent(point, expression)
+  fvar(localName)
+  if(linked(point))
+    localName = 'graphicsPayload' && _id_ && code(point)
+    println('auto &&', localName, ' = ', expression, ';')
+    event(point, localName)
+  end
+end

@@ -1,0 +1,22 @@
+include('qtGraphics')
+
+func Target()
+  return('static_cast<HiasmGraphics::Raster *>(form.findChild<QObject *>(QStringLiteral("AlphaCopy' && _id_ && '")))')
+end
+
+func doStart
+  println('{ auto *raster = new HiasmGraphics::Raster(widgetParent);')
+  println('raster->setObjectName(QStringLiteral("AlphaCopy', _id_, '"));')
+  println('}')
+end
+
+func doCopy(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('target->image = HiasmGraphics::crop(', Source('Bitmap', _data), ', QRect(', Integer('X', _data, 1), ', ', Integer('Y', _data, 2), ', ', Integer('Width', _data, 3), ', ', Integer('Height', _data, 4), '));')
+  GraphicsEvent(onCopy, 'target->image')
+  println('}')
+end
+
+func Result()
+  return(Target() && '->image')
+end

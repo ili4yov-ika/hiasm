@@ -1,0 +1,23 @@
+include('qtGraphics')
+
+func Target()
+  return('static_cast<HiasmGraphics::Ripple *>(form.findChild<QObject *>(QStringLiteral("WaveProcessor' && _id_ && '")))')
+end
+
+func doStart
+  println('{ auto *state = new HiasmGraphics::Ripple(widgetParent);')
+  println('state->setObjectName(QStringLiteral("WaveProcessor', _id_, '")); }')
+end
+
+func doProcess(_data)
+  println('{ if (auto *surface = ', Destination('Bitmap', ''), ') {')
+  println('const auto source = ', Source('Image', _data), ';')
+  println('if (!source.isNull()) *surface = ', Target(), '->frame(source, ', Viscosity, ', ', Vitesse, ', ', Luminosity, ', ', Profondeur, ');')
+  GraphicsEvent(onProcess, '*surface')
+  println('} }')
+end
+
+func doRipple(_data)
+  println(Target(), '->add(QPoint(', Integer('X', _data, 0), ', ', Integer('Y', _data, 1), '), ',
+    Integer('Radius', _data, 2), ', ', RealArgument('Height', _data, 3), ');')
+end

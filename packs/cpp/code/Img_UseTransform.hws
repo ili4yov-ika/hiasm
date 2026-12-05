@@ -1,0 +1,5 @@
+include('qtGraphics')
+
+func Transform()
+  return('HiasmGraphics::Transform{QTransform(' && RealArgument('eM11', '', 0) && ', ' && RealArgument('eM12', '', 0) && ', ' && RealArgument('eM21', '', 0) && ', ' && RealArgument('eM22', '', 0) && ', ' && RealArgument('eDx', '', 0) && ', ' && RealArgument('eDy', '', 0) && '), {}}')
+end

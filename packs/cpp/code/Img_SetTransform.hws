@@ -1,0 +1,20 @@
+include('qtGraphics')
+
+func doSetTransform(_data)
+  println('{ if (auto *surface = ', Destination('Bitmap', _data), '; surface && !surface->isNull()) {')
+  println('const auto area = HiasmGraphics::coordinates(', PointArg('Point1', _data, 0), ', ', PointArg('Point2', _data, 1), ', ', get('Point2AsOffset') == 'True', ');')
+  println('HiasmGraphics::transforms(form)->values.insert(surface, ', TransformArg('Transform'), '.at(area));')
+  GraphicsEvent(onSetTransform, '*surface')
+  println('} }')
+end
+
+func doResetTransform(_data)
+  println('{ if (auto *surface = ', Destination('Bitmap', _data), ') {')
+  println('HiasmGraphics::transforms(form)->values.remove(surface);')
+  GraphicsEvent(onResetTransform, '*surface')
+  println('} }')
+end
+
+func doDrawSource(_data)
+  SetOption('DrawSource', _data)
+end

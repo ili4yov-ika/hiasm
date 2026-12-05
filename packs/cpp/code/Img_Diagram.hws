@@ -1,0 +1,38 @@
+include('qtGraphics')
+
+func doDraw(_data)
+  println('{ if (auto *surface = ', Destination('Bitmap', _data), '; surface && !surface->isNull()) {')
+  println('const auto p1 = ', PointArg('Point1', _data, 0), ', p2 = ', PointArg('Point2', _data, 1), ';')
+  println('const auto area = HiasmGraphics::coordinates(p1, p2, ', get('Point2AsOffset') == 'True', ');')
+  println('QPainter painter(surface);')
+  println('HiasmGraphics::applyTransform(painter, form, *surface, ', TransformArg('Transform'), ', area);')
+
+  println('painter.setFont(HiasmGraphics::font(qt_text(', cstr(get('Font')), ')));')
+  println('painter.setPen(', ColorArg('Color', '', 0), ');')
+  println('HiasmGraphics::pie(painter, area, HiasmGraphics::items(', Input('Data', _data, 0, 'QVariantList()'), '), ',
+   Setting('Items', cstr(get('Items'))), '.toString().split(QChar(10)), HiasmGraphics::items(HiasmGraphics::value(qt_legacy_integers(qt_text(', cstr(get('BgColors')), ')))), ',
+   ColorArg('BgColor', '', 0), ', ', get('LegendShow') == 'True', ', ', LegendSize, ');')
+  println('painter.end();')
+  GraphicsEvent(onDraw, '*surface')
+  println('} }')
+end
+
+func doDrawSource(_data)
+  SetOption('DrawSource', _data)
+end
+
+func doPatternStyle(_data)
+  SetOption('PatternStyle', _data)
+end
+
+func doStyle(_data)
+  SetOption('Style', _data)
+end
+
+func doLineStyle(_data)
+  SetOption('LineStyle', _data)
+end
+
+func doItems(_data)
+  SetOption('Items', _data)
+end

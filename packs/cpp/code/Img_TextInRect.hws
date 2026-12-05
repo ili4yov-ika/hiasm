@@ -1,0 +1,83 @@
+include('qtGraphics')
+
+func doDraw(_data)
+  println('{ if (auto *surface = ', Destination('Bitmap', _data), '; surface && !surface->isNull()) {')
+  println('const auto p1 = ', PointArg('Point1', _data, 0), ', p2 = ', PointArg('Point2', _data, 1), ';')
+  println('const auto area = HiasmGraphics::coordinates(p1, p2, ', get('Point2AsOffset') == 'True', ');')
+  println('QPainter painter(surface);')
+  println('HiasmGraphics::applyTransform(painter, form, *surface, ', TransformArg('Transform'), ', area);')
+
+  println('auto clipped = area.adjusted(', NumSetting('OffsetLeft'), ', ', NumSetting('OffsetTop'), ', -', NumSetting('OffsetRight'), ', -', NumSetting('OffsetBottom'), ');')
+  println('QColor ink(Qt::black); const auto font = HiasmGraphics::font(', Setting('Font', cstr(get('Font'))), '.toString(), &ink);')
+  println('auto text = ', Text('Text', _data, 2), ';')
+  println('const int horizontal[] = {Qt::AlignLeft, Qt::AlignRight, Qt::AlignHCenter};')
+  println('const int vertical[] = {Qt::AlignTop, Qt::AlignBottom, Qt::AlignVCenter};')
+  println('int flags = horizontal[qBound(0, ', NumSetting('AlignHorizon'), ', 2)] | vertical[qBound(0, ', NumSetting('Alignvertical'), ', 2)];')
+  println('if (', NumSetting('WordBreak'), ') flags |= Qt::TextWordWrap;')
+  println('if (', EnumSetting('SingleLine'), '.toString() == QStringLiteral("True")) flags |= Qt::TextSingleLine;')
+  println('if (', EnumSetting('NoPrefix'), '.toString() == QStringLiteral("False")) flags |= Qt::TextShowMnemonic;')
+  println('if (', EnumSetting('RtlReading'), '.toString() == QStringLiteral("True")) flags |= Qt::TextForceRightToLeft;')
+  println('const int ellipsis = ', NumSetting('Ellipsis'), ';')
+  println('if (ellipsis >= 2 && !(flags & Qt::TextWordWrap)) text = QFontMetrics(font).elidedText(text, ellipsis == 2 ? Qt::ElideMiddle : Qt::ElideRight, clipped.width());')
+  println('painter.setFont(font); painter.setPen(ink);')
+  println('const auto occupied = painter.boundingRect(clipped, flags, text);')
+  println('painter.drawText(clipped, flags, text);')
+  println('painter.end();')
+  GraphicsEvent(onTextRect, 'QVariantList{occupied.x(), occupied.y(), occupied.width(), occupied.height()}')
+
+  println('painter.end();')
+  GraphicsEvent(onDraw, '*surface')
+  println('} }')
+end
+
+func doDrawSource(_data)
+  SetOption('DrawSource', _data)
+end
+
+func doFont(_data)
+  SetOption('Font', _data)
+end
+
+func doOffsetLeft(_data)
+  SetOption('OffsetLeft', _data)
+end
+
+func doOffsetRight(_data)
+  SetOption('OffsetRight', _data)
+end
+
+func doOffsetTop(_data)
+  SetOption('OffsetTop', _data)
+end
+
+func doOffsetBottom(_data)
+  SetOption('OffsetBottom', _data)
+end
+
+func doAlignHorizon(_data)
+  SetOption('AlignHorizon', _data)
+end
+
+func doAlignvertical(_data)
+  SetOption('Alignvertical', _data)
+end
+
+func doWordBreak(_data)
+  SetOption('WordBreak', _data)
+end
+
+func doEllipsis(_data)
+  SetOption('Ellipsis', _data)
+end
+
+func doRtlReading(_data)
+  SetOption('RtlReading', _data)
+end
+
+func doNoPrefix(_data)
+  SetOption('NoPrefix', _data)
+end
+
+func doSingleLine(_data)
+  SetOption('SingleLine', _data)
+end

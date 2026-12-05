@@ -1,0 +1,22 @@
+include('qtGraphics')
+
+func Target()
+  return('static_cast<HiasmGraphics::Raster *>(form.findChild<QObject *>(QStringLiteral("SelectColor' && _id_ && '")))')
+end
+
+func doStart
+  println('{ auto *raster = new HiasmGraphics::Raster(widgetParent);')
+  println('raster->setObjectName(QStringLiteral("SelectColor', _id_, '"));')
+  println('}')
+end
+
+func doColor(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('target->data = HiasmGraphics::bgr(', ColorArg('Color', _data, 0), ');')
+  GraphicsEvent(onColor, 'target->data')
+  println('}')
+end
+
+func Result()
+  return(Target() && '->data')
+end

@@ -1,0 +1,8 @@
+include('qtGraphics')
+
+func doOpen(_data)
+  println('{ const auto selected = QColorDialog::getColor(', ColorArg('Color', _data, 0), ', &form);')
+  println('if (selected.isValid()) { const int result = HiasmGraphics::bgr(selected);')
+  GraphicsEvent(onSelect, 'result')
+  println('} }')
+end

@@ -131,8 +131,60 @@ Node *node(void *handle) { return static_cast<Node *>(handle); }
 Property *prop(void *handle) { return static_cast<Property *>(handle); }
 Port *port(void *handle) { return static_cast<Port *>(handle); }
 
+const QSet<QByteArray> &graphicsElements() {
+    static const QSet<QByteArray> elements{
+        "Img_Point", "Img_Line", "Img_Arc", "Img_Rectangle", "Img_Gradient", "Img_Ellipse", "Img_Polygon",
+        "Img_Edge", "Img_Text", "Img_TextInRect", "Img_MultiText", "Img_GetPoint", "Img_FloodFill", "Img_Bmp",
+        "Img_Diagram", "VectorFields", "WaveProcessor", "Img_AlphaBmp", "AlphaBitmap", "AlphaResize", "AlphaRotate",
+        "AlphaCopy", "AlphaShadow", "Img_Loader", "PictureStream", "BitmapStream", "Img_Copy", "BitmapArray",
+        "Resize", "Img_Shift", "Img_Rotate", "Img_ButEff", "Img_Tween", "Bitmap", "Jpeg", "Icon", "Gif", "PNG",
+        "PBlur", "Sharpened", "Negative", "GrayScale", "Gamma", "Glow", "ColorDialog", "RGB", "ToRGB",
+        "ColorShade", "SelectColor", "Font", "TempFont", "TempFontProc", "FontsList",
+        "Img_SetTransform", "Img_UseTransform", "Img_UseScale", "Img_UseFlip", "Img_UseOffset",
+        "Img_UseRotate", "Img_UseSkew", "DocumentTemplate", "Print_Text", "Print_Shape", "Print_Table",
+        "Print_Image", "Print_GradientRect", "PC_Text", "PC_TextParameters", "PC_Image", "PC_TableSetCell",
+        "PC_TableRow", "PC_TableCellStyle", "PC_Position", "PC_Size", "ActionSkin", "AS_Control", "AS_DrawRect"};
+    return elements;
+}
+
+bool graphicsContainer(const QByteArray &name) {
+    return name == "DocumentTemplate" || name == "ActionSkin";
+}
+
+bool graphicsChild(const QByteArray &name) {
+    return name == "Print_Text" || name == "Print_Shape" || name == "Print_Table" ||
+        name == "Print_Image" || name == "Print_GradientRect" || name == "AS_Control" || name == "DEBackground";
+}
+
+QByteArray graphicsLayout(const SchemeLayer &layer, const QString &packs, const QByteArray &owner) {
+    QJsonArray children;
+    for (const auto &element : layer.elements) {
+        const auto kind = element.name.toUtf8();
+        if (isCoreAnnotation(element.name) || kind == "DEBackground") continue;
+        if (!graphicsChild(kind) || (kind == "AS_Control") != (owner == "ActionSkin") || element.child >= 0)
+            fail(QStringLiteral("Invalid %1 child: %2").arg(QString::fromUtf8(owner), element.name));
+        const auto config = elementConfig(packs, QStringLiteral("cpp"), element.name);
+        if (!config.error.isEmpty()) fail(config.error);
+        QJsonObject props;
+        for (const auto &property : config.properties) {
+            const auto key = QString::fromUtf8(property.name);
+            auto value = element.propertyIndex(key) >= 0 ? element.value(key) : QString::fromUtf8(property.initial);
+            if (value.startsWith(u'"') && value.endsWith(u'"')) value = value.mid(1, value.size() - 2);
+            if (property.type == data_list) {
+                QStringList lines;
+                if (decodeSchemeLines(value, lines)) value = lines.join(u'\n');
+            }
+            props.insert(key, value);
+        }
+        children.append(QJsonObject{{"kind", element.name}, {"x", element.position.x()},
+            {"y", element.position.y()}, {"props", props}});
+    }
+    return QJsonDocument(children).toJson(QJsonDocument::Compact);
+}
+
 // These are the event/data endpoints implemented by the Qt branches in the package templates.
 bool supportedQtPort(const Node &n, const QByteArray &name) {
+    if (graphicsElements().contains(n.name)) return true;
     if (n.name == "ChildPanelPoly" || n.name == "ChildFormPoly" || n.name == "PageControl" ||
         n.name == "HubEx" || n.name == "GetDataEx" ||
         (n.name == "EditPolyMulti" && n.parent->polyContainer)) return true;
@@ -183,6 +235,7 @@ bool supportedQtPort(const Node &n, const QByteArray &name) {
         {"FileAttributes", {"doRead","doGetFileIcon","onRead","onGetFileIcon","FileName","FileSize"}},
         {"FilePart", {"doPart","onPath","onName","onExt","FileName"}},
         {"Icon", {"Icon"}},
+        {"PointXY", {"Point","X","Y"}},
         {"WinExec", {"doShellExec","FileName"}},
         {"Trim", {"doTrim","onTrim","Result"}},
         {"StrCat", {"doStrCat","onStrCat","Result","Str1","Str2"}},
@@ -326,7 +379,7 @@ bool supportedQtPort(const Node &n, const QByteArray &name) {
         {"DropFileManager", {"doListen","doStop","doDropType","onDrop","onDropEnd","onDragEnter","onDragOver","onDragLeave"}},
         {"DropTextManager", {"doListen","doStop","doDropType","onDrop","onDragEnter","onDragOver","onDragLeave"}},
         {"VisualShape", {"doColor2","doPColor","doShapeType","doPWidth","doPStyle"}},
-        {"PaintBox", {"doRefresh","doClear","doColor","onBeforeDraw","onClick","Bitmap","Width","Height"}},
+        {"PaintBox", {"doRefresh","doClear","doColor","onBeforeDraw","onPaint","onClick","Bitmap","Width","Height"}},
         {"ScrollBox", {"doHScroll","doVScroll","onHScroll","onVScroll","HScroll","VScroll","HPos","VPos"}},
         {"ColorBox", {"doInitList","doAdd","doSelectColor","doSelectName","doFormatColor","onClick","Index","CurrentColor","ColorArray","Str","Value"}},
         {"ScrollBar", {"doPosition","doMin","doMax","doPage","onPosition","onEndScroll","Position"}},
@@ -842,8 +895,10 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
     int spareId = 1;
     Node *entry = nullptr;
     std::deque<Sdk> sdks(diagram.layers.size());
+    QSet<int> graphicsChildren;
     QStringList unsupported;
     for (int li = 0; li < diagram.layers.size(); ++li) {
+      if (graphicsChildren.contains(li)) continue;
       auto &ids = layerIds[li];
       for (const auto &e : diagram.layers[li].elements) {
         if (ids.contains(e.id)) fail(QStringLiteral("Duplicate element ID: %1").arg(e.id));
@@ -864,9 +919,20 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         if (!n.parent->host && n.parent->hostClass == n.name) n.parent->host = &n;
         const auto config = elementConfig(packs, pack, e.name);
         if (!config.error.isEmpty()) fail(config.error);
+        if (pack == "cpp" && graphicsChild(n.name))
+            fail(QStringLiteral("Place %1 inside a graphics container").arg(e.name));
         n.custom = config.custom && pack == "cpp";
         const bool poly = n.name == "ChildFormPoly" || n.name == "ChildPanelPoly";
-        if (n.name == "PageControl" || poly) {
+        if (pack == "cpp" && graphicsContainer(n.name)) {
+            QByteArray items = "[]";
+            if (e.child >= 0) {
+                if (e.childLayers.size() != 1 || !diagram.layers.at(e.child).connections.isEmpty())
+                    fail(QStringLiteral("Invalid graphics container: %1").arg(e.name));
+                graphicsChildren.insert(e.child);
+                items = graphicsLayout(diagram.layers.at(e.child), packs, n.name);
+            }
+            n.props.push_back({"qtGraphicsItems", data_str, {}, items, {}});
+        } else if (n.name == "PageControl" || poly) {
             const QString host = poly ? QString::fromUtf8(config.sub) : QStringLiteral("PagePanel");
             QStringList classes;
             for (const auto &[key, value] : e.properties)
@@ -922,7 +988,8 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
                 (n.name == "ImgBtn" && p.type == data_bitmap) || ((n.name == "ButtonRush" || n.name == "PanelRush") && p.name == "Glyphs") ||
                 (n.name == "TransparentManager" && p.name == "Picture") ||
                 ((n.name == "TabControl" || n.name == "MenuEx" || n.name == "PopupMenuEx") && p.name == "Bitmaps") || (n.name == "ToolBar" && p.name == "Buttons") ||
-                (n.name == "BitmapArray" && p.name == "Bitmaps") ||
+                (graphicsElements().contains(n.name) && (p.type == data_array || p.type == data_bitmap ||
+                    p.type == data_icon || p.type == data_jpeg || p.type == data_stream || p.type == data_font)) ||
                 (n.name == "IconAnimation" && (p.name == "Bitmaps" || p.name == "IndexArray")) ||
                 (n.name == "IntegerArray" && p.name == "IntArray" && entry &&
                  projectType(QString::fromUtf8(entry->name), pack) == ProjectType::Form) ||
@@ -1094,7 +1161,7 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         static const QList<QByteArray> console{"Entry", "DoData", "hcConsole", "MultiElement", "EditMulti", "MultiElementEx", "EditMultiEx", "Hub", "Data", "Write", "Print", "Math", "Memory", "If", "For", "Counter", "StrCat", "HubEx", "GetDataEx"};
         static const QList<QByteArray> guiUtilities{"For", "Math", "Counter", "StrList", "MT_String", "MT_IndexToChanel", "GetDataEx", "HubEx",
             "Case", "If_else", "Memory", "Switch", "IndexToChanel", "ChanelToIndex", "Registry", "IntToBits", "BitsToInt",
-            "BitmapArray", "IntegerArray", "BlockFind", "DirTools", "FileSearch", "FileAttributes", "Icon",
+            "IntegerArray", "BlockFind", "DirTools", "FileSearch", "FileAttributes", "PointXY",
             "FilePart", "WinExec", "Trim", "StrCat", "ChangeMon", "MathParse"};
         const bool controlClient = n.name == "RedrawManager" || n.name == "DropFileManager" ||
             n.name == "DropTextManager" || n.name == "FontManager" || n.name == "UseExtCursor" || n.name == "UseWinAnimation";
@@ -1102,11 +1169,12 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         const bool managedWidget = mstClient || n.name == "ArrayEnum" || n.name == "ArrayRW" || n.name == "MatrixRW" ||
             n.name == "ChildFormPoly" || n.name == "ChildPanelPoly" || n.name == "MTStrTbl" || n.name == "CommandCenter" || n.name == "CMD_State" || n.name == "CMD_PopupMenu" ||
             n.name == "CMD_ToolBar" || n.name == "TreeViewTrain" || n.name.startsWith("TVT_") || n.name == "PlotMarker" || n.name == "PlotStream" || n.name == "PlotSeriesMarker" || n.name == "PlotDiffSeries";
-        if (!textArtifact(result.type) && !n.entry && !n.custom && !(result.gui ? gui : console).contains(n.name) && !(result.gui && (controls.contains(n.name) || guiUtilities.contains(n.name) || managedWidget || n.name == "PlotAxis" || n.name == "PlotMouseValues")) &&
+        if (!textArtifact(result.type) && !n.entry && !n.custom && !(result.gui ? gui : console).contains(n.name) && !(result.gui && (controls.contains(n.name) || graphicsElements().contains(n.name) || guiUtilities.contains(n.name) || managedWidget || n.name == "PlotAxis" || n.name == "PlotMouseValues")) &&
             !(result.gui && (n.name == "ButtonRush" || n.name == "CheckBoxRush" || n.name == "RadioButtonRush" || n.name == "TrackBarRush" || n.name == "ChildPanelRush" || n.name == "PanelRush")) &&
             !(result.gui && (boxLayout(n) || n.name == "LayoutSpacer" || controlClient || n.name == "RichEdit" || n.name == "Splitter" || n.name == "Menu" || n.name == "GLabel" || n.name == "StatusBarEx" || n.name == "TransparentManager" || n.name == "HintManager" || n.name == "UserHintManager" || n.name == "IndexManager" || n.name == "IconsManager" || n.name == "WorkIconsManager" || n.name == "PageControl" || n.name == "PagePanel" || n.name == "EditPolyMulti")))
             fail(QStringLiteral("Unsupported element for this project: %1").arg(QString::fromUtf8(n.name)));
-        if (result.gui && managedWidget) {
+        const bool printClient = n.name.startsWith("PC_") && graphicsElements().contains(n.name);
+        if (result.gui && (managedWidget || printClient)) {
             const auto resolve = [&](const char *key, const char *output, const QList<QByteArray> &types) {
                 const auto *reference = named(n.props, key);
                 auto name = reference ? reference->text : QByteArray();
@@ -1140,6 +1208,7 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
                 resolve("SmallIconsManager", "qtMstSmallIcons", {"IconsManager"});
                 resolve("LargIconsManager", "qtMstLargeIcons", {"IconsManager"});
             }
+            if (printClient) resolve("Document", "qtDocumentTarget", {"DocumentTemplate"});
             if (n.name == "PlotMarker") {
                 resolve("Grapher", "qtPlotterTarget", {"Plotter"});
                 resolve("AxisX", "qtPlotAxisX", {"PlotAxis"});
@@ -1389,6 +1458,7 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         }
     }
     for (int li = 0; li < diagram.layers.size(); ++li) {
+      if (graphicsChildren.contains(li)) continue;
       const auto &layer = diagram.layers.at(li);
       const auto &ids = layerIds.at(li);
       for (const auto &wire : layer.connections) {
@@ -1441,6 +1511,18 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
             result.source.prepend("#include \"controls_runtime.h\"\n");
         if (used.contains("Application"))
             result.source.prepend("#include <QAbstractEventDispatcher>\n");
+        if (used.intersects(graphicsElements())) {
+            result.source.prepend("#include \"graphics_raster.h\"\n");
+            const QSet<QByteArray> media{"BitmapArray", "Icon", "Jpeg", "PNG", "Gif", "ColorDialog", "ColorShade", "Font",
+                "FontsList", "TempFont", "TempFontProc"};
+            if (used.intersects(media))
+                result.source.prepend("#include \"graphics_media.h\"\n");
+            if (used.contains("VectorFields") || used.contains("WaveProcessor"))
+                result.source.prepend("#include \"graphics_motion.h\"\n");
+            if (std::any_of(used.cbegin(), used.cend(), [](const auto &name) {
+                return graphicsContainer(name) || name == "AS_DrawRect" || (name.startsWith("PC_") && graphicsElements().contains(name));
+            })) result.source.prepend("#include \"graphics_document.h\"\n");
+        }
     }
     if (trace) result.source.prepend("#include \"scheme_trace.h\"\n");
     if (result.gui && result.source.contains("HiasmColors::"))

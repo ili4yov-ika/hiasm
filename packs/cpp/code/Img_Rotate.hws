@@ -1,0 +1,44 @@
+include('qtGraphics')
+
+func Target()
+  return('static_cast<HiasmGraphics::Raster *>(form.findChild<QObject *>(QStringLiteral("Img_Rotate' && _id_ && '")))')
+end
+
+func doStart
+  println('{ auto *raster = new HiasmGraphics::Raster(widgetParent);')
+  println('raster->setObjectName(QStringLiteral("Img_Rotate', _id_, '"));')
+  println('}')
+end
+
+func doRotate(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('target->image = HiasmGraphics::rotate(', Source('Bitmap', _data), ', ', RealArgument('Angle', _data, 1), ', ', ColorArg('BackgroundColor', _data, 2), ');')
+  GraphicsEvent(onResult, 'target->image')
+  println('}')
+end
+
+func doFlipVertical(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('target->image = ', Source('Bitmap', _data), '.flipped(Qt::Vertical);')
+  GraphicsEvent(onResult, 'target->image')
+  println('}')
+end
+
+func doFlipHorizontal(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('target->image = ', Source('Bitmap', _data), '.flipped(Qt::Horizontal);')
+  GraphicsEvent(onResult, 'target->image')
+  println('}')
+end
+
+func Width()
+  return(Target() && '->image.width()')
+end
+
+func Height()
+  return(Target() && '->image.height()')
+end
+
+func Result()
+  return(Target() && '->image')
+end

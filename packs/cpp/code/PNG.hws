@@ -1,0 +1,70 @@
+include('qtGraphics')
+
+func Target()
+  return('static_cast<HiasmGraphics::Codec *>(form.findChild<QObject *>(QStringLiteral("PNG' && _id_ && '")))')
+end
+
+func doStart
+  println('{ auto *raster = new HiasmGraphics::Codec(widgetParent);')
+  println('raster->setObjectName(QStringLiteral("PNG', _id_, '"));')
+  println('raster->keyedOutput = ', get('Transparent') == 'True', '; raster->transparency = ', ColorArg('TransparentColor', '', 0), ';')
+  println('{ const auto embedded = qt_bitmap(qt_text(', cstr(get('PNG')), '), "png"); if (!embedded.isNull()) raster->setImage(embedded); }')
+  println('}')
+end
+
+func doLoad(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('target->decodeImage(HiasmGraphics::fileBytes(', Text('FileName', _data, 0), '));')
+  println('}')
+end
+
+func doSave(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('HiasmGraphics::write(target->alpha, ', Text('FileName', _data, 0), ', "png", ', '100', ');')
+  println('}')
+end
+
+func doLoadFromStream(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('target->decodeImage(', StreamArg('Stream', _data), ');')
+  println('}')
+end
+
+func doSaveToStream(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('target->stream = HiasmGraphics::encode(target->alpha, "png", ', '100', ');')
+  if(linked('Stream'))
+    println('HiasmGraphics::storeStream(', d('Stream'), ', target->stream);')
+  end
+  println('}')
+end
+
+func doLoadFromBitmap(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('target->original.clear(); target->setImage(', Source('Bitmap', _data), ');')
+  println('}')
+end
+
+func doBitmap(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('if (!target->image.isNull()) {')
+  GraphicsEvent(onBitmap, 'target->image')
+  println('}')
+  println('}')
+end
+
+func doAlphaBitmap(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('if (!target->alpha.isNull()) {')
+  GraphicsEvent(onAlphaBitmap, 'target->alpha')
+  println('}')
+  println('}')
+end
+
+func Bitmap()
+  return(Target() && '->image')
+end
+
+func AlphaBitmap()
+  return(Target() && '->alpha')
+end

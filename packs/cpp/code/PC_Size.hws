@@ -1,0 +1,29 @@
+include('qtGraphics')
+
+func DocumentTarget()
+  return('HiasmGraphics::Document::named(form, QStringLiteral(' && cstr(get('qtDocumentTarget')) && '))')
+end
+
+func ItemTarget()
+  fvar(key)
+  key = 'HiasmGraphics::value(' && cstr(get('ItemName')) && ')'
+  if(linked('Object'))
+    key = 'HiasmGraphics::value(' && d('Object') && ')'
+  end
+  return('(' && DocumentTarget() && ' ? ' && DocumentTarget() && '->find(' && key && ') : nullptr)')
+end
+
+func doSize(_data)
+  println('{ if (auto *item = ', ItemTarget(), ') {')
+  println('item->area.setSize(QSize(', Integer('Width', _data, 0), ', ', Integer('Height', _data, 1), '));')
+  GraphicsEvent(onSize, 'QVariantList{item->area.width(), item->area.height()}')
+  println('} }')
+end
+
+func CurrentWidth()
+  return('(' && ItemTarget() && ' ? ' && ItemTarget() && '->area.width() : 0)')
+end
+
+func CurrentHeight()
+  return('(' && ItemTarget() && ' ? ' && ItemTarget() && '->area.height() : 0)')
+end

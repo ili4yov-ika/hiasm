@@ -1,0 +1,24 @@
+include('qtGraphics')
+
+func Target()
+  return('static_cast<HiasmGraphics::Raster *>(form.findChild<QObject *>(QStringLiteral("ColorShade' && _id_ && '")))')
+end
+
+func doStart
+  println('{ auto *raster = new HiasmGraphics::Raster(widgetParent);')
+  println('raster->setObjectName(QStringLiteral("ColorShade', _id_, '"));')
+  println('}')
+end
+
+func doShade(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('const auto color = ', ColorArg('Color', _data, 0), ';')
+  println('const auto depth = qBound(0, ', Integer('Depth', _data, 1), ', 255);')
+  println('target->data = HiasmGraphics::bgr(HiasmGraphics::shade(color, depth, ', get('Mode') == 'csLight', '));')
+  GraphicsEvent(onResult, 'target->data')
+  println('}')
+end
+
+func Result()
+  return(Target() && '->data')
+end

@@ -1,0 +1,56 @@
+include('qtGraphics')
+
+func Target()
+  return('static_cast<HiasmGraphics::FontState *>(form.findChild<QObject *>(QStringLiteral("Font' && _id_ && '")))')
+end
+
+func doStart
+  println('{ auto *raster = new HiasmGraphics::FontState(widgetParent);')
+  println('raster->setObjectName(QStringLiteral("Font', _id_, '"));')
+  println('raster->font = HiasmGraphics::font(qt_text(', cstr(get('Font')), '), &raster->ink);')
+  println('}')
+end
+
+func doFont(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('const auto name = ', Text('Name', _data, 0), ';')
+  println('if (!name.isEmpty()) target->font.setFamily(name);')
+  println('const int size = ', Integer('Size', _data, 1), ';')
+  println('if (size > 0) target->font.setPointSize(qMin(512, size));')
+  println('const int style = ', Input('Style', _data, 2, 'target->style()'), '.toInt();')
+  println('target->font.setBold(style & 1); target->font.setItalic(style & 2); target->font.setUnderline(style & 4); target->font.setStrikeOut(style & 8);')
+  println('target->ink = HiasmGraphics::color(', Input('Color', _data, 3, 'HiasmGraphics::bgr(target->ink)'), ', target->ink);')
+  println('target->charset = ', Input('CharSet', _data, 4, 'target->charset'), '.toInt();')
+  if(get('FontDialog') == 'True')
+    println('bool ok; auto font = QFontDialog::getFont(&ok, target->font, &form); if (ok) { target->font = font;')
+  end
+  GraphicsEvent(onFont, 'target->description()')
+  if(get('FontDialog') == 'True')
+    println('}')
+  end
+  println('}')
+end
+
+func FontName()
+  return(Target() && '->font.family()')
+end
+
+func FontColor()
+  return(Target() && '->inkNumber()')
+end
+
+func FontSize()
+  return(Target() && '->font.pointSize()')
+end
+
+func FontStyle()
+  return(Target() && '->style()')
+end
+
+func FontStrStyle()
+  return(Target() && '->styles()')
+end
+
+func FontCharSet()
+  return(Target() && '->charset')
+end

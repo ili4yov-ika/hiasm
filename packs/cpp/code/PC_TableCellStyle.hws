@@ -1,0 +1,36 @@
+include('qtGraphics')
+
+func DocumentTarget()
+  return('HiasmGraphics::Document::named(form, QStringLiteral(' && cstr(get('qtDocumentTarget')) && '))')
+end
+
+func ItemTarget()
+  fvar(key)
+  key = 'HiasmGraphics::value(' && cstr(get('ItemName')) && ')'
+  if(linked('Object'))
+    key = 'HiasmGraphics::value(' && d('Object') && ')'
+  end
+  return('(' && DocumentTarget() && ' ? ' && DocumentTarget() && '->find(' && key && ') : nullptr)')
+end
+
+func doSetStyle(_data)
+  println('{ if (auto *item = ', ItemTarget(), '; item && item->kind == "Print_Table") {')
+
+  println('const int col = ', Integer('Col', _data, 0), ', row = ', Integer('Row', _data, 1), ';')
+  println('if (col >= 0 && col < item->headers.size() && row >= -1 && row < item->rows.size()) {')
+  println('auto &style = item->cells[{col, row}];')
+  if(get('FontApply') == 'True')
+    println('style.insert("Font", qt_text(', cstr(get('Font')), '));')
+  end
+  if(get('BgApply') == 'True')
+    println('style.insert("Background", qt_text(', Background, '));')
+    println('style.insert("Transparent", QString::number(int(', get('Transparent') != 'True', ')));')
+  end
+  if(get('BorderApply') == 'True')
+    println('style.insert("Color", qt_text(', Color, '));')
+    println('style.insert("Style", QString::number(', get('Style'), ')); style.insert("Size", QString::number(', Size, '));')
+  end
+  event(onSetStyle)
+  println('}')
+  println('} }')
+end

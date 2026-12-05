@@ -4,7 +4,7 @@
 
 Группа WinCE не переносится: её элементы и иконки удалены. Частичные аналоги Delphi перечислены в `tools/audit_delphi_migration.py` (таблица PARTIAL) и в `MARKDOWN/DELPHI_MIGRATION.md`.
 
-Реализовано элементов: 338; в плане: 516; из них с иконкой 476, без иконки 40.
+Реализовано элементов: 413; в плане: 441; из них с иконкой 401, без иконки 40.
 
 ## Итог по группам
 
@@ -12,17 +12,17 @@
 |---|---:|---:|
 | Widgets | 132 | 0 |
 | Controls | 17 | 0 |
+| Graphics | 77 | 0 |
 | Helpers | 3 | 14 |
 | RTCG | 32 | 0 |
 | Core | 57 | 11 |
-| Tools | 79 | 25 |
+| Tools | 77 | 25 |
 | (скрытая группа) | 18 | 30 |
 | Arrays | 0 | 1 |
 | Cables | 0 | 8 |
 | DataBase | 0 | 23 |
 | Files | 0 | 40 |
 | GameEngine | 0 | 11 |
-| Graphics | 0 | 75 |
 | Internet | 0 | 46 |
 | KernelChip | 0 | 9 |
 | Logic | 0 | 3 |
@@ -257,86 +257,6 @@
 | `GE_SpriteHit` | Столкновение спрайтов | GE_SpriteHit.ico |
 | `GE_SpriteMove` | Перемещение спрайта | GE_SpriteMove.ico |
 | `GE_SpritePosition` | Позиция спрайта | GE_SpritePosition.ico |
-
-### Graphics (75)
-
-| Элемент | Описание | Иконка |
-|---|---|---|
-| `AS_Control` | Элемент управления | AS_Control.ico |
-| `AS_DrawRect` | Отрисовка области | AS_DrawRect.ico |
-| `ActionSkin` | Скин | ActionSkin.ico |
-| `AlphaBitmap` | Хранение Alpha-картинки в памяти | AlphaBitmap.ico |
-| `AlphaCopy` | Копирование Alpha-картинки | AlphaCopy.ico |
-| `AlphaResize` | Изменение размера Alpha-картинки | AlphaResize.ico |
-| `AlphaRotate` | Поворот Alpha-картинки | AlphaRotate.ico |
-| `AlphaShadow` | Получение Alpha-картинки с тенью | AlphaShadow.ico |
-| `Bitmap` | Картинка | Bitmap.ico |
-| `BitmapArray` | Картинки | BitmapArray.ico |
-| `BitmapStream` | Картинка-данные | BitmapStream.ico |
-| `ColorDialog` | Выбор цвета | ColorDialog.ico |
-| `ColorShade` | Формирование оттенков цвета | ColorShade.ico |
-| `DocumentTemplate` | Шаблон документа | DocumentTemplate.ico |
-| `Font` | Установка шрифта | Font.ico |
-| `FontsList` | Список системных шрифтов | FontsList.ico |
-| `Gamma` | Гамма | Gamma.ico |
-| `Gif` | Картинка GIF | Gif.ico |
-| `Glow` | Генерация свечения картинки | Glow.ico |
-| `GrayScale` | Градация серого | GrayScale.ico |
-| `Icon` | Иконка | Icon.ico |
-| `Img_AlphaBmp` | Отрисовка картинки с прозрачностью | Img_AlphaBmp.ico |
-| `Img_Arc` | Дуга | Img_Arc.ico |
-| `Img_Bmp` | Отрисовка картинки | Img_Bmp.ico |
-| `Img_ButEff` | Эффект кнопки | Img_ButEff.ico |
-| `Img_Copy` | Копирование картинки | Img_Copy.ico |
-| `Img_Diagram` | Диаграмма | Img_Diagram.ico |
-| `Img_Edge` | Граница прямоугольника | Img_Edge.ico |
-| `Img_Ellipse` | Элипс | Img_Ellipse.ico |
-| `Img_FloodFill` | Заливка области | Img_FloodFill.ico |
-| `Img_GetPoint` | Цвет пикселя | Img_GetPoint.ico |
-| `Img_Gradient` | Градиентный прямоугольник | Img_Gradient.ico |
-| `Img_Line` | Рисование линии | Img_Line.ico |
-| `Img_Loader` | Загрузка изображений различных форматов | Img_Loader.ico |
-| `Img_MultiText` | Отрисовка многострочного текста | Img_MultiText.ico |
-| `Img_Point` | Рисование точки | Img_Point.ico |
-| `Img_Polygon` | Многоугольник | Img_Polygon.ico |
-| `Img_Rectangle` | Прямоугольник | Img_Rectangle.ico |
-| `Img_Rotate` | Поворот картинки | Img_Rotate.ico |
-| `Img_SetTransform` | Установка трансформации | Img_SetTransform.ico |
-| `Img_Shift` | Сдвиг картинки | Img_Shift.ico |
-| `Img_Text` | Рисование текста | Img_Text.ico |
-| `Img_TextInRect` | Рисование текста в заданом прямоугольнике | Img_TextInRect.ico |
-| `Img_Tween` | Наложение картинок | Img_Tween.ico |
-| `Img_UseFlip` | Отражение | Img_UseFlip.ico |
-| `Img_UseOffset` | Смещение | Img_UseOffset.ico |
-| `Img_UseRotate` | Поворот | Img_UseRotate.ico |
-| `Img_UseScale` | Маштаб | Img_UseScale.ico |
-| `Img_UseSkew` | Скос | Img_UseSkew.ico |
-| `Img_UseTransform` | Трансформация | Img_UseTransform.ico |
-| `Jpeg` | Картинка Jpeg | Jpeg.ico |
-| `Negative` | Негатив | Negative.ico |
-| `PBlur` | Размытие | PBlur.ico |
-| `PC_Image` | Контроллер картинок | PC_Image.ico |
-| `PC_Position` | Контроллер положения | PC_Position.ico |
-| `PC_Size` | Контроллер габаритов | PC_Size.ico |
-| `PC_TableCellStyle` | Управление стилем ячеек | PC_TableCellStyle.ico |
-| `PC_TableRow` | Управление ячейками | PC_TableRow.ico |
-| `PC_TableSetCell` | Установка текста ячейки | PC_TableSetCell.ico |
-| `PC_Text` | Контроллер текста | PC_Text.ico |
-| `PC_TextParameters` | Контроллер текстовых параметров | PC_TextParameters.ico |
-| `PNG` | Картинка в формате PNG | PNG.ico |
-| `PictureStream` | Файл картинки | PictureStream.ico |
-| `Print_GradientRect` | Печать градиента | Print_GradientRect.ico |
-| `Print_Image` | Печать картинки | Print_Image.ico |
-| `Print_Shape` | Печать фигуры | Print_Shape.ico |
-| `Print_Table` | Печать таблицы | Print_Table.ico |
-| `Print_Text` | Печать текста | Print_Text.ico |
-| `Resize` | Размер | Resize.ico |
-| `SelectColor` | Выбор цвета | SelectColor.ico |
-| `Sharpened` | Резкость | Sharpened.ico |
-| `TempFont` | Временный шрифт | TempFont.ico |
-| `TempFontProc` | Управление временными шрифтами | TempFontProc.ico |
-| `VectorFields` | Векторные поля | VectorFields.ico |
-| `WaveProcessor` | Волновой процессор | WaveProcessor.ico |
 
 ### Internet (46)
 

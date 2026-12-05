@@ -1,0 +1,14 @@
+include('qtGraphics')
+
+func doRead(_data)
+  println('{ auto image = HiasmGraphics::decode(', StreamArg('Stream', _data), ');')
+  println('if (!image.isNull()) {')
+  GraphicsEvent(onRead, 'image')
+  println('} }')
+end
+
+func doWrite(_data)
+  if(linked('Stream'))
+    println('HiasmGraphics::storeStream(', d('Stream'), ', HiasmGraphics::encode(', Source('Bitmap', _data), ', "bmp"));')
+  end
+end

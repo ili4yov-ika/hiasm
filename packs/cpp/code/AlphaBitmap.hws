@@ -1,0 +1,45 @@
+include('qtGraphics')
+
+func Target()
+  return('static_cast<HiasmGraphics::Raster *>(form.findChild<QObject *>(QStringLiteral("AlphaBitmap' && _id_ && '")))')
+end
+
+func doStart
+  println('{ auto *raster = new HiasmGraphics::Raster(widgetParent);')
+  println('raster->setObjectName(QStringLiteral("AlphaBitmap', _id_, '"));')
+  println('raster->image = qt_bitmap(qt_text(', cstr(get('Picture')), '));')
+  println('if (raster->image.isNull()) raster->image = HiasmGraphics::blank(', HWidth, ', ', HHeight, ', ', ColorArg('FillColor', '', 0), ');')
+  println('}')
+end
+
+func doLoad(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('if (auto input = ', Source('Picture', _data), '; !input.isNull()) target->image = std::move(input);')
+  GraphicsEvent(onLoad, 'target->image')
+  println('}')
+end
+
+func doCreate(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('target->image = HiasmGraphics::blank(', Integer('HWidth', _data, 0), ', ', Integer('HHeight', _data, 1), ', ', ColorArg('FillColor', _data, 2), ');')
+  GraphicsEvent(onCreate, 'target->image')
+  println('}')
+end
+
+func doClear(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('target->image = QImage();')
+  println('}')
+end
+
+func Width()
+  return(Target() && '->image.width()')
+end
+
+func Height()
+  return(Target() && '->image.height()')
+end
+
+func Bitmap()
+  return(Target() && '->image')
+end

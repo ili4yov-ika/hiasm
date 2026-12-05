@@ -1,0 +1,22 @@
+include('qtGraphics')
+
+func Target()
+  return('static_cast<HiasmGraphics::FontList *>(form.findChild<QObject *>(QStringLiteral("FontsList' && _id_ && '")))')
+end
+
+func doStart
+  println('{ auto *raster = new HiasmGraphics::FontList(widgetParent);')
+  println('raster->setObjectName(QStringLiteral("FontsList', _id_, '"));')
+  println('raster->families = HiasmGraphics::families(qt_text(', cstr(get('NameFilter')), '), ', CharSetFilter, ', qt_text(', cstr(get('StrDelimiter')), '));')
+  println('}')
+end
+
+func doReReadFonts(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('target->families = HiasmGraphics::families(', Text('NameFilter', _data, 0), ', ', Integer('CharSetFilter', _data, 1), ', qt_text(', cstr(get('StrDelimiter')), '));')
+  println('}')
+end
+
+func FontsArray()
+  return(Target() && '->families')
+end

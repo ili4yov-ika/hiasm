@@ -1,0 +1,29 @@
+include('qtGraphics')
+
+func DocumentTarget()
+  return('HiasmGraphics::Document::named(form, QStringLiteral(' && cstr(get('qtDocumentTarget')) && '))')
+end
+
+func ItemTarget()
+  fvar(key)
+  key = 'HiasmGraphics::value(' && cstr(get('ItemName')) && ')'
+  if(linked('Object'))
+    key = 'HiasmGraphics::value(' && d('Object') && ')'
+  end
+  return('(' && DocumentTarget() && ' ? ' && DocumentTarget() && '->find(' && key && ') : nullptr)')
+end
+
+func doPosition(_data)
+  println('{ if (auto *item = ', ItemTarget(), ') {')
+  println('item->area.moveTopLeft(QPoint(', Integer('X', _data, 0), ', ', Integer('Y', _data, 1), '));')
+  GraphicsEvent(onPosition, 'QVariantList{item->area.x(), item->area.y()}')
+  println('} }')
+end
+
+func CurrentX()
+  return('(' && ItemTarget() && ' ? ' && ItemTarget() && '->area.x() : 0)')
+end
+
+func CurrentY()
+  return('(' && ItemTarget() && ' ? ' && ItemTarget() && '->area.y() : 0)')
+end

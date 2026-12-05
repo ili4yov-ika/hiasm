@@ -1,0 +1,12 @@
+include('qtGraphics')
+
+func doLoad(_data)
+  println('{ auto image = HiasmGraphics::load(', Text('FileName', _data, 0), ');')
+  println('if (!image.isNull()) {')
+  GraphicsEvent(onLoad, 'image')
+  println('} }')
+end
+
+func doSave(_data)
+  println('HiasmGraphics::write(', Source('Bitmap', ''), ', ', Text('FileName', _data, 0), ', {}, ', Integer('Quality', _data, 1), ');')
+end

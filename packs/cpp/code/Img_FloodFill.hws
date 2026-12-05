@@ -1,0 +1,28 @@
+include('qtGraphics')
+
+func doDraw(_data)
+  println('{ if (auto *surface = ', Destination('Bitmap', _data), '; surface && !surface->isNull()) {')
+  println('const QPoint at(', Integer('X', _data, 0), ', ', Integer('Y', _data, 1), ');')
+
+  println('const auto tile = ', Source('Pattern', ''), ';')
+  println('const int style = ', EnumSetting('PatternStyle'), '.toString() == QStringLiteral("True") ? 0 : HiasmGraphics::brushStyle(', EnumSetting('Style'), ');')
+  println('HiasmGraphics::flood(*surface, at, HiasmGraphics::brush(', ColorArg('Color', '', 0), ', style, tile), ', ColorArg('ColorBorder', '', 0), ', ', NumSetting('FillType'), ' == 1);')
+  GraphicsEvent(onDraw, '*surface')
+  println('} }')
+end
+
+func doDrawSource(_data)
+  SetOption('DrawSource', _data)
+end
+
+func doPatternStyle(_data)
+  SetOption('PatternStyle', _data)
+end
+
+func doStyle(_data)
+  SetOption('Style', _data)
+end
+
+func doFillType(_data)
+  SetOption('FillType', _data)
+end

@@ -1,0 +1,33 @@
+include('qtGraphics')
+
+func doDraw(_data)
+  println('{ if (auto *surface = ', Destination('Bitmap', _data), '; surface && !surface->isNull()) {')
+  println('const QPoint at(', Integer('X', _data, 0), ', ', Integer('Y', _data, 1), ');')
+  println('QPainter painter(surface);')
+  println('HiasmGraphics::applyTransform(painter, form, *surface, ', TransformArg('Transform'), ');')
+
+  println('auto image = ', Source('AlphaBitmap', ''), ';')
+  println('if (!HiasmGraphics::flag(', EnumSetting('AlphaMode'), ')) image = image.convertToFormat(QImage::Format_RGB32);')
+  println('painter.setRenderHint(QPainter::SmoothPixmapTransform, ', EnumSetting('AntiAlias'), '.toString() == QStringLiteral("True"));')
+  println('painter.setOpacity(qBound(0, ', NumSetting('AlphaBlendValue'), ', 255) / 255.0);')
+  println('painter.drawImage(at, image);')
+  println('painter.end();')
+  GraphicsEvent(onDraw, '*surface')
+  println('} }')
+end
+
+func doDrawSource(_data)
+  SetOption('DrawSource', _data)
+end
+
+func doAlphaBlendValue(_data)
+  SetOption('AlphaBlendValue', _data)
+end
+
+func doAlphaMode(_data)
+  SetOption('AlphaMode', _data)
+end
+
+func doAntiAlias(_data)
+  SetOption('AntiAlias', _data)
+end

@@ -1,0 +1,41 @@
+include('qtGraphics')
+
+func Target()
+  return('static_cast<HiasmGraphics::Raster *>(form.findChild<QObject *>(QStringLiteral("PC_TableSetCell' && _id_ && '")))')
+end
+
+func doStart
+  println('{ auto *raster = new HiasmGraphics::Raster(widgetParent);')
+  println('raster->setObjectName(QStringLiteral("PC_TableSetCell', _id_, '"));')
+  println('}')
+end
+
+func DocumentTarget()
+  return('HiasmGraphics::Document::named(form, QStringLiteral(' && cstr(get('qtDocumentTarget')) && '))')
+end
+
+func ItemTarget()
+  fvar(key)
+  key = 'HiasmGraphics::value(' && cstr(get('ItemName')) && ')'
+  if(linked('Object'))
+    key = 'HiasmGraphics::value(' && d('Object') && ')'
+  end
+  return('(' && DocumentTarget() && ' ? ' && DocumentTarget() && '->find(' && key && ') : nullptr)')
+end
+
+func doText(_data)
+  println('{ if (auto *item = ', ItemTarget(), '; item && item->kind == "Print_Table") {')
+
+  println('const auto text = ', Text('Text', _data, 0), ';')
+  println('const int col = ', Integer('Col', _data, 1), ', row = ', Integer('Row', _data, 2), ';')
+  println('if (col >= 0 && col < item->headers.size() && row >= 0 && row < item->rows.size()) {')
+  println('auto &cells = item->rows[row]; while (cells.size() <= col) cells.append(QString());')
+  println('cells[col] = text; ', Target(), '->text = text;')
+  GraphicsEvent(onText, 'text')
+  println('}')
+  println('} }')
+end
+
+func CurrentText()
+  return(Target() && '->text')
+end

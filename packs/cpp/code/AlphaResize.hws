@@ -1,0 +1,22 @@
+include('qtGraphics')
+
+func Target()
+  return('static_cast<HiasmGraphics::Raster *>(form.findChild<QObject *>(QStringLiteral("AlphaResize' && _id_ && '")))')
+end
+
+func doStart
+  println('{ auto *raster = new HiasmGraphics::Raster(widgetParent);')
+  println('raster->setObjectName(QStringLiteral("AlphaResize', _id_, '"));')
+  println('}')
+end
+
+func doResize(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('target->image = HiasmGraphics::resize(', Source('Bitmap', _data), ', ', Integer('Width', _data, 1), ', ', Integer('Height', _data, 2), ', ', 'true', ');')
+  GraphicsEvent(onResize, 'target->image')
+  println('}')
+end
+
+func Result()
+  return(Target() && '->image')
+end

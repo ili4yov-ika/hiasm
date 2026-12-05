@@ -1,0 +1,34 @@
+include('qtGraphics')
+
+func Target()
+  return('static_cast<HiasmGraphics::Raster *>(form.findChild<QObject *>(QStringLiteral("VectorFields' && _id_ && '")))')
+end
+
+func doStart
+  println('{ auto *state = new HiasmGraphics::Raster(widgetParent);')
+  println('state->setObjectName(QStringLiteral("VectorFields', _id_, '")); }')
+end
+
+func doProcess(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('target->image = HiasmGraphics::vectors(', NumSetting('Width'), ', ', NumSetting('Height'), ', ', NumSetting('Mode'), ', target->data);')
+  println('target->data = (target->data + 1) % 360;')
+  GraphicsEvent(onProcess, 'target->image')
+  println('}')
+end
+
+func Bitmap()
+  return(Target() && '->image')
+end
+
+func doMode(_data)
+  SetOption('Mode', _data)
+end
+
+func doWidth(_data)
+  SetOption('Width', _data)
+end
+
+func doHeight(_data)
+  SetOption('Height', _data)
+end

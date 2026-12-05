@@ -1,0 +1,25 @@
+include('qtGraphics')
+
+func DocumentTarget()
+  return('HiasmGraphics::Document::named(form, QStringLiteral(' && cstr(get('qtDocumentTarget')) && '))')
+end
+
+func ItemTarget()
+  fvar(key)
+  key = 'HiasmGraphics::value(' && cstr(get('ItemName')) && ')'
+  if(linked('Object'))
+    key = 'HiasmGraphics::value(' && d('Object') && ')'
+  end
+  return('(' && DocumentTarget() && ' ? ' && DocumentTarget() && '->find(' && key && ') : nullptr)')
+end
+
+func doPicture(_data)
+  println('{ if (auto *item = ', ItemTarget(), '; item && item->kind == "Print_Image") {')
+  println('item->image = ', Source('Bitmap', _data), ';')
+  GraphicsEvent(onPicture, 'item->image')
+  println('} }')
+end
+
+func CurrentPicture()
+  return('(' && ItemTarget() && ' ? ' && ItemTarget() && '->image : QImage())')
+end

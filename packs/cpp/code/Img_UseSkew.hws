@@ -1,0 +1,9 @@
+include('qtGraphics')
+
+func Transform()
+  return('HiasmGraphics::combine(' && TransformArg('AddTransform') && ', ' && NumSetting('Mode') && ', ' && 'QTransform().shear(' && RealArgument('X', '', 0) && ', ' && RealArgument('Y', '', 0) && ')' && ')')
+end
+
+func doMode(_data)
+  SetOption('Mode', _data)
+end

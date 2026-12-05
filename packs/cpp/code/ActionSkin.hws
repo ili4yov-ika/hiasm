@@ -1,0 +1,88 @@
+include('qtGraphics')
+
+func Target()
+  return('qt_widget<HiasmGraphics::Skin>(form, "ActionSkin' && _id_ && '")')
+end
+
+func doStart
+  println('{ auto *skin = new HiasmGraphics::Skin(widgetParent);')
+  println('skin->setObjectName(QStringLiteral("ActionSkin', _id_, '"));')
+  println('skin->setGeometry(', Left, ', ', Top, ', ', Width, ', ', Height, ');')
+  println('skin->normal = HiasmGraphics::load(qt_text(', cstr(get('SkinFile')), '));')
+  println('skin->hover = HiasmGraphics::load(qt_text(', cstr(get('ActiveSkinFile')), '));')
+  println('skin->down = HiasmGraphics::load(qt_text(', cstr(get('DownSkinFile')), '));')
+  println('skin->setRegions(', cstr(get('qtGraphicsItems')), ');')
+  println('skin->hand = ', get('HandPoint') == 'True', ';')
+  println('skin->entered = [&form](const QString &name) {')
+  GraphicsEvent(onRMouseEnter, 'name')
+  println('};')
+  println('skin->left = [&form](const QString &name) {')
+  GraphicsEvent(onRMouseLeave, 'name')
+  println('};')
+  println('skin->pressed = [&form](const QString &name) {')
+  GraphicsEvent(onRMouseDown, 'name')
+  println('};')
+  println('skin->released = [&form](const QString &name) {')
+  GraphicsEvent(onRMouseUp, 'name')
+  println('};')
+  if(get('Visible') == 'False')
+    println('skin->hide();')
+  end
+  println('}')
+end
+
+func ASHandle()
+  return(Target())
+end
+
+func Handle()
+  return(Target() && '->winId()')
+end
+
+func Left()
+  return(Target() && '->x()')
+end
+
+func doLeft(_data)
+  println('{ auto *skin = ', Target(), '; auto area = skin->geometry();')
+  println('area.moveLeft(qt_text(', cstr(_data), ').toInt()); skin->setGeometry(area); }')
+end
+
+func Top()
+  return(Target() && '->y()')
+end
+
+func doTop(_data)
+  println('{ auto *skin = ', Target(), '; auto area = skin->geometry();')
+  println('area.moveTop(qt_text(', cstr(_data), ').toInt()); skin->setGeometry(area); }')
+end
+
+func Width()
+  return(Target() && '->width()')
+end
+
+func doWidth(_data)
+  println('{ auto *skin = ', Target(), '; auto area = skin->geometry();')
+  println('area.setWidth(qt_text(', cstr(_data), ').toInt()); skin->setGeometry(area); }')
+end
+
+func Height()
+  return(Target() && '->height()')
+end
+
+func doHeight(_data)
+  println('{ auto *skin = ', Target(), '; auto area = skin->geometry();')
+  println('area.setHeight(qt_text(', cstr(_data), ').toInt()); skin->setGeometry(area); }')
+end
+
+func doVisible(_data)
+  println(Target(), '->setVisible(qt_flag(qt_text(', cstr(_data), ')));')
+end
+
+func doSendToBack(_data)
+  println(Target(), '->lower();')
+end
+
+func doBringToFront(_data)
+  println(Target(), '->raise();')
+end

@@ -1,5 +1,25 @@
+include('qtGraphics')
+
+func Target()
+  return('HiasmGraphics::initial<HiasmGraphics::ImageArray>(form, QStringLiteral("BitmapArray' && _id_ &&
+    '"), [](auto &array) { const auto encoded = qt_text(' && cstr(get('Bitmaps')) &&
+    '); array.images = qt_legacy_bitmaps(encoded); array.names = HiasmGraphics::imageNames(encoded); })')
+end
+
+func doClear(_data)
+  println(Target(), '->clear();')
+end
+
+func doSave(_data)
+  println(Target(), '->save(', Text('FileName', _data, 0), ', ', get('FileFormat') == 1, ', ', get('UseName') == 'True', ');')
+end
+
+func doLoad(_data)
+  println(Target(), '->open(', Text('FileName', _data, 0), ', ', get('FileFormat') == 1, ');')
+end
+
 func Array()
-  return('qt_legacy_bitmaps(qt_text(' && cstr(get('Bitmaps')) && '))')
+  return(Target() && '->images')
 end
 
 func Count()

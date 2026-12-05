@@ -1,0 +1,22 @@
+include('qtGraphics')
+
+func Target()
+  return('static_cast<HiasmGraphics::Raster *>(form.findChild<QObject *>(QStringLiteral("PBlur' && _id_ && '")))')
+end
+
+func doStart
+  println('{ auto *raster = new HiasmGraphics::Raster(widgetParent);')
+  println('raster->setObjectName(QStringLiteral("PBlur', _id_, '"));')
+  println('}')
+end
+
+func doBlur(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('target->image = HiasmGraphics::blur(', Source('Bitmap', _data), ', ', Integer('Step', _data, 1), ', ', get('Method') == 'Gaus', ');')
+  GraphicsEvent(onBlur, 'target->image')
+  println('}')
+end
+
+func Result()
+  return(Target() && '->image')
+end

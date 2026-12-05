@@ -1,0 +1,29 @@
+include('qtGraphics')
+
+func Target()
+  return('static_cast<HiasmGraphics::Raster *>(form.findChild<QObject *>(QStringLiteral("Img_Tween' && _id_ && '")))')
+end
+
+func doStart
+  println('{ auto *raster = new HiasmGraphics::Raster(widgetParent);')
+  println('raster->setObjectName(QStringLiteral("Img_Tween', _id_, '"));')
+  println('}')
+end
+
+func doLoad(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('target->second = ', Source('BitmapA', _data), ';')
+  println('target->other = ', Source('BitmapB', ''), ';')
+  println('}')
+end
+
+func doTween(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('target->image = HiasmGraphics::tween(target->second, target->other, ', RealArgument('DiffB2A', _data, 0), ', ', ColorArg('BackColor', '', 0), ');')
+  GraphicsEvent(onTween, 'target->image')
+  println('}')
+end
+
+func Result()
+  return(Target() && '->image')
+end

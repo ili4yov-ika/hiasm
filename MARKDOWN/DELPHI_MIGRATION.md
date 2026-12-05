@@ -2,7 +2,7 @@
 
 Источник: установленный Delphi-пакет HiAsm 4, только чтение. Перегенерация: `python tools/audit_delphi_migration.py --legacy-pack ПУТЬ --output MARKDOWN`.
 
-Конфигураций: 795; частичных функциональных аналогов: 62; без проверенного C++-аналога: 733; полностью совместимых: 0.
+Конфигураций: 795; частичных функциональных аналогов: 139; без проверенного C++-аналога: 656; полностью совместимых: 0.
 
 Сопоставление частичных аналогов выполнено явно; одинаковое имя метода не считается доказательством совместимости. Все строки открыты до проверки свойств, событий, данных, сохранения и рабочих примеров на целевых ОС. JSON содержит эффективные объявления с наследованием; исходные определения доступны в INI.
 
@@ -177,83 +177,83 @@
 
 ## Graphics
 
-- [ ] `ActionSkin` — 10 свойств, 12 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `AlphaBitmap` — 4 свойств, 11 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `AlphaCopy` — 4 свойств, 8 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `AlphaResize` — 2 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `AlphaRotate` — 1 свойств, 9 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `AlphaShadow` — 5 свойств, 9 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `AS_Control` — 8 свойств, 0 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `AS_DrawRect` — 1 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Bitmap` — 4 свойств, 10 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `BitmapArray` — 4 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `BitmapStream` — 0 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `ColorDialog` — 0 свойств, 3 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `ColorShade` — 3 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `DocumentTemplate` — 4 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Font` — 2 свойств, 13 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `FontsList` — 3 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Gamma` — 1 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Gif` — 7 свойств, 20 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Glow` — 2 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `GrayScale` — 0 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Icon` — 2 свойств, 9 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Img_AlphaBmp` — 6 свойств, 7 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Img_Arc` — 15 свойств, 12 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Img_Bmp` — 6 свойств, 7 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Img_ButEff` — 2 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Img_Copy` — 5 свойств, 8 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Img_Diagram` — 17 свойств, 9 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Img_Edge` — 15 свойств, 7 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Img_Ellipse` — 15 свойств, 12 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Img_FloodFill` — 8 свойств, 8 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Img_GetPoint` — 3 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Img_Gradient` — 15 свойств, 8 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Img_Line` — 9 свойств, 9 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Img_Loader` — 1 свойств, 9 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Img_MultiText` — 6 свойств, 10 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Img_Point` — 5 свойств, 9 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Img_Polygon` — 9 свойств, 10 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Img_Rectangle` — 12 свойств, 12 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Img_Rotate` — 2 свойств, 10 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Img_SetTransform` — 4 свойств, 8 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Img_Shift` — 3 свойств, 8 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Img_Text` — 6 свойств, 10 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Img_TextInRect` — 17 свойств, 8 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Img_Tween` — 1 свойств, 8 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Img_UseFlip` — 1 свойств, 2 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Img_UseOffset` — 2 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Img_UseRotate` — 2 свойств, 3 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Img_UseScale` — 3 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Img_UseSkew` — 3 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Img_UseTransform` — 6 свойств, 7 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Jpeg` — 2 свойств, 22 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Negative` — 0 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `PBlur` — 2 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `PC_Image` — 2 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `PC_Position` — 2 свойств, 7 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `PC_Size` — 4 свойств, 7 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `PC_TableCellStyle` — 13 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `PC_TableRow` — 2 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `PC_TableSetCell` — 4 свойств, 7 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `PC_Text` — 2 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `PC_TextParameters` — 2 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `PictureStream` — 2 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `PNG` — 4 свойств, 14 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Print_GradientRect` — 11 свойств, 0 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Print_Image` — 13 свойств, 0 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Print_Shape` — 12 свойств, 0 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Print_Table` — 29 свойств, 0 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Print_Text` — 18 свойств, 0 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Resize` — 3 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `RGB` — 3 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `SelectColor` — 1 свойств, 3 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Sharpened` — 1 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `TempFont` — 4 свойств, 10 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `TempFontProc` — 4 свойств, 13 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `ToRGB` — 1 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `VectorFields` — 3 свойств, 3 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `WaveProcessor` — 6 свойств, 9 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `ActionSkin` — 10 свойств, 12 объявленных методов/точек; частичный аналог `ActionSkin`: Qt image-based skin, named regions, mouse events and drawing layers. Win32 skin handles and exact rendering remain..
+- [ ] `AlphaBitmap` — 4 свойств, 11 объявленных методов/точек; частичный аналог `AlphaBitmap`: Qt image creation, compositing, transforms and editable bitmap streams. Exact resampling and blending can differ..
+- [ ] `AlphaCopy` — 4 свойств, 8 объявленных методов/точек; частичный аналог `AlphaCopy`: Qt image creation, compositing, transforms and editable bitmap streams. Exact resampling and blending can differ..
+- [ ] `AlphaResize` — 2 свойств, 6 объявленных методов/точек; частичный аналог `AlphaResize`: Qt image creation, compositing, transforms and editable bitmap streams. Exact resampling and blending can differ..
+- [ ] `AlphaRotate` — 1 свойств, 9 объявленных методов/точек; частичный аналог `AlphaRotate`: Qt image creation, compositing, transforms and editable bitmap streams. Exact resampling and blending can differ..
+- [ ] `AlphaShadow` — 5 свойств, 9 объявленных методов/точек; частичный аналог `AlphaShadow`: Qt image creation, compositing, transforms and editable bitmap streams. Exact resampling and blending can differ..
+- [ ] `AS_Control` — 8 свойств, 0 объявленных методов/точек; частичный аналог `AS_Control`: Qt image-based skin, named regions, mouse events and drawing layers. Win32 skin handles and exact rendering remain..
+- [ ] `AS_DrawRect` — 1 свойств, 5 объявленных методов/точек; частичный аналог `AS_DrawRect`: Qt image-based skin, named regions, mouse events and drawing layers. Win32 skin handles and exact rendering remain..
+- [ ] `Bitmap` — 4 свойств, 10 объявленных методов/точек; частичный аналог `Bitmap`: Qt image creation, compositing, transforms and editable bitmap streams. Exact resampling and blending can differ..
+- [ ] `BitmapArray` — 4 свойств, 6 объявленных методов/точек; частичный аналог `BitmapArray`: Qt bitmap array with named entries and native save/load. External KOL array files use a different format..
+- [ ] `BitmapStream` — 0 свойств, 5 объявленных методов/точек; частичный аналог `BitmapStream`: Qt image decoding, encoding and bitmap output with the installed image codecs. Codec and metadata differences remain..
+- [ ] `ColorDialog` — 0 свойств, 3 объявленных методов/точек; частичный аналог `ColorDialog`: Qt color conversion and selection with Delphi BGR values. System colors and dialog rendering follow Qt..
+- [ ] `ColorShade` — 3 свойств, 5 объявленных методов/точек; частичный аналог `ColorShade`: Qt color conversion and selection with Delphi BGR values. System colors and dialog rendering follow Qt..
+- [ ] `DocumentTemplate` — 4 свойств, 5 объявленных методов/точек; частичный аналог `DocumentTemplate`: Nested document layout, named controls and rendering into a Qt image. The legacy printer/device context and exact typography remain..
+- [ ] `Font` — 2 свойств, 13 объявленных методов/точек; частичный аналог `Font`: Qt font selection, enumeration and application-local temporary font installation. Win32 font notifications and full charset parity remain..
+- [ ] `FontsList` — 3 свойств, 4 объявленных методов/точек; частичный аналог `FontsList`: Qt font selection, enumeration and application-local temporary font installation. Win32 font notifications and full charset parity remain..
+- [ ] `Gamma` — 1 свойств, 5 объявленных методов/точек; частичный аналог `Gamma`: Qt raster filters and visual effects. Numerical and pixel-level parity with the original algorithms has not been established..
+- [ ] `Gif` — 7 свойств, 20 объявленных методов/точек; частичный аналог `Gif`: Qt image decoding, encoding and bitmap output with the installed image codecs. Codec and metadata differences remain..
+- [ ] `Glow` — 2 свойств, 4 объявленных методов/точек; частичный аналог `Glow`: Qt raster filters and visual effects. Numerical and pixel-level parity with the original algorithms has not been established..
+- [ ] `GrayScale` — 0 свойств, 4 объявленных методов/точек; частичный аналог `GrayScale`: Qt raster filters and visual effects. Numerical and pixel-level parity with the original algorithms has not been established..
+- [ ] `Icon` — 2 свойств, 9 объявленных методов/точек; частичный аналог `Icon`: Qt image decoding, encoding and bitmap output with the installed image codecs. Codec and metadata differences remain..
+- [ ] `Img_AlphaBmp` — 6 свойств, 7 объявленных методов/точек; частичный аналог `Img_AlphaBmp`: Qt image creation, compositing, transforms and editable bitmap streams. Exact resampling and blending can differ..
+- [ ] `Img_Arc` — 15 свойств, 12 объявленных методов/точек; частичный аналог `Img_Arc`: Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain..
+- [ ] `Img_Bmp` — 6 свойств, 7 объявленных методов/точек; частичный аналог `Img_Bmp`: Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain..
+- [ ] `Img_ButEff` — 2 свойств, 5 объявленных методов/точек; частичный аналог `Img_ButEff`: Qt raster filters and visual effects. Numerical and pixel-level parity with the original algorithms has not been established..
+- [ ] `Img_Copy` — 5 свойств, 8 объявленных методов/точек; частичный аналог `Img_Copy`: Qt image creation, compositing, transforms and editable bitmap streams. Exact resampling and blending can differ..
+- [ ] `Img_Diagram` — 17 свойств, 9 объявленных методов/точек; частичный аналог `Img_Diagram`: Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain..
+- [ ] `Img_Edge` — 15 свойств, 7 объявленных методов/точек; частичный аналог `Img_Edge`: Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain..
+- [ ] `Img_Ellipse` — 15 свойств, 12 объявленных методов/точек; частичный аналог `Img_Ellipse`: Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain..
+- [ ] `Img_FloodFill` — 8 свойств, 8 объявленных методов/точек; частичный аналог `Img_FloodFill`: Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain..
+- [ ] `Img_GetPoint` — 3 свойств, 6 объявленных методов/точек; частичный аналог `Img_GetPoint`: Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain..
+- [ ] `Img_Gradient` — 15 свойств, 8 объявленных методов/точек; частичный аналог `Img_Gradient`: Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain..
+- [ ] `Img_Line` — 9 свойств, 9 объявленных методов/точек; частичный аналог `Img_Line`: Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain..
+- [ ] `Img_Loader` — 1 свойств, 9 объявленных методов/точек; частичный аналог `Img_Loader`: Qt image decoding, encoding and bitmap output with the installed image codecs. Codec and metadata differences remain..
+- [ ] `Img_MultiText` — 6 свойств, 10 объявленных методов/точек; частичный аналог `Img_MultiText`: Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain..
+- [ ] `Img_Point` — 5 свойств, 9 объявленных методов/точек; частичный аналог `Img_Point`: Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain..
+- [ ] `Img_Polygon` — 9 свойств, 10 объявленных методов/точек; частичный аналог `Img_Polygon`: Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain..
+- [ ] `Img_Rectangle` — 12 свойств, 12 объявленных методов/точек; частичный аналог `Img_Rectangle`: Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain..
+- [ ] `Img_Rotate` — 2 свойств, 10 объявленных методов/точек; частичный аналог `Img_Rotate`: Qt image creation, compositing, transforms and editable bitmap streams. Exact resampling and blending can differ..
+- [ ] `Img_SetTransform` — 4 свойств, 8 объявленных методов/точек; частичный аналог `Img_SetTransform`: Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain..
+- [ ] `Img_Shift` — 3 свойств, 8 объявленных методов/точек; частичный аналог `Img_Shift`: Qt image creation, compositing, transforms and editable bitmap streams. Exact resampling and blending can differ..
+- [ ] `Img_Text` — 6 свойств, 10 объявленных методов/точек; частичный аналог `Img_Text`: Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain..
+- [ ] `Img_TextInRect` — 17 свойств, 8 объявленных методов/точек; частичный аналог `Img_TextInRect`: Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain..
+- [ ] `Img_Tween` — 1 свойств, 8 объявленных методов/точек; частичный аналог `Img_Tween`: Qt image creation, compositing, transforms and editable bitmap streams. Exact resampling and blending can differ..
+- [ ] `Img_UseFlip` — 1 свойств, 2 объявленных методов/точек; частичный аналог `Img_UseFlip`: Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain..
+- [ ] `Img_UseOffset` — 2 свойств, 4 объявленных методов/точек; частичный аналог `Img_UseOffset`: Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain..
+- [ ] `Img_UseRotate` — 2 свойств, 3 объявленных методов/точек; частичный аналог `Img_UseRotate`: Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain..
+- [ ] `Img_UseScale` — 3 свойств, 4 объявленных методов/точек; частичный аналог `Img_UseScale`: Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain..
+- [ ] `Img_UseSkew` — 3 свойств, 4 объявленных методов/точек; частичный аналог `Img_UseSkew`: Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain..
+- [ ] `Img_UseTransform` — 6 свойств, 7 объявленных методов/точек; частичный аналог `Img_UseTransform`: Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain..
+- [ ] `Jpeg` — 2 свойств, 22 объявленных методов/точек; частичный аналог `Jpeg`: Qt image decoding, encoding and bitmap output with the installed image codecs. Codec and metadata differences remain..
+- [ ] `Negative` — 0 свойств, 4 объявленных методов/точек; частичный аналог `Negative`: Qt raster filters and visual effects. Numerical and pixel-level parity with the original algorithms has not been established..
+- [ ] `PBlur` — 2 свойств, 5 объявленных методов/точек; частичный аналог `PBlur`: Qt raster filters and visual effects. Numerical and pixel-level parity with the original algorithms has not been established..
+- [ ] `PC_Image` — 2 свойств, 5 объявленных методов/точек; частичный аналог `PC_Image`: Nested document layout, named controls and rendering into a Qt image. The legacy printer/device context and exact typography remain..
+- [ ] `PC_Position` — 2 свойств, 7 объявленных методов/точек; частичный аналог `PC_Position`: Nested document layout, named controls and rendering into a Qt image. The legacy printer/device context and exact typography remain..
+- [ ] `PC_Size` — 4 свойств, 7 объявленных методов/точек; частичный аналог `PC_Size`: Nested document layout, named controls and rendering into a Qt image. The legacy printer/device context and exact typography remain..
+- [ ] `PC_TableCellStyle` — 13 свойств, 5 объявленных методов/точек; частичный аналог `PC_TableCellStyle`: Nested document layout, named controls and rendering into a Qt image. The legacy printer/device context and exact typography remain..
+- [ ] `PC_TableRow` — 2 свойств, 5 объявленных методов/точек; частичный аналог `PC_TableRow`: Nested document layout, named controls and rendering into a Qt image. The legacy printer/device context and exact typography remain..
+- [ ] `PC_TableSetCell` — 4 свойств, 7 объявленных методов/точек; частичный аналог `PC_TableSetCell`: Nested document layout, named controls and rendering into a Qt image. The legacy printer/device context and exact typography remain..
+- [ ] `PC_Text` — 2 свойств, 5 объявленных методов/точек; частичный аналог `PC_Text`: Nested document layout, named controls and rendering into a Qt image. The legacy printer/device context and exact typography remain..
+- [ ] `PC_TextParameters` — 2 свойств, 6 объявленных методов/точек; частичный аналог `PC_TextParameters`: Nested document layout, named controls and rendering into a Qt image. The legacy printer/device context and exact typography remain..
+- [ ] `PictureStream` — 2 свойств, 6 объявленных методов/точек; частичный аналог `PictureStream`: Qt image decoding, encoding and bitmap output with the installed image codecs. Codec and metadata differences remain..
+- [ ] `PNG` — 4 свойств, 14 объявленных методов/точек; частичный аналог `PNG`: Qt image decoding, encoding and bitmap output with the installed image codecs. Codec and metadata differences remain..
+- [ ] `Print_GradientRect` — 11 свойств, 0 объявленных методов/точек; частичный аналог `Print_GradientRect`: Nested document layout, named controls and rendering into a Qt image. The legacy printer/device context and exact typography remain..
+- [ ] `Print_Image` — 13 свойств, 0 объявленных методов/точек; частичный аналог `Print_Image`: Nested document layout, named controls and rendering into a Qt image. The legacy printer/device context and exact typography remain..
+- [ ] `Print_Shape` — 12 свойств, 0 объявленных методов/точек; частичный аналог `Print_Shape`: Nested document layout, named controls and rendering into a Qt image. The legacy printer/device context and exact typography remain..
+- [ ] `Print_Table` — 29 свойств, 0 объявленных методов/точек; частичный аналог `Print_Table`: Nested document layout, named controls and rendering into a Qt image. The legacy printer/device context and exact typography remain..
+- [ ] `Print_Text` — 18 свойств, 0 объявленных методов/точек; частичный аналог `Print_Text`: Nested document layout, named controls and rendering into a Qt image. The legacy printer/device context and exact typography remain..
+- [ ] `Resize` — 3 свойств, 6 объявленных методов/точек; частичный аналог `Resize`: Qt image creation, compositing, transforms and editable bitmap streams. Exact resampling and blending can differ..
+- [ ] `RGB` — 3 свойств, 6 объявленных методов/точек; частичный аналог `RGB`: Qt color conversion and selection with Delphi BGR values. System colors and dialog rendering follow Qt..
+- [ ] `SelectColor` — 1 свойств, 3 объявленных методов/точек; частичный аналог `SelectColor`: Qt color conversion and selection with Delphi BGR values. System colors and dialog rendering follow Qt..
+- [ ] `Sharpened` — 1 свойств, 5 объявленных методов/точек; частичный аналог `Sharpened`: Qt raster filters and visual effects. Numerical and pixel-level parity with the original algorithms has not been established..
+- [ ] `TempFont` — 4 свойств, 10 объявленных методов/точек; частичный аналог `TempFont`: Qt font selection, enumeration and application-local temporary font installation. Win32 font notifications and full charset parity remain..
+- [ ] `TempFontProc` — 4 свойств, 13 объявленных методов/точек; частичный аналог `TempFontProc`: Qt font selection, enumeration and application-local temporary font installation. Win32 font notifications and full charset parity remain..
+- [ ] `ToRGB` — 1 свойств, 6 объявленных методов/точек; частичный аналог `ToRGB`: Qt color conversion and selection with Delphi BGR values. System colors and dialog rendering follow Qt..
+- [ ] `VectorFields` — 3 свойств, 3 объявленных методов/точек; частичный аналог `VectorFields`: Qt raster filters and visual effects. Numerical and pixel-level parity with the original algorithms has not been established..
+- [ ] `WaveProcessor` — 6 свойств, 9 объявленных методов/точек; частичный аналог `WaveProcessor`: Qt raster filters and visual effects. Numerical and pixel-level parity with the original algorithms has not been established..
 
 ## Helpers
 

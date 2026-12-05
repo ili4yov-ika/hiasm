@@ -1,3 +1,41 @@
+include('qtGraphics')
+
+func Target()
+  return('HiasmGraphics::initial<HiasmGraphics::Codec>(form, QStringLiteral("Icon' && _id_ &&
+    '"), [](auto &icon) { icon.image = qt_bitmap(qt_text(' && cstr(get('Icon')) && '), "ico"); })')
+end
+
 func Icon()
-  return('qt_bitmap(qt_text(' && cstr(get('Icon')) && '), "ico")')
+  return(Target() && '->image')
+end
+
+func doLoad(_data)
+  println(Target(), '->decodeImage(HiasmGraphics::fileBytes(', Text('FileName', _data, 0), '));')
+end
+
+func doLoadIcon(_data)
+  println('if (auto image = ', Source('FileName', _data), '; !image.isNull()) ', Target(), '->setImage(image);')
+end
+
+func doSave(_data)
+  println('HiasmGraphics::write(', Icon(), ', ', Text('FileName', _data, 0), ', "ico");')
+end
+
+func doBitmap(_data)
+  println('{ auto image = ', Icon(), '; if (!image.isNull()) {')
+  GraphicsEvent(onBitmap, 'image')
+  println('} }')
+end
+
+func doLoadFromBitmap(_data)
+  println(Target(), '->setImage(HiasmGraphics::keyed(', Source('Bitmap', _data), ', HiasmGraphics::color(',
+    Setting('Transparent', cstr(get('Transparent'))), ')));')
+end
+
+func doLoadFromStream(_data)
+  println(Target(), '->decodeImage(', StreamArg('Stream', _data), ');')
+end
+
+func doTransparent(_data)
+  SetOption('Transparent', _data)
 end

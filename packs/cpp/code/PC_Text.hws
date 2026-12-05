@@ -1,0 +1,25 @@
+include('qtGraphics')
+
+func DocumentTarget()
+  return('HiasmGraphics::Document::named(form, QStringLiteral(' && cstr(get('qtDocumentTarget')) && '))')
+end
+
+func ItemTarget()
+  fvar(key)
+  key = 'HiasmGraphics::value(' && cstr(get('ItemName')) && ')'
+  if(linked('Object'))
+    key = 'HiasmGraphics::value(' && d('Object') && ')'
+  end
+  return('(' && DocumentTarget() && ' ? ' && DocumentTarget() && '->find(' && key && ') : nullptr)')
+end
+
+func doText(_data)
+  println('{ if (auto *item = ', ItemTarget(), '; item && item->kind == "Print_Text") {')
+  println('item->props.insert("Text", ', Text('Text', _data, 0), ');')
+  GraphicsEvent(onText, 'item->text("Text")')
+  println('} }')
+end
+
+func CurrentText()
+  return('(' && ItemTarget() && ' ? ' && ItemTarget() && '->text("Text") : QString())')
+end

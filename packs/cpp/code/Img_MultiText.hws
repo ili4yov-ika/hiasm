@@ -1,0 +1,33 @@
+include('qtGraphics')
+
+func doDraw(_data)
+  println('{ if (auto *surface = ', Destination('Bitmap', _data), '; surface && !surface->isNull()) {')
+  println('const QPoint at(', Integer('X', _data, 0), ', ', Integer('Y', _data, 1), ');')
+  println('QPainter painter(surface);')
+  println('HiasmGraphics::applyTransform(painter, form, *surface, ', TransformArg('Transform'), ', QRect(at, QSize(1, 1)));')
+
+  println('QColor ink(Qt::black); const auto font = HiasmGraphics::font(', Setting('Font', cstr(get('Font'))), '.toString(), &ink);')
+  println('painter.setFont(font); painter.setPen(ink);')
+  println('painter.translate(at); painter.rotate(-', '0', ' / 10.0);')
+  println('const QString text = ', Text('Text', _data, 2), ';')
+  println('painter.drawText(QRect(QPoint(), surface->size()), Qt::AlignLeft | Qt::AlignTop, text);')
+  println('painter.end();')
+  GraphicsEvent(onDraw, '*surface')
+  println('} }')
+end
+
+func doDrawSource(_data)
+  SetOption('DrawSource', _data)
+end
+
+func doFont(_data)
+  SetOption('Font', _data)
+end
+
+func TextWidth()
+  return('QFontMetrics(HiasmGraphics::font(' && Setting('Font', cstr(get('Font'))) && '.toString())).horizontalAdvance(' && Text('Text', '', 0) && ')')
+end
+
+func TextHeight()
+  return('QFontMetrics(HiasmGraphics::font(' && Setting('Font', cstr(get('Font'))) && '.toString())).boundingRect(' && Text('Text', '', 0) && ').height()')
+end

@@ -1,0 +1,22 @@
+include('qtGraphics')
+
+func Target()
+  return('static_cast<HiasmGraphics::Raster *>(form.findChild<QObject *>(QStringLiteral("AlphaShadow' && _id_ && '")))')
+end
+
+func doStart
+  println('{ auto *raster = new HiasmGraphics::Raster(widgetParent);')
+  println('raster->setObjectName(QStringLiteral("AlphaShadow', _id_, '"));')
+  println('}')
+end
+
+func doShadow(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('target->image = HiasmGraphics::shadow(', Source('Bitmap', _data), ', QPoint(', Integer('ShiftX', _data, 1), ', ', Integer('ShiftY', _data, 2), '), HiasmGraphics::color(', Option('TransparentColor'), ', QColor()), ', RealArgument('DeepBlur', '', 0), ', ', Integer('AlphaValue', '', 0), ');')
+  GraphicsEvent(onShadow, 'target->image')
+  println('}')
+end
+
+func Result()
+  return(Target() && '->image')
+end

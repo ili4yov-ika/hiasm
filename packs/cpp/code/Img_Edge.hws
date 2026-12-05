@@ -1,0 +1,19 @@
+include('qtGraphics')
+
+func doDraw(_data)
+  println('{ if (auto *surface = ', Destination('Bitmap', _data), '; surface && !surface->isNull()) {')
+  println('const auto p1 = ', PointArg('Point1', _data, 0), ', p2 = ', PointArg('Point2', _data, 1), ';')
+  println('const auto area = HiasmGraphics::coordinates(p1, p2, ', get('Point2AsOffset') == 'True', ');')
+  println('QPainter painter(surface);')
+  println('HiasmGraphics::applyTransform(painter, form, *surface, ', TransformArg('Transform'), ', area);')
+
+  println('HiasmGraphics::bevel(painter, area, ', Integer('View', '', 0), ', ',
+    (get('bfLeft') == 'True') + (get('bfTop') == 'True') * 2 + (get('bfRight') == 'True') * 4 + (get('bfBottom') == 'True') * 8, ');')
+  println('painter.end();')
+  GraphicsEvent(onDraw, '*surface')
+  println('} }')
+end
+
+func doDrawSource(_data)
+  SetOption('DrawSource', _data)
+end

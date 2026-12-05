@@ -1,0 +1,22 @@
+include('qtGraphics')
+
+func doDraw(_data)
+  println('{ if (auto *surface = ', Destination('Bitmap', _data), '; surface && !surface->isNull()) {')
+  println('const QPoint at(', Integer('X', _data, 0), ', ', Integer('Y', _data, 1), ');')
+  println('QPainter painter(surface);')
+  println('HiasmGraphics::applyTransform(painter, form, *surface, ', TransformArg('Transform'), ');')
+
+  println('auto image = ', Source('SourceBitmap', ''), ';')
+  if(get('Transparent') == 'True')
+    println('image = HiasmGraphics::keyed(std::move(image), ', ColorArg('TransparentColor', '', 0), ');')
+  end
+  println('painter.setRenderHint(QPainter::SmoothPixmapTransform, ', get('AntiAlias') == 'True', ');')
+  println('painter.drawImage(at, image);')
+  println('painter.end();')
+  GraphicsEvent(onDraw, '*surface')
+  println('} }')
+end
+
+func doDrawSource(_data)
+  SetOption('DrawSource', _data)
+end

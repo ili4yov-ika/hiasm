@@ -1,0 +1,36 @@
+include('qtGraphics')
+
+func doDraw(_data)
+  println('{ if (auto *surface = ', Destination('Bitmap', _data), '; surface && !surface->isNull()) {')
+  println('QPainter painter(surface);')
+  println('HiasmGraphics::applyTransform(painter, form, *surface, ', TransformArg('Transform'), ');')
+  println('painter.setPen(HiasmGraphics::pen(', ColorArg('Color', '', 0), ', ', Integer('Size', '', 0), ', HiasmGraphics::lineStyle(', EnumSetting('LineStyle'), ')));')
+  println('const auto tile = ', Source('Pattern', ''), ';')
+  println('painter.setBrush(HiasmGraphics::brush(', ColorArg('BgColor', '', 0), ', ', EnumSetting('PatternStyle'), '.toString() == QStringLiteral("True") ? 0 : HiasmGraphics::brushStyle(', EnumSetting('Style'), '), tile));')
+  fvar(points)
+  points = 'HiasmGraphics::value(qt_legacy_integers(qt_text(' && cstr(get('PointsArray')) && ')))'
+  if(linked('PointsArray'))
+    points = 'HiasmGraphics::value(' && d('PointsArray') && ')'
+  end
+  println('const auto points = HiasmGraphics::polygon(', points, ', ', Integer('Offset', _data, 0), ');')
+  println('if (points.size() > 2) painter.drawPolygon(points);')
+  println('painter.end();')
+  GraphicsEvent(onDraw, '*surface')
+  println('} }')
+end
+
+func doDrawSource(_data)
+  SetOption('DrawSource', _data)
+end
+
+func doPatternStyle(_data)
+  SetOption('PatternStyle', _data)
+end
+
+func doStyle(_data)
+  SetOption('Style', _data)
+end
+
+func doLineStyle(_data)
+  SetOption('LineStyle', _data)
+end

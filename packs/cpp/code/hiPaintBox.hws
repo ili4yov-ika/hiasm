@@ -1,3 +1,5 @@
+include('qtGraphics')
+
 func PaintTarget()
   return('qt_widget<HiasmPaintBox>(form, "PaintBox' && _id_ && '")')
 end
@@ -12,9 +14,10 @@ func doStart
   println('box->setGeometry(', Left, ', ', Top, ', ', Width, ', ', Height, ');')
   println('box->background = qt_led_color(qt_text(', cstr(d('Color')), '), box->background);')
   println('box->clearBeforeDraw = ', get('ClearBeforeDraw') == 'True', ';')
-  if(linked(onBeforeDraw))
-    println('box->beforeDraw = [&form] {')
+  if(linked(onBeforeDraw) or linked(onPaint))
+    println('box->beforeDraw = [&form, box] {')
     event(onBeforeDraw)
+    GraphicsEvent(onPaint, 'box->bitmap()')
     println('};')
   end
   if(linked(onClick))

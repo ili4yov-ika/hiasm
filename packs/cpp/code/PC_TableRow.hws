@@ -1,0 +1,46 @@
+include('qtGraphics')
+
+func Target()
+  return('static_cast<HiasmGraphics::Raster *>(form.findChild<QObject *>(QStringLiteral("PC_TableRow' && _id_ && '")))')
+end
+
+func doStart
+  println('{ auto *raster = new HiasmGraphics::Raster(widgetParent);')
+  println('raster->setObjectName(QStringLiteral("PC_TableRow', _id_, '"));')
+  println('}')
+end
+
+func DocumentTarget()
+  return('HiasmGraphics::Document::named(form, QStringLiteral(' && cstr(get('qtDocumentTarget')) && '))')
+end
+
+func ItemTarget()
+  fvar(key)
+  key = 'HiasmGraphics::value(' && cstr(get('ItemName')) && ')'
+  if(linked('Object'))
+    key = 'HiasmGraphics::value(' && d('Object') && ')'
+  end
+  return('(' && DocumentTarget() && ' ? ' && DocumentTarget() && '->find(' && key && ') : nullptr)')
+end
+
+func doAddRow(_data)
+  println('{ if (auto *item = ', ItemTarget(), '; item && item->kind == "Print_Table") {')
+
+  println('const int row = qBound(0, ', Input('Row', _data, 0, 'int(item->rows.size())'), '.toInt(), int(item->rows.size()));')
+  println('if (item->rows.size() < 10000) { item->rows.insert(row, QStringList()); ', Target(), '->data = row;')
+  GraphicsEvent(onAddRow, 'row')
+  println('}')
+  println('} }')
+end
+
+func doRemoveRow(_data)
+  println('{ if (auto *item = ', ItemTarget(), '; item && item->kind == "Print_Table") {')
+
+  println('const int row = ', Input('Row', _data, 0, 'int(item->rows.size()) - 1'), '.toInt();')
+  println('if (row >= 0 && row < item->rows.size()) item->rows.removeAt(row);')
+  println('} }')
+end
+
+func Row()
+  return(Target() && '->data')
+end

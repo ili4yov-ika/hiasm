@@ -73,6 +73,32 @@ PARTIAL = {
 }
 
 
+GRAPHICS_PORTS = (
+    ("Img_Point Img_Line Img_Arc Img_Rectangle Img_Gradient Img_Ellipse Img_Polygon Img_Edge "
+     "Img_Text Img_TextInRect Img_MultiText Img_GetPoint Img_FloodFill Img_Bmp Img_Diagram Img_SetTransform "
+     "Img_UseTransform Img_UseScale Img_UseFlip Img_UseOffset Img_UseRotate Img_UseSkew",
+     "Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain."),
+    ("AlphaBitmap AlphaCopy AlphaResize AlphaRotate AlphaShadow Img_AlphaBmp Bitmap Resize Img_Copy Img_Shift Img_Rotate Img_Tween",
+     "Qt image creation, compositing, transforms and editable bitmap streams. Exact resampling and blending can differ."),
+    ("Img_Loader PictureStream BitmapStream Jpeg Icon Gif PNG",
+     "Qt image decoding, encoding and bitmap output with the installed image codecs. Codec and metadata differences remain."),
+    ("BitmapArray", "Qt bitmap array with named entries and native save/load. External KOL array files use a different format."),
+    ("Img_ButEff VectorFields WaveProcessor PBlur Sharpened Negative GrayScale Gamma Glow",
+     "Qt raster filters and visual effects. Numerical and pixel-level parity with the original algorithms has not been established."),
+    ("RGB ToRGB ColorDialog ColorShade SelectColor",
+     "Qt color conversion and selection with Delphi BGR values. System colors and dialog rendering follow Qt."),
+    ("Font FontsList TempFont TempFontProc",
+     "Qt font selection, enumeration and application-local temporary font installation. Win32 font notifications and full charset parity remain."),
+    ("DocumentTemplate Print_Text Print_Shape Print_Table Print_Image Print_GradientRect PC_Text PC_TextParameters "
+     "PC_Image PC_TableSetCell PC_TableRow PC_TableCellStyle PC_Position PC_Size",
+     "Nested document layout, named controls and rendering into a Qt image. The legacy printer/device context and exact typography remain."),
+    ("ActionSkin AS_Control AS_DrawRect",
+     "Qt image-based skin, named regions, mouse events and drawing layers. Win32 skin handles and exact rendering remain."),
+)
+for names, note in GRAPHICS_PORTS:
+    PARTIAL.update((name, (name, note)) for name in names.split())
+
+
 def decode_bytes(raw):
     try:
         return raw.decode("utf-8-sig")

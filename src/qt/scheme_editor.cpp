@@ -506,6 +506,8 @@ bool SchemeEditor::insertElement(const QString &name, std::optional<QPoint> at) 
         entry += frame(allocateId()) + QStringLiteral("END_SDK\n");
         entry += frame(allocateId());
         entry += QStringLiteral("  Add(PagePanel,%1,56,56)\n  {\n   Caption=\"Page\"\n  }\nEND_SDK\n").arg(allocateId());
+    } else if (name == "DocumentTemplate" || name == "ActionSkin") {
+        entry += QStringLiteral("BEGIN_SDK\nEND_SDK\n");
     } else if (config.createsSdkOnInsertion()) {
         QByteArray frame = config.editClass;
         if (frame.isEmpty()) frame = config.className == "MultiElementEx" ? "EditMultiEx" :

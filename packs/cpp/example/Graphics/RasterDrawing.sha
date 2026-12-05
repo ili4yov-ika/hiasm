@@ -1,0 +1,47 @@
+Make(cpp)
+Add(MainForm,1,24,30)
+{
+ Width=320
+ Height=200
+ Caption="Raster drawing"
+ link(onCreate,4:doDraw,[])
+}
+Add(Bitmap,2,70,30)
+{
+ HWidth=300
+ HHeight=160
+ FillColor=#FFFFFF
+}
+Add(Image,3,242,30)
+{
+ Left=8
+ Top=8
+ Width=300
+ Height=160
+}
+Add(Img_Rectangle,4,126,30)
+{
+ Point1=1310750
+ Point2=7864590
+ Color=#264D75
+ BgColor=#80BBDE
+ Style=1
+ link(Bitmap,2:Bitmap,[])
+ link(onDraw,5:doDraw,[])
+}
+Add(Img_Point,5,183,30)
+{
+ X=85
+ Y=45
+ Size=13
+ Color=#A52C36
+ Point(Transform)
+ link(Bitmap,2:Bitmap,[])
+ link(Transform,6:Transform,[])
+ link(onDraw,3:doLoad,[])
+}
+Add(Img_UseOffset,6,183,85)
+{
+ X=60
+ Y=20
+}

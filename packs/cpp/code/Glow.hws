@@ -1,0 +1,22 @@
+include('qtGraphics')
+
+func Target()
+  return('static_cast<HiasmGraphics::Raster *>(form.findChild<QObject *>(QStringLiteral("Glow' && _id_ && '")))')
+end
+
+func doStart
+  println('{ auto *raster = new HiasmGraphics::Raster(widgetParent);')
+  println('raster->setObjectName(QStringLiteral("Glow', _id_, '"));')
+  println('}')
+end
+
+func doGlow(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('target->image = HiasmGraphics::filter(', Source('Bitmap', _data), ', HiasmGraphics::Filter::Glow', ', ', Integer('Level', _data, 1), ', ', '100', ', ', ColorArg('Background', _data, 3), ');')
+  GraphicsEvent(onResult, 'target->image')
+  println('}')
+end
+
+func Result()
+  return(Target() && '->image')
+end

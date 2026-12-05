@@ -1,0 +1,5 @@
+include('qtGraphics')
+
+func Transform()
+  return('HiasmGraphics::combine(' && TransformArg('AddTransform') && ', ' && '0' && ', ' && 'QTransform::fromTranslate(' && RealArgument('X', '', 0) && ', ' && RealArgument('Y', '', 0) && ')' && ')')
+end

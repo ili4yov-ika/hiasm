@@ -1,0 +1,31 @@
+include('qtGraphics')
+
+func Target()
+  return('static_cast<HiasmGraphics::SkinPaint *>(form.findChild<QObject *>(QStringLiteral("AS_DrawRect' && _id_ && '")))')
+end
+
+func doStart
+  println('{ auto *raster = new HiasmGraphics::SkinPaint(widgetParent);')
+  println('raster->setObjectName(QStringLiteral("AS_DrawRect', _id_, '"));')
+  println('}')
+end
+
+func doRefresh(_data)
+  println('{ auto *target = ', Target(), ';')
+  if(linked('ASHandle'))
+    println('if (auto *skin = ', d('ASHandle'), ') {')
+    println('target->region = skin->area(qt_text(', cstr(get('Name')), '));')
+    println('if (target->region) {')
+    event(onPaint)
+    println('skin->update(); } }')
+  end
+  println('}')
+end
+
+func Bitmap()
+  return(Target() && '->bitmap()')
+end
+
+func Rect()
+  return(Target() && '->rect()')
+end

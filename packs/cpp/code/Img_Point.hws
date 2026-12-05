@@ -1,0 +1,25 @@
+include('qtGraphics')
+
+func doDraw(_data)
+  println('{ if (auto *surface = ', Destination('Bitmap', _data), '; surface && !surface->isNull()) {')
+  println('const QPoint at(', Integer('X', _data, 0), ', ', Integer('Y', _data, 1), ');')
+  println('QPainter painter(surface);')
+  println('HiasmGraphics::applyTransform(painter, form, *surface, ', TransformArg('Transform'), ', QRect(at, QSize(1, 1)));')
+  println('painter.setPen(HiasmGraphics::pen(', ColorArg('Color', '', 0), ', ', Integer('Size', '', 0), '));')
+  println('painter.drawPoint(at);')
+  println('painter.end();')
+  GraphicsEvent(onDraw, '*surface')
+  println('} }')
+end
+
+func doDrawSource(_data)
+  SetOption('DrawSource', _data)
+end
+
+func Pixels()
+  return('[](QImage *image) -> HiasmQtMatrix { if (!image) return {}; return {' &&
+    '[image] { return image->width(); }, [image] { return image->height(); }, ' &&
+    '[image](int x, int y) { return QVariant(HiasmGraphics::bgr(image->pixelColor(x, y))); }, ' &&
+    '[image](int x, int y, const QVariant &value) { image->setPixelColor(x, y, HiasmGraphics::color(value)); }}; }(' &&
+    Destination('Bitmap', '') && ')')
+end

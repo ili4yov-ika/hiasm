@@ -1,0 +1,9 @@
+include('qtGraphics')
+
+func Transform()
+  return('HiasmGraphics::combine(' && TransformArg('AddTransform') && ', ' && NumSetting('Mode') && ', ' && 'QTransform().rotate(' && RealArgument('Angle', '', 0) && ')' && ')')
+end
+
+func doMode(_data)
+  SetOption('Mode', _data)
+end

@@ -1,0 +1,25 @@
+include('qtGraphics')
+
+func Target()
+  return('static_cast<HiasmGraphics::Raster *>(form.findChild<QObject *>(QStringLiteral("Img_GetPoint' && _id_ && '")))')
+end
+
+func doStart
+  println('{ auto *raster = new HiasmGraphics::Raster(widgetParent);')
+  println('raster->setObjectName(QStringLiteral("Img_GetPoint', _id_, '"));')
+  println('}')
+end
+
+func doGetPixel(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('const auto image = ', Source('Bitmap', _data), '; const QPoint point(', Integer('X', _data, 0), ', ', Integer('Y', _data, 1), ');')
+  println('if (image.rect().contains(point)) {')
+  println('target->data = HiasmGraphics::bgr(image.pixelColor(point));')
+  GraphicsEvent(onGetPixel, 'target->data')
+  println('}')
+  println('}')
+end
+
+func Color()
+  return(Target() && '->data')
+end

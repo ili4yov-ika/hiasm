@@ -1,0 +1,65 @@
+include('qtGraphics')
+
+func doDraw(_data)
+  println('{ if (auto *surface = ', Destination('Bitmap', _data), '; surface && !surface->isNull()) {')
+  println('const auto p1 = ', PointArg('Point1', _data, 0), ', p2 = ', PointArg('Point2', _data, 1), ';')
+  println('const auto area = HiasmGraphics::coordinates(p1, p2, ', get('Point2AsOffset') == 'True', ');')
+  println('QPainter painter(surface);')
+  println('HiasmGraphics::applyTransform(painter, form, *surface, ', TransformArg('Transform'), ', area);')
+
+  println('const bool enabled = ', EnumSetting('Gradient'), '.toString() == QStringLiteral("True");')
+  println('const auto mode = HiasmGraphics::gradientStyle(', EnumSetting('GradientStyle'), ');')
+  println('if (enabled) painter.fillRect(area, HiasmGraphics::gradient(area, ', SettingColor('StartColor'), ', ', SettingColor('EndColor'), ', mode, ', EnumSetting('InversGrad'), '.toString() == QStringLiteral("True")));')
+  println('if (', EnumSetting('Frame'), '.toString() == QStringLiteral("True")) { painter.setPen(', SettingColor('FrameColor'), '); painter.drawRect(area); }')
+  println('painter.end();')
+  GraphicsEvent(onDraw, '*surface')
+  println('} }')
+end
+
+func doDrawSource(_data)
+  SetOption('DrawSource', _data)
+end
+
+func doLineStyle(_data)
+  SetOption('LineStyle', _data)
+end
+
+func doPatternStyle(_data)
+  SetOption('PatternStyle', _data)
+end
+
+func doStyle(_data)
+  SetOption('Style', _data)
+end
+
+func doGradient(_data)
+  SetOption('Gradient', _data)
+end
+
+func doGradientStyle(_data)
+  SetOption('GradientStyle', _data)
+end
+
+func doInversGrad(_data)
+  SetOption('InversGrad', _data)
+end
+
+func doFrame(_data)
+  SetOption('Frame', _data)
+end
+
+func doFrameColor(_data)
+  SetOption('FrameColor', _data)
+end
+
+func doStartColor(_data)
+  SetOption('StartColor', _data)
+end
+
+func doEndColor(_data)
+  SetOption('EndColor', _data)
+end
+
+func SettingColor(name)
+  return('HiasmGraphics::color(' && Setting(name, cstr(get(name))) && ')')
+end

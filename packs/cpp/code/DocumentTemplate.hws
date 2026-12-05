@@ -1,0 +1,23 @@
+include('qtGraphics')
+
+func Target()
+  return('static_cast<HiasmGraphics::Document *>(form.findChild<QObject *>(QStringLiteral("DocumentTemplate' && _id_ && '")))')
+end
+
+func doStart
+  println('{ auto *raster = new HiasmGraphics::Document(widgetParent);')
+  println('raster->setObjectName(QStringLiteral("DocumentTemplate', _id_, '"));')
+  println('raster->setItems(', cstr(get('qtGraphicsItems')), ');')
+  println('}')
+end
+
+func doDraw(_data)
+  println('{ if (auto *surface = ', Destination('Bitmap', _data), '; surface && !surface->isNull()) {')
+  println(Target(), '->render(*surface, QPoint(', Integer('X', _data, 0), ', ', Integer('Y', _data, 1), '));')
+  GraphicsEvent(onDraw, '*surface')
+  println('} }')
+end
+
+func doDrawSource(_data)
+  SetOption('DrawSource', _data)
+end

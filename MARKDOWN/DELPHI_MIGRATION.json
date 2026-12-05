@@ -1,8 +1,8 @@
 {
   "format": 1,
   "summary": {
-    "not_ported": 733,
-    "partial": 62
+    "partial": 139,
+    "not_ported": 656
   },
   "elements": [
     {
@@ -124,9 +124,9 @@
           "source": "ActionSkin"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "ActionSkin",
+      "status": "partial",
+      "note": "Qt image-based skin, named regions, mouse events and drawing layers. Win32 skin handles and exact rendering remain."
     },
     {
       "name": "AdapterInfo",
@@ -365,9 +365,9 @@
           "source": "AlphaBitmap"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "AlphaBitmap",
+      "status": "partial",
+      "note": "Qt image creation, compositing, transforms and editable bitmap streams. Exact resampling and blending can differ."
     },
     {
       "name": "AlphaCopy",
@@ -438,9 +438,9 @@
           "source": "AlphaCopy"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "AlphaCopy",
+      "status": "partial",
+      "note": "Qt image creation, compositing, transforms and editable bitmap streams. Exact resampling and blending can differ."
     },
     {
       "name": "AlphaImage",
@@ -873,9 +873,9 @@
           "source": "AlphaResize"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "AlphaResize",
+      "status": "partial",
+      "note": "Qt image creation, compositing, transforms and editable bitmap streams. Exact resampling and blending can differ."
     },
     {
       "name": "AlphaRotate",
@@ -936,9 +936,9 @@
           "source": "AlphaRotate"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "AlphaRotate",
+      "status": "partial",
+      "note": "Qt image creation, compositing, transforms and editable bitmap streams. Exact resampling and blending can differ."
     },
     {
       "name": "AlphaShadow",
@@ -1019,9 +1019,9 @@
           "source": "AlphaShadow"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "AlphaShadow",
+      "status": "partial",
+      "note": "Qt image creation, compositing, transforms and editable bitmap streams. Exact resampling and blending can differ."
     },
     {
       "name": "Application",
@@ -1656,9 +1656,9 @@
         }
       },
       "methods": {},
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "AS_Control",
+      "status": "partial",
+      "note": "Qt image-based skin, named regions, mouse events and drawing layers. Win32 skin handles and exact rendering remain."
     },
     {
       "name": "AS_DrawRect",
@@ -1699,9 +1699,9 @@
           "source": "AS_DrawRect"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "AS_DrawRect",
+      "status": "partial",
+      "note": "Qt image-based skin, named regions, mouse events and drawing layers. Win32 skin handles and exact rendering remain."
     },
     {
       "name": "BaloonToolTips",
@@ -4472,9 +4472,9 @@
           "source": "Bitmap"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Bitmap",
+      "status": "partial",
+      "note": "Qt image creation, compositing, transforms and editable bitmap streams. Exact resampling and blending can differ."
     },
     {
       "name": "BitmapArray",
@@ -4535,9 +4535,9 @@
           "source": "BitmapArray"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "BitmapArray",
+      "status": "partial",
+      "note": "Qt bitmap array with named entries and native save/load. External KOL array files use a different format."
     },
     {
       "name": "BitmapStream",
@@ -4572,9 +4572,9 @@
           "source": "BitmapStream"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "BitmapStream",
+      "status": "partial",
+      "note": "Qt image decoding, encoding and bitmap output with the installed image codecs. Codec and metadata differences remain."
     },
     {
       "name": "BitsToInt",
@@ -9094,9 +9094,9 @@
           "source": "ColorDialog"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "ColorDialog",
+      "status": "partial",
+      "note": "Qt color conversion and selection with Delphi BGR values. System colors and dialog rendering follow Qt."
     },
     {
       "name": "ColorShade",
@@ -9147,9 +9147,9 @@
           "source": "ColorShade"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "ColorShade",
+      "status": "partial",
+      "note": "Qt color conversion and selection with Delphi BGR values. System colors and dialog rendering follow Qt."
     },
     {
       "name": "COM",
@@ -13528,9 +13528,9 @@
           "source": "ImgDrawXY"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "DocumentTemplate",
+      "status": "partial",
+      "note": "Nested document layout, named controls and rendering into a Qt image. The legacy printer/device context and exact typography remain."
     },
     {
       "name": "DoData",
@@ -17270,9 +17270,9 @@
           "source": "Font"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Font",
+      "status": "partial",
+      "note": "Qt font selection, enumeration and application-local temporary font installation. Win32 font notifications and full charset parity remain."
     },
     {
       "name": "FontBox",
@@ -17700,9 +17700,9 @@
           "source": "FontsList"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "FontsList",
+      "status": "partial",
+      "note": "Qt font selection, enumeration and application-local temporary font installation. Win32 font notifications and full charset parity remain."
     },
     {
       "name": "For",
@@ -19404,9 +19404,9 @@
           "source": "Gamma"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Gamma",
+      "status": "partial",
+      "note": "Qt raster filters and visual effects. Numerical and pixel-level parity with the original algorithms has not been established."
     },
     {
       "name": "GE_Background",
@@ -20667,9 +20667,9 @@
           "source": "Gif"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Gif",
+      "status": "partial",
+      "note": "Qt image decoding, encoding and bitmap output with the installed image codecs. Codec and metadata differences remain."
     },
     {
       "name": "Gl_Axis",
@@ -23853,9 +23853,9 @@
           "source": "Glow"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Glow",
+      "status": "partial",
+      "note": "Qt raster filters and visual effects. Numerical and pixel-level parity with the original algorithms has not been established."
     },
     {
       "name": "GProgressBar",
@@ -24624,9 +24624,9 @@
           "source": "GrayScale"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "GrayScale",
+      "status": "partial",
+      "note": "Qt raster filters and visual effects. Numerical and pixel-level parity with the original algorithms has not been established."
     },
     {
       "name": "GridLayout",
@@ -26857,9 +26857,9 @@
           "source": "Icon"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Icon",
+      "status": "partial",
+      "note": "Qt image decoding, encoding and bitmap output with the installed image codecs. Codec and metadata differences remain."
     },
     {
       "name": "IconAnimation",
@@ -27767,9 +27767,9 @@
           "source": "Img_AlphaBmp"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Img_AlphaBmp",
+      "status": "partial",
+      "note": "Qt image creation, compositing, transforms and editable bitmap streams. Exact resampling and blending can differ."
     },
     {
       "name": "Img_Arc",
@@ -27915,9 +27915,9 @@
           "source": "Img_Arc"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Img_Arc",
+      "status": "partial",
+      "note": "Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain."
     },
     {
       "name": "Img_Bmp",
@@ -27993,9 +27993,9 @@
           "source": "Img_Bmp"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Img_Bmp",
+      "status": "partial",
+      "note": "Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain."
     },
     {
       "name": "Img_ButEff",
@@ -28041,9 +28041,9 @@
           "source": "Img_ButEff"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Img_ButEff",
+      "status": "partial",
+      "note": "Qt raster filters and visual effects. Numerical and pixel-level parity with the original algorithms has not been established."
     },
     {
       "name": "Img_Copy",
@@ -28119,9 +28119,9 @@
           "source": "Img_Copy"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Img_Copy",
+      "status": "partial",
+      "note": "Qt image creation, compositing, transforms and editable bitmap streams. Exact resampling and blending can differ."
     },
     {
       "name": "Img_Diagram",
@@ -28272,9 +28272,9 @@
           "source": "Img_Diagram"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Img_Diagram",
+      "status": "partial",
+      "note": "Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain."
     },
     {
       "name": "Img_Edge",
@@ -28395,9 +28395,9 @@
           "source": "Img_Edge"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Img_Edge",
+      "status": "partial",
+      "note": "Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain."
     },
     {
       "name": "Img_Ellipse",
@@ -28543,9 +28543,9 @@
           "source": "Img_Ellipse"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Img_Ellipse",
+      "status": "partial",
+      "note": "Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain."
     },
     {
       "name": "Img_FloodFill",
@@ -28636,9 +28636,9 @@
           "source": "Img_FloodFill"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Img_FloodFill",
+      "status": "partial",
+      "note": "Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain."
     },
     {
       "name": "Img_GetPoint",
@@ -28694,9 +28694,9 @@
           "source": "Img_GetPoint"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Img_GetPoint",
+      "status": "partial",
+      "note": "Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain."
     },
     {
       "name": "Img_Gradient",
@@ -28826,9 +28826,9 @@
           "source": "Img_Gradient"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Img_Gradient",
+      "status": "partial",
+      "note": "Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain."
     },
     {
       "name": "Img_Line",
@@ -28933,9 +28933,9 @@
           "source": "Img_Line"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Img_Line",
+      "status": "partial",
+      "note": "Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain."
     },
     {
       "name": "Img_Loader",
@@ -28996,9 +28996,9 @@
           "source": "Img_Loader"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Img_Loader",
+      "status": "partial",
+      "note": "Qt image decoding, encoding and bitmap output with the installed image codecs. Codec and metadata differences remain."
     },
     {
       "name": "Img_MultiText",
@@ -29091,9 +29091,9 @@
           "source": "Img_Text"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Img_MultiText",
+      "status": "partial",
+      "note": "Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain."
     },
     {
       "name": "Img_Point",
@@ -29174,9 +29174,9 @@
           "source": "Img_Point"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Img_Point",
+      "status": "partial",
+      "note": "Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain."
     },
     {
       "name": "Img_Polygon",
@@ -29282,9 +29282,9 @@
           "source": "Img_Polygon"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Img_Polygon",
+      "status": "partial",
+      "note": "Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain."
     },
     {
       "name": "Img_Rectangle",
@@ -29415,9 +29415,9 @@
           "source": "Img_Rectangle"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Img_Rectangle",
+      "status": "partial",
+      "note": "Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain."
     },
     {
       "name": "Img_Rotate",
@@ -29488,9 +29488,9 @@
           "source": "Img_Rotate"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Img_Rotate",
+      "status": "partial",
+      "note": "Qt image creation, compositing, transforms and editable bitmap streams. Exact resampling and blending can differ."
     },
     {
       "name": "Img_SetTransform",
@@ -29561,9 +29561,9 @@
           "source": "Img_SetTransform"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Img_SetTransform",
+      "status": "partial",
+      "note": "Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain."
     },
     {
       "name": "Img_Shift",
@@ -29629,9 +29629,9 @@
           "source": "Img_Shift"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Img_Shift",
+      "status": "partial",
+      "note": "Qt image creation, compositing, transforms and editable bitmap streams. Exact resampling and blending can differ."
     },
     {
       "name": "Img_Text",
@@ -29722,9 +29722,9 @@
           "source": "Img_Text"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Img_Text",
+      "status": "partial",
+      "note": "Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain."
     },
     {
       "name": "Img_TextInRect",
@@ -29860,9 +29860,9 @@
           "source": "Img_TextInRect"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Img_TextInRect",
+      "status": "partial",
+      "note": "Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain."
     },
     {
       "name": "Img_Tween",
@@ -29918,9 +29918,9 @@
           "source": "Img_Tween"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Img_Tween",
+      "status": "partial",
+      "note": "Qt image creation, compositing, transforms and editable bitmap streams. Exact resampling and blending can differ."
     },
     {
       "name": "Img_UseFlip",
@@ -29946,9 +29946,9 @@
           "source": "Img_UseFlip"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Img_UseFlip",
+      "status": "partial",
+      "note": "Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain."
     },
     {
       "name": "Img_UseOffset",
@@ -29989,9 +29989,9 @@
           "source": "Img_UseOffset"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Img_UseOffset",
+      "status": "partial",
+      "note": "Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain."
     },
     {
       "name": "Img_UseRotate",
@@ -30027,9 +30027,9 @@
           "source": "Img_UseRotate"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Img_UseRotate",
+      "status": "partial",
+      "note": "Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain."
     },
     {
       "name": "Img_UseScale",
@@ -30075,9 +30075,9 @@
           "source": "Img_UseScale"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Img_UseScale",
+      "status": "partial",
+      "note": "Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain."
     },
     {
       "name": "Img_UseSkew",
@@ -30123,9 +30123,9 @@
           "source": "Img_UseSkew"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Img_UseSkew",
+      "status": "partial",
+      "note": "Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain."
     },
     {
       "name": "Img_UseTransform",
@@ -30201,9 +30201,9 @@
           "source": "Img_UseTransform"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Img_UseTransform",
+      "status": "partial",
+      "note": "Qt raster drawing, packed coordinates and transforms. Win32 device-context drawing and exact GDI layout remain."
     },
     {
       "name": "ImgBtn",
@@ -31545,9 +31545,9 @@
           "source": "Jpeg"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Jpeg",
+      "status": "partial",
+      "note": "Qt image decoding, encoding and bitmap output with the installed image codecs. Codec and metadata differences remain."
     },
     {
       "name": "KE_ADC",
@@ -41762,9 +41762,9 @@
           "source": "Negative"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Negative",
+      "status": "partial",
+      "note": "Qt raster filters and visual effects. Numerical and pixel-level parity with the original algorithms has not been established."
     },
     {
       "name": "NET",
@@ -44236,9 +44236,9 @@
           "source": "PBlur"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "PBlur",
+      "status": "partial",
+      "note": "Qt raster filters and visual effects. Numerical and pixel-level parity with the original algorithms has not been established."
     },
     {
       "name": "PC_Image",
@@ -44284,9 +44284,9 @@
           "source": "PC_Image"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "PC_Image",
+      "status": "partial",
+      "note": "Nested document layout, named controls and rendering into a Qt image. The legacy printer/device context and exact typography remain."
     },
     {
       "name": "PC_Position",
@@ -44342,9 +44342,9 @@
           "source": "PC_Position"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "PC_Position",
+      "status": "partial",
+      "note": "Nested document layout, named controls and rendering into a Qt image. The legacy printer/device context and exact typography remain."
     },
     {
       "name": "PC_Size",
@@ -44410,9 +44410,9 @@
           "source": "PC_Size"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "PC_Size",
+      "status": "partial",
+      "note": "Nested document layout, named controls and rendering into a Qt image. The legacy printer/device context and exact typography remain."
     },
     {
       "name": "PC_TableCellStyle",
@@ -44513,9 +44513,9 @@
           "source": "PC_TableCellStyle"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "PC_TableCellStyle",
+      "status": "partial",
+      "note": "Nested document layout, named controls and rendering into a Qt image. The legacy printer/device context and exact typography remain."
     },
     {
       "name": "PC_TableRow",
@@ -44561,9 +44561,9 @@
           "source": "PC_TableRow"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "PC_TableRow",
+      "status": "partial",
+      "note": "Nested document layout, named controls and rendering into a Qt image. The legacy printer/device context and exact typography remain."
     },
     {
       "name": "PC_TableSetCell",
@@ -44629,9 +44629,9 @@
           "source": "PC_TableSetCell"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "PC_TableSetCell",
+      "status": "partial",
+      "note": "Nested document layout, named controls and rendering into a Qt image. The legacy printer/device context and exact typography remain."
     },
     {
       "name": "PC_Text",
@@ -44677,9 +44677,9 @@
           "source": "PC_Text"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "PC_Text",
+      "status": "partial",
+      "note": "Nested document layout, named controls and rendering into a Qt image. The legacy printer/device context and exact typography remain."
     },
     {
       "name": "PC_TextParameters",
@@ -44730,9 +44730,9 @@
           "source": "PC_TextParameters"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "PC_TextParameters",
+      "status": "partial",
+      "note": "Nested document layout, named controls and rendering into a Qt image. The legacy printer/device context and exact typography remain."
     },
     {
       "name": "PictureStream",
@@ -44783,9 +44783,9 @@
           "source": "PictureStream"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "PictureStream",
+      "status": "partial",
+      "note": "Qt image decoding, encoding and bitmap output with the installed image codecs. Codec and metadata differences remain."
     },
     {
       "name": "Ping",
@@ -46304,9 +46304,9 @@
           "source": "PNG"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "PNG",
+      "status": "partial",
+      "note": "Qt image decoding, encoding and bitmap output with the installed image codecs. Codec and metadata differences remain."
     },
     {
       "name": "PointInRect",
@@ -47320,9 +47320,9 @@
         }
       },
       "methods": {},
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Print_GradientRect",
+      "status": "partial",
+      "note": "Nested document layout, named controls and rendering into a Qt image. The legacy printer/device context and exact typography remain."
     },
     {
       "name": "Print_Image",
@@ -47397,9 +47397,9 @@
         }
       },
       "methods": {},
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Print_Image",
+      "status": "partial",
+      "note": "Nested document layout, named controls and rendering into a Qt image. The legacy printer/device context and exact typography remain."
     },
     {
       "name": "Print_Shape",
@@ -47469,9 +47469,9 @@
         }
       },
       "methods": {},
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Print_Shape",
+      "status": "partial",
+      "note": "Nested document layout, named controls and rendering into a Qt image. The legacy printer/device context and exact typography remain."
     },
     {
       "name": "Print_Table",
@@ -47626,9 +47626,9 @@
         }
       },
       "methods": {},
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Print_Table",
+      "status": "partial",
+      "note": "Nested document layout, named controls and rendering into a Qt image. The legacy printer/device context and exact typography remain."
     },
     {
       "name": "Print_Text",
@@ -47728,9 +47728,9 @@
         }
       },
       "methods": {},
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Print_Text",
+      "status": "partial",
+      "note": "Nested document layout, named controls and rendering into a Qt image. The legacy printer/device context and exact typography remain."
     },
     {
       "name": "PrintControl",
@@ -50608,9 +50608,9 @@
           "source": "Resize"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Resize",
+      "status": "partial",
+      "note": "Qt image creation, compositing, transforms and editable bitmap streams. Exact resampling and blending can differ."
     },
     {
       "name": "RGB",
@@ -50666,9 +50666,9 @@
           "source": "RGB"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "RGB",
+      "status": "partial",
+      "note": "Qt color conversion and selection with Delphi BGR values. System colors and dialog rendering follow Qt."
     },
     {
       "name": "RGN_Array",
@@ -54263,9 +54263,9 @@
           "source": "SelectColor"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "SelectColor",
+      "status": "partial",
+      "note": "Qt color conversion and selection with Delphi BGR values. System colors and dialog rendering follow Qt."
     },
     {
       "name": "SendMessage",
@@ -54705,9 +54705,9 @@
           "source": "Sharpened"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Sharpened",
+      "status": "partial",
+      "note": "Qt raster filters and visual effects. Numerical and pixel-level parity with the original algorithms has not been established."
     },
     {
       "name": "Shortcut",
@@ -61055,9 +61055,9 @@
           "source": "TempFont"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "TempFont",
+      "status": "partial",
+      "note": "Qt font selection, enumeration and application-local temporary font installation. Win32 font notifications and full charset parity remain."
     },
     {
       "name": "TempFontProc",
@@ -61153,9 +61153,9 @@
           "source": "TempFontProc"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "TempFontProc",
+      "status": "partial",
+      "note": "Qt font selection, enumeration and application-local temporary font installation. Win32 font notifications and full charset parity remain."
     },
     {
       "name": "Thread",
@@ -61881,9 +61881,9 @@
           "source": "ToRGB"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "ToRGB",
+      "status": "partial",
+      "note": "Qt color conversion and selection with Delphi BGR values. System colors and dialog rendering follow Qt."
     },
     {
       "name": "TrackBar",
@@ -66936,9 +66936,9 @@
           "source": "VectorFields"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "VectorFields",
+      "status": "partial",
+      "note": "Qt raster filters and visual effects. Numerical and pixel-level parity with the original algorithms has not been established."
     },
     {
       "name": "VerifySignature",
@@ -67917,9 +67917,9 @@
           "source": "WaveProcessor"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "WaveProcessor",
+      "status": "partial",
+      "note": "Qt raster filters and visual effects. Numerical and pixel-level parity with the original algorithms has not been established."
     },
     {
       "name": "WebBrowser",

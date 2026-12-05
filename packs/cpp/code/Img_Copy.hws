@@ -1,0 +1,39 @@
+include('qtGraphics')
+
+func Target()
+  return('static_cast<HiasmGraphics::Raster *>(form.findChild<QObject *>(QStringLiteral("Img_Copy' && _id_ && '")))')
+end
+
+func doStart
+  println('{ auto *raster = new HiasmGraphics::Raster(widgetParent);')
+  println('raster->setObjectName(QStringLiteral("Img_Copy', _id_, '"));')
+  println('}')
+end
+
+func doCopy0(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('target->image = HiasmGraphics::crop(', Source('Source', _data), ', QRect(', Integer('X', _data, 1), ', ', Integer('Y', _data, 2), ', ', Integer('Width', _data, 3), ', ', Integer('Height', _data, 4), '));')
+  GraphicsEvent(onCopy, 'target->image')
+  println('}')
+end
+
+func doCopy1(_data)
+  println('{ auto *target = ', Target(), ';')
+  println('const auto handle = ', Input('Source', _data, 0, '0'), '.toULongLong();')
+  println('auto *widget = QWidget::find(WId(handle));')
+  println('target->image = HiasmGraphics::crop(', 'widget ? widget->grab().toImage() : QImage()', ', QRect(', Integer('X', _data, 1), ', ', Integer('Y', _data, 2), ', ', Integer('Width', _data, 3), ', ', Integer('Height', _data, 4), '));')
+  GraphicsEvent(onCopy, 'target->image')
+  println('}')
+end
+
+func doCopy(_data)
+  if(get('DrawSource') == 0)
+    doCopy0(_data)
+  else
+    doCopy1(_data)
+  end
+end
+
+func Result()
+  return(Target() && '->image')
+end

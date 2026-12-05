@@ -1,0 +1,44 @@
+include('qtGraphics')
+
+func doDraw(_data)
+  println('{ if (auto *surface = ', Destination('Bitmap', _data), '; surface && !surface->isNull()) {')
+  println('const auto p1 = ', PointArg('Point1', _data, 0), ', p2 = ', PointArg('Point2', _data, 1), ';')
+  println('const auto area = HiasmGraphics::coordinates(p1, p2, ', get('Point2AsOffset') == 'True', ');')
+  println('QPainter painter(surface);')
+  println('HiasmGraphics::applyTransform(painter, form, *surface, ', TransformArg('Transform'), ', area);')
+  println('painter.setPen(HiasmGraphics::pen(', ColorArg('Color', '', 0), ', ', Integer('Size', '', 0), ', HiasmGraphics::lineStyle(', EnumSetting('LineStyle'), ')));')
+  println('const auto tile = ', Source('Pattern', ''), ';')
+  println('painter.setBrush(HiasmGraphics::brush(', ColorArg('BgColor', '', 0), ', ', EnumSetting('PatternStyle'), '.toString() == QStringLiteral("True") ? 0 : HiasmGraphics::brushStyle(', EnumSetting('Style'), '), tile));')
+  println('const int mode = ', NumSetting('Mode'), ';')
+
+  println('const auto p3 = ', PointArg('Point3', '', 0), ', p4 = ', PointArg('Point4', '', 0), ';')
+  println('const auto arc = HiasmGraphics::angles(area, p3, ', get('Point4AsOffset') == 'True', ' ? p3 + p4 : p4, ', NumSetting('Direction'), ' != 0);')
+  println('if (mode) painter.drawPie(area, arc.first, arc.second); else painter.drawArc(area, arc.first, arc.second);')
+  println('painter.end();')
+  GraphicsEvent(onDraw, '*surface')
+  println('} }')
+end
+
+func doDrawSource(_data)
+  SetOption('DrawSource', _data)
+end
+
+func doLineStyle(_data)
+  SetOption('LineStyle', _data)
+end
+
+func doPatternStyle(_data)
+  SetOption('PatternStyle', _data)
+end
+
+func doStyle(_data)
+  SetOption('Style', _data)
+end
+
+func doMode(_data)
+  SetOption('Mode', _data)
+end
+
+func doDirection(_data)
+  SetOption('Direction', _data)
+end
