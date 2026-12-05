@@ -1,8 +1,15 @@
 #include <QtWidgets>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <algorithm>
 #include <cmath>
+#include <functional>
 #include <memory>
 #include <vector>
+#include "align_geometry.h"
 #include "core_widgets.h"
+#include "core_values.h"
+#include "widget_theme_colors.h"
 
 namespace {
 struct Control {
@@ -28,6 +35,30 @@ QString prop(Control *c, const char *name) {
 void send(Control *c, const char *name, const QString &value = {}, double number = 0, int type = 0) {
     if (!ending) host->event(c->element, name, value.toUtf8().constData(), number, type);
 }
+
+void sendPair(Control *c, const char *name, int first, int second) {
+    send(c, name, QString::fromUtf8(QJsonDocument(QJsonArray{first, second}).toJson(QJsonDocument::Compact)), 0, 5);
+}
+
+class ControlEvents final : public QObject {
+public:
+    ControlEvents(QWidget *widget, Control *control) : QObject(widget), control_(control) {
+        widget->installEventFilter(this);
+    }
+
+    bool eventFilter(QObject *, QEvent *event) override {
+        if (event->type() == QEvent::Resize) {
+            const auto size = static_cast<QResizeEvent *>(event)->size();
+            sendPair(control_, "onResize", size.width(), size.height());
+        } else if (event->type() == QEvent::KeyPress) {
+            send(control_, "onKeyDown", {}, static_cast<QKeyEvent *>(event)->key(), 2);
+        }
+        return false;
+    }
+
+private:
+    Control *control_;
+};
 
 int start(const HiasmQtHost *callbacks, const char *directory) {
     if (host || (QCoreApplication::instance() && !qobject_cast<QApplication *>(QCoreApplication::instance()))) return 0;
@@ -61,6 +92,140 @@ public:
     void closeEvent(QCloseEvent *event) override {
         QWidget::closeEvent(event);
         if (!parentWidget()) send(control, "@close");
+    }
+};
+
+class CoreAlignment final : public QObject {
+public:
+    static void attach(QWidget *owner, QWidget *widget, int side, QSize size) {
+        auto *alignment = dynamic_cast<CoreAlignment *>(owner->findChild<QObject *>(
+            QStringLiteral("hiasmCoreAlignment"), Qt::FindDirectChildrenOnly));
+        if (!alignment) alignment = new CoreAlignment(owner);
+        alignment->children_.append({widget, side, size, {}});
+        widget->installEventFilter(alignment);
+        alignment->arrange();
+    }
+
+    static void enableSplitter(QWidget *owner, QWidget *widget, int mode, int minimum, const QColor &color, bool standard) {
+        auto *alignment = dynamic_cast<CoreAlignment *>(owner->findChild<QObject *>(
+            QStringLiteral("hiasmCoreAlignment"), Qt::FindDirectChildrenOnly));
+        if (!alignment) return;
+        for (auto &child : alignment->children_) {
+            if (child.widget != widget || child.side == HiasmAlign::Client) continue;
+            const auto update = [alignment, widget](int extent) {
+                for (auto &current : alignment->children_) {
+                    if (current.widget != widget) continue;
+                    if (HiasmAlign::vertical(current.side)) current.size.setHeight(extent);
+                    else current.size.setWidth(extent);
+                    break;
+                }
+                alignment->arrange();
+            };
+            child.handle = new Handle(owner, widget, child.side, mode, minimum, color, standard, update);
+            alignment->arrange();
+            break;
+        }
+    }
+
+private:
+    class Handle final : public QWidget {
+    public:
+        Handle(QWidget *owner, QWidget *control, int side, int mode, int minimum, const QColor &color, bool standard,
+               std::function<void(int)> resizeControl)
+            : QWidget(owner), control_(control), side_(side), mode_(mode), minimum_(minimum), color_(color),
+              standard_(standard), resizeControl_(std::move(resizeControl)) {
+            setObjectName(QStringLiteral("hiasmCoreSplitter"));
+            setCursor(HiasmAlign::vertical(side_) ? Qt::SplitVCursor : Qt::SplitHCursor);
+        }
+
+    protected:
+        void paintEvent(QPaintEvent *) override {
+            QPainter painter(this);
+            painter.fillRect(rect(), color_.isValid() ? color_ : palette().color(QPalette::Button));
+            if (standard_) {
+                painter.setPen(palette().color(QPalette::Mid));
+                painter.drawRect(rect().adjusted(0, 0, -1, -1));
+            }
+        }
+
+        void mousePressEvent(QMouseEvent *event) override {
+            if (event->button() != Qt::LeftButton || !control_) return;
+            anchor_ = coordinate(event);
+            extent_ = HiasmAlign::vertical(side_) ? control_->height() : control_->width();
+            if (mode_ != 2) {
+                band_ = new QRubberBand(QRubberBand::Line, parentWidget());
+                band_->setGeometry(geometry());
+                band_->show();
+            }
+        }
+
+        void mouseMoveEvent(QMouseEvent *event) override {
+            if (!(event->buttons() & Qt::LeftButton) || !control_) return;
+            if (!band_) {
+                resizeControl_(requested(event));
+            } else {
+                auto marker = geometry();
+                const int delta = (requested(event) - extent_) * direction();
+                marker.translate(HiasmAlign::vertical(side_) ? 0 : delta, HiasmAlign::vertical(side_) ? delta : 0);
+                band_->setGeometry(marker);
+            }
+        }
+
+        void mouseReleaseEvent(QMouseEvent *event) override {
+            if (event->button() != Qt::LeftButton || !band_) return;
+            delete band_.data();
+            resizeControl_(requested(event));
+        }
+
+    private:
+        int direction() const { return side_ == HiasmAlign::Bottom || side_ == HiasmAlign::Right ? -1 : 1; }
+        int coordinate(QMouseEvent *event) const {
+            return qRound(HiasmAlign::vertical(side_) ? event->globalPosition().y() : event->globalPosition().x());
+        }
+        int requested(QMouseEvent *event) const {
+            const int limit = qMax(0, (HiasmAlign::vertical(side_) ? parentWidget()->height() : parentWidget()->width()) - 4);
+            return qBound(qBound(0, minimum_, limit), extent_ + (coordinate(event) - anchor_) * direction(), limit);
+        }
+        QPointer<QWidget> control_;
+        QPointer<QRubberBand> band_;
+        int side_, mode_, minimum_, anchor_ = 0, extent_ = 0;
+        QColor color_;
+        bool standard_;
+        std::function<void(int)> resizeControl_;
+    };
+
+    struct Child { QPointer<QWidget> widget; int side; QSize size; QPointer<Handle> handle; };
+    QList<Child> children_;
+    QWidget *owner_;
+
+    explicit CoreAlignment(QWidget *owner) : QObject(owner), owner_(owner) {
+        setObjectName(QStringLiteral("hiasmCoreAlignment"));
+        owner->installEventFilter(this);
+    }
+
+    bool eventFilter(QObject *watched, QEvent *event) override {
+        if ((watched == owner_ && event->type() == QEvent::Resize) ||
+            event->type() == QEvent::Show || event->type() == QEvent::Hide) arrange();
+        return false;
+    }
+
+    void arrange() {
+        auto free = owner_->contentsRect();
+        for (const bool client : {false, true}) {
+            for (const auto &child : children_) {
+                if (!child.widget || child.widget->isHidden()) {
+                    if (child.handle) child.handle->hide();
+                    continue;
+                }
+                if ((child.side == HiasmAlign::Client) != client) continue;
+                child.widget->setGeometry(HiasmAlign::take(free, child.side,
+                    HiasmAlign::vertical(child.side) ? child.size.height() : child.size.width()));
+                if (child.handle) {
+                    child.handle->setGeometry(HiasmAlign::take(free, child.side, 4));
+                    child.handle->show();
+                }
+            }
+        }
     }
 };
 
@@ -131,6 +296,7 @@ void *create(void *element, const char *kind, void *parentHandle) {
         w = dialog ? static_cast<QWidget *>(new QDialog(owner)) : new Form(c, owner);
         w->setWindowTitle(caption);
         if (form && number("BorderStyle") == 0) w->setWindowFlag(Qt::FramelessWindowHint);
+        if (form && text("StayOnTop") == "0") w->setWindowFlag(Qt::WindowStaysOnTopHint);
         if (form && number("Modal") == 0) w->setWindowModality(Qt::ApplicationModal);
         if (dialog) {
             auto *buttons = new QDialogButtonBox(w);
@@ -150,6 +316,10 @@ void *create(void *element, const char *kind, void *parentHandle) {
     } else if (cls == "HCWE_Label" || cls == "HCWE_Image") {
         auto *label = new QLabel(caption, owner);
         label->setTextFormat(Qt::PlainText);
+        if (cls == "HCWE_Label") {
+            const Qt::Alignment alignments[]{Qt::AlignLeft, Qt::AlignRight, Qt::AlignHCenter, Qt::AlignJustify};
+            label->setAlignment(alignments[qBound(0, number("Alignment"), 3)] | Qt::AlignVCenter);
+        }
         if (cls == "HCWE_Image") {
             c->image.loadFromData(QByteArray::fromBase64(text("Image").toLatin1()));
             if (c->image.isNull() && !text("FileName").isEmpty()) c->image.load(text("FileName"));
@@ -170,6 +340,12 @@ void *create(void *element, const char *kind, void *parentHandle) {
     } else if (cls == "HCWE_Memo" || cls == "HCWE_SynEdit" || cls == "HCWE_SDKEdit") {
         auto *edit = new QPlainTextEdit(text("Strings"), owner);
         edit->setReadOnly(number("ReadOnly") == 0);
+        if (cls == "HCWE_Memo" && !text("ScrollBars").isEmpty()) {
+            const int bars = number("ScrollBars");
+            edit->setHorizontalScrollBarPolicy(bars & 1 ? Qt::ScrollBarAlwaysOn : Qt::ScrollBarAlwaysOff);
+            edit->setVerticalScrollBarPolicy(bars & 2 ? Qt::ScrollBarAlwaysOn : Qt::ScrollBarAlwaysOff);
+            edit->setLineWrapMode(bars & 1 ? QPlainTextEdit::NoWrap : QPlainTextEdit::WidgetWidth);
+        }
         QObject::connect(edit, &QPlainTextEdit::textChanged, edit, [c, edit] { send(c, "onChange", edit->toPlainText(), 0, 1); });
         w = edit;
     } else if (cls == "HCWE_CheckBox") {
@@ -178,7 +354,7 @@ void *create(void *element, const char *kind, void *parentHandle) {
         QObject::connect(check, &QCheckBox::toggled, check, [c](bool value) { send(c, "onCheck", {}, value, 2); });
         w = check;
     } else if (cls == "HCWE_ListBox" || cls == "HCWE_ComboBox") {
-        const auto items = text("Strings").split('\n', Qt::SkipEmptyParts);
+        const auto items = CoreValues::lines(text("Strings"));
         if (cls == "HCWE_ListBox") {
             auto *list = new QListWidget(owner);
             list->addItems(items);
@@ -200,9 +376,17 @@ void *create(void *element, const char *kind, void *parentHandle) {
         }
     } else if (cls == "HCWE_ScrollBar") {
         auto *bar = new QScrollBar(number("Kind") ? Qt::Vertical : Qt::Horizontal, owner);
-        bar->setRange(qRound(text("Min").toDouble()), qRound(text("Max").toDouble()));
+        bar->setRange(qRound(text("Min").toDouble()), text("Max").isEmpty() ? 100 : qRound(text("Max").toDouble()));
         bar->setValue(qRound(text("Position").toDouble()));
+        bar->setTracking(number("ScrollMode") == 0);
         QObject::connect(bar, &QScrollBar::valueChanged, bar, [c](int value) { send(c, "onPosition", {}, value, 2); });
+        QObject::connect(bar, &QScrollBar::actionTriggered, bar, [c, bar](int action) {
+            static constexpr int codes[]{-1, 1, 0, 3, 2, 6, 7, 4};
+            if (action > 0 && action < int(std::size(codes)))
+                sendPair(c, "onScroll", action == QAbstractSlider::SliderMove && bar->isSliderDown() ? 5 : codes[action],
+                         bar->sliderPosition());
+        });
+        QObject::connect(bar, &QScrollBar::sliderReleased, bar, [c, bar] { sendPair(c, "onScroll", 8, bar->sliderPosition()); });
         w = bar;
     } else if (cls == "HCWE_ProgressBar") {
         auto *bar = new QProgressBar(owner);
@@ -303,14 +487,69 @@ void *create(void *element, const char *kind, void *parentHandle) {
         w->setFixedSize(size);
     w->setEnabled(number("Enabled") == 0);
     w->setToolTip(text("Hint"));
+    static constexpr Qt::CursorShape cursors[]{Qt::ArrowCursor, Qt::IBeamCursor, Qt::PointingHandCursor,
+        Qt::WaitCursor, Qt::WhatsThisCursor, Qt::BusyCursor, Qt::WaitCursor, Qt::CrossCursor, Qt::SizeAllCursor,
+        Qt::ForbiddenCursor, Qt::SizeAllCursor, Qt::SizeBDiagCursor, Qt::SizeVerCursor, Qt::SizeFDiagCursor,
+        Qt::SizeHorCursor, Qt::UpArrowCursor, Qt::CrossCursor, Qt::BusyCursor};
+    const int cursor = number("Cursor");
+    if (cursor > 0 && cursor < int(std::size(cursors))) w->setCursor(cursors[cursor]);
+    if (!text("Ctl3D").isEmpty()) {
+        if (auto *frame = qobject_cast<QFrame *>(w))
+            frame->setFrameShadow(number("Ctl3D") == 0 ? QFrame::Sunken : QFrame::Plain);
+        if (auto *edit = qobject_cast<QLineEdit *>(w)) edit->setFrame(number("Ctl3D") == 0);
+    }
+    new ControlEvents(w, c);
+    const auto color = HiasmColors::resolve(text("Color"), w->palette());
+    if (color.isValid()) HiasmColors::applyBackground(w, color.name());
+    const auto fontValue = text("Font");
+    if (text("ParentFont") != "0" && fontValue.startsWith(u'[') && fontValue.endsWith(u']')) {
+        const auto fontFields = fontValue.mid(1, fontValue.size() - 2).split(u',');
+        if (fontFields.size() >= 3) {
+            auto font = w->font();
+            if (!fontFields.at(0).isEmpty()) font.setFamily(fontFields.at(0));
+            const int size = fontFields.at(1).toInt(), style = fontFields.at(2).toInt();
+            if (size > 0) font.setPointSize(qMin(120, size));
+            font.setBold(style & 1);
+            font.setItalic(style & 2);
+            font.setUnderline(style & 4);
+            font.setStrikeOut(style & 8);
+            w->setFont(font);
+            const auto ink = HiasmColors::resolve(fontFields.value(3), w->palette());
+            if (ink.isValid()) {
+                auto palette = w->palette();
+                for (auto role : {QPalette::WindowText, QPalette::Text, QPalette::ButtonText}) palette.setColor(role, ink);
+                w->setPalette(palette);
+            }
+        }
+    }
+    if (cls == "HCWE_Label" && text("AutoSize") == "0") w->adjustSize();
     if (owner && !form && !dialog) w->setVisible(number("Visible") == 0);
+    if (owner && !form && !dialog && !owner->layout() && !qobject_cast<QTabWidget *>(owner) && !qobject_cast<QSplitter *>(owner)) {
+        const int align = number("Align");
+        if (align >= HiasmAlign::Left && align <= HiasmAlign::Client) {
+            CoreAlignment::attach(owner, w, align, size);
+            if (number("ModeSp") > 0) CoreAlignment::enableSplitter(owner, w, number("ModeSp"), number("MinOwn"),
+                HiasmColors::resolve(text("ColorSp"), w->palette()), number("StyleSp") == 1);
+        }
+    }
     controls.push_back(std::move(record));
     return c;
 }
 
 void show(void *handle) {
     auto *c = static_cast<Control *>(handle);
-    if (c->widget && prop(c, "Visible").toInt() == 0) c->widget->show();
+    if (!c->widget || prop(c, "Visible").toInt() != 0) return;
+    QList<QPair<int, QWidget *>> order;
+    for (const auto &control : controls) {
+        auto *widget = control->widget.data();
+        if (widget && c->widget->isAncestorOf(widget) && widget->window() == c->widget && widget->focusPolicy() != Qt::NoFocus)
+            order.append({prop(control.get(), "TabOrder").toInt(), widget});
+    }
+    if (std::any_of(order.cbegin(), order.cend(), [](const auto &entry) { return entry.first != 0; })) {
+        std::stable_sort(order.begin(), order.end(), [](const auto &a, const auto &b) { return a.first < b.first; });
+        for (qsizetype i = 1; i < order.size(); ++i) QWidget::setTabOrder(order.at(i - 1).second, order.at(i).second);
+    }
+    c->widget->show();
 }
 
 int work(void *handle, const char *name, const char *value, double number) {
@@ -329,6 +568,10 @@ int work(void *handle, const char *name, const char *value, double number) {
     } else if (command == "doVisible") widget->setVisible(number != 0);
     else if (command == "doEnabled") widget->setEnabled(number != 0);
     else if (command == "doShow") widget->show();
+    else if (command == "doShowModal" && widget->isWindow()) {
+        widget->setWindowModality(Qt::ApplicationModal);
+        widget->show();
+    }
     else if (command == "doClose") {
         if (widget->isWindow()) widget->close();
         else widget->hide();
@@ -352,14 +595,15 @@ int work(void *handle, const char *name, const char *value, double number) {
         else if (command == "doClear") edit->clear();
         else if (command == "doSetSelect") edit->textCursor().insertText(text);
         else if (command == "doLoad") {
-            QFile file(text);
-            if (file.open(QIODevice::ReadOnly)) edit->setPlainText(QString::fromUtf8(file.readAll()));
+            if (const auto loaded = CoreValues::loadText(text)) edit->setPlainText(*loaded);
         } else if (command == "doSave") {
-            QSaveFile file(text);
-            if (file.open(QIODevice::WriteOnly)) { file.write(edit->toPlainText().toUtf8()); file.commit(); }
+            CoreValues::saveText(text, edit->toPlainText());
         } else return 0;
     } else if (auto *label = qobject_cast<QLabel *>(widget)) {
-        if (command == "doCaption") label->setText(text);
+        if (command == "doCaption") {
+            label->setText(text);
+            if (prop(c, "AutoSize") == "0" && prop(c, "Align").toInt() == 0) label->adjustSize();
+        }
         else if (command == "doLoadFromFile") {
             c->image = QImage(text);
             label->setPixmap(QPixmap::fromImage(c->image));
@@ -374,10 +618,24 @@ int work(void *handle, const char *name, const char *value, double number) {
     else if (auto *bar = qobject_cast<QProgressBar *>(widget); bar && command == "doValue") bar->setValue(qRound(qBound(0.0, number, 1.0) * 1000));
     else if (auto *tabs = qobject_cast<QTabWidget *>(widget); tabs && command == "doSelect") tabs->setCurrentIndex(index);
     else if (auto *combo = qobject_cast<QComboBox *>(widget)) {
+        if (command == "doSelectByIndex") { combo->setCurrentIndex(index); return 1; }
+        const QSignalBlocker blocker(combo);
         if (command == "doAdd") combo->addItem(text);
         else if (command == "doClear") combo->clear();
-        else if (command == "doSelectByIndex") combo->setCurrentIndex(index);
+        else if (command == "doDelete") combo->removeItem(index);
+        else if (command == "doInsert") combo->insertItem(qBound(0, index, combo->count()), text);
+        else if (command == "doText") { combo->clear(); combo->addItems(CoreValues::lines(text)); }
+        else if (command == "doLoad") {
+            if (const auto loaded = CoreValues::loadText(text)) { combo->clear(); combo->addItems(CoreValues::lines(*loaded)); }
+            else return 1;
+        } else if (command == "doSave") {
+            QStringList items;
+            for (int i = 0; i < combo->count(); ++i) items.append(combo->itemText(i));
+            CoreValues::saveText(text, items.join(u'\n'));
+            return 1;
+        }
         else return 0;
+        send(c, "onChange");
     } else if (auto *list = qobject_cast<QListWidget *>(widget)) {
         if (command == "doAdd") list->addItem(text);
         else if (command == "doText") { list->clear(); list->addItems(text.split('\n')); }
@@ -404,22 +662,35 @@ int read(void *handle, const char *name, const char **value, double *number) {
     auto *widget = c->widget.data();
     const QByteArray point(name);
     QString text;
+    const auto array = [&](const QStringList &items) {
+        c->text = QJsonDocument(QJsonArray::fromStringList(items)).toJson(QJsonDocument::Compact);
+        *value = c->text.constData();
+        return 5;
+    };
     if (auto *edit = qobject_cast<QLineEdit *>(widget); edit && point == "Text") text = edit->text();
     else if (auto *edit = qobject_cast<QPlainTextEdit *>(widget)) {
         if (point == "Count") { *number = edit->blockCount(); return 2; }
-        if (point != "Text") return 0;
+        if (point == "Array") return array(CoreValues::lines(edit->toPlainText()));
+        if (point != "Text" && point != "Array") return 0;
         text = edit->toPlainText();
     } else if (auto *list = qobject_cast<QListWidget *>(widget)) {
         if (point == "Index") { *number = list->currentRow(); return 2; }
         if (point == "Count") { *number = list->count(); return 2; }
-        if (point != "Text") return 0;
+        if (point != "Text" && point != "Array") return 0;
         QStringList lines;
         for (int i = 0; i < list->count(); ++i) lines.append(list->item(i)->text());
+        if (point == "Array") return array(lines);
         text = lines.join('\n');
     } else if (auto *combo = qobject_cast<QComboBox *>(widget)) {
         if (point == "Index") { *number = combo->currentIndex(); return 2; }
-        if (point != "EditText") return 0;
-        text = combo->currentText();
+        if (point == "Count") { *number = combo->count(); return 2; }
+        if (point == "EditText") text = combo->currentText();
+        else if (point == "Text" || point == "Array") {
+            QStringList items;
+            for (int i = 0; i < combo->count(); ++i) items.append(combo->itemText(i));
+            if (point == "Array") return array(items);
+            text = items.join(u'\n');
+        } else return 0;
     } else if (qobject_cast<QLabel *>(widget) && point == "Picture") {
         QByteArray png;
         QBuffer buffer(&png);

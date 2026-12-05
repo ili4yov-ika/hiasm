@@ -225,12 +225,25 @@ QList<ConfigPort> elementPorts(const ElementConfig &config, const QList<QPair<QS
     };
     if (config.className == "HubEx") { add("doWork", 1, 3); ports.append({"onEvent", 2, 0}); }
     if (config.className == "GetDataEx") { add("Var", 3, 3); ports.append({"Data", 4, 0}); }
+    if (config.className == "LineBreak" || config.className == "LineBreakEx") {
+        int type = 0;
+        for (const auto &[key, value] : values)
+            if (key.compare("Type", Qt::CaseInsensitive) == 0) type = value.toInt();
+        if (config.className == "LineBreak") {
+            if (type == 1) ports.append({{"Var", 3, 0}, {"Data", 4, 0}});
+            else ports.append({{"In", 1, 0}, {"Out", 2, 0}});
+        } else {
+            static const QList<QByteArray> names{"doWork", "OnEvent", "getVar", "_Data"};
+            if (type >= 0 && type < names.size()) ports.append({names.at(type), type + 1, 0});
+        }
+    }
     const bool hub = config.className == "Hub" || config.className == "HCHub" || config.className == "DPElement";
+    const bool format = config.className == "HCFormatStr";
     const bool namedFrame = config.className == "EditMultiEx" || config.className == "EditPoliMulti";
     const bool namedPoints = config.className == "DPLElement";
-    if (hub || namedFrame || namedPoints || config.className == "EditMulti" || config.className == "HCEditMulti") {
+    if (hub || format || namedFrame || namedPoints || config.className == "EditMulti" || config.className == "HCEditMulti") {
         if (namedFrame) ports.clear(); // Runtime instance commands belong to Dynamic mode.
-        const auto names = hub || namedPoints ? config.sub.split(',') :
+        const auto names = hub || format || namedPoints ? config.sub.split(',') :
             QList<QByteArray>{"EventCount|onEvent","WorkCount|doWork","DataCount|Data","VarCount|Var"};
         for (int i = 0; i < names.size() && i < 4; ++i) {
             const auto field = names[i].split('|');
@@ -252,8 +265,13 @@ QList<ConfigPort> elementPorts(const ElementConfig &config, const QList<QPair<QS
             }
             if (field.size() != 2) continue;
             int count = 0;
+            int legacyCount = 0;
             for (const auto &p : config.properties) if (p.name == field[0]) count = p.initial.toInt();
-            for (const auto &p : values) if (p.first.toUtf8() == field[0]) count = p.second.toInt();
+            for (const auto &p : values) {
+                if (p.first.toUtf8() == field[0]) count = p.second.toInt();
+                if (format && p.first == "DataCount") legacyCount = p.second.toInt();
+            }
+            if (legacyCount > 0) count = legacyCount;
             if (count >= 0 && count <= 65535) add(field[1], i + 1, count);
         }
     }

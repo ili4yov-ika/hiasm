@@ -308,6 +308,11 @@ Artwork: Nic</source><translation>Руководитель проекта — Di
 </context>
 <context>
     <name>SchemeEditor</name>
+    <message><source>Script refers to missing element %1.</source><translation>Скрипт ссылается на отсутствующий элемент %1.</translation></message>
+    <message><source>Script cannot set property %1.</source><translation>Скрипт не может изменить свойство %1.</translation></message>
+    <message><source>Scheme report</source><translation>Отчёт о схеме</translation></message>
+    <message><source>Project and environment information</source><translation>Сведения о проекте и среде</translation></message>
+    <message><source>Could not load the picture.</source><translation>Не удалось загрузить изображение.</translation></message>
     <message><source>Element hint</source><translation>Подсказка к элементу</translation></message>
     <message><source>Property for the hint</source><translation>Свойство для подсказки</translation></message>
     <message><source>(empty)</source><translation>(пусто)</translation></message>
@@ -492,5 +497,21 @@ Double-click to open the nested scheme</source><translation>%1 (%2)
     <message><source>Save element</source><translation>Сохранить элемент</translation></message>
     <message><source>Could not save the element definition. Choose a writable path outside HiAsm 4.</source><translation>Не удалось сохранить определение. Выберите доступный для записи путь вне установки HiAsm 4.</translation></message>
     <message><source>No template file for this element.</source><translation>Файл шаблона для этого элемента не найден.</translation></message>
+</context>
+<context>
+    <name>CoreFtpDialog</name>
+    <message><source>FTP catalog</source><translation>Каталог FTP</translation></message>
+    <message><source>Refresh</source><translation>Обновить</translation></message>
+    <message><source>Open on website</source><translation>Открыть на сайте</translation></message>
+    <message><source>Save file</source><translation>Сохранить файл</translation></message>
+    <message><source>Close</source><translation>Закрыть</translation></message>
+    <message><source>The curl executable was not found.</source><translation>Не найден исполняемый файл curl.</translation></message>
+    <message><source>Enter a valid FTP host and port in the element properties.</source><translation>Укажите адрес и порт FTP в свойствах элемента.</translation></message>
+    <message><source>Loading the folder…</source><translation>Загрузка каталога…</translation></message>
+    <message><source>Downloading the file…</source><translation>Загрузка файла…</translation></message>
+    <message><source>Save FTP file</source><translation>Сохранить файл FTP</translation></message>
+    <message><source>File saved.</source><translation>Файл сохранён.</translation></message>
+    <message><source>%1 entries</source><translation>Записей: %1</translation></message>
+    <message><source>The FTP operation failed.</source><translation>Не удалось выполнить операцию FTP.</translation></message>
 </context>
 </TS>

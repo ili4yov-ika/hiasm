@@ -38,6 +38,7 @@ struct SchemeElement {
     SchemeTextSpan linkOwnerText{};
     SchemeTextSpan linkOwnerLine{};
     QList<SchemeLinkHint> hints;
+    QStringList translatedProperties;
 
     int propertyIndex(const QString &name) const;
     QString value(const QString &name) const;
@@ -66,6 +67,8 @@ struct SchemeDiagram {
 };
 
 SchemeDiagram readSchemeDiagram(const QString &source);
+bool isCoreAnnotation(const QString &name);
+std::optional<QPair<int, QPoint>> lineBreakPrimary(const SchemeElement &element);
 const SchemeElement *linkedOriginal(const SchemeLayer &layer, const SchemeElement &element);
 QList<QPair<QString, QString>> linkedProperties(const SchemeElement &element, const SchemeElement &original);
 

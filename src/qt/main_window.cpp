@@ -1603,6 +1603,11 @@ void HiasmQtMainWindow::addEditor(SchemeEditor *editor) {
         statusBar()->showMessage(reason, 10000);
     });
     connect(editor, &SchemeEditor::primaryPropertyRequested, this, [this] { editProperty(); });
+    connect(editor, &SchemeEditor::relatedSchemeRequested, this, [this](const QString &fileName) { openScheme(fileName); });
+    connect(editor, &SchemeEditor::editorNotice, this, [this](const QString &message) {
+        ui_.debugOutput->appendPlainText(message);
+        statusBar()->showMessage(message, 10000);
+    });
     connect(editor->document(), &QTextDocument::modificationChanged, this, &HiasmQtMainWindow::updateWindowTitle);
     connect(editor->document(), &QTextDocument::contentsChanged, this, &HiasmQtMainWindow::updatePalette);
     connect(editor->document(), &QTextDocument::contentsChanged, this, &HiasmQtMainWindow::updateBuildSettings);
@@ -1610,6 +1615,7 @@ void HiasmQtMainWindow::addEditor(SchemeEditor *editor) {
     const int index = ui_.tabs->addTab(editor, name);
     ui_.tabs->setCurrentIndex(index);
     updateWindowTitle();
+    editor->runEditorScripts(QStringLiteral("Load"));
 }
 
 void HiasmQtMainWindow::openSchemeDialog() {
@@ -1631,6 +1637,7 @@ bool HiasmQtMainWindow::saveEditor(SchemeEditor *editor, const QString &fileName
         QMessageBox::warning(this, trMain("Save scheme"), trMain("Save the scheme outside the HiAsm 4 installation."));
         return false;
     }
+    if (!editor->runEditorScripts(QStringLiteral("SaveBefore"))) return false;
     const auto contents = editor->encodedSource();
     if (!writeSchemeFile(fileName, contents)) {
         QMessageBox::warning(this, trMain("Save scheme"), trMain("The scheme could not be saved."));
@@ -1651,6 +1658,7 @@ bool HiasmQtMainWindow::saveEditor(SchemeEditor *editor, const QString &fileName
     }
     if (copy) {
         statusBar()->showMessage(trMain("Scheme saved"), 3000);
+        editor->runEditorScripts(QStringLiteral("Save"));
         return true;
     }
     editor->setSavedFile(fileName, schemeFileFormat(contents));
@@ -1660,6 +1668,7 @@ bool HiasmQtMainWindow::saveEditor(SchemeEditor *editor, const QString &fileName
     updateWindowTitle();
     updateProjectPanels();
     statusBar()->showMessage(trMain("Scheme saved"), 3000);
+    editor->runEditorScripts(QStringLiteral("Save"));
     return true;
 }
 
@@ -1831,6 +1840,7 @@ void HiasmQtMainWindow::startBuild(LaunchMode mode) {
     if (tracing && !editor->supportsSchemeDebugging()) return;
     ui_.errors->clear();
     buildErrorEditor_ = editor;
+    if (!editor->runEditorScripts(QStringLiteral("CmdEvent"), QStringLiteral("build"))) return;
     const auto pack = editor->packName();
     const bool externalSource = isInLegacyInstallation(editor->fileName());
     if (!editor->fileName().isEmpty() && !externalSource && editor->document()->isModified() && !saveCurrent()) return;

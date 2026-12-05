@@ -4,6 +4,8 @@
 #include <QLibrary>
 #include <QApplication>
 #include <QLabel>
+#include <QMouseEvent>
+#include <QScrollBar>
 #include <QToolButton>
 #include <QTemporaryDir>
 #include <QFile>
@@ -16,10 +18,17 @@ int main(int argc, char **argv) {
     auto getWidgets = reinterpret_cast<HiasmQtGetWidgets>(library.resolve("hiasm_qt_widgets"));
     if (!getWidgets) return 3;
     const auto *api = getWidgets(2);
+    static int top, client;
+    static bool splitter = false;
     const HiasmQtHost host{
         [](void *element, const char *name) {
             if (std::strcmp(name, "Label") == 0) return "Details";
             if (std::strcmp(name, "State") == 0) return element ? "1" : "0";
+            if (std::strcmp(name, "Align") == 0) return element == &top ? "2" : element == &client ? "5" : "0";
+            if (element == &top && std::strcmp(name, "Height") == 0) return "28";
+            if (element == &top && std::strcmp(name, "ScrollMode") == 0) return "1";
+            if (element == &top && std::strcmp(name, "ModeSp") == 0) return splitter ? "2" : "0";
+            if (element == &top && std::strcmp(name, "MinOwn") == 0) return "10";
             if (std::strcmp(name, "Width") == 0 || std::strcmp(name, "Height") == 0) return "160";
             return "";
         },
@@ -28,7 +37,8 @@ int main(int argc, char **argv) {
     if (!api || !api->start(&host, "")) return 4;
     const bool expander = argc == 3 && std::strcmp(argv[2], "expander") == 0;
     const bool sdkEdit = argc == 3 && std::strcmp(argv[2], "sdkedit") == 0;
-    if (argc == 3 && !expander && !sdkEdit) return 2;
+    const bool layout = argc == 3 && std::strcmp(argv[2], "layout") == 0;
+    if (argc == 3 && !expander && !sdkEdit && !layout) return 2;
     const int status = [&] {
         if (expander) {
             int expandedState = 1;
@@ -71,6 +81,50 @@ int main(int argc, char **argv) {
             if (!saved.open(QIODevice::ReadOnly) || saved.readAll() != QByteArrayLiteral("Make(_base)\nElement=Value\n")) return 20;
             return 0;
         }
+        if (layout) {
+            auto *form = api->create(nullptr, "HCWE_Form", nullptr);
+            if (!form || !api->create(&top, "HCWE_ScrollBar", form) || !api->create(&client, "HCWE_Label", form))
+                return 21;
+            api->show(form);
+            api->pump();
+            auto *window = QApplication::activeWindow();
+            if (!window) {
+                for (auto *candidate : QApplication::topLevelWidgets())
+                    if (candidate->objectName() == "HCWE_Form" && candidate->isVisible()) window = candidate;
+            }
+            if (!window) return 22;
+            auto *bar = window->findChild<QScrollBar *>();
+            auto *label = window->findChild<QLabel *>();
+            if (!bar || !label || bar->hasTracking() || bar->maximum() != 100) return 23;
+            if (bar->geometry() != QRect(0, 0, 160, 28) || label->geometry() != QRect(0, 28, 160, 132)) return 24;
+            window->resize(240, 190);
+            api->pump();
+            if (bar->geometry() != QRect(0, 0, 240, 28) || label->geometry() != QRect(0, 28, 240, 162)) return 25;
+            bar->hide();
+            if (label->geometry() != window->contentsRect()) return 26;
+            window->hide();
+            splitter = true;
+            auto *withSplitter = api->create(nullptr, "HCWE_Form", nullptr);
+            if (!withSplitter || !api->create(&top, "HCWE_ScrollBar", withSplitter) ||
+                !api->create(&client, "HCWE_Label", withSplitter)) return 27;
+            api->show(withSplitter);
+            api->pump();
+            QWidget *handle = nullptr;
+            for (auto *candidate : QApplication::topLevelWidgets()) {
+                if (!candidate->isVisible()) continue;
+                handle = candidate->findChild<QWidget *>("hiasmCoreSplitter");
+                if (handle) break;
+            }
+            if (!handle || handle->geometry() != QRect(0, 28, 160, 4)) return 28;
+            const auto click = handle->mapToGlobal(QPoint(2, 1));
+            QMouseEvent press(QEvent::MouseButtonPress, QPointF(2, 1), click, Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
+            QApplication::sendEvent(handle, &press);
+            QMouseEvent move(QEvent::MouseMove, QPointF(2, 13), click + QPoint(0, 12), Qt::NoButton, Qt::LeftButton, Qt::NoModifier);
+            QApplication::sendEvent(handle, &move);
+            auto *resized = handle->parentWidget()->findChild<QScrollBar *>();
+            if (!resized || resized->height() != 40 || handle->geometry() != QRect(0, 40, 160, 4)) return 29;
+            return 0;
+        }
         QImage original(3, 2, QImage::Format_ARGB32);
         original.fill(qRgba(20, 80, 160, 200));
         QByteArray png;
@@ -88,6 +142,6 @@ int main(int argc, char **argv) {
         return 0;
     }();
     api->stop();
-    if (status) std::fprintf(stderr, "Core %s test failed at step %d\n", expander ? "expander" : "image", status);
+    if (status) std::fprintf(stderr, "Core %s test failed at step %d\n", argc == 3 ? argv[2] : "image", status);
     return status;
 }

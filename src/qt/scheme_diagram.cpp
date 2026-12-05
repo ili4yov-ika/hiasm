@@ -124,6 +124,8 @@ SchemeDiagram readSchemeDiagram(const QString &source) {
             } else if (directive.startsWith("Point(") && directive.endsWith(')')) {
                 layer.elements.last().explicitPorts.append(directive.mid(6, directive.size() - 7).trimmed());
                 layer.elements.last().explicitPortLines.append({start, qMin(lineStart, source.size()) - start});
+            } else if (directive.startsWith("MakeTrans(") && directive.endsWith(')')) {
+                layer.elements.last().translatedProperties.append(directive.mid(10, directive.size() - 11).trimmed());
             } else if (const auto match = hint.match(directive); match.hasMatch()) {
                 layer.elements.last().hints.append({{match.captured(1).toInt(), match.captured(2).toInt()},
                     {match.captured(3).toInt(), match.captured(4).toInt()}, match.captured(5).trimmed(),
@@ -135,6 +137,25 @@ SchemeDiagram readSchemeDiagram(const QString &source) {
         }
     }
     return diagram;
+}
+
+bool isCoreAnnotation(const QString &name) {
+    return name == "InfoTip" || name == "LinkTip" || name == "PictureTip" ||
+           name == "PointHint" || name == "Shape" || name == "ImageMulti" || name == "ViewSHA" ||
+           name == "AccessFTP" || name == "BugReport" || name == "ScriptEvents" || name == "SDKBtn";
+}
+
+std::optional<QPair<int, QPoint>> lineBreakPrimary(const SchemeElement &element) {
+    if (element.name != "LineBreak") return std::nullopt;
+    static const QRegularExpression primary(R"(^\[\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*\]$)");
+    const auto match = primary.match(element.value("Primary").trimmed());
+    if (!match.hasMatch()) return std::nullopt;
+    bool validId, validX, validY;
+    const int id = match.captured(1).toInt(&validId);
+    const int x = match.captured(2).toInt(&validX);
+    const int y = match.captured(3).toInt(&validY);
+    if (validId && validX && validY) return QPair<int, QPoint>{id, QPoint(x,y)};
+    return std::nullopt;
 }
 
 SchemeWebWidgets schemeWebWidgets(const SchemeDiagram &diagram) {

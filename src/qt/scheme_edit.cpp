@@ -74,6 +74,14 @@ int freeId(QSet<int> &used, int &candidate) {
     return candidate;
 }
 
+QSet<int> includeLineBreakEndpoints(QSet<int> ids, const SchemeLayer &layer) {
+    for (const auto &element : layer.elements) {
+        if (!ids.contains(element.id)) continue;
+        if (const auto primary = lineBreakPrimary(element)) ids.insert(primary->first);
+    }
+    return ids;
+}
+
 bool supportedClipboardFile(const QMimeData *data) {
     if (!data || !data->hasUrls() || data->urls().size() != 1) return false;
     const auto url = data->urls().first();
@@ -243,13 +251,15 @@ SchemeEditState SchemeEditor::editState() const {
     }
     state.group = ordinary && indices.size() > 1 && !oneGroup;
     state.move &= !isFormView();
-    state.copyLink = ordinary && indices.size() == 1 && first.child < 0 && linkedOriginal(layer, first);
+    state.copyLink = ordinary && indices.size() == 1 && first.child < 0 && !lineBreakPrimary(first) &&
+                     linkedOriginal(layer, first);
     state.replace = state.copyLink && !first.linkOwner &&
         std::none_of(layer.elements.cbegin(), layer.elements.cend(), [&](const auto &element) {
             return element.linkOwner == first.id;
         });
+    const auto endpoints = includeLineBreakEndpoints(ids, layer);
     state.clearLinks = std::any_of(layer.connections.cbegin(), layer.connections.cend(), [&](const auto &wire) {
-        return ids.contains(layer.elements.at(wire.source).id) || ids.contains(wire.targetId);
+        return ids.contains(layer.elements.at(wire.source).id) || endpoints.contains(wire.targetId);
     });
     state.connect = indices.size() == 2 && !connectionChoices().isEmpty();
     return state;
@@ -261,7 +271,7 @@ QString SchemeEditor::selectionFragment() const {
     if (indices.isEmpty() || std::any_of(indices.cbegin(), indices.cend(), [this](int i) { return protectedElement(i); }))
         return {};
     const auto &layer = diagram_.layers.at(navigation_.last().layer);
-    const auto ids = selectionIds();
+    const auto ids = includeLineBreakEndpoints(selectionIds(), layer);
     const auto text = source();
     QString fragment = QStringLiteral("Make(%1)\n").arg(packName());
     for (const int index : indices) {
@@ -313,7 +323,7 @@ void SchemeEditor::deleteSelection() {
     const auto indices = selectedIndices();
     if (indices.isEmpty() || !editState().remove) return;
     const auto &layer = diagram_.layers.at(navigation_.last().layer);
-    const auto ids = selectionIds();
+    const auto ids = includeLineBreakEndpoints(selectionIds(), layer);
     TextEdits edits;
     for (const int index : indices) edits.append({layer.elements.at(index).declaration, {}});
     for (const auto &wire : layer.connections)
@@ -374,7 +384,10 @@ bool SchemeEditor::pasteFragment(const QString &input, bool allowExternalLink) {
     const auto &destination = diagram_.layers.at(navigation_.last().layer);
     QSet<int> usedIds, groupIds, newIds;
     for (const auto &layer : diagram_.layers)
-        for (const auto &element : layer.elements) usedIds.insert(element.id);
+        for (const auto &element : layer.elements) {
+            usedIds.insert(element.id);
+            if (const auto primary = lineBreakPrimary(element)) usedIds.insert(primary->first);
+        }
     for (const auto &element : destination.elements) groupIds.insert(element.value("@Group").toInt());
     QList<QHash<int, int>> mapped(fragment.layers.size());
     QHash<int, int> groups;
@@ -387,6 +400,10 @@ bool SchemeEditor::pasteFragment(const QString &input, bool allowExternalLink) {
             if (!cfg.error.isEmpty() || (layerId == 0 && (cfg.isSdkFrame() || projectType(element.name, pack) != ProjectType::Unknown)))
                 return false;
             ids.insert(element.id, freeId(usedIds, nextId));
+            if (const auto primary = lineBreakPrimary(element)) {
+                if (ids.contains(primary->first)) return false;
+                ids.insert(primary->first, freeId(usedIds, nextId));
+            }
         }
     }
 
@@ -406,6 +423,9 @@ bool SchemeEditor::pasteFragment(const QString &input, bool allowExternalLink) {
         const auto &ids = mapped.at(layerId);
         for (const auto &element : layer.elements) {
             edits.append({element.idText, QString::number(ids.value(element.id))});
+            if (const auto primary = lineBreakPrimary(element))
+                editProperty(edits, element, "Primary", QStringLiteral("[%1,%2,%3]").arg(ids.value(primary->first))
+                      .arg(primary->second.x()).arg(primary->second.y()));
             if (element.linkOwner) {
                 if (linkedOriginal(layer, element)) {
                     edits.append({element.linkOwnerText, QString::number(ids.value(*element.linkOwner))});
@@ -532,8 +552,8 @@ void SchemeEditor::groupSelection(bool create) {
 
 void SchemeEditor::clearSelectionLinks() {
     if (!editState().clearLinks) return;
-    const auto ids = selectionIds();
     const auto &layer = diagram_.layers.at(navigation_.last().layer);
+    const auto ids = includeLineBreakEndpoints(selectionIds(), layer);
     TextEdits edits;
     for (const auto &wire : layer.connections)
         if (ids.contains(layer.elements.at(wire.source).id) || ids.contains(wire.targetId)) edits.append({wire.line, {}});
@@ -560,7 +580,9 @@ QList<SchemeEditor::ConnectionChoice> SchemeEditor::connectionChoices() const {
     const auto firstPorts = portsFor(first);
     const auto secondPorts = portsFor(second);
     QList<ConnectionChoice> result;
-    const auto add = [&](int fromId, const QList<ConfigPort> &from, int toId, const QList<ConfigPort> &to) {
+    const auto add = [&](int fromId, const QList<ConfigPort> &from, const SchemeElement &destination, const QList<ConfigPort> &to) {
+        const auto primary = lineBreakPrimary(destination);
+        const int toId = primary ? primary->first : destination.id;
         for (const auto &src : from) {
             const int kind = src.kind == pt_Event ? pt_Work : src.kind == pt_Data ? pt_Var : 0;
             const auto name = QString::fromUtf8(src.name);
@@ -572,8 +594,8 @@ QList<SchemeEditor::ConnectionChoice> SchemeEditor::connectionChoices() const {
             }
         }
     };
-    add(first.id, firstPorts, second.id, secondPorts);
-    add(second.id, secondPorts, first.id, firstPorts);
+    add(first.id, firstPorts, second, secondPorts);
+    add(second.id, secondPorts, first, firstPorts);
     return result;
 }
 

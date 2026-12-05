@@ -468,13 +468,155 @@ TCodeGenTools callbacks() {
 }
 }
 
+// LineBreak saves the near end as a virtual ID. LineBreakEx matches named
+// endpoints within the same SDK.
+static void routeCoreHelpers(SchemeDiagram &diagram, bool coreProject) {
+    using Endpoint = QPair<int, QString>;
+    QSet<int> reserved, editorLayers;
+    for (int i = 0; i < diagram.layers.size(); ++i) {
+        for (const auto &element : diagram.layers.at(i).elements) {
+            reserved.insert(element.id);
+            if (const auto primary = lineBreakPrimary(element)) reserved.insert(primary->first);
+            if (editorLayers.contains(i) || isCoreAnnotation(element.name))
+                for (int child : element.childLayers) editorLayers.insert(child);
+        }
+    }
+    int nextId = 1;
+    for (int i = 0; i < diagram.layers.size(); ++i) {
+        auto &layer = diagram.layers[i];
+        if (editorLayers.contains(i)) { layer = {}; continue; }
+        QHash<Endpoint, QList<Endpoint>> routes, outgoing, namedRoutes;
+        QSet<int> helpers;
+        const auto caption = [](const SchemeElement &element) {
+            auto text = element.value("Caption").trimmed();
+            if (text.startsWith(u'"') && text.endsWith(u'"')) text = text.mid(1, text.size() - 2);
+            return text.isEmpty() ? QStringLiteral("+") : text;
+        };
+        for (const auto &link : layer.connections)
+            outgoing[{layer.elements.at(link.source).id, link.sourcePoint.toCaseFolded()}]
+                .append({link.targetId, link.targetPoint});
+        for (const auto &element : layer.elements) {
+            if (element.name != "LineBreakEx") continue;
+            const auto type = element.value("Type").toInt();
+            if (type == 1 || type == 3)
+                namedRoutes[{type, caption(element)}] += outgoing.value({element.id, type == 1 ? "onevent" : "_data"});
+        }
+        for (const auto &element : layer.elements) {
+            const int id = element.id;
+            if (element.name == "LineBreak") {
+                const auto primary = lineBreakPrimary(element);
+                const bool data = element.value("Type").toInt() == 1;
+                routes.insert({primary ? primary->first : id, data ? "var" : "in"},
+                              outgoing.value({id, data ? "data" : "out"}));
+            } else if (element.name == "LineBreakEx") {
+                const auto type = element.value("Type").toInt();
+                if (type == 0 || type == 2)
+                    routes.insert({id, type == 0 ? "dowork" : "getvar"}, namedRoutes.value({type + 1, caption(element)}));
+            } else if (element.name == "Check") {
+                routes.insert({id, "dowork"}, element.value("Check").toInt() == 0 ? outgoing.value({id, "onevent"}) : QList<Endpoint>{});
+            } else if (coreProject && element.name == "HubEx") {
+                for (int port = 1; port <= 3; ++port)
+                    routes.insert({id, QStringLiteral("dowork%1").arg(port)}, outgoing.value({id, "onevent"}));
+            } else if (coreProject && element.name == "GetDataEx") {
+                for (int port = 1; port <= 3; ++port)
+                    routes.insert({id, QStringLiteral("var%1").arg(port)}, outgoing.value({id, "data"}));
+            } else if (!isCoreAnnotation(element.name)) {
+                continue;
+            }
+            helpers.insert(id);
+        }
+        if (helpers.isEmpty()) continue;
+        QList<SchemeConnection> wires;
+        for (auto link : std::as_const(layer.connections)) {
+            if (helpers.contains(layer.elements.at(link.source).id)) continue;
+            const Endpoint target{link.targetId, link.targetPoint.toCaseFolded()};
+            if (!routes.contains(target) && !helpers.contains(link.targetId)) {
+                wires.append(link);
+                continue;
+            }
+            QSet<Endpoint> active;
+            QList<Endpoint> targets;
+            const auto follow = [&](auto &&visit, const Endpoint &end) -> void {
+                const Endpoint key{end.first, end.second.toCaseFolded()};
+                if (const auto found = routes.constFind(key); found != routes.cend()) {
+                    if (active.contains(key) || active.size() >= 256)
+                        fail(QStringLiteral("Cyclic or too deeply nested Core line break"));
+                    active.insert(key);
+                    for (const auto &next : found.value()) visit(visit, next);
+                    active.remove(key);
+                } else if (!helpers.contains(end.first)) {
+                    if (targets.size() >= 65535) fail(QStringLiteral("Too many Core line break destinations"));
+                    targets.append(end);
+                }
+            };
+            follow(follow, {link.targetId, link.targetPoint});
+            if (targets.isEmpty()) continue;
+            if (targets.size() == 1) {
+                link.targetId = targets.first().first;
+                link.targetPoint = targets.first().second;
+                wires.append(link);
+                continue;
+            }
+            if (target.second == "getvar" || target.second.startsWith("var"))
+                fail(QStringLiteral("A Core data line break must have a single destination"));
+            while (reserved.contains(nextId)) ++nextId;
+            reserved.insert(nextId);
+            const int hub = int(layer.elements.size());
+            layer.elements.append({coreProject ? QStringLiteral("hcHub") : QStringLiteral("Hub"), nextId,
+                {}, {}, {}, {{QStringLiteral("OutCount"), QString::number(targets.size())}}, {}});
+            link.targetId = nextId++;
+            link.targetPoint = "doEvent1";
+            wires.append(link);
+            int point = 1;
+            for (const auto &end : targets)
+                wires.append({hub, end.first, QStringLiteral("onEvent%1").arg(point++), end.second, {}});
+        }
+        layer.connections = std::move(wires);
+        for (auto &element : layer.elements)
+            if (helpers.contains(element.id)) { element.name = "InfoTip"; element.child = -1; }
+    }
+}
+
+static QJsonObject translationDictionary(const SchemeElement &element) {
+    QJsonObject words;
+    if (const auto items = decodeSchemeArray(element.value("LangWords").trimmed())) {
+        for (const auto &item : *items) {
+            auto text = item.value.trimmed();
+            if (text.startsWith(u'"') && text.endsWith(u'"')) text = text.mid(1, text.size() - 2);
+            words.insert(item.name, text);
+        }
+    }
+    return words;
+}
+
+static void applyCppTranslation(SchemeDiagram &diagram) {
+    QJsonObject dictionary;
+    for (const auto &layer : diagram.layers)
+        for (const auto &element : layer.elements)
+            if (element.name == "Translator") {
+                const auto words = translationDictionary(element);
+                for (auto it = words.constBegin(); it != words.constEnd(); ++it) dictionary.insert(it.key(), it.value());
+            }
+    for (auto &layer : diagram.layers) {
+        for (auto &element : layer.elements) {
+            if (element.name == "Translator") { element.name = "InfoTip"; continue; }
+            for (auto &[key, value] : element.properties) {
+                if (!element.translatedProperties.contains(key, Qt::CaseInsensitive)) continue;
+                auto text = value.trimmed();
+                if (text.startsWith(u'"') && text.endsWith(u'"')) text = text.mid(1, text.size() - 2);
+                const auto word = dictionary.value(text);
+                if (word.isString()) value = u'"' + word.toString() + u'"';
+            }
+        }
+    }
+}
+
 static GeneratedScheme generateCoreScheme(const SchemeDiagram &diagram, const QString &packs, bool trace) {
     using Endpoint = QPair<int, QString>;
     QHash<Endpoint, Endpoint> wires;
     QHash<int, int> mirrors;
     QHash<int, int> layerParent, layerContent;
     QSet<int> allIds;
-    QSet<Endpoint> destinations;
     SchemeLayer layer;
     QHash<int, int> parents;
     for (int i = 0; i < diagram.layers.size(); ++i) {
@@ -489,8 +631,7 @@ static GeneratedScheme generateCoreScheme(const SchemeDiagram &diagram, const QS
             const int a = portKinds.value(source), b = portKinds.value(target);
             if (!((a == pt_Event && b == pt_Work) || (a == pt_Data && b == pt_Var)))
                 fail(QStringLiteral("Invalid Core link: %1 -> %2").arg(source.second, target.second));
-            if (wires.contains(source) || destinations.contains(target)) fail(QStringLiteral("Duplicate Core connection"));
-            destinations.insert(target);
+            if (wires.contains(source)) fail(QStringLiteral("Duplicate Core connection"));
             wires.insert(source, target);
         }
         const auto append = [&](const SchemeElement &element, int parent) {
@@ -508,11 +649,11 @@ static GeneratedScheme generateCoreScheme(const SchemeDiagram &diagram, const QS
             const int parent = content >= 0 ? content : layerParent.value(i, -1);
             if (e.child < 0) { append(e, parent); continue; }
             const auto config = elementConfig(packs, "_base", e.name);
-            if (config.className != "HCMultiElement" && e.name != "hcChildForm")
+            if (config.className != "HCMultiElement" && config.className != "MultiElement" && e.name != "hcChildForm")
                 fail(QStringLiteral("Unsupported Core container: %1").arg(e.name));
             int frame = -1, wrapper = -1;
             for (const auto &child : diagram.layers.at(e.child).elements) {
-                if (child.name == "hcEditMulti") frame = child.id;
+                if (elementConfig(packs, "_base", child.name).isSdkFrame()) frame = child.id;
                 if (!config.sub.isEmpty() && child.name == QString::fromUtf8(config.sub)) wrapper = child.id;
             }
             if (frame < 0 || (!config.sub.isEmpty() && wrapper < 0))
@@ -527,7 +668,7 @@ static GeneratedScheme generateCoreScheme(const SchemeDiagram &diagram, const QS
         const auto &e = layer.elements.at(i);
         // Only actual source points produce runtime connections. Cross frame
         // boundaries in both directions for events and data requests.
-        for (const auto &port : elementConfig(packs, "_base", e.name).ports) {
+        for (const auto &port : elementPorts(elementConfig(packs, "_base", e.name), e.properties)) {
             if (port.kind != pt_Event && port.kind != pt_Data) continue;
             const QString name = QString::fromUtf8(port.name);
             Endpoint point{e.id, name};
@@ -545,8 +686,9 @@ static GeneratedScheme generateCoreScheme(const SchemeDiagram &diagram, const QS
         }
     }
     QJsonArray nodes;
+    QJsonArray translators;
     QSet<int> ids;
-    QHash<int, ElementConfig> configs;
+    QHash<int, QList<ConfigPort>> ports;
     int root = -1;
     for (const auto &e : layer.elements) {
         if (ids.contains(e.id)) fail(QStringLiteral("Duplicate element ID: %1").arg(e.id));
@@ -556,7 +698,9 @@ static GeneratedScheme generateCoreScheme(const SchemeDiagram &diagram, const QS
         if (!config.error.isEmpty()) fail(config.error);
         const auto kind = config.className;
         if (!kind.startsWith("HCWE_") && kind != "HCMessage" && kind != "HCOpenDialog" &&
-            kind != "HCSaveDialog" && kind != "HCPopupMenu" && kind != "HCDoData" && kind != "HCConsole" && kind != "HCMemory")
+            kind != "HCSaveDialog" && kind != "HCPopupMenu" && kind != "HCDoData" && kind != "HCConsole" &&
+            kind != "HCMemory" && kind != "HCHub" && kind != "HCFormatStr" && kind != "HCStrPos" &&
+            kind != "HCStrList" && kind != "HCArrayRead" && kind != "HCArrayEnum" && kind != "Translator")
             fail(QStringLiteral("Unsupported Core element: %1").arg(e.name));
         if (kind == "HCWE_Form" || kind == "HCWE_MainForm" || kind == "HCWE_Dialog") {
             const auto &topLevel = diagram.layers.first().elements;
@@ -565,7 +709,7 @@ static GeneratedScheme generateCoreScheme(const SchemeDiagram &diagram, const QS
                 root = e.id;
             }
         }
-        configs.insert(e.id, config);
+        ports.insert(e.id, elementPorts(config, e.properties));
         QJsonObject props;
         for (const auto &p : config.properties) {
             Property prop{p.name, p.type, p.initial, p.initial, p.choices};
@@ -585,14 +729,20 @@ static GeneratedScheme generateCoreScheme(const SchemeDiagram &diagram, const QS
             }
             props.insert(QString::fromUtf8(p.name), value);
         }
-        nodes.append(QJsonObject{{"id",e.id},{"parent",parents.value(e.id,-1)},{"kind",QString::fromUtf8(kind)},{"props",props}});
+        if (kind == "Translator") {
+            props.insert("LangWords", translationDictionary(e));
+            translators.append(props);
+            continue;
+        }
+        nodes.append(QJsonObject{{"id",e.id},{"parent",parents.value(e.id,-1)},{"kind",QString::fromUtf8(kind)},{"props",props},
+                                  {"translate",QJsonArray::fromStringList(e.translatedProperties)}});
     }
     if (root == -1) fail(QStringLiteral("Core project requires a form or dialog"));
     QJsonArray links;
     for (const auto &link : layer.connections) {
         const int from = layer.elements.at(link.source).id;
         auto portKind = [&](int id, const QString &name) {
-            for (const auto &p : configs.value(id).ports) if (p.name == name.toUtf8()) return p.kind;
+            for (const auto &p : ports.value(id)) if (p.name == name.toUtf8()) return p.kind;
             return 0;
         };
         const int a = portKind(from, link.sourcePoint), b = portKind(link.targetId, link.targetPoint);
@@ -601,7 +751,7 @@ static GeneratedScheme generateCoreScheme(const SchemeDiagram &diagram, const QS
         links.append(QJsonArray{from,link.sourcePoint,link.targetId,link.targetPoint});
     }
     QJsonObject project{{"root",root},{"nodes",nodes},{"links",links},
-        {"formIcon", QString::fromLatin1(encodedFormIcon(packs, "_base"))}};
+        {"formIcon", QString::fromLatin1(encodedFormIcon(packs, "_base"))}, {"translators",translators}};
     if (trace) project.insert("trace", true);
     const QJsonDocument model(project);
     GeneratedScheme result;
@@ -660,42 +810,9 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
             diagram.layers[layerIndex].elements[elementIndex] = std::move(element);
         }
     }
+    if (pack == "cpp") applyCppTranslation(diagram);
+    if (coreProject || pack == "cpp") routeCoreHelpers(diagram, coreProject);
     if (coreProject) return generateCoreScheme(diagram, packs, trace);
-    if (pack == "cpp") {
-        for (auto &layer : diagram.layers) {
-            QHash<QString, QList<SchemeConnection>> destinations;
-            QSet<int> receivers;
-            QSet<int> aliasIds;
-            for (int i = 0; i < layer.elements.size(); ++i) {
-                const auto &element = layer.elements[i];
-                if (element.name != "LineBreakEx") continue;
-                aliasIds.insert(element.id);
-                if (element.value("Type") != "1") continue;
-                receivers.insert(i);
-                for (const auto &link : layer.connections)
-                    if (link.source == i) destinations[element.value("Caption")].append(link);
-            }
-            layer.connections.removeIf([&](const auto &link) { return receivers.contains(link.source); });
-            for (int i = 0; i < layer.elements.size(); ++i) {
-                auto &element = layer.elements[i];
-                if (element.name != "LineBreakEx") continue;
-                const auto routes = receivers.contains(i) ? QList<SchemeConnection>{} : destinations.value(element.value("Caption"));
-                element.name = "Hub";
-                element.explicitPorts.clear();
-                element.properties = {{QStringLiteral("OutCount"), QString::number(qMax<qsizetype>(1, routes.size()))}};
-                int point = 1;
-                for (auto route : routes) {
-                    route.source = i;
-                    route.sourcePoint = QStringLiteral("onEvent%1").arg(point++);
-                    layer.connections.append(std::move(route));
-                }
-            }
-            for (auto &link : layer.connections) {
-                if (link.targetPoint.compare("doWork", Qt::CaseInsensitive) != 0) continue;
-                if (aliasIds.contains(link.targetId)) link.targetPoint = "doEvent1";
-            }
-        }
-    }
     Model model;
     const QDir packDir(packs);
     model.codePath = (packDir.absoluteFilePath(pack + "/code") + '/').toUtf8();

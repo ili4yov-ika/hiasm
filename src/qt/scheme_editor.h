@@ -2,6 +2,8 @@
 
 #include <QWidget>
 #include <QCursor>
+#include <QImage>
+#include <QHash>
 #include <QPen>
 #include <QPointer>
 #include <QSet>
@@ -13,6 +15,7 @@ class QGraphicsScene;
 class QGraphicsPathItem;
 class FormCanvas;
 class ExternalFormEditor;
+class QNetworkAccessManager;
 struct ElementConfig;
 
 struct SchemeEditState {
@@ -71,6 +74,7 @@ public:
     std::optional<int> buildMode() const;
     void setBuildMode(int mode);
     bool supportsSchemeDebugging() const;
+    bool runEditorScripts(const QString &hook, const QString &argument = {}, std::optional<int> button = {});
     void focusTracedConnection(int from, const QString &source, int to, const QString &target);
     void clearTracedConnection();
     QString fileName() const { return fileName_; }
@@ -116,6 +120,8 @@ signals:
     void selectionChanged();
     void editorActionStateChanged();
     void primaryPropertyRequested();
+    void relatedSchemeRequested(const QString &fileName);
+    void editorNotice(const QString &message);
     void externalFormError(const QString &reason);
 
 protected:
@@ -144,6 +150,8 @@ private:
     void applySourceEdits(TextEdits edits);
     void refreshDiagram(bool resetNavigation);
     void drawLayer(bool retainView = false);
+    void showCoreReport(const SchemeElement &element);
+    void loadCorePicture(const QString &address, bool cache, int refresh);
     void updateNavigation();
     void updatePathHeight();
     void populateChildLevels();
@@ -197,6 +205,9 @@ private:
     std::optional<QPointF> slideStart_;
     QList<QPair<QGraphicsRectItem *, QPointF>> sliding_;
     bool linkHintsVisible_ = true;
+    QNetworkAccessManager *pictureNetwork_ = nullptr;
+    QHash<QString, QImage> corePictures_;
+    QSet<QString> pictureRequests_;
     QString searchText_;
     int searchLayer_ = -1;
     int searchIndex_ = -1;

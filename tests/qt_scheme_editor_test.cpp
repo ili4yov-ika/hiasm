@@ -392,6 +392,48 @@ int main(int argc, char **argv) {
     QSettings::setDefaultFormat(QSettings::IniFormat);
     QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, settings.path());
     if (checkDiagramSelection()) return 1;
+    {
+        const auto script = QStringList{
+            "Function CmdEvent(Command)", "If Command = \"build\" Then",
+            "Dim value as Real", "value = Real(SDK.GetProp(1, \"Caption\"))",
+            "SDK.SetProp(1, \"Caption\", Str(value + 0.001))", "End If", "End"
+        };
+        const QString scheme = QStringLiteral("Make(_base)\nAdd(hcTplForm,1,0,0)\n{\n Caption=\"1\"\n}\n"
+            "Add(ScriptEvents,2,70,0)\n{\n Script=%1\n}\n").arg(encodeSchemeLines(script));
+        SchemeEditor editor(scheme, {}, {});
+        CHECK(editor.runEditorScripts("CmdEvent", "build"));
+        CHECK(editor.source().contains("Caption=\"1.001\""));
+        editor.document()->undo();
+        CHECK(editor.source() == scheme);
+
+        auto broken = script;
+        broken.insert(5, "invalidCall()");
+        auto invalid = scheme;
+        invalid.replace(encodeSchemeLines(script), encodeSchemeLines(broken));
+        SchemeEditor brokenEditor(invalid, {}, {});
+        CHECK(!brokenEditor.runEditorScripts("CmdEvent", "build"));
+        CHECK(brokenEditor.source() == invalid);
+    }
+    {
+        const QString scheme = QStringLiteral(
+            "Make(_base)\nAdd(hcTplForm,1,0,0)\n{\n link(onCreate,20:In,[])\n}\n"
+            "Add(LineBreak,2,110,50)\n{\n Primary=[20,-40,0]\n link(Out,3:doPrint,[])\n}\n"
+            "Add(hcConsole,3,200,50)\n{\n}\nAdd(InfoTip,4,0,100)\n{\n Info=#4:Core|\n Width=220\n}\n");
+        SchemeEditor editor(scheme, {}, {});
+        const auto *canvas = editor.findChild<QGraphicsView *>("canvas");
+        CHECK(canvas && wire(canvas->scene()));
+        CHECK(element(canvas->scene(), 3)->rect().width() == 220);
+        int wires = 0;
+        for (auto *item : canvas->scene()->items())
+            if (qgraphicsitem_cast<QGraphicsPathItem *>(item)) ++wires;
+        CHECK(wires == 2);
+        element(canvas->scene(), 1)->setSelected(true);
+        CHECK(editor.editState().clearLinks);
+        editor.deleteSelection();
+        CHECK(!editor.source().contains("20:In") && !wire(canvas->scene()));
+        editor.document()->undo();
+        CHECK(editor.source() == scheme && wire(canvas->scene()));
+    }
     QTranslator translator;
     if (argc == 4 && translator.load(app.applicationDirPath() + "/src/qt/hiasm_ru.qm"))
         app.installTranslator(&translator);

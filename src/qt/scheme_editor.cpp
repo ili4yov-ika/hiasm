@@ -1,10 +1,19 @@
 #include "scheme_editor.h"
+#include "core_editor_script.h"
+#include "core_ftp_dialog.h"
 #include "studio_tools.h"
 #include "element_config.h"
 #include "form_canvas.h"
 #include "package_paths.h"
 #include "project_type.h"
+#include "property_image_editor.h"
+#include "../../packs/cpp/qt/widget_theme_colors.h"
+#include <QNetworkAccessManager>
+#include <QNetworkReply>
 #include "../RTCG/CGTShare.h"
+#include <QDesktopServices>
+#include <QDir>
+#include <QFileInfo>
 #include <QMenu>
 #include <QPainter>
 #include <array>
@@ -18,12 +27,15 @@
 #include <QInputDialog>
 #include <QKeyEvent>
 #include <QMouseEvent>
+#include <QMessageBox>
 #include <QPointer>
 #include <QScrollBar>
 #include <QSet>
+#include <QSysInfo>
 #include <QTextBlock>
 #include <QSignalBlocker>
 #include <QTimer>
+#include <QUrl>
 #include <QWheelEvent>
 #include <limits>
 
@@ -32,7 +44,149 @@ QString trEditor(const char *text) {
     return QCoreApplication::translate("SchemeEditor", text);
 }
 
-enum ItemRole { FrameRole = 4, MinimumFrameSizeRole, ElementIdRole, HintIndexRole };
+enum ItemRole { FrameRole = 4, MinimumFrameSizeRole, ElementIdRole, HintIndexRole, PortOwnerRole };
+
+QString propertyText(QString value) {
+    QStringList lines;
+    if (decodeSchemeLines(value, lines)) return lines.join(u'\n');
+    if (value.startsWith(u'"') && value.endsWith(u'"')) return value.mid(1, value.size() - 2);
+    return value;
+}
+
+QString scriptValue(const QVariant &value, int type) {
+    const auto text = value.toString();
+    if (type == data_list) return encodeSchemeLines(text.split(u'\n'));
+    if (text.contains(u'\n') || text.contains(u'\r')) return {};
+    if (type == data_str || type == 0) {
+        return u'"' + text + u'"';
+    }
+    if (type == data_data) {
+        if (value.typeId() == QMetaType::QString) return QStringLiteral("String(%1)").arg(text);
+        return QStringLiteral("Real(%1)").arg(value.toDouble());
+    }
+    return text;
+}
+
+class CoreAnnotationItem final : public QGraphicsRectItem {
+public:
+    CoreAnnotationItem(const QString &name, const ElementConfig &config,
+                       const QList<QPair<QString, QString>> &values, const QRectF &rect,
+                       const QPalette &colors, const QFont &font, bool legacy, QImage picture)
+        : QGraphicsRectItem(rect), name_(name), colors_(colors), font_(font), legacy_(legacy) {
+        for (const auto &property : config.properties)
+            properties_.insert(property.name, QString::fromUtf8(property.initial));
+        for (const auto &[name, value] : values) properties_.insert(name.toUtf8(), value);
+        const auto fontValue = properties_.value("Font");
+        const auto fontFields = fontValue.startsWith(u'[') && fontValue.endsWith(u']') ?
+            fontValue.mid(1, fontValue.size() - 2).split(u',') : QStringList();
+        if (fontFields.size() >= 3) {
+            if (!fontFields.at(0).isEmpty()) font_.setFamily(fontFields.at(0));
+            const int size = fontFields.at(1).toInt(), style = fontFields.at(2).toInt();
+            if (size > 0) font_.setPointSize(qMin(120, size));
+            font_.setBold(style & 1);
+            font_.setItalic(style & 2);
+            font_.setUnderline(style & 4);
+            font_.setStrikeOut(style & 8);
+            foreground_ = HiasmColors::resolve(fontFields.value(3), colors_);
+        }
+        shape_ = name_ == "Shape";
+        linked_ = name_ == "LinkTip";
+        if (picture.isNull()) picture = decodePropertyImage(properties_.value("Picture"));
+        if (!picture.isNull() && properties_.value("Transparent") == "0") {
+            const auto key = HiasmColors::resolve(properties_.value("TransparentColor"), colors_);
+            if (key.isValid()) {
+                picture = picture.convertToFormat(QImage::Format_ARGB32);
+                for (int y = 0; y < picture.height(); ++y) {
+                    auto *row = reinterpret_cast<QRgb *>(picture.scanLine(y));
+                    for (int x = 0; x < picture.width(); ++x)
+                        if ((row[x] | 0xff000000u) == key.rgb()) row[x] = 0;
+                }
+            }
+        }
+        image_ = QPixmap::fromImage(picture);
+        if (linked_) {
+            font_.setUnderline(true);
+            link_ = propertyText(properties_.value("Link"));
+            const auto protocol = link_.indexOf(QStringLiteral("://"));
+            const auto equals = link_.indexOf(u'=');
+            text_ = equals >= 0 && (protocol < 0 || equals < protocol) ? link_.left(equals) : link_;
+            if (equals >= 0 && (protocol < 0 || equals < protocol)) link_ = link_.mid(equals + 1);
+            setCursor(Qt::PointingHandCursor);
+        } else {
+            text_ = propertyText(properties_.value(shape_ ? "Text" : "Info"));
+            link_ = propertyText(properties_.value("Link"));
+        }
+    }
+
+    QUrl webLink() const {
+        const QUrl url(link_);
+        return (url.scheme() == "https" || url.scheme() == "http") && !url.host().isEmpty() ? url : QUrl();
+    }
+
+    void paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *) override {
+        painter->save();
+        const auto area = rect().adjusted(0.5, 0.5, -0.5, -0.5);
+        const int frame = properties_.value("Frame").toInt();
+        if (shape_) {
+            const auto penColor = HiasmColors::resolve(properties_.value("PColor"), colors_);
+            const auto fill = HiasmColors::resolve(properties_.value("Color"), colors_);
+            const int penStyle = qBound(0, properties_.value("PStyle").toInt(), 4);
+            painter->setPen(QPen(penColor.isValid() ? penColor : colors_.color(QPalette::Text),
+                                 qBound(1, properties_.value("PWidth").toInt(), 12), Qt::PenStyle(penStyle + 1)));
+            if (properties_.value("Transparent").toInt() != 0 && fill.isValid()) painter->setBrush(fill);
+            const QPointF center = area.center();
+            switch (properties_.value("Type").toInt()) {
+            case 1: painter->drawEllipse(area); break;
+            case 2: painter->drawRoundedRect(area, 5, 5); break;
+            case 3: painter->drawPolygon(QPolygonF{{center.x(), area.top()}, {area.right(), center.y()},
+                                                  {center.x(), area.bottom()}, {area.left(), center.y()}}); break;
+            default: painter->drawRect(area); break;
+            }
+        } else if (name_ == "InfoTip" || name_ == "PointHint") {
+            const bool legacyFrame = legacy_ || name_ == "PointHint";
+            if (properties_.value("Transparent").toInt() != 0)
+                painter->fillRect(area, colors_.brush(QPalette::ToolTipBase));
+            if (frame != (legacyFrame ? 1 : 0)) {
+                painter->setPen(QPen(colors_.color(QPalette::Mid), 1, frame == (legacyFrame ? 0 : 2) ? Qt::DotLine : Qt::SolidLine));
+                painter->drawRect(area);
+            }
+        } else if (!linked_ && frame == 0) {
+            painter->setPen(colors_.color(QPalette::Mid));
+            painter->drawRect(area);
+        }
+        if (!image_.isNull()) {
+            const auto size = image_.size().scaled(area.size().toSize(), Qt::KeepAspectRatio);
+            painter->drawPixmap(QRect((area.center() - QPointF(size.width()/2.0, size.height()/2.0)).toPoint(), size), image_);
+        }
+        if (!text_.isEmpty()) {
+            const Qt::Alignment horizontal[] = {Qt::AlignLeft, Qt::AlignHCenter, Qt::AlignRight};
+            const Qt::Alignment vertical[] = {Qt::AlignTop, Qt::AlignVCenter, Qt::AlignBottom};
+            const int h = properties_.value("HAlign", QStringLiteral("1")).toInt();
+            const int v = properties_.value("VAlign", QStringLiteral("1")).toInt();
+            const int margin = qBound(2, properties_.value("Margin").toInt(), 24);
+            const auto ink = linked_ ? colors_.color(QPalette::Link) : colors_.color(QPalette::Text);
+            painter->setFont(font_);
+            painter->setPen(foreground_.isValid() && !linked_ ? foreground_ : ink);
+            painter->drawText(area.adjusted(margin, 1, -margin, -1), horizontal[qBound(0,h,2)] |
+                              vertical[qBound(0,v,2)] | Qt::TextWordWrap, text_);
+        }
+        if (isSelected()) {
+            painter->setBrush(Qt::NoBrush);
+            painter->setPen(QPen(colors_.color(QPalette::Highlight), 1, Qt::DashLine));
+            painter->drawRect(area);
+        }
+        painter->restore();
+    }
+
+private:
+    QString name_, text_, link_;
+    QHash<QByteArray, QString> properties_;
+    QPalette colors_;
+    QFont font_;
+    QColor foreground_;
+    QPixmap image_;
+    bool legacy_, shape_, linked_;
+};
 
 class LevelLink final : public QToolButton {
 public:
@@ -302,7 +456,10 @@ bool SchemeEditor::insertElement(const QString &name, std::optional<QPoint> at) 
     const auto &layer = diagram_.layers.at(navigation_.last().layer);
     QSet<int> ids;
     for (const auto &sdk : diagram_.layers)
-        for (const auto &e : sdk.elements) ids.insert(e.id);
+        for (const auto &e : sdk.elements) {
+            ids.insert(e.id);
+            if (const auto primary = lineBreakPrimary(e)) ids.insert(primary->first);
+        }
     int id = 1;
     auto allocateId = [&] {
         while (ids.contains(id)) ++id;
@@ -339,6 +496,7 @@ bool SchemeEditor::insertElement(const QString &name, std::optional<QPoint> at) 
     const bool pageControl = packName() == "cpp" && name == "PageControl";
     auto initial = config.sub.isEmpty() || pageControl ? placement : QString();
     if (pageControl) initial += QStringLiteral(" Childrens=#4:Page|\n Selected=\"Page\"\n");
+    if (name == "LineBreak") initial += QStringLiteral(" Primary=[%1,-70,0]\n").arg(allocateId());
     entry += QStringLiteral("Add(%1,%2,%3,%4)\n{\n%5}\n")
         .arg(name).arg(ownerId).arg(position.x()).arg(position.y()).arg(initial);
     if (pageControl) {
@@ -604,14 +762,30 @@ void SchemeEditor::drawLayer(bool retainView) {
         });
         std::array<int, 5> counts{};
         for (const auto &p : ports) ++counts[p.kind];
+        const bool sdkButton = element.name == "SDKBtn";
+        const bool annotation = isCoreAnnotation(element.name) && !sdkButton && element.name != "BugReport" &&
+                                element.name != "ScriptEvents" && element.name != "AccessFTP";
+        const bool lineBreak = config.className == "LineBreak" || config.className == "LineBreakEx";
+        const bool labelOnly = lineBreak || element.name == "Check" || sdkButton;
+        QString caption = labelOnly ? propertyText(element.value("Caption")) : element.name;
+        if (caption.isEmpty()) caption = lineBreak ? QStringLiteral("+") : sdkButton ? QStringLiteral("Button") : element.name;
+        if (element.name == "Check")
+            caption.prepend(element.value("Check").toInt() == 0 ? QStringLiteral("☑ ") : QStringLiteral("☐ "));
         const auto icon = elementIcon(root, pack, element.name);
-        const int labelWidth = icon.isNull() ? qBound(32, metrics.horizontalAdvance(element.name) + 10, 112) : 32;
+        const int labelWidth = icon.isNull() || labelOnly ? qBound(32, metrics.horizontalAdvance(caption) + 10, 200) : 32;
         const int hoff = frame ? qMin(frameProperty(element, "HOffset", 0), 1000000) : 0;
         const int voff = frame ? qMin(frameProperty(element, "VOffset", 0), 1000000) : 0;
         const QSize minimum(qMax(frame ? 32 : labelWidth, hoff + 7 * qMax(counts[pt_Var], counts[pt_Data]) + 3),
                             qMax(32, voff + 7 * qMax(counts[pt_Work], counts[pt_Event]) + 3));
-        const int width = frame ? qMax(minimum.width(), frameProperty(element, "Width", 300)) : minimum.width();
-        const int height = frame ? qMax(minimum.height(), frameProperty(element, "Height", 200)) : minimum.height();
+        const auto initialSize = [&](const char *key, int fallback) {
+            for (const auto &property : config.properties)
+                if (property.name == key) return property.initial.toInt();
+            return fallback;
+        };
+        const int width = frame ? qMax(minimum.width(), frameProperty(element, "Width", 300)) :
+            annotation || sdkButton ? qBound(minimum.width(), frameProperty(element, "Width", initialSize("Width", element.name == "LinkTip" ? 220 : 100)), 8192) : minimum.width();
+        const int height = frame ? qMax(minimum.height(), frameProperty(element, "Height", 200)) :
+            annotation || sdkButton ? qBound(minimum.height(), frameProperty(element, "Height", initialSize("Height", 32)), 8192) : minimum.height();
         QGraphicsRectItem *item;
         if (frame) {
             item = new SdkFrameItem(0, 0, width, height);
@@ -619,6 +793,11 @@ void SchemeEditor::drawLayer(bool retainView) {
             item->setData(MinimumFrameSizeRole, minimum);
             item->setPen(QPen(colors.color(QPalette::Mid), 2));
             item->setZValue(-0.5);
+            scene_->addItem(item);
+        } else if (annotation) {
+            item = new CoreAnnotationItem(element.name, config, values, QRectF(0, 0, width, height), colors, font(),
+                                          pack != "cpp" && pack != "_base" && pack != "web" && pack != "modules",
+                                          corePictures_.value(propertyText(element.value("PictureURL"))));
             scene_->addItem(item);
         } else {
             const auto brush = colors.brush(element.child >= 0 ? QPalette::AlternateBase : QPalette::Button);
@@ -646,26 +825,38 @@ void SchemeEditor::drawLayer(bool retainView) {
         if (decodeSchemeLines(element.value("@Hint"), comment) && !comment.isEmpty())
             tooltip += "\n\n" + comment.join(u'\n');
         item->setToolTip(tooltip);
-        if (!frame && icon.isNull()) {
-            auto *text = new QGraphicsSimpleTextItem(metrics.elidedText(element.name, Qt::ElideRight, width - 8), item);
+        if (!frame && !annotation && (icon.isNull() || labelOnly)) {
+            auto *text = new QGraphicsSimpleTextItem(metrics.elidedText(caption, Qt::ElideRight, width - 8), item);
             text->setFont(font());
             text->setBrush(colors.brush(QPalette::ButtonText));
             text->setPos(4, (height - text->boundingRect().height()) / 2);
             text->setAcceptedMouseButtons(Qt::NoButton);
-        } else if (!frame) {
+        } else if (!frame && !annotation) {
             auto *picture = new QGraphicsPixmapItem(icon.pixmap(24,24), item);
             picture->setPos((width - picture->boundingRect().width()) / 2, (height - picture->boundingRect().height()) / 2);
             picture->setAcceptedMouseButtons(Qt::NoButton);
         }
         counts.fill(0);
+        const auto primary = lineBreakPrimary(element);
         for (const auto &p : ports) {
             const int offset = 6 + 7 * counts[p.kind]++;
             const bool side = p.kind <= pt_Event;
             const bool farEdge = (side ? p.kind == pt_Event : p.kind == pt_Var) != frame;
-            const QPointF at = side ? QPointF(farEdge ? width : 0, offset + voff) :
+            QPointF at = side ? QPointF(farEdge ? width : 0, offset + voff) :
                                       QPointF(offset + hoff, farEdge ? height : 0);
             const auto name = QString::fromUtf8(p.name);
-            anchors[element.id].insert(name.toCaseFolded(), element.position + at);
+            int portOwner = element.id;
+            if (primary && (p.kind == pt_Work || p.kind == pt_Var)) {
+                portOwner = primary->first;
+                at = QPointF(primary->second) + (side ? QPointF(width, offset) : QPointF(offset, 0));
+                itemsById.insert(portOwner, item);
+                auto *endpoint = new QGraphicsSimpleTextItem(caption, item);
+                endpoint->setFont(font());
+                endpoint->setBrush(colors.brush(QPalette::Text));
+                endpoint->setPos(QPointF(primary->second));
+                endpoint->setAcceptedMouseButtons(Qt::NoButton);
+            }
+            anchors[portOwner].insert(name.toCaseFolded(), element.position + at);
             if (p.kind == pt_Data) dataSources.insert({element.id,name.toCaseFolded()});
             auto *point = new QGraphicsEllipseItem(-2.5,-2.5,5,5,item);
             point->setPos(at);
@@ -674,6 +865,7 @@ void SchemeEditor::drawLayer(bool retainView) {
             point->setToolTip(name);
             point->setData(2, name);
             point->setData(3, p.kind);
+            point->setData(PortOwnerRole, portOwner);
             point->setCursor(Qt::CrossCursor);
         }
         if (linkHintsVisible_) drawLinkHints(item, element, values, config);
@@ -922,7 +1114,13 @@ bool SchemeEditor::connectPorts(int fromId, const QString &fromPoint, int toId, 
     if ((!sameSource && portUsed(fromId, fromPoint)) || (!sameTarget && portUsed(toId, toPoint))) return false;
     const auto &elements = layer.elements;
     auto find = [&](int id) { return std::find_if(elements.cbegin(), elements.cend(), [id](const auto &e) { return e.id == id; }); };
-    const auto from = find(fromId), to = find(toId);
+    const auto from = find(fromId);
+    auto to = find(toId);
+    if (to == elements.cend())
+        to = std::find_if(elements.cbegin(), elements.cend(), [toId](const auto &element) {
+            const auto primary = lineBreakPrimary(element);
+            return primary && primary->first == toId;
+        });
     if (from == elements.cend() || to == elements.cend()) return false;
     const auto pack = packName(), root = editorPackRoot(pack);
     auto kind = [&](const SchemeElement &element, const QString &point) {
@@ -1024,7 +1222,7 @@ void SchemeEditor::removeConnection(int index) {
 void SchemeEditor::beginWireDrag(QGraphicsItem *point, const QPoint &start) {
     cancelWireDrag();
     const auto &layer = diagram_.layers.at(navigation_.last().layer);
-    int id = layer.elements.at(point->parentItem()->data(0).toInt()).id;
+    int id = point->data(PortOwnerRole).toInt();
     auto name = point->data(2).toString();
     int kind = point->data(3).toInt();
     auto anchor = point->scenePos();
@@ -1062,8 +1260,7 @@ void SchemeEditor::finishWireDrag(const QPoint &position) {
     if (drag.connection >= 0 && (position - drag.start).manhattanLength() < QApplication::startDragDistance()) return;
 
     if (point && point->data(2).isValid()) {
-        const auto &layer = diagram_.layers.at(navigation_.last().layer);
-        const int id = layer.elements.at(point->parentItem()->data(0).toInt()).id;
+        const int id = point->data(PortOwnerRole).toInt();
         const auto name = point->data(2).toString();
         if (drag.anchorKind == pt_Event || drag.anchorKind == pt_Data)
             connectPorts(drag.anchorId, drag.anchorPort, id, name, drag.connection);
@@ -1289,7 +1486,7 @@ void SchemeEditor::canvasMenu(const QPoint &point) {
         const auto &e = layer.elements.at(item->data(0).toInt());
         const int id = e.id;
         if (hit->data(2).isValid()) {
-            const auto links = connectionsAtPort(layer, id, hit->data(2).toString());
+            const auto links = connectionsAtPort(layer, hit->data(PortOwnerRole).toInt(), hit->data(2).toString());
             if (links.size() == 1) {
                 menu.addAction(trEditor("Remove connection"), this, [this, index = links.first()] { removeConnection(index); });
             } else if (!links.isEmpty()) {
@@ -1314,13 +1511,15 @@ void SchemeEditor::canvasMenu(const QPoint &point) {
                 break;
             }
         }
+        const auto primary = lineBreakPrimary(e);
         for (const auto &p : schemeElementPorts(root, pack, diagram_, e)) {
             const auto name = QString::fromUtf8(p.name);
-            if (portUsed(id, name)) continue;
+            const int owner = primary && (p.kind == pt_Work || p.kind == pt_Var) ? primary->first : id;
+            if (portUsed(owner, name)) continue;
             if (p.kind == pt_Event || p.kind == pt_Data)
                 start->addAction(name, this, [this, id, name] { pendingSource_ = id; pendingPort_ = name; });
             else if (requiredKind && p.kind == requiredKind)
-                finish->addAction(name, this, [this, id, name] { connectPorts(pendingSource_, pendingPort_, id, name); });
+                finish->addAction(name, this, [this, owner, name] { connectPorts(pendingSource_, pendingPort_, owner, name); });
         }
         start->setEnabled(!start->isEmpty());
         finish->setEnabled(!finish->isEmpty());
@@ -1341,6 +1540,154 @@ void SchemeEditor::reloadElementDefinitions() {
     if (diagramDirty_) return;
     drawLayer(true);
     if (isFormView()) refreshForm();
+}
+
+bool SchemeEditor::runEditorScripts(const QString &hook, const QString &argument, std::optional<int> button) {
+    if (!source().contains(button ? QStringLiteral("Add(SDKBtn,") : QStringLiteral("Add(ScriptEvents,"))) return true;
+    const auto diagram = readSchemeDiagram(source());
+    if (diagram.errorLine) return true;
+    const auto pack = packName(), root = editorPackRoot(pack);
+    TextEdits sourceEdits;
+    QStringList messages;
+    for (int layerId = 0; layerId < diagram.layers.size(); ++layerId) {
+        if (button && layerId != navigation_.last().layer) continue;
+        const auto &layer = diagram.layers.at(layerId);
+        QHash<QPair<int, QString>, QVariant> properties;
+        const auto find = [&](int id) -> const SchemeElement * {
+            for (const auto &element : layer.elements) if (element.id == id) return &element;
+            return nullptr;
+        };
+        for (const auto &element : layer.elements) {
+            if (button ? element.name != "SDKBtn" || element.id != *button : element.name != "ScriptEvents") continue;
+            const auto code = element.value("Script");
+            if (code.isEmpty()) continue;
+            const auto result = runCoreEditorScript(propertyText(code).split(u'\n'), hook, element.id, argument,
+                [&](int id, const QString &name) -> QVariant {
+                    if (const auto old = properties.constFind({id, name.toCaseFolded()}); old != properties.cend()) return *old;
+                    const auto *owner = find(id);
+                    if (!owner) return {};
+                    const auto index = owner->propertyIndex(name);
+                    if (index >= 0) return propertyText(owner->properties.at(index).second);
+                    for (const auto &property : elementConfig(root, pack, owner->name).properties)
+                        if (QString::fromUtf8(property.name).compare(name, Qt::CaseInsensitive) == 0)
+                            return propertyText(QString::fromUtf8(property.initial));
+                    return {};
+                });
+            if (!result.error.isEmpty()) {
+                emit editorNotice(QStringLiteral("%1 %2: %3").arg(element.name).arg(element.id).arg(result.error));
+                return false;
+            }
+            for (const auto &edit : result.edits) properties.insert({edit.element, edit.property.toCaseFolded()}, edit.value);
+            messages += result.messages;
+        }
+        for (auto it = properties.cbegin(); it != properties.cend(); ++it) {
+            const auto *element = find(it.key().first);
+            if (!element) {
+                emit editorNotice(trEditor("Script refers to missing element %1.").arg(it.key().first));
+                return false;
+            }
+            const auto name = it.key().second;
+            QString actual;
+            int type = 0;
+            for (const auto &property : elementConfig(root, pack, element->name).properties) {
+                const auto key = QString::fromUtf8(property.name);
+                if (key.compare(name, Qt::CaseInsensitive) != 0) continue;
+                actual = key;
+                type = property.type;
+                break;
+            }
+            for (const auto &[key, value] : element->properties)
+                if (key.compare(name, Qt::CaseInsensitive) == 0) actual = key;
+            const auto value = scriptValue(it.value(), type);
+            if (actual.isEmpty() || value.isEmpty()) {
+                emit editorNotice(trEditor("Script cannot set property %1.").arg(name));
+                return false;
+            }
+            const int index = element->propertyIndex(actual);
+            if (index < 0) sourceEdits.append({{element->bodyEnd, 0}, QStringLiteral(" %1=%2\n").arg(actual, value)});
+            else if (element->properties.at(index).second != value) sourceEdits.append({element->propertyValues.at(index), value});
+        }
+    }
+    applySourceEdits(sourceEdits);
+    for (const auto &message : messages) QMessageBox::information(this, QStringLiteral("HiAsm"), message);
+    return true;
+}
+
+void SchemeEditor::showCoreReport(const SchemeElement &element) {
+    QStringList packs;
+    for (const auto &root : nativePackRoots()) {
+        for (const auto &entry : QDir(root).entryList(QDir::Dirs | QDir::NoDotAndDotDot))
+            if (QFileInfo::exists(QDir(root).filePath(entry + "/conf"))) packs.append(entry);
+    }
+    packs.removeDuplicates();
+    packs.sort();
+    const auto pack = packName();
+    const auto application = QCoreApplication::applicationFilePath();
+    const auto compilerPath = QDir(packageDirectory(editorPackRoot(pack), pack)).filePath("compiler");
+    const auto compilerFiles = QDir(compilerPath).entryInfoList({"*CodeGen*", "*codegen*"}, QDir::Files, QDir::Name);
+    const auto compiler = pack == "_base" ? QStringLiteral("Qt") :
+        (pack == "cpp" || pack == "web" || pack == "modules") ? QStringLiteral("RTCG") : QStringLiteral("HiAsm 4");
+    const QList<QPair<QString, QString>> entries{
+        {"WinVer", QSysInfo::prettyProductName()},
+        {"HiAsmVer", QCoreApplication::applicationVersion()},
+        {"CodeGenSize", compilerFiles.isEmpty() ? QString() : QString::number(compilerFiles.first().size())},
+        {"HiAsmSize", QString::number(QFileInfo(application).size())},
+        {"ProjectPath", fileName_.isEmpty() ? QString() : QFileInfo(fileName_).absolutePath()},
+        {"WindowsPath", qEnvironmentVariable("WINDIR")},
+        {"HiAsmPath", QCoreApplication::applicationDirPath()},
+        {"Packs", packs.join(QStringLiteral(", "))}, {"SelPack", pack},
+        {"Compilers", QStringLiteral("Qt, RTCG, HiAsm 4")}, {"SelCompiler", compiler}
+    };
+    TextEdits edits;
+    QStringList report;
+    for (const auto &[name, value] : entries) {
+        const auto text = scriptValue(value, data_str);
+        const auto index = element.propertyIndex(name);
+        if (index < 0) edits.append({{element.bodyEnd, 0}, QStringLiteral(" %1=%2\n").arg(name, text)});
+        else if (element.properties.at(index).second != text) edits.append({element.propertyValues.at(index), text});
+        report.append(name + QStringLiteral(": ") + value);
+    }
+    applySourceEdits(edits);
+    QMessageBox dialog(QMessageBox::Information, trEditor("Scheme report"), trEditor("Project and environment information"),
+                       QMessageBox::Ok, this);
+    dialog.setDetailedText(report.join(u'\n'));
+    dialog.exec();
+}
+
+void SchemeEditor::loadCorePicture(const QString &address, bool cache, int refresh) {
+    const QUrl url(address);
+    if ((url.scheme() != "http" && url.scheme() != "https") || url.host().isEmpty() || pictureRequests_.contains(address)) return;
+    if (!pictureNetwork_) pictureNetwork_ = new QNetworkAccessManager(this);
+    pictureRequests_.insert(address);
+    QNetworkRequest request(url);
+    request.setTransferTimeout(15000);
+    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
+    if (!cache) request.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::AlwaysNetwork);
+    auto *reply = pictureNetwork_->get(request);
+    connect(reply, &QNetworkReply::downloadProgress, reply, [reply](qint64 received, qint64 total) {
+        constexpr qint64 limit = 4 * 1024 * 1024;
+        if (received > limit || total > limit) reply->abort();
+    });
+    connect(reply, &QNetworkReply::finished, this, [this, reply, address, cache, refresh] {
+        pictureRequests_.remove(address);
+        const auto image = reply->error() == QNetworkReply::NoError ? QImage::fromData(reply->readAll()) : QImage();
+        if (!image.isNull()) corePictures_.insert(address, image);
+        else {
+            if (!cache) corePictures_.remove(address);
+            emit editorNotice(trEditor("Could not load the picture."));
+        }
+        reply->deleteLater();
+        if (!diagramDirty_) drawLayer(true);
+        if (refresh > 0) QTimer::singleShot(qBound(1, refresh, 86400) * 1000, this, [this, address, cache, refresh] {
+            for (const auto &layer : diagram_.layers) {
+                for (const auto &element : layer.elements) {
+                    if (propertyText(element.value("PictureURL")) != address || element.value("Refresh").toInt() != refresh) continue;
+                    loadCorePicture(address, cache, refresh);
+                    return;
+                }
+            }
+        });
+    });
 }
 
 void SchemeEditor::updateStudioPreferences() {
@@ -1640,6 +1987,57 @@ bool SchemeEditor::eventFilter(QObject *watched, QEvent *event) {
                 const auto &element = diagram_.layers.at(navigation_.last().layer).elements.at(item->data(0).toInt());
                 if (element.child >= 0) {
                     enterChild(item->data(0).toInt());
+                    return true;
+                }
+                if (auto *annotation = dynamic_cast<CoreAnnotationItem *>(item)) {
+                    if (const auto url = annotation->webLink(); !url.isEmpty()) {
+                        QDesktopServices::openUrl(url);
+                        return true;
+                    }
+                }
+                if (element.name == "PictureTip" || element.name == "ImageMulti") {
+                    const auto address = propertyText(element.value("PictureURL"));
+                    if (!address.isEmpty() && !corePictures_.contains(address)) {
+                        loadCorePicture(address, element.value("Cache").toInt() == 0, element.value("Refresh").toInt());
+                        return true;
+                    }
+                }
+                if (element.name == "PointHint") {
+                    const auto &layer = diagram_.layers.at(navigation_.last().layer);
+                    const auto hintIndex = item->data(0).toInt();
+                    for (const auto &wire : layer.connections) {
+                        const int linkedId = wire.source == hintIndex ? wire.targetId :
+                            wire.targetId == element.id ? layer.elements.at(wire.source).id : -1;
+                        if (linkedId < 0 || linkedId == element.id) continue;
+                        for (auto *target : elementItems_) {
+                            if (target->data(ElementIdRole).toInt() != linkedId) continue;
+                            selectIds({linkedId});
+                            ui_.canvas->ensureVisible(target);
+                            return true;
+                        }
+                    }
+                }
+                if (element.name == "ImageMulti") {
+                    const auto path = propertyText(element.value("SHA"));
+                    const auto localFile = QFileInfo(QDir(fileName().isEmpty() ? QString() : QFileInfo(fileName()).absolutePath()), path);
+                    if (!path.isEmpty() && (!fileName().isEmpty() || QDir::isAbsolutePath(path)) && localFile.isFile() &&
+                        localFile.suffix().compare("sha", Qt::CaseInsensitive) == 0) {
+                        emit relatedSchemeRequested(localFile.absoluteFilePath());
+                        return true;
+                    }
+                }
+                if (element.name == "SDKBtn") {
+                    runEditorScripts(QStringLiteral("Click"), {}, element.id);
+                    return true;
+                }
+                if (element.name == "BugReport") {
+                    showCoreReport(element);
+                    return true;
+                }
+                if (element.name == "AccessFTP") {
+                    const auto field = [&](const char *name) { return propertyText(element.value(QString::fromLatin1(name))); };
+                    const int port = field("Port").toInt();
+                    openCoreFtp(this, {field("Host"), port, field("Folder"), field("Site"), field("Username"), field("Password")});
                     return true;
                 }
                 if (!item->isSelected() || scene_->selectedItems().size() != 1) {

@@ -101,8 +101,31 @@ int main(int argc, char **argv) {
         "Add(Hub,2,100,84)\n{\n OutCount=2\n link(onEvent1,3:doData,[])\n link(onEvent2,1:doClose,[])\n}\n"
         "Add(DoData,3,196,86)\n{\n Data=String(Trace test)\n link(onEventData,1:doCaption,[])\n}\n";
     if (core) {
-        contents.replace("\n{", "\n{\n link(onCreate,2:doData,[])");
-        contents += "\nAdd(hcDoData,2,56,28)\n{\n Data=String(Core Qt)\n link(onEventData,3:doPrint,[])\n}\n"
+        contents.replace("\n{", "\n{\n link(onCreate,20:In,[])");
+        contents += "\nAdd(LineBreak,2,56,28)\n{\n Primary=[20,-28,0]\n link(Out,7:doWork,[])\n}\n"
+                    "Add(LineBreakEx,7,90,28)\n{\n Caption=\"Start\"\n}\n"
+                    "Add(LineBreakEx,8,90,70)\n{\n Caption=\"Start\"\n Type=1\n link(OnEvent,9:doWork,[])\n}\n"
+                    "Add(LineBreakEx,27,90,125)\n{\n Caption=\"Start\"\n Type=1\n link(OnEvent,28:doSort,[])\n}\n"
+                    "Add(hcStrList,28,140,125)\n{\n Strings=#3:one|5:alpha|\n link(onChange,29:doRead,[])\n}\n"
+                    "Add(hcArrayRead,29,180,125)\n{\n link(Array,28:Array,[])\n link(onRead,30:doPrint,[])\n}\n"
+                    "Add(hcConsole,30,220,125)\n{\n}\n"
+                    "Add(LineBreakEx,10,90,110)\n{\n Caption=\"Start\"\n Type=1\n link(OnEvent,11:doWork1,[])\n}\n"
+                    "Add(Check,9,130,70)\n{\n link(onEvent,12:doData,[])\n}\n"
+                    "Add(hcDoData,12,170,70)\n{\n Data=String(First branch)\n link(onEventData,13:doPrint,[])\n}\n"
+                    "Add(hcConsole,13,210,70)\n{\n link(onPrint,26:doSearch,[])\n}\n"
+                    "Add(Check,14,130,90)\n{\n Check=1\n link(onEvent,2953706:doClose,[])\n}\n"
+                    "Add(LineBreakEx,15,90,90)\n{\n Caption=\"Start\"\n Type=1\n link(OnEvent,14:doWork,[])\n}\n"
+                    "Add(MultiElement,11,130,110)\n{\n link(Data1,16:getVar,[])\n link(onEvent1,25:doString,[])\n}\nBEGIN_SDK\n"
+                    "Add(EditMulti,21,0,0)\n{\n WorkCount=1\n DataCount=1\n EventCount=1\n link(doWork1,22:doData,[])\n}\n"
+                    "Add(hcDoData,22,60,30)\n{\n link(Data,21:Data1,[])\n link(onEventData,21:onEvent1,[])\n}\nEND_SDK\n"
+                    "Add(LineBreakEx,16,150,140)\n{\n Caption=\"Message\"\n Type=2\n}\n"
+                    "Add(LineBreakEx,17,150,170)\n{\n Caption=\"Message\"\n Type=3\n link(_Data,23:Var,[])\n}\n"
+                    "Add(LineBreak,18,190,170)\n{\n Type=1\n Primary=[23,-30,0]\n link(Data,19:Value,[])\n}\n"
+                    "Add(hcMemory,19,230,170)\n{\n Default=String(Core Qt)\n}\n"
+                    "Add(Shape,24,90,200)\n{\n Type=1\n}\n"
+                    "Add(hcFormatStr,25,170,110)\n{\n DataCount=3\n Mask=\"result: %1 [%3]\"\n MakeTrans(Mask)\n link(Str3,26:Position,[])\n link(onFString,3:doPrint,[])\n}\n"
+                    "Add(Translator,31,220,170)\n{\n Lang=\"ru\"\n Place=1\n Key=\"fixture.ini\"\n LangWords=['result: %1 [%3]'=\"translated %1 [%3]\"]\n}\n"
+                    "Add(hcStrPos,26,250,70)\n{\n Target=\"First\"\n}\n"
                     "Add(hcConsole,3,84,28)\n{\n link(onPrint,2953706:doClose,[])\n}\n"
                     "Add(hcChildForm,4,120,28)\n{\n}\nBEGIN_SDK\n"
                     "Add(hcEditMulti,5,0,0)\n{\n}\n"
@@ -194,9 +217,10 @@ int main(int argc, char **argv) {
     }
     if (!trigger(run)) return 13;
     const auto output = terminal->toPlainText();
-    const auto expected = core ? "Core Qt" : draft ? "Hello from draft" : "Hello from C++17";
+    const auto expected = core ? "translated Core Qt [1]" : draft ? "Hello from draft" : "Hello from C++17";
     const auto artifact = workspace.filePath("build/qt-native/" + QFileInfo(scheme).completeBaseName() + suffix);
     if (!output.contains("Process exited with code 0.") || (!gui && !output.contains(expected)) ||
+        (core && (!output.contains("First branch") || !output.contains("alpha"))) ||
         !QFileInfo::exists(artifact)) {
         std::fprintf(stderr, "%s\n%s\n", qPrintable(log->toPlainText()), qPrintable(output));
         return 5;

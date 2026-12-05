@@ -74,7 +74,7 @@ inline bool validateSchemeSyntax(const std::string &source, int &errorLine) {
                 if(comma == std::string::npos || colon == std::string::npos ||
                    path == std::string::npos || s.size() < 2 || s.substr(s.size()-2) != "])") return false;
             } else if(s.compare(0, 6, "Point(") == 0 || s.compare(0, 6, "elink(") == 0 ||
-                      s.compare(0, 8, "AddHint(") == 0) {
+                      s.compare(0, 8, "AddHint(") == 0 || s.compare(0, 10, "MakeTrans(") == 0) {
                 if(s.back() != ')') return false;
             } else if(s.compare(0, 7, "PColor(") == 0 || s.compare(0, 8, "MakeExt(") == 0) {
                 if(s.back() != ')') return false;

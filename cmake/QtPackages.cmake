@@ -29,7 +29,8 @@ foreach(pack cpp web modules)
     install(FILES "$<TARGET_FILE:rtcg_codegen>" DESTINATION "packs/${pack}/compiler")
 endforeach()
 install(FILES "${CMAKE_BINARY_DIR}/int/hiasm.db" resources/hiasm.sql DESTINATION int)
-install(FILES src/qt/core_widgets.cpp src/qt/core_widgets.h src/qt/core_application.cpp DESTINATION packs/cpp/qt/runtime)
+install(FILES src/qt/core_widgets.cpp src/qt/core_widgets.h src/qt/core_application.cpp src/qt/core_values.h
+    DESTINATION packs/cpp/qt/runtime)
 set(ruffle_dist "${PROJECT_SOURCE_DIR}/thirdparty/ruffle/web/packages/selfhosted/dist")
 install(DIRECTORY "${ruffle_dist}/" DESTINATION packs/cpp/qt/ruffle OPTIONAL
     FILES_MATCHING PATTERN "*.js" PATTERN "*.wasm" PATTERN "LICENSE*")

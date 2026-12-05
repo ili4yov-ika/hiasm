@@ -13,7 +13,8 @@ qt_wrap_ui(HIASM_MAIN_WINDOW_UI
 add_library(hiasm-qt-window OBJECT appearance.h array_editor.cpp array_editor.h property_image_editor.cpp property_image_editor.h
     form_canvas.cpp form_canvas.h element_config.cpp main_window.cpp main_window.h scheme_editor.cpp scheme_editor.h scheme_edit.cpp
     legacy_build.cpp legacy_snapshot.cpp external_form_editor.cpp studio_tools.cpp studio_tools.h element_editor.cpp
-    scheme_diagram.cpp scheme_diagram.h workspace_panels.cpp workspace_panels.h ${HIASM_MAIN_WINDOW_UI}
+    scheme_diagram.cpp scheme_diagram.h workspace_panels.cpp workspace_panels.h core_editor_script.cpp core_editor_script.h
+    core_ftp_dialog.cpp core_ftp_dialog.h ${HIASM_MAIN_WINDOW_UI}
     "${PROJECT_SOURCE_DIR}/resources/qt_ide.qrc")
 set_target_properties(hiasm-qt-window PROPERTIES
     AUTOUIC OFF
@@ -49,6 +50,7 @@ target_compile_definitions(hiasm PRIVATE
     HIASM_BUILD_NINJA="${HIASM_PROJECT_NINJA}")
 
 qt_add_library(hiasm-core-qt SHARED core_widgets.cpp core_widgets.h)
+target_include_directories(hiasm-core-qt PRIVATE "${PROJECT_SOURCE_DIR}/packs/cpp/qt")
 target_link_libraries(hiasm-core-qt PRIVATE Qt6::Widgets)
 if(WIN32)
     set_target_properties(hiasm-core-qt PROPERTIES PREFIX "")
@@ -100,6 +102,7 @@ if(BUILD_TESTING)
     add_test(NAME qt_core_image COMMAND qt_core_image_test $<TARGET_FILE:hiasm-core-qt>)
     add_test(NAME qt_core_expander COMMAND qt_core_image_test $<TARGET_FILE:hiasm-core-qt> expander)
     add_test(NAME qt_core_sdkedit COMMAND qt_core_image_test $<TARGET_FILE:hiasm-core-qt> sdkedit)
+    add_test(NAME qt_core_layout COMMAND qt_core_image_test $<TARGET_FILE:hiasm-core-qt> layout)
     add_test(NAME qt_main_window COMMAND hiasm --check)
     add_test(NAME qt_main_window_scheme COMMAND hiasm --check
         "${PROJECT_SOURCE_DIR}/packs/_base/example/tutorial/Index.sha")
@@ -124,7 +127,7 @@ if(BUILD_TESTING)
     target_link_libraries(qt_external_form_test PRIVATE hiasm-qt-window)
     add_test(NAME qt_external_form COMMAND qt_external_form_test "${PROJECT_SOURCE_DIR}/packs/cpp")
     set(qt_tests qt_form_hierarchy qt_form_editor qt_main_window qt_main_window_scheme qt_main_dialogs qt_tools_menu qt_scheme_editor
-        qt_core_image qt_core_expander qt_core_sdkedit qt_external_form)
+        qt_core_image qt_core_expander qt_core_sdkedit qt_core_layout qt_external_form)
     set_tests_properties(${qt_tests} PROPERTIES TIMEOUT 15
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
     add_executable(qt_project_build_test "${PROJECT_SOURCE_DIR}/tests/qt_project_build_test.cpp")
