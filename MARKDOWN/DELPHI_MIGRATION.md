@@ -2,7 +2,7 @@
 
 Источник: установленный Delphi-пакет HiAsm 4, только чтение. Перегенерация: `python tools/audit_delphi_migration.py --legacy-pack ПУТЬ --output MARKDOWN`.
 
-Конфигураций: 795; частичных функциональных аналогов: 139; без проверенного C++-аналога: 656; полностью совместимых: 0.
+Конфигураций: 795; частичных функциональных аналогов: 164; без проверенного C++-аналога: 631; полностью совместимых: 0.
 
 Сопоставление частичных аналогов выполнено явно; одинаковое имя метода не считается доказательством совместимости. Все строки открыты до проверки свойств, событий, данных, сохранения и рабочих примеров на целевых ОС. JSON содержит эффективные объявления с наследованием; исходные определения доступны в INI.
 
@@ -791,40 +791,40 @@
 
 ## Windows
 
-- [ ] `FindWindow` — 3 свойств, 8 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `MoveWindow` — 0 свойств, 2 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `PosWindow` — 2 свойств, 7 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `FindWindow` — 3 свойств, 8 объявленных методов/точек; частичный аналог `FindWindow`: Unicode title/class search with skip flags, parent and child cursor. Non-Windows targets are local to the application..
+- [ ] `MoveWindow` — 0 свойств, 2 объявленных методов/точек; частичный аналог `MoveWindow`: Delegates interactive movement to the Qt platform or the Windows system menu..
+- [ ] `PosWindow` — 2 свойств, 7 объявленных методов/точек; частичный аналог `PosWindow`: Reads and changes the normal position of windows. Behavior depends on the window manager..
 - [ ] `RGN_Array` — 1 свойств, 10 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `RGN_Collision` — 1 свойств, 11 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `RGN_Combine` — 1 свойств, 7 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `RGN_Convertor` — 1 свойств, 3 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `RGN_Combine` — 1 свойств, 7 объявленных методов/точек; частичный аналог `RGN_Combine`: Union, intersection, exclusion, xor and copy with the Delphi result classification..
+- [ ] `RGN_Convertor` — 1 свойств, 3 объявленных методов/точек; частичный аналог `RGN_Convertor`: Round-trip between a Qt region and a binary RGNDATA stream..
 - [ ] `RGN_Draw` — 11 свойств, 13 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `RGN_Elliptic` — 3 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `RGN_File` — 1 свойств, 7 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `RGN_Elliptic` — 3 свойств, 6 объявленных методов/точек; частичный аналог `RGN_Elliptic`: Qt elliptical region from packed coordinates. GDI boundary rasterization may differ..
+- [ ] `RGN_File` — 1 свойств, 7 объявленных методов/точек; частичный аналог `RGN_File`: Reads and writes RGNDATA rectangles and emits completion events for successful operations..
 - [ ] `RGN_Form` — 3 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `RGN_GetData` — 0 свойств, 10 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `RGN_InRect` — 6 свойств, 10 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `RGN_GetData` — 0 свойств, 10 объявленных методов/точек; частичный аналог `RGN_GetData`: Region bounds, rectangle count and sizes in the RGNDATA encoding..
+- [ ] `RGN_InRect` — 6 свойств, 10 объявленных методов/точек; частичный аналог `RGN_InRect`: Qt region rectangle intersection with packed or separate coordinates and result events..
 - [ ] `RGN_MultiCombine` — 2 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `RGN_Offset` — 4 свойств, 12 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `RGN_Offset` — 4 свойств, 12 объявленных методов/точек; частичный аналог `RGN_Offset`: Relative and absolute translation of a Qt region with signed packed coordinates..
 - [ ] `RGN_OutlinePicture` — 3 свойств, 8 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `RGN_Path` — 0 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `RGN_PointXY` — 4 свойств, 9 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `RGN_Rect` — 3 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `RGN_Rotate` — 2 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `RGN_RoundRect` — 5 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `RGN_PointXY` — 4 свойств, 9 объявленных методов/точек; частичный аналог `RGN_PointXY`: Qt region point containment with signed packed coordinates and result events..
+- [ ] `RGN_Rect` — 3 свойств, 6 объявленных методов/точек; частичный аналог `RGN_Rect`: Qt region from signed packed coordinates. Exposes a QRegion value..
+- [ ] `RGN_Rotate` — 2 свойств, 6 объявленных методов/точек; частичный аналог `RGN_Rotate`: Qt transform around the selected corner or center; GDI rounding may differ..
+- [ ] `RGN_RoundRect` — 5 свойств, 6 объявленных методов/точек; частичный аналог `RGN_RoundRect`: Qt rounded region from packed coordinates. GDI boundary rasterization may differ..
 - [ ] `RGN_Script` — 1 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `RGN_SetToWindow` — 1 свойств, 9 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `RGN_SetToWindow` — 1 свойств, 9 объявленных методов/точек; частичный аналог `RGN_SetToWindow`: Reads, applies and resets a Qt or native Windows window mask. Other window managers control mask support..
 - [ ] `RGN_Text` — 5 свойств, 9 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `RGN_Transform` — 4 свойств, 8 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `ScreenShort` — 2 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `SendMessage` — 3 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `SetParent` — 0 свойств, 7 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `SizeWindow` — 2 свойств, 7 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `SysMenu` — 0 свойств, 9 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `WindowAnimation` — 5 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `WinEnum` — 1 свойств, 12 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `WinInfo` — 0 свойств, 24 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `WinTools` — 0 свойств, 22 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `RGN_Transform` — 4 свойств, 8 объявленных методов/точек; частичный аналог `RGN_Transform`: Qt scaling, skew, reflection and six-value affine transform; GDI rounding may differ..
+- [ ] `ScreenShort` — 2 свойств, 4 объявленных методов/точек; частичный аналог `ScreenShort`: Qt widget or screen capture with optional region clipping. System permissions and pixel density affect screen captures..
+- [ ] `SendMessage` — 3 свойств, 6 объявленных методов/точек; частичный аналог `SendMessage`: Pointer-width message parameters on Windows with a timeout. Qt widget close is available on other platforms..
+- [ ] `SetParent` — 0 свойств, 7 объявленных методов/точек; частичный аналог `SetParent`: Reparents Qt widgets and native Windows windows. Emits success/error and retains the previous parent handle..
+- [ ] `SizeWindow` — 2 свойств, 7 объявленных методов/точек; частичный аналог `SizeWindow`: Reads and changes one dimension at a time. Qt widgets use logical pixels..
+- [ ] `SysMenu` — 0 свойств, 9 объявленных методов/точек; частичный аналог `SysMenu`: Native Windows system menu and Qt window hints on other platforms..
+- [ ] `WindowAnimation` — 5 свойств, 6 объявленных методов/точек; частичный аналог `WindowAnimation`: Qt mask animation with a completion event and a native Windows fallback for foreign windows. Timing and visual effects differ from Delphi..
+- [ ] `WinEnum` — 1 свойств, 12 объявленных методов/точек; частичный аналог `WinEnum`: Top-level and child enumeration with stop, foreground handle and search by title. Non-Windows targets are local to the application..
+- [ ] `WinInfo` — 0 свойств, 24 объявленных методов/точек; частичный аналог `WinInfo`: Window and client geometry, title, icon and state. Native device context, process/thread IDs and input language are Windows-specific..
+- [ ] `WinTools` — 0 свойств, 22 объявленных методов/точек; частичный аналог `WinTools`: Qt widget and Win32 window actions, state and titles. Native messages and color-key transparency require Windows..
 
 ## WinManControls
 

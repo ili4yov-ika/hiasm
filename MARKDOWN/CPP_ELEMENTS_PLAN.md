@@ -4,7 +4,7 @@
 
 Группа WinCE не переносится: её элементы и иконки удалены. Частичные аналоги Delphi перечислены в `tools/audit_delphi_migration.py` (таблица PARTIAL) и в `MARKDOWN/DELPHI_MIGRATION.md`.
 
-Реализовано элементов: 413; в плане: 441; из них с иконкой 401, без иконки 40.
+Реализовано элементов: 435; в плане: 419; из них с иконкой 379, без иконки 40.
 
 ## Итог по группам
 
@@ -13,10 +13,11 @@
 | Widgets | 132 | 0 |
 | Controls | 17 | 0 |
 | Graphics | 77 | 0 |
+| Windows | 25 | 9 |
 | Helpers | 3 | 14 |
 | RTCG | 32 | 0 |
 | Core | 57 | 11 |
-| Tools | 77 | 25 |
+| Tools | 74 | 25 |
 | (скрытая группа) | 18 | 30 |
 | Arrays | 0 | 1 |
 | Cables | 0 | 8 |
@@ -33,7 +34,7 @@
 | Strings | 0 | 5 |
 | System | 0 | 40 |
 | Type | 0 | 16 |
-| Windows | 0 | 46 |
+| WinCE | 0 | 15 |
 
 ## Только среда
 
@@ -49,6 +50,20 @@
 | `hcSDKEvents` | События схемы |  |
 
 ## Все элементы в плане
+
+### Windows (9)
+
+| Элемент | Описание | Иконка |
+|---|---|---|
+| `RGN_Array` | Массив регионов | RGN_Array.ico |
+| `RGN_Collision` | Коллизия регионов | RGN_Collision.ico |
+| `RGN_Draw` | Рисование региона | RGN_Draw.ico |
+| `RGN_Form` | Создание региона на основе контролов формы или панели | RGN_Form.ico |
+| `RGN_MultiCombine` | Комбинирует много регионов | RGN_MultiCombine.ico |
+| `RGN_OutlinePicture` | Контурный регион | RGN_OutlinePicture.ico |
+| `RGN_Path` | Регион из траектории | RGN_Path.ico |
+| `RGN_Script` | Создание региона по скрипту | RGN_Script.ico |
+| `RGN_Text` | Регион из строки | RGN_Text.ico |
 
 ### Helpers (14)
 
@@ -540,7 +555,7 @@
 | `Type_Set` | Изменяет значение переменных | Type_Set.ico |
 | `Type_TypeMemory` | Содержит тип в памяти | Type_TypeMemory.ico |
 
-### Windows (46)
+### WinCE (15)
 
 | Элемент | Описание | Иконка |
 |---|---|---|
@@ -559,35 +574,4 @@
 | `CeOSVersion` | Информация о версии ОС | — |
 | `CeRegistry` | Работа с реестром | — |
 | `CeWinExec` | Запуск программ | — |
-| `MoveWindow` | Перемещение окна | MoveWindow.ico |
-| `PosWindow` | Положение окна | PosWindow.ico |
-| `RGN_Array` | Массив регионов | RGN_Array.ico |
-| `RGN_Collision` | Коллизия регионов | RGN_Collision.ico |
-| `RGN_Combine` | Комбинирует два региона | RGN_Combine.ico |
-| `RGN_Convertor` | Конвертирование региона | RGN_Convertor.ico |
-| `RGN_Draw` | Рисование региона | RGN_Draw.ico |
-| `RGN_Elliptic` | Эллиптический регион | RGN_Elliptic.ico |
-| `RGN_File` | Сохранение и загрузка региона | RGN_File.ico |
-| `RGN_Form` | Создание региона на основе контролов формы или панели | RGN_Form.ico |
-| `RGN_GetData` | Данные о регионе | RGN_GetData.ico |
-| `RGN_InRect` | Проверка нахождения региона в прямоугольнике | RGN_InRect.ico |
-| `RGN_MultiCombine` | Комбинирует много регионов | RGN_MultiCombine.ico |
-| `RGN_Offset` | Перемещение региона | RGN_Offset.ico |
-| `RGN_OutlinePicture` | Контурный регион | RGN_OutlinePicture.ico |
-| `RGN_Path` | Регион из траектории | RGN_Path.ico |
-| `RGN_PointXY` | Проверка нахождения точки в регионе | RGN_PointXY.ico |
-| `RGN_Rect` | Прямоугольный регион | RGN_Rect.ico |
-| `RGN_Rotate` | Поворот регион | RGN_Rotate.ico |
-| `RGN_RoundRect` | Прямоугольный регион с закругленными углами | RGN_RoundRect.ico |
-| `RGN_Script` | Создание региона по скрипту | RGN_Script.ico |
-| `RGN_SetToWindow` | Применить регион к окну | RGN_SetToWindow.ico |
-| `RGN_Text` | Регион из строки | RGN_Text.ico |
-| `RGN_Transform` | Трансформация региона | RGN_Transform.ico |
-| `ScreenShort` | Снятие скриншотов с окон и с экрана | ScreenShort.ico |
-| `SendMessage` | Посылка сообщений окну | SendMessage.ico |
-| `SetParent` | Переназеачение родительского окна | SetParent.ico |
-| `SizeWindow` | Размер окна | SizeWindow.ico |
-| `SysMenu` | Системное меню формы | SysMenu.ico |
-| `WinEnum` | Перебор окон | WinEnum.ico |
-| `WindowAnimation` | Анимация окон | WindowAnimation.ico |
 

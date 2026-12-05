@@ -1,0 +1,45 @@
+include('regionArgs')
+
+
+func doTransform(_data)
+  fvar(index)
+  index = 0
+  if(not linked('Region'))
+    index = 1
+  end
+  StoreRegion('HiasmRegions::transform(' && RegionInput('Region', _data) && ', ' && RegionOption('Type') &&
+    ', ' && RegionReal('X', index) && ', ' && RegionReal('Y', index + 1) && ', ' && RegionOption('Mode') && ')')
+  event(onTransform, RegionResult())
+end
+
+func doSetTransform(_data)
+  fvar(index)
+  index = 0
+  if(not linked('Region'))
+    index = 1
+  end
+  StoreRegion('HiasmRegions::transform(' && RegionInput('Region', _data) && ', QTransform(' &&
+    'qt_text(' && StreamArg(index, 1) && ').toDouble(), ' &&
+    'qt_text(' && StreamArg(index + 1, 0) && ').toDouble(), ' &&
+    'qt_text(' && StreamArg(index + 3, 0) && ').toDouble(), ' &&
+    'qt_text(' && StreamArg(index + 2, 1) && ').toDouble(), ' &&
+    'qt_text(' && StreamArg(index + 4, 0) && ').toDouble(), ' &&
+    'qt_text(' && StreamArg(index + 5, 0) && ').toDouble()), 0)')
+  event(onTransform, RegionResult())
+end
+
+func doType(_data)
+  SetRegionOption('Type', _data)
+end
+
+func doMode(_data)
+  SetRegionOption('Mode', _data)
+end
+
+func doClear(_data)
+  StoreRegion('QRegion()')
+end
+
+func Result()
+  return(RegionResult())
+end

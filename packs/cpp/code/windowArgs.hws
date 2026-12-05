@@ -1,0 +1,50 @@
+func Input(name, fallback)
+  if(linked(name))
+    return(d(name))
+  end
+  return(fallback)
+end
+
+func WindowNumber(value)
+  if(isnull(value) or len(value) == 0)
+    return('0')
+  end
+  return('qt_text(' && value && ').toLongLong()')
+end
+
+func ValueOr(value, fallback)
+  if(isnull(value) or len(value) == 0)
+    return(fallback)
+  end
+  return(value)
+end
+
+func StreamArg(index, fallback)
+  if(mt_count() > index)
+    return(ValueOr(mt_arg(index), fallback))
+  end
+  return(fallback)
+end
+
+func WindowHandle(fallback)
+  return(WindowNumber(Input('Handle', fallback)))
+end
+
+func TextArg(name, fallback)
+  fvar(value)
+  value = Input(name, fallback)
+  if(isnull(value) or len(value) == 0)
+    return('QString()')
+  end
+  return('qt_text(' && value && ')')
+end
+
+func WindowState(kind)
+  return('static_cast<HiasmWindows::' && kind && ' *>(form.findChild<QObject *>(QStringLiteral("' &&
+    this.name && _id_ && '")))')
+end
+
+func NewWindowState(kind)
+  println('{ auto *state = new HiasmWindows::', kind, '(widgetParent);')
+  println('state->setObjectName(QStringLiteral("', this.name, _id_, '")); }')
+end

@@ -1,0 +1,30 @@
+include('windowArgs')
+
+func State()
+  return('qt_legacy_state(form, ' && _id_ && ', QVariantList())')
+end
+
+func doSetParent(_data)
+  println('{ qint64 previous = 0;')
+  fvar(parent)
+  parent = StreamArg(1, 0)
+  if(linked('Handle'))
+    parent = _data
+  end
+  println('const auto parent = ', WindowNumber(Input('NewParent', parent)), ';')
+  println('const bool changed = HiasmWindows::setParent(', WindowHandle(_data), ', parent, previous);')
+  println(State(), ' = QVariantList{previous, changed ? parent : qint64(0)};')
+  println('if (changed) {')
+  event(onSetParent)
+  println('} else {')
+  event(onError)
+  println('} }')
+end
+
+func OldParent()
+  return(State() && '.toList().value(0).toLongLong()')
+end
+
+func ParentHandle()
+  return(State() && '.toList().value(1).toLongLong()')
+end

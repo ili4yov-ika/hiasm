@@ -1,0 +1,33 @@
+include('windowArgs')
+
+func doLeft(_data)
+  fvar(value)
+  value = get('Left')
+  if(linked('Handle'))
+    value = ValueOr(_data, value)
+  else
+    value = StreamArg(1, value)
+  end
+  println('HiasmWindows::changeGeometry(', WindowHandle(_data), ', HiasmWindows::Dimension::Left, int(',
+    WindowNumber(Input('Left', value)), '));')
+end
+
+func CurrentLeft()
+  return('HiasmWindows::dimension(' && WindowHandle(0) && ', HiasmWindows::Dimension::Left)')
+end
+
+func doTop(_data)
+  fvar(value)
+  value = get('Top')
+  if(linked('Handle'))
+    value = ValueOr(_data, value)
+  else
+    value = StreamArg(1, value)
+  end
+  println('HiasmWindows::changeGeometry(', WindowHandle(_data), ', HiasmWindows::Dimension::Top, int(',
+    WindowNumber(Input('Top', value)), '));')
+end
+
+func CurrentTop()
+  return('HiasmWindows::dimension(' && WindowHandle(0) && ', HiasmWindows::Dimension::Top)')
+end

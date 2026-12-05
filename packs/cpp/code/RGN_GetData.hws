@@ -1,0 +1,35 @@
+include('regionArgs')
+
+
+func doGetData(_data)
+  StoreRegion(RegionInput('Region', _data))
+  event(onGetData, RegionResult())
+end
+
+func Left()
+  return(RegionResult() && '.boundingRect().x()')
+end
+
+func Top()
+  return(RegionResult() && '.boundingRect().y()')
+end
+
+func Width()
+  return(RegionResult() && '.boundingRect().width()')
+end
+
+func Height()
+  return(RegionResult() && '.boundingRect().height()')
+end
+
+func Count()
+  return(RegionResult() && '.rectCount()')
+end
+
+func Size()
+  return('HiasmRegions::headerSize')
+end
+
+func RgnSize()
+  return(RegionResult() && '.rectCount() * HiasmRegions::rectSize')
+end

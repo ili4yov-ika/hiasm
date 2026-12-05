@@ -1,0 +1,33 @@
+include('windowArgs')
+
+func doWidth(_data)
+  fvar(value)
+  value = get('Width')
+  if(linked('Handle'))
+    value = ValueOr(_data, value)
+  else
+    value = StreamArg(1, value)
+  end
+  println('HiasmWindows::changeGeometry(', WindowHandle(_data), ', HiasmWindows::Dimension::Width, int(',
+    WindowNumber(Input('Width', value)), '));')
+end
+
+func CurrentWidth()
+  return('HiasmWindows::dimension(' && WindowHandle(0) && ', HiasmWindows::Dimension::Width)')
+end
+
+func doHeight(_data)
+  fvar(value)
+  value = get('Height')
+  if(linked('Handle'))
+    value = ValueOr(_data, value)
+  else
+    value = StreamArg(1, value)
+  end
+  println('HiasmWindows::changeGeometry(', WindowHandle(_data), ', HiasmWindows::Dimension::Height, int(',
+    WindowNumber(Input('Height', value)), '));')
+end
+
+func CurrentHeight()
+  return('HiasmWindows::dimension(' && WindowHandle(0) && ', HiasmWindows::Dimension::Height)')
+end

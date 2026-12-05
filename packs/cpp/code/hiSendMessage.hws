@@ -1,0 +1,13 @@
+include('windowArgs')
+
+func doSendMessage(_data)
+  fvar(message)
+  message = 'HiasmWindows::messageCode(QStringLiteral("' && get('Message') && '"))'
+  if(linked('Message'))
+    message = WindowNumber(d('Message'))
+  end
+  println('{ const auto reply = HiasmWindows::send(', WindowHandle(_data), ', ', message, ', ',
+    WindowNumber(Input('WParam', get('WParam'))), ', ', WindowNumber(Input('LParam', get('LParam'))), ');')
+  event(onSend, 'reply')
+  println('}')
+end

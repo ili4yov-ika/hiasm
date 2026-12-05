@@ -3518,6 +3518,10 @@ func QtWin()
   end
 end
 
+func Handle()
+  return('qint64(' && QtWin() && 'winId())')
+end
+
 // Additional form (ChildForm): a window of its own, owned by the main window and hidden when it is closed, as
 // in HiAsm 4. Its elements are created on its client area. Shown at start when Visible is True.
 func childStart

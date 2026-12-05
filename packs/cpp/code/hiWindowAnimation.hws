@@ -1,0 +1,13 @@
+include('windowArgs')
+
+func doStart
+  NewWindowState('Animation')
+end
+
+func doAnimate(_data)
+  println(WindowState('Animation'), '->play(', WindowHandle(_data), ', int(', WindowNumber(Input('Type', get('Type'))),
+    '), int(', WindowNumber(Input('Speed', get('Speed'))), '), int(', WindowNumber(Input('Step', get('Step'))),
+    '), ', get('Mode') == 1, ', ', get('InNewThread') == 1, ', [&form](int animationResult) {')
+  event(onEndAnimation, 'animationResult')
+  println('});')
+end

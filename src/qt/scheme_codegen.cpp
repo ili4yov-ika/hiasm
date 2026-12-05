@@ -151,6 +151,20 @@ bool graphicsContainer(const QByteArray &name) {
     return name == "DocumentTemplate" || name == "ActionSkin";
 }
 
+const QSet<QByteArray> &windowElements() {
+    static const QSet<QByteArray> elements{
+        "WinTools", "WinEnum", "WinInfo", "MoveWindow", "ScreenShort", "SizeWindow",
+        "PosWindow", "SendMessage", "FindWindow", "SysMenu", "SetParent", "WindowAnimation"};
+    return elements;
+}
+
+const QSet<QByteArray> &regionElements() {
+    static const QSet<QByteArray> elements{
+        "RGN_Rect", "RGN_RoundRect", "RGN_Elliptic", "RGN_Combine", "RGN_Offset", "RGN_Rotate", "RGN_Transform",
+        "RGN_GetData", "RGN_File", "RGN_SetToWindow", "RGN_PointXY", "RGN_InRect", "RGN_Convertor"};
+    return elements;
+}
+
 bool graphicsChild(const QByteArray &name) {
     return name == "Print_Text" || name == "Print_Shape" || name == "Print_Table" ||
         name == "Print_Image" || name == "Print_GradientRect" || name == "AS_Control" || name == "DEBackground";
@@ -184,7 +198,7 @@ QByteArray graphicsLayout(const SchemeLayer &layer, const QString &packs, const 
 
 // These are the event/data endpoints implemented by the Qt branches in the package templates.
 bool supportedQtPort(const Node &n, const QByteArray &name) {
-    if (graphicsElements().contains(n.name)) return true;
+    if (graphicsElements().contains(n.name) || windowElements().contains(n.name) || regionElements().contains(n.name)) return true;
     if (n.name == "ChildPanelPoly" || n.name == "ChildFormPoly" || n.name == "PageControl" ||
         n.name == "HubEx" || n.name == "GetDataEx" ||
         (n.name == "EditPolyMulti" && n.parent->polyContainer)) return true;
@@ -328,7 +342,7 @@ bool supportedQtPort(const Node &n, const QByteArray &name) {
                         "IconArray","IconStArray","CheckArray","Matrix","ItemAtPos",
                         "Str","FileName","IconID","Parent","Child"}},
         {"PagePanel", {"doCaption","doImageIndex","onChange"}},
-        {"MainForm", {"onCreate","onClose","onActivate","onDeactivate","onMouseDown","onResize","doCaption","doClose","doMinimize","doRestore","doVisible","doEnabled","doHint","doShowModal"}},
+        {"MainForm", {"onCreate","onClose","onActivate","onDeactivate","onMouseDown","onResize","doCaption","doClose","doMinimize","doRestore","doVisible","doEnabled","doHint","doShowModal","Handle"}},
         {"Message", {"doMessage","doType","doIcon","doDefButton","onMessage","onOK","onCANCEL","onABORT","onRETRY","onIGNORE","onYES","onNO","Message","Caption"}},
         {"Button", {"onClick","doCaption","doEnabled"}}, {"BitBtn", {"onClick","doCaption"}}, {"Panel", {"onClick","doCaption","doBringToFront"}}, {"GroupBox", {"onClick"}}, {"Label", {"Caption","doText","Text","onClick"}},
         {"CheckBox", {"doCheck","onCheck","onClick","Checked"}},
@@ -1169,7 +1183,9 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         const bool managedWidget = mstClient || n.name == "ArrayEnum" || n.name == "ArrayRW" || n.name == "MatrixRW" ||
             n.name == "ChildFormPoly" || n.name == "ChildPanelPoly" || n.name == "MTStrTbl" || n.name == "CommandCenter" || n.name == "CMD_State" || n.name == "CMD_PopupMenu" ||
             n.name == "CMD_ToolBar" || n.name == "TreeViewTrain" || n.name.startsWith("TVT_") || n.name == "PlotMarker" || n.name == "PlotStream" || n.name == "PlotSeriesMarker" || n.name == "PlotDiffSeries";
-        if (!textArtifact(result.type) && !n.entry && !n.custom && !(result.gui ? gui : console).contains(n.name) && !(result.gui && (controls.contains(n.name) || graphicsElements().contains(n.name) || guiUtilities.contains(n.name) || managedWidget || n.name == "PlotAxis" || n.name == "PlotMouseValues")) &&
+        if (!textArtifact(result.type) && !n.entry && !n.custom && !(result.gui ? gui : console).contains(n.name) &&
+            !(result.gui && (controls.contains(n.name) || graphicsElements().contains(n.name) || windowElements().contains(n.name) ||
+                             regionElements().contains(n.name) || guiUtilities.contains(n.name) || managedWidget || n.name == "PlotAxis" || n.name == "PlotMouseValues")) &&
             !(result.gui && (n.name == "ButtonRush" || n.name == "CheckBoxRush" || n.name == "RadioButtonRush" || n.name == "TrackBarRush" || n.name == "ChildPanelRush" || n.name == "PanelRush")) &&
             !(result.gui && (boxLayout(n) || n.name == "LayoutSpacer" || controlClient || n.name == "RichEdit" || n.name == "Splitter" || n.name == "Menu" || n.name == "GLabel" || n.name == "StatusBarEx" || n.name == "TransparentManager" || n.name == "HintManager" || n.name == "UserHintManager" || n.name == "IndexManager" || n.name == "IconsManager" || n.name == "WorkIconsManager" || n.name == "PageControl" || n.name == "PagePanel" || n.name == "EditPolyMulti")))
             fail(QStringLiteral("Unsupported element for this project: %1").arg(QString::fromUtf8(n.name)));
@@ -1466,7 +1482,10 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         auto *targetNode = ids.value(wire.targetId);
         if (!sourceNode || !targetNode || sourceNode->parent != targetNode->parent) fail(QStringLiteral("Missing link endpoint"));
         auto *from = named(sourceNode->ports, wire.sourcePoint.toUtf8());
-        auto *to = named(targetNode->ports, wire.targetPoint.toUtf8());
+        auto targetPoint = wire.targetPoint.toUtf8();
+        if (targetNode->name == "RGN_Convertor" && (targetPoint == "doConvert0" || targetPoint == "doConvert1"))
+            targetPoint = "doConvert";
+        auto *to = named(targetNode->ports, targetPoint);
         if (!from || !to || (result.gui && (!supportedQtPort(*sourceNode, from->name) || !supportedQtPort(*targetNode, to->name)))) {
             unsupported.append(QStringLiteral("Unsupported link: %1.%2 -> %3.%4")
                 .arg(QString::fromUtf8(sourceNode->name), wire.sourcePoint, QString::fromUtf8(targetNode->name), wire.targetPoint));
@@ -1509,6 +1528,10 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
             "IconAnimation", "IconGraph", "Message", "TrayIcon"};
         if (used.intersects(runtimeControls))
             result.source.prepend("#include \"controls_runtime.h\"\n");
+        if (used.intersects(regionElements()) || used.contains("ScreenShort"))
+            result.source.prepend("#include \"region_runtime.h\"\n");
+        else if (used.intersects(windowElements()))
+            result.source.prepend("#include \"window_runtime.h\"\n");
         if (used.contains("Application"))
             result.source.prepend("#include <QAbstractEventDispatcher>\n");
         if (used.intersects(graphicsElements())) {

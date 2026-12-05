@@ -1,0 +1,59 @@
+include('windowArgs')
+
+func RegionState()
+  return('qt_legacy_state(form, ' && _id_ && ', QVariant::fromValue(QRegion()))')
+end
+
+func RegionResult()
+  return(RegionState() && '.value<QRegion>()')
+end
+
+func StoreRegion(value)
+  println(RegionState(), ' = QVariant::fromValue(', value, ');')
+end
+
+func RegionInput(name, fallback)
+  return('HiasmRegions::region(' && Input(name, ValueOr(fallback, 0)) && ')')
+end
+
+func RegionArgument(name, index)
+  if(linked(name))
+    return(d(name))
+  end
+  if(mt_count() > 1 and isdef(name))
+    return(StreamArg(index, get(name)))
+  end
+  return(get(name))
+end
+
+func RegionInteger(name, index)
+  return(WindowNumber(RegionArgument(name, index)))
+end
+
+func RegionReal(name, index)
+  return('qt_text(' && RegionArgument(name, index) && ').toDouble()')
+end
+
+func PackedPoint(name, index)
+  return('HiasmRegions::unpack(' && RegionInteger(name, index) && ')')
+end
+
+func TwoPoints()
+  return('HiasmRegions::coordinates(' && PackedPoint('Point1', 0) && ', ' && PackedPoint('Point2', 1) &&
+    ', ' && (get('Point2AsOffset') == 'True') && ')')
+end
+
+func InputPoint(index)
+  if(get('PackPoint') == 'True')
+    return(PackedPoint('Point', index))
+  end
+  return('QPoint(int(' && RegionInteger('X', index) && '), int(' && RegionInteger('Y', index + 1) && '))')
+end
+
+func SetRegionOption(name, value)
+  println('form.setProperty("region', _id_, name, '", ', WindowNumber(value), ');')
+end
+
+func RegionOption(name)
+  return('HiasmRegions::option(form, "region' && _id_ && name && '", ' && get(name) && ')')
+end

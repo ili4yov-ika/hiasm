@@ -1,0 +1,30 @@
+include('regionArgs')
+
+
+func CheckState()
+  return('qt_legacy_state(form, ' && _id_ && ', false)')
+end
+
+func doCheck(_data)
+  fvar(index)
+  index = 0
+  if(not linked('Region'))
+    index = 1
+  end
+  println('{ const auto checkedRegion = ', RegionInput('Region', _data), ';')
+
+  println('const bool insideRegion = checkedRegion.contains(', InputPoint(index), ');')
+
+  println(CheckState(), ' = insideRegion;')
+  println('if (insideRegion) {')
+  event(onTrue, 'checkedRegion')
+  println('} else {')
+  event(onFalse)
+  println('}')
+  event(onCheck, 'int(insideRegion)')
+  println('}')
+end
+
+func Result()
+  return(CheckState() && '.toBool()')
+end

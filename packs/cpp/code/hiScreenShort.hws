@@ -1,0 +1,20 @@
+include('windowArgs')
+
+func ColorState()
+  return('qt_legacy_state(form, ' && _id_ && ', qt_text(' && cstr(get('Color')) && '))')
+end
+
+func doColor(_data)
+  println(ColorState(), ' = qt_text(', ValueOr(_data, '""'), ');')
+end
+
+func doCapture(_data)
+  if(get('UseRegion') == 'True')
+    println('{ auto capture = HiasmWindows::captureRegion(', WindowHandle(_data), ', HiasmRegions::region(', Input('Region', 0),
+      '), HiasmColors::resolve(', ColorState(), '.toString(), form.palette()));')
+  else
+    println('{ auto capture = HiasmWindows::capture(', WindowHandle(_data), ');')
+  end
+  event(onCapture, 'capture')
+  println('}')
+end

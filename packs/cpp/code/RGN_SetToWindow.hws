@@ -1,0 +1,26 @@
+include('regionArgs')
+
+
+func doSetRegion(_data)
+  fvar(value)
+  value = StreamArg(1, 0)
+  if(linked('Handle'))
+    value = _data
+  end
+  println('HiasmRegions::apply(', WindowHandle(_data), ', ', RegionInput('Region', value), ', ', get('ReDraw') == 'True', ');')
+  event(onSetRegion)
+end
+
+func doGetRegion(_data)
+  StoreRegion('HiasmRegions::windowRegion(' && WindowHandle(_data) && ')')
+  event(onGetRegion, RegionResult())
+end
+
+func doReset(_data)
+  println('HiasmRegions::apply(', WindowHandle(_data), ', QRegion(), ', get('ReDraw') == 'True', ', true);')
+  event(onReset)
+end
+
+func Result()
+  return(RegionResult())
+end

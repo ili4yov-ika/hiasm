@@ -1,0 +1,14 @@
+include('regionArgs')
+
+func doCreateRect(_data)
+  StoreRegion('HiasmRegions::rounded(' && TwoPoints() && ', ' && get('rX') && ', ' && get('rY') && ')')
+  event(onCreateRect, RegionResult())
+end
+
+func doClear(_data)
+  StoreRegion('QRegion()')
+end
+
+func Result()
+  return(RegionResult())
+end

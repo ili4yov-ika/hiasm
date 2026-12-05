@@ -1,0 +1,37 @@
+include('windowArgs')
+
+func SetMenu(item, enabled, value)
+  println('HiasmWindows::setMenu(', WindowHandle(value), ', HiasmWindows::MenuItem::', item, ', ', enabled, ');')
+end
+
+func doShowCloseButton(_data)
+  SetMenu('Close', 1, _data)
+end
+
+func doShowMinimizeButton(_data)
+  SetMenu('Minimize', 1, _data)
+end
+
+func doShowMaximizeButton(_data)
+  SetMenu('Maximize', 1, _data)
+end
+
+func doShowSYSMENU(_data)
+  SetMenu('SystemMenu', 1, _data)
+end
+
+func doHideCloseButton(_data)
+  SetMenu('Close', 0, _data)
+end
+
+func doHideMinimizeButton(_data)
+  SetMenu('Minimize', 0, _data)
+end
+
+func doHideMaximizeButton(_data)
+  SetMenu('Maximize', 0, _data)
+end
+
+func doHideSYSMENU(_data)
+  SetMenu('SystemMenu', 0, _data)
+end

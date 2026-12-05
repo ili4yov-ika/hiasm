@@ -1,0 +1,46 @@
+include('regionArgs')
+
+
+func Offset(data, absolute)
+  fvar(index)
+  index = 0
+  if(not linked('Region'))
+    index = 1
+  end
+  println('{ const auto sourceRegion = ', RegionInput('Region', data), ';')
+  println('auto offset = ', InputPoint(index), ';')
+  if(absolute)
+    println('offset -= sourceRegion.boundingRect().topLeft();')
+  end
+  StoreRegion('sourceRegion.translated(offset)')
+  if(absolute)
+    event(onPosition, RegionResult())
+  else
+    event(onOffset, RegionResult())
+  end
+  println('}')
+end
+
+func doOffset(_data)
+  Offset(_data, 0)
+end
+
+func doPosition(_data)
+  Offset(_data, 1)
+end
+
+func Left()
+  return(RegionInput('Region', 0) && '.boundingRect().x()')
+end
+
+func Top()
+  return(RegionInput('Region', 0) && '.boundingRect().y()')
+end
+
+func doClear(_data)
+  StoreRegion('QRegion()')
+end
+
+func Result()
+  return(RegionResult())
+end

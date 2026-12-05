@@ -1,83 +1,98 @@
+include('windowArgs')
+
+func Target()
+  return(WindowState('Info'))
+end
+
+func doStart
+  NewWindowState('Info')
+end
+
 func doWinInfo(_data)
-  println('#if !defined(_WIN32)')
-  println('#error "WinInfo is a Windows-only element"')
-  println('#endif')
-  println('{')
-  block.inclvl()
-  println('HWND hiasm_wnd', _id_, ' = reinterpret_cast<HWND>(static_cast<intptr_t>(', _data, '));')
-  println('char hiasm_cls', _id_, '[256] = {0};')
-  println('char hiasm_cap', _id_, '[512] = {0};')
-  println('GetClassNameA(hiasm_wnd', _id_, ', hiasm_cls', _id_, ', 256);')
-  println('GetWindowTextA(hiasm_wnd', _id_, ', hiasm_cap', _id_, ', 512);')
-  println('hiasm_str_state(', _id_, ' * 10 + 1) = std::string(hiasm_cls', _id_, ');')
-  println('hiasm_str_state(', _id_, ' * 10 + 2) = std::string(hiasm_cap', _id_, ');')
-  println('RECT hiasm_rect', _id_, ' = {0, 0, 0, 0};')
-  println('RECT hiasm_client', _id_, ' = {0, 0, 0, 0};')
-  println('GetWindowRect(hiasm_wnd', _id_, ', &hiasm_rect', _id_, ');')
-  println('GetClientRect(hiasm_wnd', _id_, ', &hiasm_client', _id_, ');')
-  println('POINT hiasm_origin', _id_, ' = {0, 0};')
-  println('ClientToScreen(hiasm_wnd', _id_, ', &hiasm_origin', _id_, ');')
-  println('hiasm_int_state(', _id_, ' * 10 + 3, 0) = hiasm_rect', _id_, '.left;')
-  println('hiasm_int_state(', _id_, ' * 10 + 4, 0) = hiasm_rect', _id_, '.top;')
-  println('hiasm_int_state(', _id_, ' * 10 + 5, 0) = hiasm_rect', _id_, '.right - hiasm_rect', _id_, '.left;')
-  println('hiasm_int_state(', _id_, ' * 10 + 6, 0) = hiasm_rect', _id_, '.bottom - hiasm_rect', _id_, '.top;')
-  println('hiasm_int_state(', _id_, ' * 10 + 7, 0) = hiasm_origin', _id_, '.x;')
-  println('hiasm_int_state(', _id_, ' * 10 + 8, 0) = hiasm_origin', _id_, '.y;')
-  println('hiasm_int_state(', _id_, ' * 10 + 9, 0) = hiasm_client', _id_, '.right;')
-  println('hiasm_int_state(', _id_, ' * 10 + 10, 0) = hiasm_client', _id_, '.bottom;')
+  println(Target(), '->read(', WindowHandle(_data), ', ', linked('Context'), ');')
   event(onWinInfo)
-  block.declvl()
-  println('}')
 end
 
 func ClassName()
-  return('hiasm_str_state(' && _id_ && ' * 10 + 1)')
+  return(Target() && '->type')
 end
 
 func Caption()
-  return('hiasm_str_state(' && _id_ && ' * 10 + 2)')
+  return(Target() && '->title')
 end
 
 func LanguageName()
-  return('std::string()')
+  return(Target() && '->language')
 end
 
 func Left()
-  return('hiasm_int_state(' && _id_ && ' * 10 + 3, 0)')
+  return(Target() && '->frame.x()')
 end
 
 func Top()
-  return('hiasm_int_state(' && _id_ && ' * 10 + 4, 0)')
+  return(Target() && '->frame.y()')
 end
 
 func Width()
-  return('hiasm_int_state(' && _id_ && ' * 10 + 5, 0)')
+  return(Target() && '->frame.width()')
 end
 
 func Height()
-  return('hiasm_int_state(' && _id_ && ' * 10 + 6, 0)')
+  return(Target() && '->frame.height()')
 end
 
 func ClientLeft()
-  return('hiasm_int_state(' && _id_ && ' * 10 + 7, 0)')
+  return(Target() && '->clientOrigin.x()')
 end
 
 func ClientTop()
-  return('hiasm_int_state(' && _id_ && ' * 10 + 8, 0)')
+  return(Target() && '->clientOrigin.y()')
 end
 
 func ClientWidth()
-  return('hiasm_int_state(' && _id_ && ' * 10 + 9, 0)')
+  return(Target() && '->client.width()')
 end
 
 func ClientHeight()
-  return('hiasm_int_state(' && _id_ && ' * 10 + 10, 0)')
+  return(Target() && '->client.height()')
 end
 
 func Context()
-  return('0')
+  return(Target() && '->context')
 end
 
 func ThreadID()
-  return('0')
+  return(Target() && '->threadId')
+end
+
+func ProcessID()
+  return(Target() && '->processId')
+end
+
+func ControlID()
+  return(Target() && '->controlId')
+end
+
+func Icon()
+  return(Target() && '->icon')
+end
+
+func IsWindow()
+  return(Target() && '->exists')
+end
+
+func IsEnabled()
+  return(Target() && '->usable')
+end
+
+func IsVisible()
+  return(Target() && '->shown')
+end
+
+func IsZoomed()
+  return(Target() && '->zoom')
+end
+
+func ParentHandle()
+  return(Target() && '->parentHandle')
 end

@@ -1,54 +1,90 @@
-func Guard()
-  println('#if !defined(_WIN32)')
-  println('#error "WinTools is a Windows-only element"')
-  println('#endif')
-end
+include('windowArgs')
 
-func Handle(value)
-  return('reinterpret_cast<HWND>(static_cast<intptr_t>(', value, '))')
+func Action(action, value, fallback)
+  println('HiasmWindows::act(', WindowHandle(fallback), ', HiasmWindows::Action::', action, ', ', value, ');')
 end
 
 func doVisible(_data)
-  Guard()
-  println('ShowWindow(', Handle(_data), ', SW_SHOW);')
+  Action('Visible', WindowNumber(_data), StreamArg(1, 0))
 end
 
 func doPopup(_data)
-  Guard()
-  println('SetWindowPos(', Handle(_data), ', HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);')
+  Action('Topmost', WindowNumber(_data), StreamArg(1, 0))
 end
 
 func doActive(_data)
-  Guard()
-  println('SetForegroundWindow(', Handle(_data), ');')
+  Action('Activate', 0, _data)
+end
+
+func doForeground(_data)
+  Action('Activate', 0, _data)
 end
 
 func doClose(_data)
-  Guard()
-  println('PostMessageA(', Handle(_data), ', WM_CLOSE, 0, 0);')
+  Action('Close', 0, _data)
 end
 
 func doQuit(_data)
-  Guard()
-  println('DestroyWindow(', Handle(_data), ');')
+  Action('Quit', 0, _data)
 end
 
 func doEnable(_data)
-  Guard()
-  println('EnableWindow(', Handle(), TRUE);')
+  Action('Enable', WindowNumber(_data), StreamArg(1, 0))
 end
 
 func doMinimize(_data)
-  Guard()
-  println('ShowWindow(', Handle(_data), ', SW_MINIMIZE);')
+  Action('Minimize', 0, _data)
 end
 
 func doMaximize(_data)
-  Guard()
-  println('ShowWindow(', Handle(_data), ', SW_MAXIMIZE);')
+  Action('Maximize', 0, _data)
 end
 
 func doNormal(_data)
-  Guard()
-  println('ShowWindow(', Handle(_data), ', SW_RESTORE);')
+  Action('Restore', 0, _data)
+end
+
+func doTransparentColor(_data)
+  Action('TransparentColor', WindowNumber(_data), StreamArg(1, 0))
+end
+
+func doAlphaBlendValue(_data)
+  Action('Opacity', WindowNumber(_data), StreamArg(1, 0))
+end
+
+func doRedraw(_data)
+  Action('Redraw', 0, _data)
+end
+
+func doBottom(_data)
+  Action('Bottom', 0, _data)
+end
+
+func doCaption(_data)
+  fvar(text)
+  text = _data
+  if(not linked('Handle'))
+    text = StreamArg(1, '')
+  end
+  println('HiasmWindows::act(', WindowHandle(_data), ', HiasmWindows::Action::Caption, 0, ', TextArg('Text', text), ');')
+end
+
+func doSendMessage(_data)
+  println('HiasmWindows::send(', WindowHandle(StreamArg(1, 0)), ', ', WindowNumber(_data), ', 0, 0);')
+end
+
+func CaptionText()
+  return('HiasmWindows::caption(' && WindowHandle(0) && ')')
+end
+
+func FileName()
+  return('HiasmWindows::executable(' && WindowHandle(0) && ')')
+end
+
+func isVisible()
+  return('HiasmWindows::visible(' && WindowHandle(0) && ')')
+end
+
+func isEnabled()
+  return('HiasmWindows::enabled(' && WindowHandle(0) && ')')
 end

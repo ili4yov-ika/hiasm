@@ -1,8 +1,8 @@
 {
   "format": 1,
   "summary": {
-    "partial": 139,
-    "not_ported": 656
+    "partial": 164,
+    "not_ported": 631
   },
   "elements": [
     {
@@ -16815,9 +16815,9 @@
           "source": "FindWindow"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "FindWindow",
+      "status": "partial",
+      "note": "Unicode title/class search with skip flags, parent and child cursor. Non-Windows targets are local to the application."
     },
     {
       "name": "Flash",
@@ -37794,9 +37794,9 @@
           "source": "MoveWindow"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "MoveWindow",
+      "status": "partial",
+      "note": "Delegates interactive movement to the Qt platform or the Windows system menu."
     },
     {
       "name": "MP3_Info",
@@ -47253,9 +47253,9 @@
           "source": "PosWindow"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "PosWindow",
+      "status": "partial",
+      "note": "Reads and changes the normal position of windows. Behavior depends on the window manager."
     },
     {
       "name": "Print_GradientRect",
@@ -50860,9 +50860,9 @@
           "source": "RGN_Combine"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "RGN_Combine",
+      "status": "partial",
+      "note": "Union, intersection, exclusion, xor and copy with the Delphi result classification."
     },
     {
       "name": "RGN_Convertor",
@@ -50893,9 +50893,9 @@
           "source": "RGN_Convertor"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "RGN_Convertor",
+      "status": "partial",
+      "note": "Round-trip between a Qt region and a binary RGNDATA stream."
     },
     {
       "name": "RGN_Draw",
@@ -51084,9 +51084,9 @@
           "source": "RGN_Elliptic"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "RGN_Elliptic",
+      "status": "partial",
+      "note": "Qt elliptical region from packed coordinates. GDI boundary rasterization may differ."
     },
     {
       "name": "RGN_File",
@@ -51137,9 +51137,9 @@
           "source": "RGN_File"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "RGN_File",
+      "status": "partial",
+      "note": "Reads and writes RGNDATA rectangles and emits completion events for successful operations."
     },
     {
       "name": "RGN_Form",
@@ -51247,9 +51247,9 @@
           "source": "RGN_GetData"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "RGN_GetData",
+      "status": "partial",
+      "note": "Region bounds, rectangle count and sizes in the RGNDATA encoding."
     },
     {
       "name": "RGN_InRect",
@@ -51340,9 +51340,9 @@
           "source": "RGN_InRect"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "RGN_InRect",
+      "status": "partial",
+      "note": "Qt region rectangle intersection with packed or separate coordinates and result events."
     },
     {
       "name": "RGN_MultiCombine",
@@ -51481,9 +51481,9 @@
           "source": "RGN_Offset"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "RGN_Offset",
+      "status": "partial",
+      "note": "Relative and absolute translation of a Qt region with signed packed coordinates."
     },
     {
       "name": "RGN_OutlinePicture",
@@ -51664,9 +51664,9 @@
           "source": "RGN_PointXY"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "RGN_PointXY",
+      "status": "partial",
+      "note": "Qt region point containment with signed packed coordinates and result events."
     },
     {
       "name": "RGN_Rect",
@@ -51722,9 +51722,9 @@
           "source": "RGN_Rect"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "RGN_Rect",
+      "status": "partial",
+      "note": "Qt region from signed packed coordinates. Exposes a QRegion value."
     },
     {
       "name": "RGN_Rotate",
@@ -51775,9 +51775,9 @@
           "source": "RGN_Rotate"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "RGN_Rotate",
+      "status": "partial",
+      "note": "Qt transform around the selected corner or center; GDI rounding may differ."
     },
     {
       "name": "RGN_RoundRect",
@@ -51843,9 +51843,9 @@
           "source": "RGN_RoundRect"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "RGN_RoundRect",
+      "status": "partial",
+      "note": "Qt rounded region from packed coordinates. GDI boundary rasterization may differ."
     },
     {
       "name": "RGN_Script",
@@ -51949,9 +51949,9 @@
           "source": "RGN_SetToWindow"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "RGN_SetToWindow",
+      "status": "partial",
+      "note": "Reads, applies and resets a Qt or native Windows window mask. Other window managers control mask support."
     },
     {
       "name": "RGN_Text",
@@ -52105,9 +52105,9 @@
           "source": "RGN_Transform"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "RGN_Transform",
+      "status": "partial",
+      "note": "Qt scaling, skew, reflection and six-value affine transform; GDI rounding may differ."
     },
     {
       "name": "RichEdit",
@@ -53052,9 +53052,9 @@
           "source": "ScreenShort"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "ScreenShort",
+      "status": "partial",
+      "note": "Qt widget or screen capture with optional region clipping. System permissions and pixel density affect screen captures."
     },
     {
       "name": "ScrollBar",
@@ -54321,9 +54321,9 @@
           "source": "SendMessage"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "SendMessage",
+      "status": "partial",
+      "note": "Pointer-width message parameters on Windows with a timeout. Qt widget close is available on other platforms."
     },
     {
       "name": "Service",
@@ -54524,9 +54524,9 @@
           "source": "SetParent"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "SetParent",
+      "status": "partial",
+      "note": "Reparents Qt widgets and native Windows windows. Emits success/error and retains the previous parent handle."
     },
     {
       "name": "SharedStream",
@@ -55527,9 +55527,9 @@
           "source": "SizeWindow"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "SizeWindow",
+      "status": "partial",
+      "note": "Reads and changes one dimension at a time. Qt widgets use logical pixels."
     },
     {
       "name": "Sleep",
@@ -60134,9 +60134,9 @@
           "source": "SysMenu"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "SysMenu",
+      "status": "partial",
+      "note": "Native Windows system menu and Qt window hints on other platforms."
     },
     {
       "name": "TabControl",
@@ -68803,9 +68803,9 @@
           "source": "WindowAnimation"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "WindowAnimation",
+      "status": "partial",
+      "note": "Qt mask animation with a completion event and a native Windows fallback for foreign windows. Timing and visual effects differ from Delphi."
     },
     {
       "name": "WinEnum",
@@ -68881,9 +68881,9 @@
           "source": "WinEnum"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "WinEnum",
+      "status": "partial",
+      "note": "Top-level and child enumeration with stop, foreground handle and search by title. Non-Windows targets are local to the application."
     },
     {
       "name": "WinExec",
@@ -69344,9 +69344,9 @@
           "source": "WinInfo"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "WinInfo",
+      "status": "partial",
+      "note": "Window and client geometry, title, icon and state. Native device context, process/thread IDs and input language are Windows-specific."
     },
     {
       "name": "WinLayout",
@@ -69733,9 +69733,9 @@
           "source": "WinTools"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "WinTools",
+      "status": "partial",
+      "note": "Qt widget and Win32 window actions, state and titles. Native messages and color-key transparency require Windows."
     },
     {
       "name": "WorkIconsManager",

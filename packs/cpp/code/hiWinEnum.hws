@@ -1,0 +1,71 @@
+include('windowArgs')
+
+func Target()
+  return(WindowState('Enumeration'))
+end
+
+func CurrentWindow()
+  return(Target() && '->current')
+end
+
+func doStart
+  NewWindowState('Enumeration')
+end
+
+func doFind(_data)
+  println(Target(), '->current = HiasmWindows::find(QString(), ', TextArg('Caption', _data), ', 2);')
+  println('if (', CurrentWindow(), ') {')
+  event(onFindWindow, 'HiasmWindows::caption(' && CurrentWindow() && ')')
+  println('}')
+end
+
+func Enum(parent, child)
+  println('{ auto *enumerator = ', Target(), ';')
+  println('if (!enumerator->busy) {')
+  println('enumerator->busy = true; enumerator->stopped = false;')
+  if(child)
+    println('const auto parent = ', parent, ';')
+    println('const auto windows = parent ? HiasmWindows::enumerate(parent) : QList<qint64>();')
+  else
+    println('const auto windows = HiasmWindows::enumerate();')
+  end
+  println('for (const auto window : windows) {')
+  println('if (enumerator->stopped) break;')
+  if(get('VisibleOnly') == 0)
+    println('if (!HiasmWindows::visible(window)) continue;')
+  end
+  println('enumerator->current = window;')
+  if(child)
+    event(onEnumChildWindows, 'HiasmWindows::className(window)', 'window', 'HiasmWindows::caption(window)')
+  else
+    event(onFindWindow, 'HiasmWindows::caption(window)')
+  end
+  println('}')
+  println('enumerator->busy = false;')
+  event(onEndEnum)
+  println('} }')
+end
+
+func doEnum(_data)
+  Enum(0, 0)
+end
+
+func doEnumChildWindows(_data)
+  Enum(WindowNumber(Input('ParentHandle', _data)), 1)
+end
+
+func doStop(_data)
+  println(Target(), '->stopped = true;')
+end
+
+func ClassName()
+  return('HiasmWindows::className(' && CurrentWindow() && ')')
+end
+
+func GetActiveWindow()
+  return('HiasmWindows::foreground()')
+end
+
+func Handle()
+  return(CurrentWindow())
+end

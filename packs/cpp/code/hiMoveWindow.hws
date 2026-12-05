@@ -1,0 +1,5 @@
+include('windowArgs')
+
+func doMove(_data)
+  println('HiasmWindows::startMove(', WindowHandle(_data), ');')
+end

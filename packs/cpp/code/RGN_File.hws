@@ -1,0 +1,24 @@
+include('regionArgs')
+
+
+func doSave(_data)
+  fvar(path)
+  path = StreamArg(1, cstr(get('FileName')))
+  if(linked('Region'))
+    path = ValueOr(_data, cstr(get('FileName')))
+  end
+  println('if (HiasmRegions::save(', TextArg('FileName', path), ', ', RegionInput('Region', _data), ')) {')
+  event(onSave)
+  println('}')
+end
+
+func doLoad(_data)
+  println('if (auto region = HiasmRegions::load(', TextArg('FileName', ValueOr(_data, cstr(get('FileName')))), ')) {')
+  StoreRegion('*region')
+  event(onLoad, RegionResult())
+  println('}')
+end
+
+func Result()
+  return(RegionResult())
+end

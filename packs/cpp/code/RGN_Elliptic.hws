@@ -1,0 +1,14 @@
+include('regionArgs')
+
+func doCreateElliptic(_data)
+  StoreRegion('QRegion(' && TwoPoints() && ', QRegion::Ellipse)')
+  event(onCreateElliptic, RegionResult())
+end
+
+func doClear(_data)
+  StoreRegion('QRegion()')
+end
+
+func Result()
+  return(RegionResult())
+end

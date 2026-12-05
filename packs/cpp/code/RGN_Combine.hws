@@ -1,0 +1,26 @@
+include('regionArgs')
+
+
+func doCombine(_data)
+  fvar(first, second)
+  first = RegionInput('Region1', StreamArg(0, _data))
+  second = RegionInput('Region2', StreamArg(1, 0))
+  StoreRegion('HiasmRegions::combine(' && first && ', ' && second && ', ' && RegionOption('Mode') && ')')
+  event(onCombine, RegionResult())
+end
+
+func doMode(_data)
+  SetRegionOption('Mode', _data)
+end
+
+func ResultIndex()
+  return('HiasmRegions::resultIndex(' && RegionResult() && ')')
+end
+
+func doClear(_data)
+  StoreRegion('QRegion()')
+end
+
+func Result()
+  return(RegionResult())
+end

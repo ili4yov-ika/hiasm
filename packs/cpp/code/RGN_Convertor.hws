@@ -1,0 +1,12 @@
+include('regionArgs')
+
+
+func doConvert(_data)
+  if(get('Mode') == 0)
+    event(onResult, 'HiasmRegions::encode(' && RegionInput('Data', _data) && ')')
+  else
+    println('if (auto region = HiasmRegions::decode(HiasmRegions::bytes(', Input('Data', ValueOr(_data, 'QByteArray()')), '))) {')
+    event(onResult, '*region')
+    println('}')
+  end
+end
