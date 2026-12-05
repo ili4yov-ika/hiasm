@@ -78,6 +78,7 @@
     <message><source>Execution stopped.</source><translation>Выполнение остановлено.</translation></message>
     <message><source>The process crashed.</source><translation>Процесс аварийно завершился.</translation></message>
     <message><source>Form editor</source><translation>Редактор формы</translation></message>
+    <message><source>External Delphi form editor</source><translation>Внешний редактор форм Delphi</translation></message>
     <message><source>[Array]</source><translation>[Массив]</translation></message>
     <message><source>Array editor</source><translation>Редактор массива</translation></message>
     <message><source>Build</source><translation>Собрать</translation></message>
@@ -329,6 +330,11 @@ Artwork: Nic</source><translation>Руководитель проекта — Di
     <message><source>Form</source><translation>Форма</translation></message>
     <message><source>Drag a control to move it. Drag its lower-right corner to resize.</source><translation>Перемещайте виджет мышью. Чтобы изменить размер, потяните за правый нижний угол.</translation></message>
     <message><source>This scheme has no editable form.</source><translation>В этой схеме нет редактируемой формы.</translation></message>
+    <message><source>The external form editor exited unexpectedly.</source><translation>Внешний редактор форм аварийно завершился.</translation></message>
+    <message><source>The external form editor did not connect.</source><translation>Внешний редактор форм не подключился.</translation></message>
+    <message><source>Wine is required to start this external form editor.</source><translation>Для запуска внешнего редактора форм требуется Wine.</translation></message>
+    <message><source>The external form editor stopped reading updates.</source><translation>Внешний редактор форм перестал принимать обновления.</translation></message>
+    <message><source>Invalid command from the external form editor.</source><translation>Получена неверная команда от внешнего редактора форм.</translation></message>
     <message><source>Nested schemes</source><translation>Вложенные схемы</translation></message>
     <message><source>Diagram</source><translation>Схема</translation></message>
     <message><source>Source</source><translation>Исходник</translation></message>

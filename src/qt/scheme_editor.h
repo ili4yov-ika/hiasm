@@ -3,6 +3,7 @@
 #include <QWidget>
 #include <QCursor>
 #include <QPen>
+#include <QPointer>
 #include <QSet>
 #include "scheme_diagram.h"
 #include "ui_SchemeEditor.h"
@@ -11,6 +12,7 @@ class QGraphicsRectItem;
 class QGraphicsScene;
 class QGraphicsPathItem;
 class FormCanvas;
+class ExternalFormEditor;
 struct ElementConfig;
 
 struct SchemeEditState {
@@ -56,6 +58,8 @@ public:
     QString packName() const;
     bool isFormView() const { return ui_.editorViews->currentWidget() == ui_.formPage; }
     bool hasEditableForm() const { return isFormView() && !ui_.formScroll->isHidden(); }
+    bool externalFormAvailable() const;
+    void openExternalForm();
     void setFormView(bool enabled) { ui_.editorViews->setCurrentWidget(enabled ? ui_.formPage : ui_.diagramPage); }
     bool canGoToParentComponent() const { return navigation_.size() > 1; }
     void goToParentComponent();
@@ -112,12 +116,14 @@ signals:
     void selectionChanged();
     void editorActionStateChanged();
     void primaryPropertyRequested();
+    void externalFormError(const QString &reason);
 
 protected:
     void changeEvent(QEvent *event) override;
     bool eventFilter(QObject *watched, QEvent *event) override;
 
 private:
+    friend class ExternalFormEditor;
     using TextEdits = QList<QPair<SchemeTextSpan, QString>>;
     struct ConnectionChoice {
         int from;
@@ -198,6 +204,7 @@ private:
     Ui::SchemeEditor ui_;
     QGraphicsScene *scene_;
     FormCanvas *form_;
+    QPointer<ExternalFormEditor> externalForm_;
     QString fileName_;
     SchemeFileFormat format_;
     SchemeDiagram diagram_;

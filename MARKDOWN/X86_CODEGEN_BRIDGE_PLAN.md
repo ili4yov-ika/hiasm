@@ -17,7 +17,7 @@
 - dcc32 из HiAsm 4 не загружает `RLINK32.DLL`, если его запускать через glib spawn. При запуске через `CreateProcess` с рабочим каталогом компилятора он работает.
 - FTCG-элементы: CodeGen загружает `GetStartDir + 'Elements\Delphi\FTCG_CodeGen.dll'`, где `GetStartDir` — каталог процесса-хоста.
 - x86-инструменты: MinGW i686 не установлен, встроенный в HiAsm 4 FPC 1.9.6 урезан под KOL. Мост написан на FPC 3.2.2 i386-win32, который `tools/setup_fpc_windows.ps1` ставит в `build/deps`; MSYS2 не меняется. Таблица CGT описана заново в `src/hiasm4_cgbridge/Cgt.pas`: в `src/FTCG/CGTShare.pas` порядок полей тот же, но соглашение `cdecl`.
-- В `Elements/delphi/make` нет `formedit.exe`, и в установке HiAsm 4 его тоже нет. Формы редактирует встроенный редактор HiAsm 4, в этом проекте это `FE_Legacy` (`src/LegacyFormEditor.cpp`).
+- Установленный Delphi-пакет использует встроенный редактор HiAsm 4. В `Elements/delphi/make` нет `formedit.exe`. В Qt IDE формы Delphi также можно редактировать во встроенном режиме.
 
 ## Архитектура
 
@@ -45,7 +45,7 @@ IDE ([src/ProjectBuilder.cpp](../src/ProjectBuilder.cpp)): `ProjectBuilder::buil
 1. **Генерация — сделано (2026-11-05).** Сериализатор, мост с 85 функциями CGT, цепочка `buildPrepareProc` → `buildProcessProc` → `buildMakePrj`.
 2. **Компиляция — сделано (2026-11-05).** Ресурсы, GoRC, компилятор из `hiasm.db`, `buildCompliteProc`. `cgbridge_test` собирает `new/MainForm.sha` настоящими `CodeGen.dll`, `make_exe.dll`, GoRC и dcc32 из HiAsm 4, запускает exe, проверяет окно с заголовком «Тест» и закрывает его. Второй сценарий задаёт иконку в формате `[ZIP…]` и проверяет `ICON0` в `allres.rc` и в коде, а также побайтное совпадение файла иконки.
 3. **IDE — сделано (2026-11-14).** Сборка и запуск legacy-схем через `ProjectBuilder` (см. «Архитектура»). `cgbridge_test` собирает копию `Example/Info.sha` через `ProjectBuilder::build` и запускает `build/Info.exe`.
-4. **FTCG и formedit — частично (2026-11-14).** Каталог-хост с раскладкой HiAsm 4 даёт `FTCG_CodeGen.dll` для `GetStartDir`: генератор загружается, и `Example/FTCG/SpeedTest.sha` собирается и запускается. Formedit отдельным `formedit.exe` не нужен: форма редактируется встроенным `FE_Legacy`. Открытые проблемы — ниже.
+4. **FTCG и formedit.** Каталог-хост с раскладкой HiAsm 4 даёт `FTCG_CodeGen.dll` для `GetStartDir`. Qt IDE подключает совместимый `formedit` по протоколу прежней IDE.
 
 ## Сборка и проверка
 
@@ -68,16 +68,32 @@ cmake -DHIASM_BUILD_CGBRIDGE=ON -DHIASM4_TEST_ROOT="C:/Program Files (x86)/HiAsm
 - Legacy-элементы с `Sub=` (InlineCode и др.) создаются как `ElementDynPoints`; свойство-список (`data_list`) даёт по точке на каждое имя (`syncNamedPoints` в `src/Elements.cpp`). Раньше такие точки не создавались, и схема `TechSpeedReport` не загружалась.
 - Расширение результата берётся из `Int/hiasm.db` (`projects.ext`), а не из `Elements.db`, где его нет.
 
-## Открытые проблемы
+## Сборка и запуск из Qt IDE
 
-- **`Example/FTCG/ReplaceChars.sha`.** Сгенерированный `hiFTCG_Tools_*.pas` объявляет `arr8: array[0..0] of Char = ('a`, перевод строки, `b`, …`)`: многострочный текст вместо массива. Delphi отвечает `Incompatible types: 'Char' and 'String'`. Генератор FTCG строит массивы через `lang(arr:array)` и `sub(arr, 13 & 2)` (`code/hiFT_StringToArray.hws`), вход — `DoData` с `Data=String(abcdef)`. Причина не установлена: нужно сравнить вывод с оригинальным HiAsm 4 на этой схеме.
-- **`Example/FTCG/TechSpeedReport.sha`.** Схема загружается, но генерируемый `hiMainForm.pas` использует модуль `hiInlineCode`, которого нет: элемент `InlineCode` получает код через пользовательский `Code` (`unit HiAsmUnit`), и Delphi-генератор не записывает для него `hiInlineCode.pas`. Нужно выяснить, какой модуль CodeGen создаёт для элементов с пользовательским кодом.
-- Оба случая не попадают в `cgbridge_test`, потому что нет эталона для сравнения.
+В Windows запустите `tools/setup_fpc_windows.ps1`, затем настройте и соберите мост:
+
+```powershell
+cmake --preset qt69-native-debug -DHIASM_BUILD_CGBRIDGE=ON "-DHIASM4_TEST_ROOT=C:/Program Files (x86)/HiAsm"
+cmake --build --preset qt69-native-debug --target hiasm qt_legacy_build_test qt_external_form_test
+ctest --preset qt69-native-debug -R '^qt_(legacy_build|external_form)$'
+```
+
+Для Linux нужен Wine с поддержкой 32-битных Windows-приложений. Взяв `hiasm4_cgbridge.exe` из сборки Windows, положите его рядом с `hiasm` или укажите его путь в `HIASM4_CGBRIDGE`. В `HIASM4_ROOTS` укажите каталог установки HiAsm 4, доступный в Linux и в выбранном префиксе Wine. IDE использует `wine` и `winepath` из `PATH`. Их пути можно задать в `HIASM_WINE` и `HIASM_WINEPATH`, а префикс — в стандартной переменной `WINEPREFIX`.
+
+Под Linux нативная IDE передаёт Windows-инструментам пути выбранного префикса, а Wine запускает мост, GoRC, компилятор из `Int/hiasm.db` и полученный EXE. Мост внутри Wine по-прежнему выполняет вызовы CGT, CodeGen и make. Пакеты Python и VBS без назначенного компилятора публикуют исходный сценарий, созданный make-DLL.
+
+### Внешний редактор форм Delphi
+
+Команда **Вид → Внешний редактор форм Delphi** доступна для схем Delphi при наличии совместимого `formedit.exe` в `Elements/delphi/make`. Под Linux также можно использовать нативный `formedit`. Путь к помощнику можно задать в `HIASM4_FORMEDIT`. Клиент подключается к `127.0.0.1:4588` и обменивается пакетами формы, свойств, выделения и удаления со старой раскладкой полей. В Windows-пакете из проверенной установки отдельного помощника нет. Тест `qt_external_form` использует совместимый клиент и проверяет изменение свойства через сокет, отмену и отправку обновлённого значения в клиент.
+
+### Результаты проверки
+
+- Windows и настоящий HiAsm 4. `qt_legacy_build` собрал и запустил `Info.sha` и три примера FTCG из Delphi, а также `CNET/Example/HelloWorld.sha`. Проверены 4001 замена `abcdef` на `fedcba` в `ReplaceChars`, оба числовых результата `SpeedTest` и восемь типов замеров в `TechSpeedReport`. `Python/Example/HelloWorld.sha` собран в исходный сценарий.
+- Linux, Ubuntu 24.04 и Wine 9.0. По F9 из нативной Qt IDE собрано и открыто окно `Delphi/Example/Info.sha`. Через этот же мост сгенерированы сценарии `Python/Example/HelloWorld.sha` и `vbs/Example/arr.sha`. Контрольные суммы файлов установки совпали до и после запуска.
 
 ## Ограничения
 
-- Linux (Wine) не входит в этапы 1–4.
-- Проверены: `new/MainForm.sha` (одна форма, dcc32), `Example/Info.sha` (кнопка, сообщение, подсказки), `Example/FTCG/SpeedTest.sha` (FTCG, таймер). Остальные типы проектов и FPC из `hiasm.db` не проверены.
+- Компиляторы и среды исполнения берутся из установки и выбранного префикса. CNET проверен с MSBuild на Windows, а Python и VBS под Wine проверены на генерации сценариев.
 - Меню как ресурс (`resAddMenu`) не поддерживается; Delphi CodeGen эту функцию не вызывает.
 - Пути рабочего каталога и результата должны быть представимы в кодовой странице ANSI: KOL в DLL пакета открывает файлы через ANSI API. Если это не так, мост сообщает об ошибке.
 - Каталог `code` копируется при каждой сборке.

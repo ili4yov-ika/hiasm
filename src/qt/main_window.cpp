@@ -244,6 +244,14 @@ void HiasmQtMainWindow::createActions() {
     connect(ui_.actionFormEdit, &QAction::triggered, this, [this](bool enabled) {
         if (auto *editor = currentEditor()) editor->setFormView(enabled);
     });
+    connect(ui_.viewMenu, &QMenu::aboutToShow, this, [this] {
+        const auto *editor = currentEditor();
+        ui_.actionExternalFormEdit->setVisible(editor && editor->packName() == "delphi");
+        ui_.actionExternalFormEdit->setEnabled(editor && editor->externalFormAvailable());
+    });
+    connect(ui_.actionExternalFormEdit, &QAction::triggered, this, [this] {
+        if (auto *editor = currentEditor()) editor->openExternalForm();
+    });
     const QPair<QAction *, FormCanvas::Binding> bindings[] = {
         {ui_.actionBindEdges, FormCanvas::BindEdges}, {ui_.actionBindCenter, FormCanvas::BindCenter},
         {ui_.actionBindPadding, FormCanvas::BindPadding}
@@ -1591,6 +1599,9 @@ void HiasmQtMainWindow::addEditor(SchemeEditor *editor) {
     connect(editor->document(), &QTextDocument::redoAvailable, this, &HiasmQtMainWindow::updateEditActions);
     connect(editor, &SchemeEditor::selectionChanged, this, &HiasmQtMainWindow::updateEditActions);
     connect(editor, &SchemeEditor::selectionChanged, this, &HiasmQtMainWindow::updateProperties);
+    connect(editor, &SchemeEditor::externalFormError, this, [this](const QString &reason) {
+        statusBar()->showMessage(reason, 10000);
+    });
     connect(editor, &SchemeEditor::primaryPropertyRequested, this, [this] { editProperty(); });
     connect(editor->document(), &QTextDocument::modificationChanged, this, &HiasmQtMainWindow::updateWindowTitle);
     connect(editor->document(), &QTextDocument::contentsChanged, this, &HiasmQtMainWindow::updatePalette);
@@ -1889,13 +1900,19 @@ void HiasmQtMainWindow::startBuild(LaunchMode mode) {
     debugEditor_ = tracing ? editor : nullptr;
     debugRevision_ = editor->document()->revision();
     if (run && !standalone) ui_.debugOutput->appendPlainText(trMain("This project builds an artifact for an external host."));
+    QStringList runCommand;
+    if (run && standalone) {
+#ifndef Q_OS_WIN
+        if (legacyBuild) runCommand.append(legacyWineProgram());
+#endif
+        runCommand.append(output);
+    }
     startProcess(builder, {tracing ? "--build-debug" : "--build", scheme.absoluteFilePath(), output},
-                 legacyBuild ? directory.absolutePath() : scheme.absolutePath(), mode, fileName,
-                 run && standalone ? output : QString(), workspace);
+                 legacyBuild ? directory.absolutePath() : scheme.absolutePath(), mode, fileName, runCommand, workspace);
 }
 
 void HiasmQtMainWindow::startProcess(const QString &program, const QStringList &args,
-                                     const QString &directory, LaunchMode mode, std::optional<QString> scheme, const QString &runAfter,
+                                     const QString &directory, LaunchMode mode, std::optional<QString> scheme, const QStringList &runCommand,
                                      const std::shared_ptr<QTemporaryDir> &workspace) {
     auto *p = new QProcess(this);
     // Keep the working directory alive until the process stops, even if the draft tab closes.
@@ -2003,7 +2020,7 @@ void HiasmQtMainWindow::startProcess(const QString &program, const QStringList &
         if (scheme) showBuildError(*scheme, p->errorString());
         clearProcess();
     });
-    connect(p, &QProcess::finished, this, [this, p, log, directory, mode, scheme, runAfter, workspace, diagnostics,
+    connect(p, &QProcess::finished, this, [this, p, log, directory, mode, scheme, runCommand, workspace, diagnostics,
             buildOutput, clearProcess, readOutput, readError, append, stderrDecoder, traceBuffer](int code, QProcess::ExitStatus status) {
         readOutput();
         readError();
@@ -2025,8 +2042,8 @@ void HiasmQtMainWindow::startProcess(const QString &program, const QStringList &
                 const auto trimmed = message.trimmed();
                 if (!trimmed.isEmpty()) showBuildError(*scheme, trimmed);
             }
-        } else if (!closeAfterBuild_ && !runAfter.isEmpty()) {
-            startProcess(runAfter, {}, directory, mode, std::nullopt, {}, workspace);
+        } else if (!closeAfterBuild_ && !runCommand.isEmpty()) {
+            startProcess(runCommand.first(), runCommand.sliced(1), directory, mode, std::nullopt, {}, workspace);
         }
     });
     p->start(program, args);

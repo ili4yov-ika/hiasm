@@ -14,6 +14,7 @@
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
+#include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTextStream>
 #include <QUuid>
@@ -31,18 +32,44 @@ struct Catalog {
     }
 };
 
-#ifdef Q_OS_WIN
+void runTool(QProcess &process, const QString &tool, const QStringList &args) {
+    process.start(tool, args);
+    if (!process.waitForStarted() || !process.waitForFinished(-1))
+        fail(tool + ": " + process.errorString());
+}
+
 void invoke(const QString &tool, const QStringList &args, const QString &cwd, const QString &nativeArgs = {}) {
     QProcess process;
     process.setWorkingDirectory(cwd);
+#ifdef Q_OS_WIN
     process.setNativeArguments(nativeArgs);
-    process.start(tool, args);
-    if (!process.waitForStarted()) fail(tool + ": " + process.errorString());
-    if (!process.waitForFinished(-1)) fail(tool + ": " + process.errorString());
+    runTool(process, tool, args);
+#else
+    Q_UNUSED(nativeArgs);
+    runTool(process, legacyWineProgram(), QStringList{tool} + args);
+#endif
     QTextStream(stdout) << decodePackageText(process.readAllStandardOutput()).replace("\r\n", "\n") << Qt::flush;
     QTextStream(stderr) << decodePackageText(process.readAllStandardError()).replace("\r\n", "\n") << Qt::flush;
     if (process.exitStatus() != QProcess::NormalExit || process.exitCode() != 0)
         fail(QStringLiteral("%1 failed (%2)").arg(QFileInfo(tool).fileName()).arg(process.exitCode()));
+}
+
+QString windowsPath(const QString &path, bool reverse = false) {
+#ifdef Q_OS_WIN
+    return reverse ? QDir::fromNativeSeparators(path) : QDir::toNativeSeparators(path);
+#else
+    const auto winepath = qEnvironmentVariable("HIASM_WINEPATH", QStringLiteral("winepath"));
+    QProcess process;
+    runTool(process, winepath, {reverse ? "-u" : "-w", path});
+    const auto result = QString::fromUtf8(process.readAllStandardOutput()).trimmed();
+    if (process.exitStatus() != QProcess::NormalExit || process.exitCode() != 0 || result.isEmpty())
+        fail(QStringLiteral("Could not map %1 through Wine: %2").arg(path, decodePackageText(process.readAllStandardError()).trimmed()));
+    return result;
+#endif
+}
+
+QString windowsJoin(const QString &directory, QString relative) {
+    return directory + (directory.endsWith(u'\\') ? QString{} : QStringLiteral("\\")) + relative.replace(u'/', u'\\');
 }
 
 void copy(const QString &from, const QString &to) {
@@ -71,7 +98,11 @@ void publish(const QString &from, const QString &to) {
     }
     if (!target.commit()) fail(to + ": " + target.errorString());
 }
-#endif
+}
+
+QString legacyWineProgram() {
+    const auto configured = qEnvironmentVariable("HIASM_WINE", QStringLiteral("wine"));
+    return QStandardPaths::findExecutable(configured);
 }
 
 QString schemePackage(const QString &source) {
@@ -131,7 +162,7 @@ LegacyProject legacyProject(const QString &package, const SchemeDiagram &diagram
         if (!catalog.db.open()) fail(QStringLiteral("Cannot read HiAsm 4 catalog for %1 (%2): %3")
             .arg(package, catalog.db.databaseName(), catalog.db.lastError().text()));
         QSqlQuery query(catalog.db);
-        query.prepare("SELECT pr.entry, pr.ext, CAST(pr.make AS BLOB), CAST(c.path AS BLOB), CAST(c.cmd AS BLOB) "
+        query.prepare("SELECT pr.entry, pr.ext, CAST(pr.make AS BLOB), CAST(c.path AS BLOB), CAST(c.cmd AS BLOB), c.ext "
                       "FROM projects pr JOIN packs p ON p.id=pr.pack_id "
                       "LEFT JOIN pack_compilers pc ON pc.pack_id=p.id AND pc.active=1 "
                       "LEFT JOIN compilers c ON c.id=pc.cmp_id WHERE lower(p.codename)=:package");
@@ -145,6 +176,7 @@ LegacyProject legacyProject(const QString &package, const SchemeDiagram &diagram
             item.maker = decodePackageText(query.value(2).toByteArray());
             item.compiler = decodePackageText(query.value(3).toByteArray());
             item.arguments = decodePackageText(query.value(4).toByteArray());
+            item.sourceExtension = query.value(5).toString();
             entries.append(item);
         }
         if (!diagram.layers.isEmpty()) {
@@ -157,14 +189,17 @@ LegacyProject legacyProject(const QString &package, const SchemeDiagram &diagram
                         if (!selected.isEmpty() || !overrides.isEmpty())
                             for (const auto &profile : legacyCompilerProfiles(package)) {
                                 if (profile.id != selected && !(selected.isEmpty() && profile.active && overrides.contains(profile.id))) continue;
-                                if (!extension.match(profile.extension).hasMatch())
-                                    fail(QStringLiteral("Invalid compiler source extension: %1").arg(profile.extension));
                                 item.compiler = profile.program;
                                 item.arguments = profile.arguments;
                                 item.sourceExtension = profile.extension;
                                 break;
                             }
-                        if (!extension.match(item.suffix).hasMatch() || item.maker.isEmpty() || item.compiler.isEmpty())
+                        if (item.compiler.isEmpty() && (package == "python" || package == "vbs")) {
+                            item.sourceExtension = item.suffix;
+                            item.sourceOnly = true;
+                        }
+                        if (!extension.match(item.suffix).hasMatch() || !extension.match(item.sourceExtension).hasMatch() ||
+                            item.maker.isEmpty() || (!item.sourceOnly && item.compiler.isEmpty()))
                             fail(QStringLiteral("HiAsm 4 project %1 has no build configuration in Int/hiasm.db").arg(item.entry));
                         return item;
                     }
@@ -177,9 +212,10 @@ LegacyProject legacyProject(const QString &package, const SchemeDiagram &diagram
 void buildLegacyScheme(const LegacyProject &project, const SchemeDiagram &diagram,
                        const QString &name, const QString &output) {
 #ifndef Q_OS_WIN
-    fail(QStringLiteral("The x86 HiAsm 4 CodeGen bridge requires Windows"));
-#else
-    if (QFileInfo(project.maker).fileName() != project.maker)
+    if (legacyWineProgram().isEmpty())
+        fail(QStringLiteral("The x86 HiAsm 4 CodeGen bridge requires Wine with 32-bit Windows support. Set HIASM_WINE if Wine is outside PATH."));
+#endif
+    if (project.maker.contains(u'\\') || QFileInfo(project.maker).fileName() != project.maker)
         fail(QStringLiteral("Invalid HiAsm 4 project maker name"));
     const QDir app(QCoreApplication::applicationDirPath());
     QString bridgePath = app.filePath("hiasm4_cgbridge.exe");
@@ -191,40 +227,51 @@ void buildLegacyScheme(const LegacyProject &project, const SchemeDiagram &diagra
     QTemporaryDir temp(QDir::temp().filePath("hiasm-legacy-XXXXXX"));
     if (!temp.isValid()) fail(temp.errorString());
     const QDir work(temp.path()), root(project.root), pack(project.directory);
-    const auto path = [](const QString &value) { return QDir::toNativeSeparators(QDir::cleanPath(value)); };
-    const auto workPath = [&](const QString &file) { return path(work.filePath(file)); };
-    const auto source = workPath("HiAsm." + project.sourceExtension);
-    const auto staged = workPath("result/HiAsm." + project.suffix);
-    const auto bridge = workPath("host/hiasm4_cgbridge.exe");
-    const auto maker = path(pack.filePath("make/" + project.maker));
+    const auto sourceName = "HiAsm." + project.sourceExtension;
+    const auto artifactName = "HiAsm." + project.suffix;
+    const auto bridge = work.filePath("host/hiasm4_cgbridge.exe");
+    const auto staged = "result/" + artifactName;
     try {
         if (!work.mkpath("host/Elements/Delphi") || !work.mkpath("result")) fail(QStringLiteral("Cannot create legacy build directories"));
         copyCode(QDir(pack.filePath("code")), work);
         copy(bridgeFile.absoluteFilePath(), bridge);
         const auto ftcg = pack.filePath("FTCG_CodeGen.dll");
-        if (QFileInfo::exists(ftcg)) copy(ftcg, workPath("host/Elements/Delphi/FTCG_CodeGen.dll"));
-        const auto snapshot = workPath("scheme.json");
+        if (QFileInfo::exists(ftcg)) copy(ftcg, work.filePath("host/Elements/Delphi/FTCG_CodeGen.dll"));
+        const auto workWin = windowsPath(work.absolutePath()), rootWin = windowsPath(root.absolutePath());
+        const auto workPath = [&](const QString &file) { return windowsJoin(workWin, file); };
+        const auto rootPath = [&](const QString &file) { return windowsJoin(rootWin, file); };
+        const auto packRelative = root.relativeFilePath(pack.absolutePath());
+        const auto maker = rootPath(packRelative + "/make/" + project.maker);
+        const auto source = workPath(sourceName);
+        const auto snapshot = work.filePath("scheme.json");
         QFile json(snapshot);
-        const auto bytes = QJsonDocument(legacySnapshot(project, diagram, name, path(work.path()))).toJson(QJsonDocument::Compact);
+        const auto bytes = QJsonDocument(legacySnapshot(project, diagram, name, workWin)).toJson(QJsonDocument::Compact);
         if (!json.open(QIODevice::WriteOnly) || json.write(bytes) != bytes.size() || !json.flush())
             fail(snapshot + ": " + json.errorString());
         json.close();
 
-        invoke(bridge, {"--codegen", path(pack.filePath("CodeGen.dll")), "--make", maker, "--scheme", snapshot,
-                        "--work", path(work.path()), "--project", source, "--rc", workPath("allres.rc"),
-                        "--default-icon", path(root.filePath("Int/main.ico"))}, work.path());
-        invoke(path(root.filePath("compiler/GoRC.exe")), {"/r", "allres.rc"}, work.path());
-        if (!QFileInfo::exists(workPath("allres.res"))) fail(QStringLiteral("GoRC did not produce allres.res"));
+        QStringList generation{"--codegen", rootPath(packRelative + "/CodeGen.dll"), "--make", maker,
+            "--scheme", workPath("scheme.json"), "--work", workWin, "--project", source};
+        if (!project.sourceOnly) generation += {"--rc", workPath("allres.rc"), "--default-icon", rootPath("Int/main.ico")};
+        invoke(bridge, generation, work.path());
+        if (project.sourceOnly) {
+            publish(work.filePath(sourceName), output);
+            return;
+        }
+        invoke(root.filePath("compiler/GoRC.exe"), {"/r", "allres.rc"}, work.path());
+        if (!QFileInfo::exists(work.filePath("allres.res"))) fail(QStringLiteral("GoRC did not produce allres.res"));
 
-        const auto rootPath = path(root.path()) + '\\';
         QString compiler = project.compiler;
-        compiler.replace("%curdir%", rootPath);
-        compiler = path(QDir::isAbsolutePath(compiler) ? compiler : root.filePath(compiler));
+        compiler.replace(u'\\', u'/');
+        compiler.replace("%curdir%", root.absolutePath() + '/');
+        static const QRegularExpression windowsAbsolute(QStringLiteral(R"(^(?:[A-Za-z]:/|//))"));
+        if (windowsAbsolute.match(compiler).hasMatch()) compiler = windowsPath(compiler, true);
+        compiler = QDir::cleanPath(root.absoluteFilePath(compiler));
         if (!QFileInfo(compiler).isFile()) fail(QStringLiteral("HiAsm 4 compiler is missing: %1").arg(compiler));
-        QString arguments = project.arguments;
-        arguments.replace("%fname%", source).replace("%opath%", path(work.path()) + '\\')
-            .replace("%upath%", path(work.path())).replace("%curdir%", rootPath)
-            .replace("%oname%", QStringLiteral("HiAsm.") + project.suffix);
+        const auto substitute = [&](QString templateArgument) {
+            return templateArgument.replace("%fname%", source).replace("%opath%", workPath({}))
+                .replace("%upath%", workWin).replace("%curdir%", rootPath({})).replace("%oname%", artifactName);
+        };
         QString compilerCwd = work.path();
         if (QFileInfo(compiler).fileName().compare("dcc32.exe", Qt::CaseInsensitive) == 0) {
             // Delphi resolves its RTL and RLINK32 relative to the compiler directory.
@@ -232,26 +279,31 @@ void buildLegacyScheme(const LegacyProject &project, const SchemeDiagram &diagra
             compilerCwd = work.filePath("compiler");
             const QFileInfo original(compiler);
             copyCode(original.absoluteDir(), QDir(compilerCwd));
-            compiler = path(QDir(compilerCwd).filePath(original.fileName()));
+            compiler = QDir(compilerCwd).filePath(original.fileName());
         }
-        invoke(compiler, {}, compilerCwd, arguments);
-        QString artifact = workPath("HiAsm." + project.suffix);
+#ifdef Q_OS_WIN
+        invoke(compiler, {}, compilerCwd, substitute(project.arguments));
+#else
+        auto arguments = QProcess::splitCommand(project.arguments);
+        for (auto &argument : arguments) argument = substitute(argument);
+        invoke(compiler, arguments, compilerCwd);
+#endif
+        QString artifact = work.filePath(artifactName);
         if (!QFileInfo(artifact).isFile()) {
             // The .NET maker writes the assembly name into its project file.
-            QFile generated(source);
+            QFile generated(work.filePath(sourceName));
             if (generated.open(QIODevice::ReadOnly)) {
                 static const QRegularExpression assembly("<AssemblyName>([^<>/\\\\]+)</AssemblyName>");
                 const auto match = assembly.match(decodePackageText(generated.readAll()));
-                if (match.hasMatch()) artifact = workPath(match.captured(1) + '.' + project.suffix);
+                if (match.hasMatch()) artifact = work.filePath(match.captured(1) + '.' + project.suffix);
             }
         }
         if (!QFileInfo(artifact).isFile()) fail(QStringLiteral("The HiAsm 4 compiler did not produce %1").arg(artifact));
-        invoke(bridge, {"--complete", "--make", maker, "--project", source, "--app", staged}, work.path());
-        publish(QFileInfo(staged).isFile() ? staged : artifact, output);
+        invoke(bridge, {"--complete", "--make", maker, "--project", source, "--app", workPath(staged)}, work.path());
+        publish(QFileInfo(work.filePath(staged)).isFile() ? work.filePath(staged) : artifact, output);
     } catch (const std::exception &) {
         QTextStream(stderr) << "HiAsm 4 workspace kept for inspection: " << work.path() << Qt::endl;
         temp.setAutoRemove(false);
         throw;
     }
-#endif
 }

@@ -12,6 +12,7 @@
 #include <QTimer>
 #include <QFileDialog>
 #include <cstdio>
+#include <functional>
 #include <windows.h>
 
 #define CHECK(condition) do { if (!(condition)) { std::fprintf(stderr, "%d: %s\n", __LINE__, #condition); return 1; } } while (false)
@@ -42,6 +43,7 @@ QString windowText(HWND window) {
 struct WindowSearch {
     DWORD pid;
     QString title;
+    bool dialog = false;
     HWND result = nullptr;
 };
 
@@ -52,12 +54,106 @@ BOOL CALLBACK findWindow(HWND window, LPARAM data) {
     if (pid != search.pid || !IsWindowVisible(window) || windowText(window) != search.title) return TRUE;
     wchar_t cls[32]{};
     GetClassNameW(window, cls, 32);
-    if (QString::fromWCharArray(cls) == "#32770") return TRUE;
+    const auto windowClass = QString::fromWCharArray(cls);
+    if (windowClass == "obj_App" || (windowClass == "#32770") != search.dialog) return TRUE;
     search.result = window;
     return FALSE;
 }
 
-bool ideRun(HiasmQtMainWindow &ide, const QString &scheme, const QString &title, const QString &expectedOutput = {}) {
+LRESULT controlMessage(HWND control, UINT message, WPARAM wParam = 0, LPARAM lParam = 0) {
+    DWORD_PTR value = 0;
+    return SendMessageTimeoutW(control, message, wParam, lParam, SMTO_ABORTIFHUNG, 300, &value) ? LRESULT(value) : -1;
+}
+
+QString controlText(HWND control) {
+    std::wstring text(65536, L'\0');
+    const auto read = controlMessage(control, WM_GETTEXT, text.size(), LPARAM(text.data()));
+    return read > 0 ? QString::fromWCharArray(text.data(), read) : QString{};
+}
+
+struct ControlSearch {
+    QString classSuffix;
+    QString caption;
+    HWND result = nullptr;
+};
+
+HWND control(HWND parent, const QString &type, const QString &caption = {}) {
+    ControlSearch search{type, caption};
+    EnumChildWindows(parent, [](HWND child, LPARAM data) -> BOOL {
+        auto &search = *reinterpret_cast<ControlSearch *>(data);
+        wchar_t cls[128]{};
+        GetClassNameW(child, cls, 128);
+        if (!QString::fromWCharArray(cls).contains(search.classSuffix, Qt::CaseInsensitive) ||
+            (!search.caption.isEmpty() && controlText(child) != search.caption)) return TRUE;
+        search.result = child;
+        return FALSE;
+    }, reinterpret_cast<LPARAM>(&search));
+    return search.result;
+}
+
+bool clickButton(HWND parent, const QString &caption) {
+    const auto button = control(parent, "Button", caption);
+    return button && PostMessageW(button, BM_CLICK, 0, 0);
+}
+
+bool measureSpeed(HWND parent) {
+    DWORD pid;
+    GetWindowThreadProcessId(parent, &pid);
+    for (const auto &name : {QStringLiteral("FTCG"), QStringLiteral("Classic")}) {
+        waitFor([&] { return control(parent, "Button", name) != nullptr; }, 2000);
+        if (!clickButton(parent, name)) {
+            std::fprintf(stderr, "Cannot click %s\n", qPrintable(name));
+            return false;
+        }
+        WindowSearch dialog{pid, "Complite", true};
+        if (!waitFor([&] {
+                EnumWindows(findWindow, reinterpret_cast<LPARAM>(&dialog));
+                return dialog.result != nullptr;
+            }, 20000)) {
+            std::fprintf(stderr, "%s did not open a measurement dialog\n", qPrintable(name));
+            return false;
+        }
+        bool number = false;
+        const auto text = controlText(control(dialog.result, "Static"));
+        text.toUInt(&number);
+        PostMessageW(dialog.result, WM_CLOSE, 0, 0);
+        if (!number || !waitFor([&] { return !IsWindow(dialog.result); })) {
+            std::fprintf(stderr, "Invalid %s measurement: %s\n", qPrintable(name), qPrintable(text));
+            return false;
+        }
+    }
+    return true;
+}
+
+bool verifyReplaceChars(HWND parent) {
+    const auto edit = control(parent, "Edit");
+    const auto expected = QStringLiteral("fedcba\r\n").repeated(4001);
+    return edit && clickButton(parent, "Push") && waitFor([&] { return controlText(edit) == expected; });
+}
+
+bool verifyTechReport(HWND parent) {
+    const auto list = control(parent, "ListBox");
+    if (!list || !clickButton(parent, "Start") ||
+        !waitFor([&] { return controlMessage(list, LB_GETCOUNT) >= 8; }, 45000)) return false;
+    QSet<QString> measurements;
+    const auto count = controlMessage(list, LB_GETCOUNT);
+    for (int i = 0; i < count; ++i) {
+        const auto length = controlMessage(list, LB_GETTEXTLEN, i);
+        if (length <= 0 || length > 1024) continue;
+        std::wstring text(size_t(length) + 1, L'\0');
+        if (controlMessage(list, LB_GETTEXT, i, LPARAM(text.data())) < 0) continue;
+        const auto line = QString::fromWCharArray(text.data());
+        const auto split = line.indexOf(": ");
+        bool number = false;
+        if (split > 0) line.mid(split + 2).toUInt(&number);
+        if (number) measurements.insert(line.left(split));
+    }
+    return measurements.contains("FTCG") && measurements.contains("Math") && measurements.contains("Delphi") &&
+        measurements.size() >= 8;
+}
+
+bool ideRun(HiasmQtMainWindow &ide, const QString &scheme, const QString &title, const QString &expectedOutput = {},
+            const std::function<bool(HWND)> &verify = {}) {
     if (!ide.openScheme(scheme)) return false;
     auto *run = ide.findChild<QAction *>("actionRun");
     auto *log = ide.findChild<QPlainTextEdit *>("debugOutput");
@@ -92,6 +188,7 @@ bool ideRun(HiasmQtMainWindow &ide, const QString &scheme, const QString &title,
         return false;
     };
     if (!main || prompted) return fail("Main window was not found or a save dialog opened");
+    if (verify && !verify(main)) return fail("The built example did not produce the expected result");
     PostMessageW(main, WM_CLOSE, 0, 0);
     if (!waitFor([&] { return run->isEnabled(); })) return fail("Application did not close");
     if (!expectedOutput.isEmpty() && !contents(expectedOutput).startsWith("MZ")) return false;
@@ -152,13 +249,19 @@ int main(int argc, char **argv) {
     CHECK(ideRun(ide, info, "Eorm"));
     const auto speedCopy = temp.filePath("Speed Test.sha");
     CHECK(QFile::copy(speed, speedCopy));
-    CHECK(ideRun(ide, speedCopy, ":(", temp.filePath("build/Speed Test.exe")));
+    CHECK(ideRun(ide, speedCopy, ":(", temp.filePath("build/Speed Test.exe"), measureSpeed));
     for (const auto *example : {"ReplaceChars", "TechSpeedReport"}) {
         const auto fileName = QString::fromLatin1(example) + ".sha";
         const auto scheme = temp.filePath(fileName);
         CHECK(QFile::copy(root.filePath("Elements/Delphi/Example/FTCG/" + fileName), scheme));
-        CHECK(ideRun(ide, scheme, "Form", temp.filePath("build/" + QString::fromLatin1(example) + ".exe")));
+        const auto verify = QByteArray(example) == "ReplaceChars" ? verifyReplaceChars : verifyTechReport;
+        CHECK(ideRun(ide, scheme, "Form", temp.filePath("build/" + QString::fromLatin1(example) + ".exe"), verify));
     }
+    const auto cnet = root.filePath("Elements/CNET/Example/HelloWorld.sha");
+    CHECK(ideRun(ide, cnet, "Hello world", {}, [](HWND window) { return control(window, "Button", "Push Me ;)") != nullptr; }));
+    const auto python = temp.filePath("HelloWorld.py");
+    CHECK(cli({"--build", root.filePath("Elements/Python/Example/HelloWorld.sha"), python}).first == 0 &&
+        contents(python).contains("Hello, World!"));
     CHECK(installationFiles(root.absolutePath()) == before);
     return 0;
 }

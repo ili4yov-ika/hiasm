@@ -79,7 +79,7 @@ private:
     void startBuild(LaunchMode mode);
     void startProcess(const QString &program, const QStringList &args, const QString &directory,
                       LaunchMode mode,
-                      std::optional<QString> scheme = {}, const QString &runAfter = {},
+                      std::optional<QString> scheme = {}, const QStringList &runCommand = {},
                       const std::shared_ptr<QTemporaryDir> &workspace = {});
     void updateDebugActions();
     void setDebugPaused(bool paused);

@@ -82,3 +82,4 @@
   - [x] Web-режим моста в IDE не подключён и не нужен: нативный `packs/web` перекрывает пакет установки ("Native package takes precedence"), `ProjectBuilder` не менялся.
 - [x] Перенос на Qt6.9 большей части интерфейса.
 - [x] В `Widgets` пакета C++ перенесены 11 подразделов и 131 элемент из `WinControls` и `WinManControls` пакета Delphi. Проверки Qt и оставшиеся различия со старыми схемами описаны в `MARKDOWN/CHECKLIST.md` и `MARKDOWN/DELPHI_MIGRATION.md`.
+- [x] Qt IDE собирает и запускает схемы HiAsm 4 через x86-мост в Windows и через Wine под Linux. Подключение совместимого внешнего редактора форм Delphi и проверенные примеры описаны в `MARKDOWN/X86_CODEGEN_BRIDGE_PLAN.md`.
