@@ -1,0 +1,37 @@
+func Target()
+  return('static_cast<HiasmControls::DragSource *>(form.findChild<QObject *>(QStringLiteral("DragText' && _id_ && '")))')
+end
+
+func doStart
+  println('{')
+  println('auto *drag = new HiasmControls::DragSource(widgetParent);')
+  println('drag->setObjectName(QStringLiteral("DragText', _id_, '"));')
+  println('drag->defaultCursor = ', get('DragDefaultCursor') == 'True', ';')
+  if(get('Copy') == 'True')
+    println('drag->actions |= Qt::CopyAction;')
+  end
+  if(get('Move') == 'True')
+    println('drag->actions |= Qt::MoveAction;')
+  end
+  if(get('Link') == 'True')
+    println('drag->actions |= Qt::LinkAction;')
+  end
+  println('drag->feedback = [&form](int action) {')
+  event(onFeedBack, 'action')
+  println('}; drag->dropped = [&form](int action) {')
+  event(onDrop, 'action')
+  println('}; drag->completed = [&form](int result) {')
+  event(onResult, 'result')
+  println('};')
+  println('}')
+end
+
+func doDrag(_data)
+  println('{ const auto text = qt_text(', cstr(d('Text')), ');')
+  println('if (!text.isEmpty()) { auto *data = new QMimeData; data->setText(text);')
+  println(Target(), '->start(data); } }')
+end
+
+func doDragDefaultCursor(_data)
+  println(Target(), '->defaultCursor = qt_flag(qt_text(', cstr(_data), '));')
+end

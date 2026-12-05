@@ -1,0 +1,97 @@
+func Target()
+  return('static_cast<HiasmControls::IconGraph *>(form.findChild<QObject *>(QStringLiteral("IconGraph' && _id_ && '")))')
+end
+
+func doStart
+  println('{ auto *graph = new HiasmControls::IconGraph(widgetParent);')
+  println('graph->setObjectName(QStringLiteral("IconGraph', _id_, '"));')
+  println('graph->maximum = ', Max, '; graph->sensitivity = ', Sensit, ';')
+  switch(get('Style'))
+    case 'Graph': println('graph->style = 1;')
+    case 'Numeric': println('graph->style = 2;')
+    case 'Bar': println('graph->style = 3;')
+  end
+  println('graph->orientation = ', get('KindBar') == 'Horisontal', '; graph->channels = ', get('ChannelsBar') == 'Two', ';')
+  println('graph->transparent = ', get('TranspIcon') == 'True', '; graph->frame = ', get('FrameBar') == 'True', ';')
+  println('graph->background = HiasmColors::resolve(qt_text(', FonColor, '), form.palette());')
+  println('graph->maskFill = HiasmColors::resolve(qt_text(', TranspColor, '), form.palette());')
+  println('graph->graph = HiasmColors::resolve(qt_text(', GraphColor, '), form.palette());')
+  println('graph->text = HiasmColors::resolve(qt_text(', TextColor, '), form.palette());')
+  println('graph->frameColor = HiasmColors::resolve(qt_text(', FrameColor, '), form.palette());')
+  println('graph->low = HiasmColors::resolve(qt_text(', MinColor, '), form.palette());')
+  println('graph->middle = HiasmColors::resolve(qt_text(', MidColor, '), form.palette());')
+  println('graph->high = HiasmColors::resolve(qt_text(', MaxColor, '), form.palette());')
+  println('graph->onIcon = [&form](const QImage &icon) {')
+  event(onIconGraph, 'icon')
+  println('}; graph->onBitmap = [&form](const QImage &bitmap) {')
+  event(onBmpGraph, 'bitmap')
+  println('}; }')
+end
+
+func doPosition1(_data)
+  println(Target(), '->plot(0, qt_text(', cstr(_data), ').toDouble());')
+end
+
+func doPosition2(_data)
+  println(Target(), '->plot(1, qt_text(', cstr(_data), ').toDouble());')
+end
+
+func doStyle(_data)
+  println(Target(), '->setStyle(qt_text(', cstr(_data), ').toInt());')
+end
+
+func doMax(_data)
+  println(Target(), '->maximum = qt_text(', cstr(_data), ').toInt();')
+end
+
+func doSensit(_data)
+  println(Target(), '->sensitivity = qt_text(', cstr(_data), ').toInt();')
+end
+
+func doKindBar(_data)
+  println(Target(), '->orientation = qt_text(', cstr(_data), ').toInt();')
+end
+
+func doChannelsBar(_data)
+  println(Target(), '->channels = qt_text(', cstr(_data), ').toInt();')
+end
+
+func doTranspIcon(_data)
+  println(Target(), '->transparent = qt_flag(qt_text(', cstr(_data), '));')
+end
+
+func doFrameBar(_data)
+  println(Target(), '->frame = qt_flag(qt_text(', cstr(_data), '));')
+end
+
+func doFonColor(_data)
+  println(Target(), '->background = qt_led_color(qt_text(', cstr(_data), '), ', Target(), '->background);')
+end
+
+func doTranspColor(_data)
+  println(Target(), '->maskFill = qt_led_color(qt_text(', cstr(_data), '), ', Target(), '->maskFill);')
+end
+
+func doGraphColor(_data)
+  println(Target(), '->graph = qt_led_color(qt_text(', cstr(_data), '), ', Target(), '->graph);')
+end
+
+func doTextColor(_data)
+  println(Target(), '->text = qt_led_color(qt_text(', cstr(_data), '), ', Target(), '->text);')
+end
+
+func doFrameColor(_data)
+  println(Target(), '->frameColor = qt_led_color(qt_text(', cstr(_data), '), ', Target(), '->frameColor);')
+end
+
+func doMinColor(_data)
+  println(Target(), '->low = qt_led_color(qt_text(', cstr(_data), '), ', Target(), '->low);')
+end
+
+func doMidColor(_data)
+  println(Target(), '->middle = qt_led_color(qt_text(', cstr(_data), '), ', Target(), '->middle);')
+end
+
+func doMaxColor(_data)
+  println(Target(), '->high = qt_led_color(qt_text(', cstr(_data), '), ', Target(), '->high);')
+end

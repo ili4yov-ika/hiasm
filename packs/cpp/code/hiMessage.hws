@@ -1,3 +1,29 @@
+func MessageOptions()
+  return('static_cast<HiasmControls::MessageOptions *>(form.findChild<QObject *>(QStringLiteral("Message' && _id_ && '")))')
+end
+
+func doStart
+  if(is_qt_project())
+    println('{ auto *options = new HiasmControls::MessageOptions(widgetParent);')
+    println('options->setObjectName(QStringLiteral("Message', _id_, '"));')
+    println('options->type = ', get('Type'), ';')
+    println('options->icon = ', get('Icon'), ';')
+    println('options->defaultButton = ', get('DefButton'), '; }')
+  end
+end
+
+func doType(_data)
+  println(MessageOptions(), '->type = qt_text(', cstr(_data), ').toInt();')
+end
+
+func doIcon(_data)
+  println(MessageOptions(), '->icon = qt_text(', cstr(_data), ').toInt();')
+end
+
+func doDefButton(_data)
+  println(MessageOptions(), '->defaultButton = qt_text(', cstr(_data), ').toInt();')
+end
+
 func doMessage(_data)
   fvar(text, caption, msg, cap)
   text = '""'
@@ -14,15 +40,16 @@ func doMessage(_data)
     println('{')
     println('using Box = QMessageBox;')
     println('Box box(&form);')
+    println('const auto *options = ', MessageOptions(), ';')
     println('box.setTextFormat(Qt::PlainText);')
     println('box.setWindowTitle(qt_text(', caption, '));')
     println('box.setText(qt_text(', text, '));')
     println('const QList<QList<Box::StandardButton>> groups{{Box::Ok},{Box::Ok,Box::Cancel},{Box::Yes,Box::No},{Box::Yes,Box::No,Box::Cancel},{Box::Retry,Box::Ignore},{Box::Abort,Box::Retry,Box::Ignore}};')
-    println('const auto buttons = groups.at(qBound(0, ', get('Type'), ', 5));')
+    println('const auto buttons = groups.at(qBound(0, options->type, 5));')
     println('for(auto button : buttons) box.addButton(button);')
-    println('box.setDefaultButton(buttons.at(qBound(0, ', get('DefButton'), ', int(buttons.size()) - 1)));')
+    println('box.setDefaultButton(buttons.at(qBound(0, options->defaultButton, int(buttons.size()) - 1)));')
     println('const Box::Icon icons[]{Box::NoIcon,Box::Critical,Box::Question,Box::Warning,Box::Information};')
-    println('box.setIcon(icons[qBound(0, ', get('Icon'), ', 4)]);')
+    println('box.setIcon(icons[qBound(0, options->icon, 4)]);')
     println('box.exec();')
     println('const QList<Box::StandardButton> codes{Box::NoButton,Box::Ok,Box::Cancel,Box::Abort,Box::Retry,Box::Ignore,Box::Yes,Box::No};')
     println('int answer = int(codes.indexOf(box.standardButton(box.clickedButton())));')

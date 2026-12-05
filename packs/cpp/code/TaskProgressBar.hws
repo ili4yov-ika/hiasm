@@ -1,0 +1,41 @@
+func Target()
+  return('static_cast<HiasmControls::TaskProgress *>(form.findChild<QObject *>(QStringLiteral("TaskProgressBar' && _id_ && '")))')
+end
+
+func doStart
+  println('{ auto *progress = new HiasmControls::TaskProgress(widgetParent);')
+  println('progress->setObjectName(QStringLiteral("TaskProgressBar', _id_, '"));')
+  println('progress->setMaximum(', Max, '); }')
+end
+
+func doMax(_data)
+  println(Target(), '->setMaximum(qt_text(', cstr(_data), ').toInt());')
+end
+
+func doPosition(_data)
+  println(Target(), '->setPosition(qt_text(', cstr(_data), ').toInt());')
+end
+
+func Position()
+  return(Target() && '->position()')
+end
+
+func doOn(_data)
+  println(Target(), '->setState(HiasmControls::TaskProgress::Normal);')
+end
+
+func doOff(_data)
+  println(Target(), '->setState(HiasmControls::TaskProgress::Hidden);')
+end
+
+func doMarquee(_data)
+  println(Target(), '->setState(HiasmControls::TaskProgress::Indeterminate);')
+end
+
+func doError(_data)
+  println(Target(), '->setState(HiasmControls::TaskProgress::Error);')
+end
+
+func doPaused(_data)
+  println(Target(), '->setState(HiasmControls::TaskProgress::Paused);')
+end

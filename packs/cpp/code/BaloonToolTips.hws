@@ -1,0 +1,32 @@
+func Target()
+  return('static_cast<HiasmControls::Balloon *>(form.findChild<QObject *>(QStringLiteral("BaloonToolTips' && _id_ && '")))')
+end
+
+func doStart
+  println('{ auto *tip = new HiasmControls::Balloon(widgetParent);')
+  println('tip->setObjectName(QStringLiteral("BaloonToolTips', _id_, '"));')
+  println('tip->title = qt_text(', cstr(get('Title')), ');')
+  println('tip->icon = ', get('Icon'), '; tip->tracking = ', get('Mode') == 1, '; }')
+end
+
+func doCreate(_data)
+  println('{ const auto tipText = qt_text(', cstr(d('Text')), ');')
+  println(Target(), '->create(qt_text(', cstr(d('Handle')), ').toULongLong(), tipText); }')
+end
+
+func doShow(_data)
+  fvar(point)
+  point = 'QCursor::pos()'
+  if(linked('Point'))
+    point = 'HiasmControls::unpackPoint(quint32(qt_text(' && cstr(d('Point')) && ').toLongLong()))'
+  end
+  println(Target(), '->show(qt_flag(qt_text(', cstr(_data), ')), ', point, ');')
+end
+
+func doDestroy(_data)
+  println(Target(), '->destroy();')
+end
+
+func doTitle(_data)
+  println(Target(), '->title = qt_text(', cstr(_data), ');')
+end

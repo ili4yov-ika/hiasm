@@ -2,17 +2,65 @@ func Manager()
   return('static_cast<HiasmDropManager *>(form.findChild<QObject *>(QStringLiteral("DropFile' && _id_ && '")))')
 end
 
+func Source()
+  return('static_cast<HiasmControls::DragSource *>(form.findChild<QObject *>(QStringLiteral("DropFileSource' && _id_ && '")))')
+end
+
 func doStart
-  println('{ auto *manager = new HiasmDropManager(&form);')
+  println('{ auto *manager = new HiasmDropManager(widgetParent);')
   println('manager->setObjectName(QStringLiteral("DropFile', _id_, '"));')
   println('manager->files = true;')
+  println('manager->mode = 0;')
+  println('manager->started = [&form] {')
+  event(onStartDrop)
+  println('};')
   println('manager->dropped = [&form](const QString &path) {')
   event(onDropFile, 'path')
   println('}; manager->ended = [&form](int count) {')
   event(onEndDrop, 'count')
-  println('}; manager->listen(widgetParent); }')
+  println('}; manager->listen(widgetParent);')
+  println('auto *source = new HiasmControls::DragSource(widgetParent);')
+  println('source->setObjectName(QStringLiteral("DropFileSource', _id_, '"));')
+  println('source->defaultCursor = ', get('DragDefaultCursor') == 'True', ';')
+  if(get('Copy') == 'True')
+    println('source->actions |= Qt::CopyAction;')
+  end
+  if(get('Move') == 'True')
+    println('source->actions |= Qt::MoveAction;')
+  end
+  if(get('Link') == 'True')
+    println('source->actions |= Qt::LinkAction;')
+  end
+  println('source->feedback = [&form](int action) {')
+  event(onFeedBack, 'action')
+  println('}; source->dropped = [&form](int action) {')
+  event(onDrop, 'action')
+  println('}; source->completed = [&form](int result) {')
+  event(onResult, 'result')
+  println('}; }')
 end
 
 func doAccept(_data)
-  println('if (qt_flag(qt_text(', _data, '))) ', Manager(), '->listen(&form); else ', Manager(), '->stopListening();')
+  println('{ auto *manager = ', Manager(), ';')
+  println('if (qt_flag(qt_text(', cstr(_data), '))) manager->listen(qobject_cast<QWidget *>(manager->parent()));')
+  println('else manager->stopListening(); }')
+end
+
+func doDrag(_data)
+  println('{ QList<QUrl> urls;')
+  if(linked('List'))
+    println('for (const auto &path : ', d('List'), ') {')
+    println('  const auto name = qt_text(path);')
+    println('  if (!name.isEmpty()) urls.append(QUrl::fromLocalFile(QFileInfo(name).absoluteFilePath()));')
+    println('}')
+  else
+    println('const auto name = qt_text(', cstr(_data), ');')
+    println('if (!name.isEmpty()) urls.append(QUrl::fromLocalFile(QFileInfo(name).absoluteFilePath()));')
+  end
+  println('if (!urls.isEmpty()) { auto *data = new QMimeData; data->setUrls(urls);')
+  println(Source(), '->start(data); } }')
+end
+
+func doDragDefaultCursor(_data)
+  println(Source(), '->defaultCursor = qt_flag(qt_text(', cstr(_data), '));')
 end

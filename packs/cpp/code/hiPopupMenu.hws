@@ -68,7 +68,7 @@ end
 func doPopup(_data)
   println('{')
   println('const quint32 popupCoordinates = quint32(qt_text(', cstr(_data), ').toLongLong());')
-  PopupMenuShow('QPoint(int(popupCoordinates & 0xffffu), int(popupCoordinates >> 16))')
+  PopupMenuShow('QPoint(qint16(popupCoordinates & 0xffffu), qint16(popupCoordinates >> 16))')
   println('}')
 end
 

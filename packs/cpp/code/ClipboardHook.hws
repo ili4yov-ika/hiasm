@@ -1,0 +1,26 @@
+func Target()
+  return('static_cast<HiasmControls::Clipboard *>(form.findChild<QObject *>(QStringLiteral("ClipboardHook' && _id_ && '")))')
+end
+
+func doStart
+  println('{ auto *clipboard = new HiasmControls::Clipboard(widgetParent, ', get('DataStream') == 1, ');')
+  println('clipboard->setObjectName(QStringLiteral("ClipboardHook', _id_, '"));')
+  if(get('DataStream') == 1)
+    println('clipboard->onText = [&form](const QString &text) {')
+    event(onChange, 'text')
+  else
+    println('clipboard->onText = [&form](const QString &) {')
+    event(onChange)
+  end
+  println('}; clipboard->onBitmap = [&form](const QImage &bitmap) {')
+  event(onBitmap, 'bitmap')
+  println('}; }')
+end
+
+func doSetText(_data)
+  println(Target(), '->setText(qt_text(', cstr(d('Text')), '));')
+end
+
+func doPut(_data)
+  println(Target(), '->paste(qt_text(', cstr(d('Handle')), ').toULongLong());')
+end

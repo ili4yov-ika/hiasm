@@ -1,0 +1,40 @@
+func Target()
+  return('static_cast<HiasmTimer *>(form.findChild<QTimer *>(QStringLiteral("MMTimer' && _id_ && '")))')
+end
+
+func doStart
+  println('{ auto *timer = new HiasmTimer(widgetParent);')
+  println('timer->setObjectName(QStringLiteral("MMTimer', _id_, '"));')
+  println('timer->setTimerType(Qt::PreciseTimer);')
+  println('timer->setInterval(qMax(1, int(', Interval, ')));')
+  println('timer->setAutoStop(', AutoStop, ');')
+  println('timer->onTick = [&form] {')
+  event(onTimer)
+  println('}; timer->onStop = [&form] {')
+  event(onStop)
+  println('};')
+  if(get('Enable') == 'True')
+    println('timer->restart();')
+  end
+  println('}')
+end
+
+func doTimer(_data)
+  println(Target(), '->restart();')
+end
+
+func doStop(_data)
+  println(Target(), '->finish(true);')
+end
+
+func doInterval(_data)
+  println(Target(), '->setInterval(qMax(1, qt_text(', cstr(_data), ').toInt()));')
+end
+
+func doAutoStop(_data)
+  println(Target(), '->setAutoStop(qt_text(', cstr(_data), ').toInt());')
+end
+
+func Enabled()
+  return('int(' && Target() && '->isActive())')
+end

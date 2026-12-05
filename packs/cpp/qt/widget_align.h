@@ -101,6 +101,13 @@ public:
         arrange(widget->parentWidget());
     }
 
+    void setAlignment(QWidget *widget, int side) {
+        auto item = elements.find(widget->objectName());
+        if (item == elements.end()) return;
+        item->side = qBound(int(HiasmAlign::None), side, int(HiasmAlign::Client));
+        arrange(widget->parentWidget());
+    }
+
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override {
         auto *widget = qobject_cast<QWidget *>(watched);

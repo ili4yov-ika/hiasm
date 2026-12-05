@@ -159,7 +159,23 @@ bool supportedQtPort(const Node &n, const QByteArray &name) {
         {"IntToBits", {"doBits","doBitsRev","doStop","Value"}},
         {"BitsToInt", {"doNumber","onNumber","Number"}},
         {"BlockFind", {"doSearch","doStop","onSearch","onEndSearch","onNotFind","Text","Replace"}},
-        {"DropFile", {"doAccept","onDropFile","onEndDrop"}},
+        {"Application", {"doProcessMessages","doLoopMessages","doInfo","onTerminate","AppFileName","Params"}},
+        {"DragText", {"doDrag","doDragDefaultCursor","onResult","onDrop","onFeedBack","Text"}},
+        {"DropFile", {"doAccept","doDrag","doDragDefaultCursor","onStartDrop","onDropFile","onEndDrop","onResult","onDrop","onFeedBack","List"}},
+        {"ClipboardHook", {"doSetText","doPut","onChange","onBitmap","Text","Handle"}},
+        {"MinMaxSize", {"doEnabledMinMax","doControlMaxLeftTop","doMaxLeft","doMaxTop","doMinWidth","doMinHeight","doMaxWidth","doMaxHeight"}},
+        {"BaloonToolTips", {"doCreate","doDestroy","doShow","doTitle","Handle","Text","Point"}},
+        {"IconGraph", {"doPosition1","doPosition2","doMax","doSensit","doTranspIcon","doStyle","doKindBar","doFrameBar","doChannelsBar",
+                       "doFonColor","doTranspColor","doGraphColor","doTextColor","doFrameColor","doMinColor","doMidColor","doMaxColor","onIconGraph","onBmpGraph"}},
+        {"IconAnimation", {"doAnimation","doIndexFrame","doFrame","doStop","doDelay","doDelayCycle","doCircleAnima","onIconFrame",
+                           "onBitmapFrame","onEndCycle","Index","Frame","IndexCount","FrameCount"}},
+        {"TrayIcon", {"doShow","doHide","doIcon","doAddTrayIcon","doDeleteTrayIcon","doShowBallonTip","doFormHook","doHint",
+                      "onClick","onDblClick","onHide","onMouseUp","onBallonShow","onBallonTimeOut","onBallonUserClick","MouseX","MouseY","Text","Title","Icon"}},
+        {"TaskProgressBar", {"doMax","doOn","doOff","doPosition","doMarquee","doError","doPaused","Position"}},
+        {"HiAsmSDK", {"doLoadFromFile","doSaveToFile","doCommand","doLeft","doTop","doWidth","doHeight","doAlign","doHint","doFont","doVisible","doEnabled",
+                      "doCursor","Left","Top","Width","Height","Command","Param"}},
+        {"UseActiveX", {"doExecute","doGetProp","doSetProp","doSendToBack","doBringToFront","doSetFocus","doLeft","doTop","doWidth","doHeight","doVisible",
+                        "doEnabled","doAlign","Left","Top","Width","Height","Handle","onEvent","onGetProp","onError"}},
         {"BitmapArray", {"Array","Count"}},
         {"IntegerArray", {"Array","Count"}},
         {"DirTools", {"doExists","onOK","Source"}},
@@ -260,7 +276,7 @@ bool supportedQtPort(const Node &n, const QByteArray &name) {
                         "Str","FileName","IconID","Parent","Child"}},
         {"PagePanel", {"doCaption","doImageIndex","onChange"}},
         {"MainForm", {"onCreate","onClose","onActivate","onDeactivate","onMouseDown","onResize","doCaption","doClose","doMinimize","doRestore","doVisible","doEnabled","doHint","doShowModal"}},
-        {"Message", {"doMessage","onMessage","onOK","onCANCEL","onABORT","onRETRY","onIGNORE","onYES","onNO","Message","Caption"}},
+        {"Message", {"doMessage","doType","doIcon","doDefButton","onMessage","onOK","onCANCEL","onABORT","onRETRY","onIGNORE","onYES","onNO","Message","Caption"}},
         {"Button", {"onClick","doCaption","doEnabled"}}, {"BitBtn", {"onClick","doCaption"}}, {"Panel", {"onClick","doCaption","doBringToFront"}}, {"GroupBox", {"onClick"}}, {"Label", {"Caption","doText","Text","onClick"}},
         {"CheckBox", {"doCheck","onCheck","onClick","Checked"}},
         {"RadioButton", {"doSelect","doCaption","onSelect","Selected"}},
@@ -321,6 +337,7 @@ bool supportedQtPort(const Node &n, const QByteArray &name) {
         {"StatusBar", {"doText","doIndexText","doWidth","doVisible","onText","Handle","Count","Text","Panel","Width"}},
         {"StatusBarEx", {"doText","doIndexText","doWidth","doVisible","doPanelPBar","doVisiblePBar","doHintPBar","doMax","doPosPBar","onText","Handle","Count","PosPBar","Text","Panel","Width","Array"}},
         {"Timer", {"doTimer","doStop","doStopAll","doInterval","doAutoStop","onTimer","onStop","Enabled"}},
+        {"MMTimer", {"doTimer","doStop","doInterval","doAutoStop","onTimer","onStop","Enabled"}},
         {"TabControl", {"PageInsert","PageTab","PageDelete","DeleteCurrent","ReplaceIdx","onChange","CurTabIndx","CurTabCaption","TabCount","NewPageText","Index","IconIdx"}},
         {"Image", {"doLoad","doClear","doRefresh","doViewStyle","doHalfTone","onClick","Bitmap","ImageBitmap","ImageWidth","ImageHeight"}},
         {"AlphaImage", {"doLoad","doClear","doRefresh","doViewStyle","doAlphaBlendValue","doAlphaMode","onClick","AlphaBitmap","ImageBitmap","ImageWidth","ImageHeight"}},
@@ -906,6 +923,7 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
                 (n.name == "TransparentManager" && p.name == "Picture") ||
                 ((n.name == "TabControl" || n.name == "MenuEx" || n.name == "PopupMenuEx") && p.name == "Bitmaps") || (n.name == "ToolBar" && p.name == "Buttons") ||
                 (n.name == "BitmapArray" && p.name == "Bitmaps") ||
+                (n.name == "IconAnimation" && (p.name == "Bitmaps" || p.name == "IndexArray")) ||
                 (n.name == "IntegerArray" && p.name == "IntArray" && entry &&
                  projectType(QString::fromUtf8(entry->name), pack) == ProjectType::Form) ||
                 (n.name == "IndexManager" && p.name == "Index") || (n.name == "CommandCenter" && p.name == "Commands") ||
@@ -1052,7 +1070,7 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
                         member->props.back().decode();
                     }
                     alignItems.append(QJsonArray{QString::fromUtf8(member->name + QByteArray::number(member->id)), side});
-                    usesAlign |= side != 0 || member->name == "Splitter";
+                    usesAlign |= side != 0 || member->name == "Splitter" || member->name == "HiAsmSDK" || member->name == "UseActiveX";
                 }
                 for (const auto *child : member->childSdks) collect(collect, *child);
             }
@@ -1063,17 +1081,20 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
             entry->props.back().decode();
         }
     }
+    static const QSet<QByteArray> controls{
+        "Application", "BaloonToolTips", "ClipboardHook", "DragText", "DropFile", "HiAsmSDK", "IconAnimation",
+        "IconGraph", "Message", "MinMaxSize", "MMTimer", "PopupMenu", "StyleXP", "TaskProgressBar", "Timer", "TrayIcon", "UseActiveX"};
     for (auto &n : model.nodes) {
         if (result.gui && (n.name == "ChildPanel" || n.name == "ChildForm" || n.name == "ChildGroupBox" || n.name == "ChildScrollBox" ||
                           n.name == "ChildPanelEx" || n.name == "ChildFormEx" || n.name == "ChildPanelRush") && (!n.child || !n.child->host))
             fail(QStringLiteral("%1 is missing its inner control").arg(QString::fromUtf8(n.name)));
-        static const QList<QByteArray> gui{"Message", "DoData", "Hub", "BoxDrawManager", "DS_StaticData", "DS_UserData", "GetIndexData", "FormatStr", "ODialog", "SDialog", "MReadWrite", "MEnumerator", "MListBox", "CtrlPalette", "MenuEx", "PopupMenuEx", "MainForm", "Button", "BitBtn", "Edit", "Label", "CheckBox", "Panel", "ChildPanel", "GroupBox", "ChildForm", "WebBrowser", "Flash",
+        static const QList<QByteArray> gui{"DoData", "Hub", "BoxDrawManager", "DS_StaticData", "DS_UserData", "GetIndexData", "FormatStr", "ODialog", "SDialog", "MReadWrite", "MEnumerator", "MListBox", "CtrlPalette", "MenuEx", "PopupMenuEx", "MainForm", "Button", "BitBtn", "Edit", "Label", "CheckBox", "Panel", "ChildPanel", "GroupBox", "ChildForm", "WebBrowser", "Flash",
                                              "ChildGroupBox", "ChildPanelEx", "ChildFormEx", "RadioButton", "TrackBar", "ProgressBar", "ProgressBarRush", "ScrollBar", "UpDown", "ComboBox", "ListBox", "Memo", "HilightMemo", "LED", "FontBox", "ToolBar", "TreeView", "TreeViewEx", "StringTable", "StringTableMT",
-                                             "LedNumber", "LedLadder", "StatusBar", "DatePicker", "Image", "AlphaImage", "ImgBtn", "GProgressBar", "Grapher", "Plotter", "PlotLines", "PlotPoints", "PlotHistogram", "VisualShape", "PaintBox", "DriveBox", "ColorBox", "Timer", "TabControl", "ChildScrollBox", "ScrollBox", "ScrollBarEx", "MultiElement", "MultiElementEx", "EditMulti", "EditMultiEx"};
+                                             "LedNumber", "LedLadder", "StatusBar", "DatePicker", "Image", "AlphaImage", "ImgBtn", "GProgressBar", "Grapher", "Plotter", "PlotLines", "PlotPoints", "PlotHistogram", "VisualShape", "PaintBox", "DriveBox", "ColorBox", "TabControl", "ChildScrollBox", "ScrollBox", "ScrollBarEx", "MultiElement", "MultiElementEx", "EditMulti", "EditMultiEx"};
         static const QList<QByteArray> console{"Entry", "DoData", "hcConsole", "MultiElement", "EditMulti", "MultiElementEx", "EditMultiEx", "Hub", "Data", "Write", "Print", "Math", "Memory", "If", "For", "Counter", "StrCat", "HubEx", "GetDataEx"};
         static const QList<QByteArray> guiUtilities{"For", "Math", "Counter", "StrList", "MT_String", "MT_IndexToChanel", "GetDataEx", "HubEx",
             "Case", "If_else", "Memory", "Switch", "IndexToChanel", "ChanelToIndex", "Registry", "IntToBits", "BitsToInt",
-            "BitmapArray", "IntegerArray", "BlockFind", "DropFile", "DirTools", "FileSearch", "FileAttributes", "Icon",
+            "BitmapArray", "IntegerArray", "BlockFind", "DirTools", "FileSearch", "FileAttributes", "Icon",
             "FilePart", "WinExec", "Trim", "StrCat", "ChangeMon", "MathParse"};
         const bool controlClient = n.name == "RedrawManager" || n.name == "DropFileManager" ||
             n.name == "DropTextManager" || n.name == "FontManager" || n.name == "UseExtCursor" || n.name == "UseWinAnimation";
@@ -1081,9 +1102,9 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         const bool managedWidget = mstClient || n.name == "ArrayEnum" || n.name == "ArrayRW" || n.name == "MatrixRW" ||
             n.name == "ChildFormPoly" || n.name == "ChildPanelPoly" || n.name == "MTStrTbl" || n.name == "CommandCenter" || n.name == "CMD_State" || n.name == "CMD_PopupMenu" ||
             n.name == "CMD_ToolBar" || n.name == "TreeViewTrain" || n.name.startsWith("TVT_") || n.name == "PlotMarker" || n.name == "PlotStream" || n.name == "PlotSeriesMarker" || n.name == "PlotDiffSeries";
-        if (!textArtifact(result.type) && !n.entry && !n.custom && !(result.gui ? gui : console).contains(n.name) && !(result.gui && (guiUtilities.contains(n.name) || managedWidget || n.name == "PlotAxis" || n.name == "PlotMouseValues")) &&
+        if (!textArtifact(result.type) && !n.entry && !n.custom && !(result.gui ? gui : console).contains(n.name) && !(result.gui && (controls.contains(n.name) || guiUtilities.contains(n.name) || managedWidget || n.name == "PlotAxis" || n.name == "PlotMouseValues")) &&
             !(result.gui && (n.name == "ButtonRush" || n.name == "CheckBoxRush" || n.name == "RadioButtonRush" || n.name == "TrackBarRush" || n.name == "ChildPanelRush" || n.name == "PanelRush")) &&
-            !(result.gui && (boxLayout(n) || n.name == "LayoutSpacer" || controlClient || n.name == "RichEdit" || n.name == "Splitter" || n.name == "Menu" || n.name == "PopupMenu" || n.name == "GLabel" || n.name == "StatusBarEx" || n.name == "TransparentManager" || n.name == "HintManager" || n.name == "UserHintManager" || n.name == "IndexManager" || n.name == "IconsManager" || n.name == "WorkIconsManager" || n.name == "PageControl" || n.name == "PagePanel" || n.name == "EditPolyMulti")))
+            !(result.gui && (boxLayout(n) || n.name == "LayoutSpacer" || controlClient || n.name == "RichEdit" || n.name == "Splitter" || n.name == "Menu" || n.name == "GLabel" || n.name == "StatusBarEx" || n.name == "TransparentManager" || n.name == "HintManager" || n.name == "UserHintManager" || n.name == "IndexManager" || n.name == "IconsManager" || n.name == "WorkIconsManager" || n.name == "PageControl" || n.name == "PagePanel" || n.name == "EditPolyMulti")))
             fail(QStringLiteral("Unsupported element for this project: %1").arg(QString::fromUtf8(n.name)));
         if (result.gui && managedWidget) {
             const auto resolve = [&](const char *key, const char *output, const QList<QByteArray> &types) {
@@ -1404,6 +1425,23 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
     if (status || !request.result || !model.errors.isEmpty())
         fail(QStringLiteral("RTCG (%1): %2").arg(status).arg(model.errors.join(u'\n')));
     result.source = static_cast<const char *>(request.result);
+    if (result.gui) {
+        QSet<QByteArray> used;
+        for (const auto &node : model.nodes) used.insert(node.name);
+        result.sdkControl = used.contains("HiAsmSDK");
+        result.activeX = used.contains("UseActiveX");
+        result.taskProgress = used.contains("TaskProgressBar");
+        if (result.sdkControl)
+            result.source.prepend("#include \"sdk_control.h\"\n");
+        if (result.activeX || result.taskProgress || used.contains("MinMaxSize") || used.contains("StyleXP"))
+            result.source.prepend("#include \"controls_platform.h\"\n");
+        const QSet<QByteArray> runtimeControls{"BaloonToolTips", "ClipboardHook", "DragText", "DropFile",
+            "IconAnimation", "IconGraph", "Message", "TrayIcon"};
+        if (used.intersects(runtimeControls))
+            result.source.prepend("#include \"controls_runtime.h\"\n");
+        if (used.contains("Application"))
+            result.source.prepend("#include <QAbstractEventDispatcher>\n");
+    }
     if (trace) result.source.prepend("#include \"scheme_trace.h\"\n");
     if (result.gui && result.source.contains("HiasmColors::"))
         result.source.prepend("#include \"widget_theme_colors.h\"\n");

@@ -1,0 +1,97 @@
+func Target()
+  return('qt_widget<HiasmControls::SdkControl>(form, "HiAsmSDK' && _id_ && '")')
+end
+
+func doStart
+  println('{ auto *sdk = new HiasmControls::SdkControl(widgetParent);')
+  println('sdk->setObjectName(QStringLiteral("HiAsmSDK', _id_, '"));')
+  println('sdk->setGeometry(', Left, ', ', Top, ', ', Width, ', ', Height, ');')
+  println('sdk->setEnabled(', get('Enabled') == 'True', ');')
+  println('sdk->setToolTip(qt_text(', cstr(get('Hint')), '));')
+  println('sdk->setSchemeCursor(QStringLiteral("', get('Cursor'), '"));')
+  if(get('ParentFont') == 'False')
+    println('qt_apply_font(sdk, qt_text(', cstr(get('Font')), '));')
+  end
+  if(get('Visible') == 'False')
+    println('sdk->hide();')
+  end
+  println('}')
+end
+
+func doLoadFromFile(_data)
+  println(Target(), '->load(qt_text(', cstr(_data), '));')
+end
+
+func doSaveToFile(_data)
+  println(Target(), '->save(qt_text(', cstr(_data), '));')
+end
+
+func doCommand(_data)
+  fvar(command, param)
+  command = d('Command')
+  param = 'QString()'
+  if(linked('Param'))
+    param = 'qt_text(' && cstr(d('Param')) && ')'
+  end
+  println(Target(), '->command(qt_text(', cstr(command), '), ', param, ');')
+end
+
+func doAlign(_data)
+  println('if (auto *align = HiasmWidgetAlign::forForm(form)) align->setAlignment(', Target(), ', qt_text(', cstr(_data), ').toInt());')
+end
+
+func doVisible(_data)
+  println(Target(), '->setVisible(qt_flag(qt_text(', cstr(_data), ')));')
+end
+
+func doEnabled(_data)
+  println(Target(), '->setEnabled(qt_flag(qt_text(', cstr(_data), ')));')
+end
+
+func doHint(_data)
+  println(Target(), '->setToolTip(qt_text(', cstr(_data), '));')
+end
+
+func doFont(_data)
+  println('qt_apply_font(', Target(), ', qt_text(', cstr(_data), '));')
+end
+
+func doCursor(_data)
+  println(Target(), '->setSchemeCursor(qt_text(', cstr(_data), '));')
+end
+
+func Left()
+  return(Target() && '->x()')
+end
+
+func doLeft(_data)
+  println('{ auto *control = ', Target(), '; auto bounds = control->geometry();')
+  println('bounds.moveLeft(qt_text(', cstr(_data), ').toInt()); control->setGeometry(bounds); }')
+end
+
+func Top()
+  return(Target() && '->y()')
+end
+
+func doTop(_data)
+  println('{ auto *control = ', Target(), '; auto bounds = control->geometry();')
+  println('bounds.moveTop(qt_text(', cstr(_data), ').toInt()); control->setGeometry(bounds); }')
+end
+
+func Width()
+  return(Target() && '->width()')
+end
+
+func doWidth(_data)
+  println('{ auto *control = ', Target(), '; auto bounds = control->geometry();')
+  println('bounds.setWidth(qt_text(', cstr(_data), ').toInt()); control->setGeometry(bounds); }')
+end
+
+func Height()
+  return(Target() && '->height()')
+end
+
+func doHeight(_data)
+  println('{ auto *control = ', Target(), '; auto bounds = control->geometry();')
+  println('bounds.setHeight(qt_text(', cstr(_data), ').toInt()); control->setGeometry(bounds); }')
+end

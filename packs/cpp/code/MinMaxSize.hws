@@ -1,0 +1,61 @@
+func Target()
+  return('static_cast<HiasmControls::WindowLimits *>(form.findChild<QObject *>(QStringLiteral("MinMaxSize' && _id_ && '")))')
+end
+
+func doStart
+  println('{ auto *limits = new HiasmControls::WindowLimits(widgetParent);')
+  println('limits->setObjectName(QStringLiteral("MinMaxSize', _id_, '"));')
+  println('limits->enabled = ', get('EnabledMinMax') == 'True', '; limits->usePosition = ', get('ControlMaxLeftTop') == 'True', ';')
+  println('limits->left = ', MaxLeft, '; limits->top = ', MaxTop, ';')
+  println('limits->minWidth = ', MinWidth, '; limits->minHeight = ', MinHeight, ';')
+  println('limits->maxWidth = ', MaxWidth, '; limits->maxHeight = ', MaxHeight, ';')
+  println('limits->apply(); }')
+end
+
+func doEnabledMinMax(_data)
+  println('{ auto *limits = ', Target(), ';')
+  println('limits->enabled = qt_flag(qt_text(', cstr(_data), '));')
+  println('limits->apply(); }')
+end
+
+func doControlMaxLeftTop(_data)
+  println('{ auto *limits = ', Target(), ';')
+  println('limits->usePosition = qt_flag(qt_text(', cstr(_data), '));')
+  println('limits->apply(); }')
+end
+
+func doMaxLeft(_data)
+  println('{ auto *limits = ', Target(), ';')
+  println('limits->left = qt_text(', cstr(_data), ').toInt();')
+  println('limits->apply(); }')
+end
+
+func doMaxTop(_data)
+  println('{ auto *limits = ', Target(), ';')
+  println('limits->top = qt_text(', cstr(_data), ').toInt();')
+  println('limits->apply(); }')
+end
+
+func doMinWidth(_data)
+  println('{ auto *limits = ', Target(), ';')
+  println('limits->minWidth = qt_text(', cstr(_data), ').toInt();')
+  println('limits->apply(); }')
+end
+
+func doMinHeight(_data)
+  println('{ auto *limits = ', Target(), ';')
+  println('limits->minHeight = qt_text(', cstr(_data), ').toInt();')
+  println('limits->apply(); }')
+end
+
+func doMaxWidth(_data)
+  println('{ auto *limits = ', Target(), ';')
+  println('limits->maxWidth = qt_text(', cstr(_data), ').toInt();')
+  println('limits->apply(); }')
+end
+
+func doMaxHeight(_data)
+  println('{ auto *limits = ', Target(), ';')
+  println('limits->maxHeight = qt_text(', cstr(_data), ').toInt();')
+  println('limits->apply(); }')
+end

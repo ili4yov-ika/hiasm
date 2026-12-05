@@ -154,6 +154,9 @@ int compile(const QString &scheme, const QString &output, bool generateOnly, boo
                     "-DHIASM_SUFFIX=" + artifactSuffix(generated.type),
                     QString("-DHIASM_CORE=") + (generated.core ? "ON" : "OFF"),
                     QString("-DHIASM_CONSOLE=") + (generated.gui ? "OFF" : "ON")};
+    if (generated.sdkControl) configure << "-DHIASM_SDK_CONTROL=ON";
+    if (generated.activeX) configure << "-DHIASM_ACTIVEX=ON";
+    if (generated.taskProgress) configure << "-DHIASM_TASK_PROGRESS=ON";
     auto flags = qEnvironmentVariable("HIASM_CXX_FLAGS");
     if (!flags.isEmpty()) configure << "-DCMAKE_CXX_FLAGS_INIT=" + flags.replace(u'\r', u' ').replace(u'\n', u' ');
     if (web)

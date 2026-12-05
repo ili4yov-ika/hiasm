@@ -1,0 +1,80 @@
+func Target()
+  return('static_cast<HiasmControls::Tray *>(form.findChild<QSystemTrayIcon *>(QStringLiteral("TrayIcon' && _id_ && '")))')
+end
+
+func doStart
+  println('{ auto *tray = new HiasmControls::Tray(widgetParent);')
+  println('tray->setObjectName(QStringLiteral("TrayIcon', _id_, '"));')
+  println('tray->setToolTip(qt_text(', cstr(get('Hint')), '));')
+  println('tray->formHook = ', get('FormHook') == 'True', '; tray->minimizeInTray = ', get('MinimizeInTray') == 0, ';')
+  println('tray->keepIcon = ', get('ShowWORemoveIcon') == 'True', ';')
+  println('tray->click = [&form](int button) {')
+  event(onClick, 'button')
+  println('};')
+  println('tray->doubleClick = [&form](int button) {')
+  event(onDblClick, 'button')
+  println('};')
+  println('tray->mouseUp = [&form](int button) {')
+  event(onMouseUp, 'button')
+  println('};')
+  println('tray->hidden = [&form] {')
+  event(onHide)
+  println('};')
+  println('tray->messageShow = [&form] {')
+  event(onBallonShow)
+  println('};')
+  println('tray->messageTimeout = [&form] {')
+  event(onBallonTimeOut)
+  println('};')
+  println('tray->messageClick = [&form] {')
+  event(onBallonUserClick)
+  println('};')
+  println('}')
+end
+
+func doShow(_data)
+  println(Target(), '->restoreWindow();')
+end
+
+func doHide(_data)
+  println(Target(), '->hideWindow();')
+end
+
+func doAddTrayIcon(_data)
+  println(Target(), '->show();')
+end
+
+func doDeleteTrayIcon(_data)
+  println(Target(), '->hide();')
+end
+
+func doFormHook(_data)
+  println(Target(), '->formHook = qt_flag(qt_text(', cstr(_data), '));')
+end
+
+func doHint(_data)
+  println(Target(), '->setToolTip(qt_text(', cstr(_data), '));')
+end
+
+func doIcon(_data)
+  if(len(_data) > 0)
+    println('{ const auto icon = HiasmControls::image(', _data, ');')
+    println('if (!icon.isNull()) ', Target(), '->setIcon(QIcon(QPixmap::fromImage(icon))); }')
+  end
+end
+
+func doShowBallonTip(_data)
+  fvar(text, title, icon)
+  text = d('Text')
+  title = d('Title')
+  icon = d('Icon')
+  println(Target(), '->message(qt_text(', cstr(title), '), qt_text(', cstr(text), '), qt_text(', cstr(icon), ').toInt());')
+end
+
+func MouseX()
+  return(Target() && '->lastPosition.x()')
+end
+
+func MouseY()
+  return(Target() && '->lastPosition.y()')
+end

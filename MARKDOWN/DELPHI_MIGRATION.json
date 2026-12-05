@@ -1,8 +1,8 @@
 {
   "format": 1,
   "summary": {
-    "not_ported": 748,
-    "partial": 47
+    "not_ported": 733,
+    "partial": 62
   },
   "elements": [
     {
@@ -1067,9 +1067,9 @@
           "source": "Application"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Application",
+      "status": "partial",
+      "note": "Qt event processing and nested loop, aboutToQuit, executable path, program arguments and display name"
     },
     {
       "name": "ArrayCountRepeats",
@@ -1757,9 +1757,9 @@
           "source": "BaloonToolTips"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "BaloonToolTips",
+      "status": "partial",
+      "note": "Qt tooltip with title, icon and tracking coordinates; uses Qt widgets as targets"
     },
     {
       "name": "BASS_CD",
@@ -8549,9 +8549,9 @@
           "source": "ClipboardHook"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "ClipboardHook",
+      "status": "partial",
+      "note": "Qt text and image clipboard notifications, write and paste into application widgets; Win32 viewer-chain controls remain"
     },
     {
       "name": "CMD_PopupMenu",
@@ -13619,9 +13619,9 @@
           "source": "DragText"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "DragText",
+      "status": "partial",
+      "note": "Qt text drag with copy, move, link and notifications of action changes and completion"
     },
     {
       "name": "DriveBox",
@@ -14051,9 +14051,9 @@
           "source": "DropFile"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "DropFile",
+      "status": "partial",
+      "note": "Qt file drop with per-file and start/end events, drag of a list of file paths and allowed actions"
     },
     {
       "name": "DropFileManager",
@@ -25344,9 +25344,9 @@
           "source": "HiAsmSDK"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "HiAsmSDK",
+      "status": "partial",
+      "note": "Embedded Qt scheme and source editor, file round-trip, layer navigation, positioning and common commands; legacy hiasm.dll command ABI remains"
     },
     {
       "name": "HilightMemo",
@@ -26970,9 +26970,9 @@
           "source": "IconAnimation"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "IconAnimation",
+      "status": "partial",
+      "note": "Qt bitmap/alpha frame output, explicit index sequence and cycle timer"
     },
     {
       "name": "IconGraph",
@@ -27078,9 +27078,9 @@
           "source": "IconGraph"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "IconGraph",
+      "status": "partial",
+      "note": "16-pixel histogram, line graph, numeric and bar views with bitmap/alpha outputs; differences in pixel rendering remain"
     },
     {
       "name": "IconsManager",
@@ -36991,7 +36991,7 @@
       },
       "native": "Message",
       "status": "partial",
-      "note": "Message/Caption/Type, response code in onMessage via GtkAlertDialog; Delphi icon types remain"
+      "note": "Qt dialog with Delphi button/icon choices, dynamic option points, response codes and individual button events"
     },
     {
       "name": "MinMaxSize",
@@ -37041,9 +37041,9 @@
         }
       },
       "methods": {},
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "MinMaxSize",
+      "status": "partial",
+      "note": "Qt window size constraints and Windows maximize positioning; window managers control placement elsewhere"
     },
     {
       "name": "MListBox",
@@ -37470,9 +37470,9 @@
           "source": "MMTimer"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "MMTimer",
+      "status": "partial",
+      "note": "Qt precise timer, start/stop, auto-stop, run-time interval and status; scheduling uses Qt timer precision"
     },
     {
       "name": "ModemDial",
@@ -46756,9 +46756,9 @@
           "source": "PopupMenu"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "PopupMenu",
+      "status": "partial",
+      "note": "Qt menu with dynamic items, separators, images, end and selection events; no Windows HMENU is exposed"
     },
     {
       "name": "PopupMenuEx",
@@ -59972,9 +59972,9 @@
       "inherit": "",
       "properties": {},
       "methods": {},
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "StyleXP",
+      "status": "partial",
+      "note": "Classic Qt Windows style; XP theme drawing remains"
     },
     {
       "name": "Switch",
@@ -60581,9 +60581,9 @@
           "source": "TaskProgressBar"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "TaskProgressBar",
+      "status": "partial",
+      "note": "Windows taskbar progress through ITaskbarList3; state and current position are retained on other platforms"
     },
     {
       "name": "TCP_Client",
@@ -61415,7 +61415,7 @@
       },
       "native": "Timer",
       "status": "partial",
-      "note": "Interval/Enable/AutoStop, doTimer/doStop/onTimer/onStop on the GLib main loop; OverCall remains"
+      "note": "Qt timer with dynamic interval and auto-stop, reentrant Ignore/Defer behavior, stop-all and status"
     },
     {
       "name": "ToolBar",
@@ -63015,9 +63015,9 @@
           "source": "TrayIcon"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "TrayIcon",
+      "status": "partial",
+      "note": "Qt system tray, notifications, activation and window hooks; raw mouse-down and move events are unavailable"
     },
     {
       "name": "TreeView",
@@ -66527,9 +66527,9 @@
           "source": "UseActiveX"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "UseActiveX",
+      "status": "partial",
+      "note": "Windows ActiveQt host with method/property access and scalar event arguments; needs a compatible installed COM control"
     },
     {
       "name": "UseExtCursor",

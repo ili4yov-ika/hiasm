@@ -2,7 +2,7 @@
 
 Источник: установленный Delphi-пакет HiAsm 4, только чтение. Перегенерация: `python tools/audit_delphi_migration.py --legacy-pack ПУТЬ --output MARKDOWN`.
 
-Конфигураций: 795; частичных функциональных аналогов: 47; без проверенного C++-аналога: 748; полностью совместимых: 0.
+Конфигураций: 795; частичных функциональных аналогов: 62; без проверенного C++-аналога: 733; полностью совместимых: 0.
 
 Сопоставление частичных аналогов выполнено явно; одинаковое имя метода не считается доказательством совместимости. Все строки открыты до проверки свойств, событий, данных, сохранения и рабочих примеров на целевых ОС. JSON содержит эффективные объявления с наследованием; исходные определения доступны в INI.
 
@@ -35,23 +35,23 @@
 
 ## Controls
 
-- [ ] `Application` — 2 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `BaloonToolTips` — 3 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `ClipboardHook` — 2 свойств, 7 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `DragText` — 4 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `DropFile` — 4 свойств, 9 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `HiAsmSDK` — 12 свойств, 9 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `IconAnimation` — 9 свойств, 11 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `IconGraph` — 15 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Message` — 5 свойств, 11 объявленных методов/точек; частичный аналог `Message`: Message/Caption/Type, response code in onMessage via GtkAlertDialog; Delphi icon types remain.
-- [ ] `MinMaxSize` — 8 свойств, 0 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `MMTimer` — 4 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `PopupMenu` — 2 свойств, 9 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `StyleXP` — 0 свойств, 0 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `TaskProgressBar` — 1 свойств, 7 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Timer` — 4 свойств, 6 объявленных методов/точек; частичный аналог `Timer`: Interval/Enable/AutoStop, doTimer/doStop/onTimer/onStop on the GLib main loop; OverCall remains.
-- [ ] `TrayIcon` — 7 свойств, 20 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `UseActiveX` — 13 свойств, 14 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `Application` — 2 свойств, 5 объявленных методов/точек; частичный аналог `Application`: Qt event processing and nested loop, aboutToQuit, executable path, program arguments and display name.
+- [ ] `BaloonToolTips` — 3 свойств, 6 объявленных методов/точек; частичный аналог `BaloonToolTips`: Qt tooltip with title, icon and tracking coordinates; uses Qt widgets as targets.
+- [ ] `ClipboardHook` — 2 свойств, 7 объявленных методов/точек; частичный аналог `ClipboardHook`: Qt text and image clipboard notifications, write and paste into application widgets; Win32 viewer-chain controls remain.
+- [ ] `DragText` — 4 свойств, 5 объявленных методов/точек; частичный аналог `DragText`: Qt text drag with copy, move, link and notifications of action changes and completion.
+- [ ] `DropFile` — 4 свойств, 9 объявленных методов/точек; частичный аналог `DropFile`: Qt file drop with per-file and start/end events, drag of a list of file paths and allowed actions.
+- [ ] `HiAsmSDK` — 12 свойств, 9 объявленных методов/точек; частичный аналог `HiAsmSDK`: Embedded Qt scheme and source editor, file round-trip, layer navigation, positioning and common commands; legacy hiasm.dll command ABI remains.
+- [ ] `IconAnimation` — 9 свойств, 11 объявленных методов/точек; частичный аналог `IconAnimation`: Qt bitmap/alpha frame output, explicit index sequence and cycle timer.
+- [ ] `IconGraph` — 15 свойств, 4 объявленных методов/точек; частичный аналог `IconGraph`: 16-pixel histogram, line graph, numeric and bar views with bitmap/alpha outputs; differences in pixel rendering remain.
+- [ ] `Message` — 5 свойств, 11 объявленных методов/точек; частичный аналог `Message`: Qt dialog with Delphi button/icon choices, dynamic option points, response codes and individual button events.
+- [ ] `MinMaxSize` — 8 свойств, 0 объявленных методов/точек; частичный аналог `MinMaxSize`: Qt window size constraints and Windows maximize positioning; window managers control placement elsewhere.
+- [ ] `MMTimer` — 4 свойств, 6 объявленных методов/точек; частичный аналог `MMTimer`: Qt precise timer, start/stop, auto-stop, run-time interval and status; scheduling uses Qt timer precision.
+- [ ] `PopupMenu` — 2 свойств, 9 объявленных методов/точек; частичный аналог `PopupMenu`: Qt menu with dynamic items, separators, images, end and selection events; no Windows HMENU is exposed.
+- [ ] `StyleXP` — 0 свойств, 0 объявленных методов/точек; частичный аналог `StyleXP`: Classic Qt Windows style; XP theme drawing remains.
+- [ ] `TaskProgressBar` — 1 свойств, 7 объявленных методов/точек; частичный аналог `TaskProgressBar`: Windows taskbar progress through ITaskbarList3; state and current position are retained on other platforms.
+- [ ] `Timer` — 4 свойств, 6 объявленных методов/точек; частичный аналог `Timer`: Qt timer with dynamic interval and auto-stop, reentrant Ignore/Defer behavior, stop-all and status.
+- [ ] `TrayIcon` — 7 свойств, 20 объявленных методов/точек; частичный аналог `TrayIcon`: Qt system tray, notifications, activation and window hooks; raw mouse-down and move events are unavailable.
+- [ ] `UseActiveX` — 13 свойств, 14 объявленных методов/точек; частичный аналог `UseActiveX`: Windows ActiveQt host with method/property access and scalar event arguments; needs a compatible installed COM control.
 
 ## DataBase
 

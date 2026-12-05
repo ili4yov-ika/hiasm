@@ -4,20 +4,20 @@
 
 Группа WinCE не переносится: её элементы и иконки удалены. Частичные аналоги Delphi перечислены в `tools/audit_delphi_migration.py` (таблица PARTIAL) и в `MARKDOWN/DELPHI_MIGRATION.md`.
 
-Реализовано элементов: 203; в плане: 654; из них с иконкой 614, без иконки 40.
+Реализовано элементов: 338; в плане: 516; из них с иконкой 476, без иконки 40.
 
 ## Итог по группам
 
 | Группа | Реализовано | В плане |
 |---|---:|---:|
-| Widgets | 13 | 0 |
-| Controls | 2 | 14 |
+| Widgets | 132 | 0 |
+| Controls | 17 | 0 |
 | Helpers | 3 | 14 |
-| RTCG | 31 | 0 |
+| RTCG | 32 | 0 |
 | Core | 57 | 11 |
-| Tools | 80 | 25 |
-| (скрытая группа) | 17 | 33 |
-| Arrays | 0 | 2 |
+| Tools | 79 | 25 |
+| (скрытая группа) | 18 | 30 |
+| Arrays | 0 | 1 |
 | Cables | 0 | 8 |
 | DataBase | 0 | 23 |
 | Files | 0 | 40 |
@@ -33,8 +33,6 @@
 | Strings | 0 | 5 |
 | System | 0 | 40 |
 | Type | 0 | 16 |
-| WinControls | 0 | 73 |
-| WinManControls | 0 | 47 |
 | Windows | 0 | 46 |
 
 ## Только среда
@@ -51,25 +49,6 @@
 | `hcSDKEvents` | События схемы |  |
 
 ## Все элементы в плане
-
-### Controls (14)
-
-| Элемент | Описание | Иконка |
-|---|---|---|
-| `BaloonToolTips` | Всплывающая надпись | BaloonToolTips.ico |
-| `ClipboardHook` | Буфер обмена | ClipboardHook.ico |
-| `DragText` | Перетаскивание текста | DragText.ico |
-| `DropFile` | Прием файлов | DropFile.ico |
-| `HiAsmSDK` | Рабочее поле HiAsm | HiAsmSDK.ico |
-| `IconAnimation` | Анимация картинок | IconAnimation.ico |
-| `IconGraph` | График на иконке | IconGraph.ico |
-| `MMTimer` | Независимый таймер | MMTimer.ico |
-| `MinMaxSize` | Ограничение размеров формы | MinMaxSize.ico |
-| `PopupMenu` | Всплывающее меню | PopupMenu.ico |
-| `StyleXP` | XP стиль | StyleXP.ico |
-| `TaskProgressBar` | ProgressBar на значках в панели задач | TaskProgressBar.ico |
-| `TrayIcon` | Икoнкa в тpee | TrayIcon.ico |
-| `UseActiveX` | Использование ActiveX (OCX) | UseActiveX.ico |
 
 ### Helpers (14)
 
@@ -136,7 +115,7 @@
 | `VerifySignature` | Проверка цифровой подписи | VerifySignature.ico |
 | `VisualStrings` | Вставка текста | VisualStrings.ico |
 
-### (скрытая группа) (33)
+### (скрытая группа) (30)
 
 | Элемент | Описание | Иконка |
 |---|---|---|
@@ -166,20 +145,16 @@
 | `MRA_Wire` | Транслятор интерфейса Mail.ru агента между контейнерами | — |
 | `NET` | Активность NET | NET.ico |
 | `NTService` | Сервис NT | NTService.ico |
-| `PagePanel` | Страница для контроллера страниц | PagePanel.ico |
-| `PanelRush` | Панель | PanelRush.ico |
-| `ScrollBox` | Панель прокрутки | ScrollBox.ico |
 | `TCP_Connection` | TCP клиент | TCP_Connection.ico |
 | `VisualInline` | Вставка кода | VisualInline.ico |
 | `VisualText` | Вставка текста | VisualText.ico |
 | `hiPlugs` | Плагины в HiAsm | hiPlugs.ico |
 
-### Arrays (2)
+### Arrays (1)
 
 | Элемент | Описание | Иконка |
 |---|---|---|
 | `Matrix` | Матрица данных | Matrix.ico |
-| `MatrixRW` | Матрица запись/чтение | MatrixRW.ico |
 
 ### Cables (8)
 
@@ -644,136 +619,6 @@
 | `Type_Save` | Сохранение типа | Type_Save.ico |
 | `Type_Set` | Изменяет значение переменных | Type_Set.ico |
 | `Type_TypeMemory` | Содержит тип в памяти | Type_TypeMemory.ico |
-
-### WinControls (73)
-
-| Элемент | Описание | Иконка |
-|---|---|---|
-| `AlphaImage` | Отображение Alpha-картинок | AlphaImage.ico |
-| `BitBtn` | Кнопка с картинкой | BitBtn.ico |
-| `BoxDrawManager` | Менеджер отрисовки | BoxDrawManager.ico |
-| `ButtonRush` | Кнопка | ButtonRush.ico |
-| `CheckBoxRush` | Флажок | CheckBoxRush.ico |
-| `ChildForm` | Дочерняя форма | ChildForm.ico |
-| `ChildFormEx` | Дочерняя форма | ChildFormEx.ico |
-| `ChildFormPoly` | Полиморфная форма | ChildFormPoly.ico |
-| `ChildGroupBox` | Группа элементов | ChildGroupBox.ico |
-| `ChildPanel` | Панель | ChildPanel.ico |
-| `ChildPanelEx` | Панель | ChildPanelEx.ico |
-| `ChildPanelPoly` | Полиморфная Панель | ChildPanelPoly.ico |
-| `ChildPanelRush` | Панель | ChildPanelRush.ico |
-| `ChildScrollBox` | Панель прокрутки | ChildScrollBox.ico |
-| `ColorBox` | Выпадающий список цветов | ColorBox.ico |
-| `CtrlPalette` | Палитра ссылок | CtrlPalette.ico |
-| `DS_StaticData` | Статические данные | DS_StaticData.ico |
-| `DS_UserData` | Пользовательские данные | DS_UserData.ico |
-| `DatePicker` | Выпадающий календарь | DatePicker.ico |
-| `DriveBox` | Список дисков | DriveBox.ico |
-| `DropFileManager` | Приём сброшенных объектов | DropFileManager.ico |
-| `DropTextManager` | Приём сброшенного текста | DropTextManager.ico |
-| `Flash` | Flash-проигрыватель | Flash.ico |
-| `FontBox` | Список шрифтов | FontBox.ico |
-| `FontManager` | Менеджер параметров шрифта | FontManager.ico |
-| `GLabel` | Градиентная Надпись | GLabel.ico |
-| `GProgressBar` | Панель прогресса | GProgressBar.ico |
-| `Grapher` | График | Grapher.ico |
-| `GridLayout` | Слой решетка | GridLayout.ico |
-| `HBoxLayout` | Горизонтальный слой | HBoxLayout.ico |
-| `HilightMemo` | Редактор с подсветкой синтаксиса | HiLightMemo.ico |
-| `HintManager` | Менеджер подсказки | HintManager.ico |
-| `IconsManager` | Менеджер иконок | IconsManager.ico |
-| `Image` | Изображение | Image.ico |
-| `ImgBtn` | Кнопка-картинка | ImgBtn.ico |
-| `IndexManager` | Менеджер индексов | IndexManager.ico |
-| `LED` | Светодиод | LED.ico |
-| `LayoutSpacer` | Отступ в слоях | LayoutSpacer.ico |
-| `LedLadder` | Светодиодный индикатор | LedLadder.ico |
-| `LedNumber` | Цифровое табло | LedNumber.ico |
-| `MEnumerator` | Перечисление данных | MEnumerator.ico |
-| `MListBox` | Список строк | MListBox.ico |
-| `MReadWrite` | Запись и чтение данных | MReadWrite.ico |
-| `Menu` | Главное меню | Menu.ico |
-| `MenuEx` | Расширенное главное меню | MenuEx.ico |
-| `PageControl` | Страницы | PageControl.ico |
-| `PaintBox` | Рисование | PaintBox.ico |
-| `PopupMenuEx` | Расширенное вcплывaющee мeню | PopupMenuEx.ico |
-| `ProgressBarRush` | Отображает значение параметра | ProgressBarRush.ico |
-| `RadioButtonRush` | Пepeключaтeль | RadioButtonRush.ico |
-| `RedrawManager` | Менеджер перерисовки | RedrawManager.ico |
-| `RichEdit` | Расширенный рeдaктop тeкcтa | RichEdit.ico |
-| `ScrollBarEx` | Скролинг | ScrollBarEx.ico |
-| `Splitter` | Сплиттер | Splitter.ico |
-| `StatusBar` | Строка состояния | StatusBar.ico |
-| `StatusBarEx` | Строка состояния c панелью прогресса | StatusBarEx.ico |
-| `StringTable` | Таблица строк | StringTable.ico |
-| `StringTableMT` | Таблица строк с поддержкой MT | StringTableMT.ico |
-| `TabControl` | Контроллёр страниц | TabControl.ico |
-| `ToolBar` | Панель инструментов | ToolBar.ico |
-| `ToolBarLayout` | Инструментальный слой | ToolBarLayout.ico |
-| `TrackBarRush` | ТрекБар | TrackBarRush.ico |
-| `TransparentManager` | Менеджер прозрачности формы | TransparentManager.ico |
-| `TreeView` | Дерево элементов | TreeView.ico |
-| `TreeViewEx` | Расширенное дерево элементов | TreeViewEx.ico |
-| `UpDown` | Счетчик | UpDown.ico |
-| `UseExtCursor` | Установка внешнего курсора | UseExtCursor.ico |
-| `UseWinAnimation` | Управление анимацией | UseWinAnimation.ico |
-| `UserHintManager` | Пользовательский менеджер подсказки | UserHintManager.ico |
-| `VBoxLayout` | Вертикальный слой | VBoxLayout.ico |
-| `VisualShape` | Shape | VisualShape.ico |
-| `WebBrowser` | Интернет браузер | WebBrowser.ico |
-| `WorkIconsManager` | Управление списком иконок | WorkIconsManager.ico |
-
-### WinManControls (47)
-
-| Элемент | Описание | Иконка |
-|---|---|---|
-| `CMD_PopupMenu` | Контекстное меню | CMD_PopupMenu.ico |
-| `CMD_State` | Статус команды | CMD_State.ico |
-| `CMD_ToolBar` | Панель инструментов | CMD_ToolBar.ico |
-| `CommandCenter` | Коммандный центр | CommandCenter.ico |
-| `MST_ArrayCols` | Массив столбцов | MST_ArrayCols.ico |
-| `MST_ArrayRows` | Массив строк | MST_ArrayRows.ico |
-| `MST_CheckBoxes` | Управление флажками состояния | MST_CheckBoxes.ico |
-| `MST_Clear` | Очистка | MST_Clear.ico |
-| `MST_ColAction` | Действия над столбцами | MST_ColAction.ico |
-| `MST_DB` | Добавление строк и стобцов | MST_DB.ico |
-| `MST_DrawManager` | Пользовательская отрисовка | MST_DrawManager.ico |
-| `MST_EditEnd` | Управление редактированием | MST_EditEnd.ico |
-| `MST_FindText` | Поиск текста | MST_FindText.ico |
-| `MST_HTML` | Конвертор таблицы в формат HTML | MST_HTML.ico |
-| `MST_Load` | Загрузка из файла | MST_Load.ico |
-| `MST_Matrix` | Матрица строк | MST_Matrix.ico |
-| `MST_RowAction` | Действия над строками | MST_RowAction.ico |
-| `MST_Save` | Сохранение в файл | MST_Save.ico |
-| `MST_SelectRow` | Выделение строки | MST_SelectRow.ico |
-| `MST_Selected` | Управление выбором строк | MST_Selected.ico |
-| `MST_SetColors` | Управление цветом | MST_SetColors.ico |
-| `MST_SortInCol` | Сортировка строк в столбце | MST_SortInCol.ico |
-| `MST_UseEditCtrl` | Управление внешними Edit | MST_UseEditCtrl.ico |
-| `MST_Virtual` | Виртуальная таблица | MST_Virtual.ico |
-| `MTStrTbl` | MT таблица строк | MTStrTbl.ico |
-| `PlotAxis` | Ось на графике | PlotAxis.ico |
-| `PlotDiffSeries` | Сравнение серий | PlotDiffSeries.ico |
-| `PlotHistogram` | Гистограмма | PlotHistogram.ico |
-| `PlotLines` | Линейный график | PlotLines.ico |
-| `PlotMarker` | Маркер на графике | PlotMarker.ico |
-| `PlotMouseValues` | Значение графика в точке | PlotMouseValues.ico |
-| `PlotPoints` | Точечный график | PlotPoints.ico |
-| `PlotSeriesMarker` | Маркеры значений графика | PlotSeriesMarker.ico |
-| `PlotStream` | Вывод потока | PlotStream.ico |
-| `Plotter` | График | Plotter.ico |
-| `TVT_AddNode` | Добавление элемента | TVT_AddNode.ico |
-| `TVT_ChangeNode` | Изменение элемента | TVT_ChangeNode.ico |
-| `TVT_DataSource` | Источник данных дерева | TVT_DataSource.ico |
-| `TVT_DeleteNode` | Удаление элемента | TVT_DeleteNode.ico |
-| `TVT_EnumNodes` | Перебор элементов дерева | TVT_EnumNodes.ico |
-| `TVT_FirstNode` | Получение первого элемента | TVT_FirstNode.ico |
-| `TVT_GetNode` | Получение элемента | TVT_GetNode.ico |
-| `TVT_ItemPath` | Полный путь к элементу | TVT_ItemPath.ico |
-| `TVT_LoadTree` | Загрузка дерева | TVT_LoadTree.ico |
-| `TVT_SaveTree` | Сохранение дерева | TVT_SaveTree.ico |
-| `TVT_SelectNode` | Выделение элемента | TVT_SelectNode.ico |
-| `TreeViewTrain` | Дерево элементов | TreeViewTrain.ico |
 
 ### Windows (46)
 

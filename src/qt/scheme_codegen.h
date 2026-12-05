@@ -11,6 +11,9 @@ struct GeneratedScheme {
     bool gui = false;
     bool release = false;
     bool core = false;
+    bool sdkControl = false;
+    bool activeX = false;
+    bool taskProgress = false;
     SchemeWebWidgets webWidgets;
 };
 

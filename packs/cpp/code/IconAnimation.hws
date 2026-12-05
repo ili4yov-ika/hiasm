@@ -1,0 +1,57 @@
+func Target()
+  return('static_cast<HiasmControls::IconAnimation *>(form.findChild<QObject *>(QStringLiteral("IconAnimation' && _id_ && '")))')
+end
+
+func doStart
+  println('{ auto *animation = new HiasmControls::IconAnimation(widgetParent);')
+  println('animation->setObjectName(QStringLiteral("IconAnimation', _id_, '"));')
+  println('animation->frames = qt_legacy_bitmaps(qt_text(', cstr(get('Bitmaps')), '));')
+  println('animation->indexes = qt_legacy_integers(qt_text(', cstr(get('IndexArray')), '));')
+  println('animation->delay = ', Delay, '; animation->cycleDelay = ', DelayCycle, '; animation->size = ', ImgSize, ';')
+  println('animation->circular = ', get('CircleAnima') == 'True', ';')
+  println('animation->mask = HiasmColors::resolve(qt_text(', MaskColor, '), form.palette());')
+  println('animation->fill = HiasmColors::resolve(qt_text(', TranspColor, '), form.palette());')
+  println('animation->onIcon = [&form](const QImage &icon) {')
+  event(onIconFrame, 'icon')
+  println('}; animation->onBitmap = [&form](const QImage &bitmap) {')
+  event(onBitmapFrame, 'bitmap')
+  println('}; animation->onEnd = [&form] {')
+  event(onEndCycle)
+  println('}; }')
+end
+
+func doAnimation(_data)
+  println(Target(), '->start(qt_text(', cstr(d('Index')), ').toInt());')
+end
+
+func doIndexFrame(_data)
+  println(Target(), '->indexedFrame(qt_text(', cstr(d('Index')), ').toInt());')
+end
+
+func doFrame(_data)
+  println(Target(), '->directFrame(qt_text(', cstr(d('Frame')), ').toInt());')
+end
+
+func doStop(_data)
+  println(Target(), '->requestStop();')
+end
+
+func doDelay(_data)
+  println(Target(), '->delay = qt_text(', cstr(_data), ').toInt();')
+end
+
+func doDelayCycle(_data)
+  println(Target(), '->cycleDelay = qt_text(', cstr(_data), ').toInt();')
+end
+
+func doCircleAnima(_data)
+  println(Target(), '->circular = qt_flag(qt_text(', cstr(_data), '));')
+end
+
+func IndexCount()
+  return('int(' && Target() && '->indexes.size())')
+end
+
+func FrameCount()
+  return('int(' && Target() && '->frames.size())')
+end

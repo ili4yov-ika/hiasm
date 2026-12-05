@@ -31,6 +31,8 @@ endforeach()
 install(FILES "${CMAKE_BINARY_DIR}/int/hiasm.db" resources/hiasm.sql DESTINATION int)
 install(FILES src/qt/core_widgets.cpp src/qt/core_widgets.h src/qt/core_application.cpp src/qt/core_values.h
     DESTINATION packs/cpp/qt/runtime)
+install(FILES src/qt/scheme_diagram.cpp src/qt/scheme_diagram.h DESTINATION packs/cpp/qt/runtime/qt)
+install(FILES src/SchemeSyntax.h DESTINATION packs/cpp/qt/runtime)
 set(ruffle_dist "${PROJECT_SOURCE_DIR}/thirdparty/ruffle/web/packages/selfhosted/dist")
 install(DIRECTORY "${ruffle_dist}/" DESTINATION packs/cpp/qt/ruffle OPTIONAL
     FILES_MATCHING PATTERN "*.js" PATTERN "*.wasm" PATTERN "LICENSE*")

@@ -1,19 +1,54 @@
+func doStart
+  if(is_qt_project())
+    if(isndef(Info))
+      println('QGuiApplication::setApplicationDisplayName(qt_text(', cstr(get('Info')), '));')
+    end
+    if(linked(onTerminate))
+      println('QObject::connect(qApp, &QCoreApplication::aboutToQuit, &form, [&form] {')
+      event(onTerminate)
+      println('});')
+    end
+  end
+end
+
 func doProcessMessages(_data)
-  if(is_gui_project())
+  if(is_qt_project())
+    if(get('Wait') == 'True')
+      println('QAbstractEventDispatcher::instance()->processEvents(QEventLoop::AllEvents | QEventLoop::WaitForMoreEvents);')
+    else
+      println('QCoreApplication::processEvents();')
+    end
+  elseif(is_gui_project())
     println('while(g_main_context_pending(NULL)) g_main_context_iteration(NULL, FALSE);')
   end
 end
 
 func doLoopMessages(_data)
-  if(is_gui_project())
+  if(is_qt_project())
+    println('{ QEventLoop messages;')
+    println('QObject::connect(qApp, &QCoreApplication::aboutToQuit, &messages, &QEventLoop::quit);')
+    println('messages.exec(); }')
+  elseif(is_gui_project())
     println('gtk_main();')
   end
 end
 
+func doInfo(_data)
+  if(is_qt_project())
+    println('QGuiApplication::setApplicationDisplayName(qt_text(', cstr(_data), '));')
+  end
+end
+
 func AppFileName()
+  if(is_qt_project())
+    return('QCoreApplication::applicationFilePath()')
+  end
   return('std::filesystem::absolute(std::string(argv[0])).string()')
 end
 
 func Params()
+  if(is_qt_project())
+    return('QCoreApplication::arguments().mid(1)')
+  end
   return('[](int argc, char **argv) { std::vector<std::string> out; for(int i = 1; i < argc; ++i) out.push_back(argv[i]); return out; }(argc, argv)')
 end

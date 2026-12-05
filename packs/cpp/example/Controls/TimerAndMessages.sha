@@ -1,0 +1,30 @@
+Make(cpp)
+Add(MainForm,1,24,30)
+{
+ Width=330
+ Height=145
+ Caption="Timer and messages"
+}
+Add(Button,2,94,30)
+{
+ Left=28
+ Top=28
+ Width=260
+ Height=34
+ Caption="Show a message in two seconds"
+ link(onClick,3:doTimer,[])
+}
+Add(MMTimer,3,157,30)
+{
+ Interval=1000
+ Enable=1
+ AutoStop=2
+ Point(onStop)
+ link(onStop,4:doMessage,[])
+}
+Add(Message,4,220,30)
+{
+ Message="The two timer intervals have elapsed."
+ Caption="MMTimer"
+ Icon=4
+}

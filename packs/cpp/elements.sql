@@ -24,7 +24,21 @@ INSERT INTO "elements" VALUES(632,'GroupBox','Группа элементов',1
 INSERT INTO "elements" VALUES(20,'ScrollBar','Скролинг',1,13,'0273DF1FDF2DE62C67AECD324D2EB861');
 INSERT INTO "elements" VALUES(27,'ChildForm','Дочерняя форма',1,14,'E12F540131FC0AACCEC4A709608BFBFE');
 INSERT INTO "elements" VALUES(90,'Timer','Таймер',3,1,'B70A762801C778F85F8936D476CC73AF');
-INSERT INTO "elements" VALUES(92,'Message','Сообщение',3,2,'11C34F2C97D3934917CD03664128B620');
+INSERT INTO "elements" VALUES(91,'MMTimer','Независимый таймер',3,2,'');
+INSERT INTO "elements" VALUES(92,'Message','Сообщение',3,4,'11C34F2C97D3934917CD03664128B620');
+INSERT INTO "elements" VALUES(93,'DropFile','Приём файлов',3,5,'');
+INSERT INTO "elements" VALUES(94,'ClipboardHook','Буфер обмена',3,6,'');
+INSERT INTO "elements" VALUES(95,'MinMaxSize','Ограничение размеров формы',3,7,'');
+INSERT INTO "elements" VALUES(97,'Application','Приложение',3,9,'2AB792E67729A3E9EAE32C8D90634A4B');
+INSERT INTO "elements" VALUES(98,'IconGraph','График на иконке',3,10,'');
+INSERT INTO "elements" VALUES(99,'IconAnimation','Анимация картинок',3,11,'');
+INSERT INTO "elements" VALUES(100,'TrayIcon','Иконка в трее',3,12,'');
+INSERT INTO "elements" VALUES(892,'TaskProgressBar','Индикатор на панели задач',3,13,'');
+INSERT INTO "elements" VALUES(101,'StyleXP','Классический стиль',3,14,'');
+INSERT INTO "elements" VALUES(102,'BaloonToolTips','Всплывающая подсказка',3,15,'');
+INSERT INTO "elements" VALUES(103,'HiAsmSDK','Рабочее поле HiAsm',3,16,'');
+INSERT INTO "elements" VALUES(104,'UseActiveX','Использование ActiveX (OCX)',3,17,'');
+INSERT INTO "elements" VALUES(861,'DragText','Перетаскивание текста',3,18,'');
 INSERT INTO "elements" VALUES(534,'HubEx','Продвинутый Хаб',16,1,'');
 INSERT INTO "elements" VALUES(535,'GetDataEx','Продвинутый GetData',16,2,'');
 INSERT INTO "elements" VALUES(540,'InfoTip','Вывеска',16,3,'');
@@ -154,7 +168,6 @@ INSERT INTO "elements" VALUES(475,'ArrayFind','Поиск значения',15,3
 INSERT INTO "elements" VALUES(460,'BitsToInt','Перевод битов в число',15,34,'176E045ACF7258C5076F76572A20F748');
 INSERT INTO "elements" VALUES(459,'IntToBits','Проверка битов числа',15,35,'44385433ADA17DC34E08A89431916F81');
 INSERT INTO "elements" VALUES(403,'Dir','Папки',15,36,'454E18C0C5B2442FDFE841630D6729B9');
-INSERT INTO "elements" VALUES(97,'Application','Приложение',15,37,'2AB792E67729A3E9EAE32C8D90634A4B');
 INSERT INTO "elements" VALUES(406,'FileTools','Файловые операции',15,38,'6BAF310D59DB0520CD6B4291A1A2FBE7');
 INSERT INTO "elements" VALUES(394,'SearchInFile','Поиск в текстовом файле',15,39,'');
 INSERT INTO "elements" VALUES(424,'TempFileStream','Временный файл',15,40,'');
@@ -258,20 +271,6 @@ INSERT INTO "planned_elements" VALUES('CableVar','Доступ к отдельн
 INSERT INTO "planned_elements" VALUES('CableVarNamed','Доступ к отдельным потокам в кабеле','Cables','CableVarNamed.ico');
 INSERT INTO "planned_elements" VALUES('CableWork','Объединяет потоки в кабель','Cables','CableWork.ico');
 INSERT INTO "planned_elements" VALUES('CableWorkNamed','Объединяет потоки в кабель','Cables','CableWorkNamed.ico');
-INSERT INTO "planned_elements" VALUES('BaloonToolTips','Всплывающая надпись','Controls','BaloonToolTips.ico');
-INSERT INTO "planned_elements" VALUES('ClipboardHook','Буфер обмена','Controls','ClipboardHook.ico');
-INSERT INTO "planned_elements" VALUES('DragText','Перетаскивание текста','Controls','DragText.ico');
-INSERT INTO "planned_elements" VALUES('DropFile','Прием файлов','Controls','DropFile.ico');
-INSERT INTO "planned_elements" VALUES('HiAsmSDK','Рабочее поле HiAsm','Controls','HiAsmSDK.ico');
-INSERT INTO "planned_elements" VALUES('IconAnimation','Анимация картинок','Controls','IconAnimation.ico');
-INSERT INTO "planned_elements" VALUES('IconGraph','График на иконке','Controls','IconGraph.ico');
-INSERT INTO "planned_elements" VALUES('MMTimer','Независимый таймер','Controls','MMTimer.ico');
-INSERT INTO "planned_elements" VALUES('MinMaxSize','Ограничение размеров формы','Controls','MinMaxSize.ico');
-INSERT INTO "planned_elements" VALUES('PopupMenu','Всплывающее меню','Controls','PopupMenu.ico');
-INSERT INTO "planned_elements" VALUES('StyleXP','XP стиль','Controls','StyleXP.ico');
-INSERT INTO "planned_elements" VALUES('TaskProgressBar','ProgressBar на значках в панели задач','Controls','TaskProgressBar.ico');
-INSERT INTO "planned_elements" VALUES('TrayIcon','Икoнкa в тpee','Controls','TrayIcon.ico');
-INSERT INTO "planned_elements" VALUES('UseActiveX','Использование ActiveX (OCX)','Controls','UseActiveX.ico');
 INSERT INTO "planned_elements" VALUES('hcAddElement','Вставка элемента','Core','');
 INSERT INTO "planned_elements" VALUES('hcButton','Кнопка','Core','');
 INSERT INTO "planned_elements" VALUES('hcCommanHandler','Обработчик команд','Core','');
@@ -948,9 +947,7 @@ DELETE FROM planned_elements WHERE name IN ('DropFileManager','DropTextManager')
 INSERT INTO elements(name,info,tab,pos,hash)
  SELECT name,info,1,33,'' FROM planned_elements WHERE name='Menu';
 DELETE FROM planned_elements WHERE name='Menu';
-INSERT INTO elements(name,info,tab,pos,hash)
- SELECT name,info,1,34,'' FROM planned_elements WHERE name='PopupMenu';
-DELETE FROM planned_elements WHERE name='PopupMenu';
+INSERT INTO "elements" VALUES(1129,'PopupMenu','Всплывающее меню',3,8,'');
 INSERT INTO elements(name,info,tab,pos,hash)
  SELECT name,info,1,402,'' FROM planned_elements WHERE name='StatusBarEx';
 DELETE FROM planned_elements WHERE name='StatusBarEx';
