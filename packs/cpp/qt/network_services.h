@@ -5,6 +5,7 @@
 #include <QDir>
 #include <QElapsedTimer>
 #include <QLibrary>
+#include <QNetworkDatagram>
 #include <QRandomGenerator>
 #include <QSysInfo>
 #include <algorithm>
