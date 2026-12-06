@@ -1,0 +1,17 @@
+include('qtNetSocket')
+func doStart
+  PortStart('HiasmNet::TcpClient')
+  BindSocket()
+end
+func doOpen(_data)
+  println(SocketState(), '->open(', PortText('IP', PortPayload(_data, cstr(get('IP')))), ', ', PortNumber('Port', get('Port')), ');')
+end
+func doClose(_data)
+  println(SocketState(), '->close();')
+end
+func doSend(_data)
+  WriteSocket(_data, '')
+end
+func Active()
+  return('int(' && SocketState() && '->active())')
+end

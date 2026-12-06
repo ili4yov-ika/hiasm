@@ -1,8 +1,8 @@
 {
   "format": 1,
   "summary": {
-    "partial": 213,
-    "not_ported": 582
+    "partial": 241,
+    "not_ported": 554
   },
   "elements": [
     {
@@ -14746,9 +14746,9 @@
           "source": "DynDNS"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "DynDNS",
+      "status": "partial",
+      "note": "Dynamic DNS updates over HTTPS with a configurable endpoint and same-origin redirects"
     },
     {
       "name": "Edit",
@@ -18984,9 +18984,9 @@
           "source": "FTP_Client"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "FTP_Client",
+      "status": "partial",
+      "note": "FTP commands via curl, named client selection and UNIX/DOS directory listing metadata. Available file dates depend on the listing."
     },
     {
       "name": "FTPC_DeleteFile",
@@ -19032,9 +19032,9 @@
           "source": "FTPC_DeleteFile"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "FTPC_DeleteFile",
+      "status": "partial",
+      "note": "FTP commands via curl, named client selection and UNIX/DOS directory listing metadata. Available file dates depend on the listing."
     },
     {
       "name": "FTPC_DirAction",
@@ -19090,9 +19090,9 @@
           "source": "FTPC_DirAction"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "FTPC_DirAction",
+      "status": "partial",
+      "note": "FTP commands via curl, named client selection and UNIX/DOS directory listing metadata. Available file dates depend on the listing."
     },
     {
       "name": "FTPC_FileSearch",
@@ -19193,9 +19193,9 @@
           "source": "FTPC_FileSearch"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "FTPC_FileSearch",
+      "status": "partial",
+      "note": "FTP commands via curl, named client selection and UNIX/DOS directory listing metadata. Available file dates depend on the listing."
     },
     {
       "name": "FTPC_ReadWrite",
@@ -19261,9 +19261,9 @@
           "source": "FTPC_ReadWrite"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "FTPC_ReadWrite",
+      "status": "partial",
+      "note": "FTP commands via curl, named client selection and UNIX/DOS directory listing metadata. Available file dates depend on the listing."
     },
     {
       "name": "FTPC_Rename",
@@ -19319,9 +19319,9 @@
           "source": "FTPC_Rename"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "FTPC_Rename",
+      "status": "partial",
+      "note": "FTP commands via curl, named client selection and UNIX/DOS directory listing metadata. Available file dates depend on the listing."
     },
     {
       "name": "GamePort",
@@ -26546,9 +26546,9 @@
           "source": "HTTP_FileUpload"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "HTTP_FileUpload",
+      "status": "partial",
+      "note": "Builds a multipart HTTP request including the file and form fields"
     },
     {
       "name": "HTTP_Get",
@@ -31255,9 +31255,9 @@
           "source": "JB_Base"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "JB_Base",
+      "status": "partial",
+      "note": "XMPP with certificate verification, TLS, SASL PLAIN, resource binding, contacts, messages and subscriptions."
     },
     {
       "name": "JB_Messages",
@@ -31308,9 +31308,9 @@
           "source": "JB_Messages"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "JB_Messages",
+      "status": "partial",
+      "note": "XMPP with certificate verification, TLS, SASL PLAIN, resource binding, contacts, messages and subscriptions."
     },
     {
       "name": "JB_RosterList",
@@ -31336,9 +31336,9 @@
           "source": "JB_RosterList"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "JB_RosterList",
+      "status": "partial",
+      "note": "XMPP with certificate verification, TLS, SASL PLAIN, resource binding, contacts, messages and subscriptions."
     },
     {
       "name": "JB_Subscribe",
@@ -31384,9 +31384,9 @@
           "source": "JB_Subscribe"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "JB_Subscribe",
+      "status": "partial",
+      "note": "XMPP with certificate verification, TLS, SASL PLAIN, resource binding, contacts, messages and subscriptions."
     },
     {
       "name": "JB_XMLConsole",
@@ -31412,9 +31412,9 @@
           "source": "JB_XMLConsole"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "JB_XMLConsole",
+      "status": "partial",
+      "note": "XMPP with certificate verification, TLS, SASL PLAIN, resource binding, contacts, messages and subscriptions."
     },
     {
       "name": "Jpeg",
@@ -37538,9 +37538,9 @@
           "source": "ModemDial"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "ModemDial",
+      "status": "partial",
+      "note": "Native network diagnostics: Win32 ICMP, RAS, network discovery and remote time where applicable; POSIX ping and NTP, and Linux interface counters and IPv4 socket tables. Windows RAS profiles and hardware are platform dependent."
     },
     {
       "name": "MonthCalendar",
@@ -37907,7 +37907,7 @@
       },
       "native": "",
       "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "note": "Mail.ru Agent closed in August 2024"
     },
     {
       "name": "MRA_Base",
@@ -37980,7 +37980,7 @@
       },
       "native": "",
       "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "note": "Mail.ru Agent closed in August 2024"
     },
     {
       "name": "MRA_ChangeStatus",
@@ -38013,7 +38013,7 @@
       },
       "native": "",
       "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "note": "Mail.ru Agent closed in August 2024"
     },
     {
       "name": "MRA_ContactAdd",
@@ -38061,7 +38061,7 @@
       },
       "native": "",
       "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "note": "Mail.ru Agent closed in August 2024"
     },
     {
       "name": "MRA_ContactDelete",
@@ -38109,7 +38109,7 @@
       },
       "native": "",
       "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "note": "Mail.ru Agent closed in August 2024"
     },
     {
       "name": "MRA_Contacts",
@@ -38162,7 +38162,7 @@
       },
       "native": "",
       "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "note": "Mail.ru Agent closed in August 2024"
     },
     {
       "name": "MRA_GroupAdd",
@@ -38200,7 +38200,7 @@
       },
       "native": "",
       "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "note": "Mail.ru Agent closed in August 2024"
     },
     {
       "name": "MRA_GroupDelete",
@@ -38243,7 +38243,7 @@
       },
       "native": "",
       "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "note": "Mail.ru Agent closed in August 2024"
     },
     {
       "name": "MRA_Groups",
@@ -38266,7 +38266,7 @@
       },
       "native": "",
       "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "note": "Mail.ru Agent closed in August 2024"
     },
     {
       "name": "MRA_MessageReciever",
@@ -38304,7 +38304,7 @@
       },
       "native": "",
       "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "note": "Mail.ru Agent closed in August 2024"
     },
     {
       "name": "MRA_Messages",
@@ -38342,7 +38342,7 @@
       },
       "native": "",
       "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "note": "Mail.ru Agent closed in August 2024"
     },
     {
       "name": "MRA_NewMail",
@@ -38370,7 +38370,7 @@
       },
       "native": "",
       "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "note": "Mail.ru Agent closed in August 2024"
     },
     {
       "name": "MRA_SendSMS",
@@ -38418,7 +38418,7 @@
       },
       "native": "",
       "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "note": "Mail.ru Agent closed in August 2024"
     },
     {
       "name": "MRA_Wire",
@@ -38441,7 +38441,7 @@
       },
       "native": "",
       "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "note": "Mail.ru Agent closed in August 2024"
     },
     {
       "name": "MReadWrite",
@@ -41852,9 +41852,9 @@
           "source": "NetInterfaceInfo"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "NetInterfaceInfo",
+      "status": "partial",
+      "note": "Native network diagnostics: Win32 ICMP, RAS, network discovery and remote time where applicable; POSIX ping and NTP, and Linux interface counters and IPv4 socket tables. Windows RAS profiles and hardware are platform dependent."
     },
     {
       "name": "NetInterfaces",
@@ -41912,9 +41912,9 @@
           "source": "NetworkLocator"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "NetworkLocator",
+      "status": "partial",
+      "note": "Native network diagnostics: Win32 ICMP, RAS, network discovery and remote time where applicable; POSIX ping and NTP, and Linux interface counters and IPv4 socket tables. Windows RAS profiles and hardware are platform dependent."
     },
     {
       "name": "NTService",
@@ -44841,9 +44841,9 @@
           "source": "Ping"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Ping",
+      "status": "partial",
+      "note": "Native network diagnostics: Win32 ICMP, RAS, network discovery and remote time where applicable; POSIX ping and NTP, and Linux interface counters and IPv4 socket tables. Windows RAS profiles and hardware are platform dependent."
     },
     {
       "name": "PlayMIDI",
@@ -46626,9 +46626,9 @@
           "source": "POP3"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "POP3",
+      "status": "partial",
+      "note": "SMTP and POP3 over TLS, with UTF-8 MIME headers, text, HTML and attachments. SMTP and POP3 use bounded synchronous commands."
     },
     {
       "name": "POP3_Parse",
@@ -46688,9 +46688,9 @@
           "source": "POP3_Parse"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "POP3_Parse",
+      "status": "partial",
+      "note": "SMTP and POP3 over TLS, with UTF-8 MIME headers, text, HTML and attachments. SMTP and POP3 use bounded synchronous commands."
     },
     {
       "name": "PopupMenu",
@@ -48938,9 +48938,9 @@
           "source": "Proxy"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Proxy",
+      "status": "partial",
+      "note": "Forwards HTTP GET and HEAD through the configured destination port"
     },
     {
       "name": "RadioButton",
@@ -55678,9 +55678,9 @@
           "source": "SMTP"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "SMTP",
+      "status": "partial",
+      "note": "SMTP and POP3 over TLS, with UTF-8 MIME headers, text, HTML and attachments. SMTP and POP3 use bounded synchronous commands."
     },
     {
       "name": "SoundBuffer",
@@ -60669,9 +60669,9 @@
           "source": "TCP_Client"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "TCP_Client",
+      "status": "partial",
+      "note": "Qt socket events, TCP integer/real/string/stream values, and UDP datagrams with sender details. Text uses UTF-8."
     },
     {
       "name": "TCP_Connection",
@@ -60845,9 +60845,9 @@
           "source": "TCP_Server"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "TCP_Server",
+      "status": "partial",
+      "note": "Qt socket events, TCP integer/real/string/stream values, and UDP datagrams with sender details. Text uses UTF-8."
     },
     {
       "name": "TCP_ServerEx",
@@ -60862,9 +60862,9 @@
         }
       },
       "methods": {},
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "TCP_ServerEx",
+      "status": "partial",
+      "note": "Qt TCP listener with public work and event points. Original nested TCP_Connection handlers require adapting."
     },
     {
       "name": "TCPStat",
@@ -60914,9 +60914,9 @@
           "source": "TCPStat"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "TCPStat",
+      "status": "partial",
+      "note": "Native network diagnostics: Win32 ICMP, RAS, network discovery and remote time where applicable; POSIX ping and NTP, and Linux interface counters and IPv4 socket tables. Windows RAS profiles and hardware are platform dependent."
     },
     {
       "name": "TempFileStream",
@@ -61350,9 +61350,9 @@
           "source": "TimeOnHost"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "TimeOnHost",
+      "status": "partial",
+      "note": "Native network diagnostics: Win32 ICMP, RAS, network discovery and remote time where applicable; POSIX ping and NTP, and Linux interface counters and IPv4 socket tables. Windows RAS profiles and hardware are platform dependent."
     },
     {
       "name": "Timer",
@@ -66019,9 +66019,9 @@
           "source": "UDP"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "UDP",
+      "status": "partial",
+      "note": "Qt socket events, TCP integer/real/string/stream values, and UDP datagrams with sender details. Text uses UTF-8."
     },
     {
       "name": "UpDown",
@@ -69212,9 +69212,9 @@
           "source": "WinFTP"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "WinFTP",
+      "status": "partial",
+      "note": "FTP commands via curl, named client selection and UNIX/DOS directory listing metadata. Available file dates depend on the listing."
     },
     {
       "name": "WinInfo",

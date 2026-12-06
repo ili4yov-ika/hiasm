@@ -1,0 +1,30 @@
+include('qtPackageArgs')
+func ProxyState()
+  return(PortState('HiasmNet::Proxy'))
+end
+func doStart
+  PortStart('HiasmNet::Proxy')
+  println(ProxyState(), '->visited = [&form](const QString &address) {')
+  event(onURL,'address')
+  println('};')
+  println(ProxyState(), '->error = [&form](const QString &proxyError) {')
+  event(onError,'proxyError')
+  println('};')
+end
+func doOpen(_data)
+  println('{ QStringList proxyAccounts;')
+  if(linked('UserArray'))
+    println('const auto accounts = ', d('UserArray'), '; for(qsizetype i=0;i<qsizetype(accounts.size());++i) proxyAccounts.append(qt_mst_value(accounts[i]).toString());')
+  end
+  println(ProxyState(), '->open(', PortText('IP',cstr(get('IP'))), ', ', PortNumber('Port',get('Port')), ', ',
+    PortNumber('ServicePort',get('ServicePort')), ', ', get('Authorization') == 'True', ', proxyAccounts); }')
+end
+func doClose(_data)
+  println(ProxyState(), '->close();')
+end
+func Count()
+  return(ProxyState() && '->count()')
+end
+func ListenPort()
+  return(ProxyState() && '->listener.serverPort()')
+end

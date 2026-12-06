@@ -4,7 +4,7 @@
 
 Группа WinCE не переносится: её элементы и иконки удалены. Частичные аналоги Delphi перечислены в `tools/audit_delphi_migration.py` (таблица PARTIAL) и в `MARKDOWN/DELPHI_MIGRATION.md`.
 
-Реализовано элементов: 485; в плане: 371; из них с иконкой 331, без иконки 40.
+Реализовано элементов: 513; в плане: 343; из них с иконкой 303, без иконки 40.
 
 ## Итог по группам
 
@@ -17,7 +17,7 @@
 | System | 15 | 39 |
 | Media | 3 | 13 |
 | BASS | 11 | 12 |
-| Internet | 7 | 41 |
+| Internet | 35 | 13 |
 | DataBase | 10 | 13 |
 | Strings | 24 | 0 |
 | Files | 10 | 35 |
@@ -145,23 +145,10 @@
 | `BASS_StreamCreate` | Потоковый звук | BASS_StreamCreate.ico |
 | `BASS_StreamCreateURL` | Создание потока по URL | BASS_StreamCreateURL.ico |
 
-### Internet (41)
+### Internet (13)
 
 | Элемент | Описание | Иконка |
 |---|---|---|
-| `DynDNS` | DynDNS | DynDNS.ico |
-| `FTPC_DeleteFile` | Удаление файлов FTP | FTPC_DeleteFile.ico |
-| `FTPC_DirAction` | Действия над папками FTP | FTPC_DirAction.ico |
-| `FTPC_FileSearch` | Поиск файлов на FTP-сервере | FTPC_FileSearch.ico |
-| `FTPC_ReadWrite` | Чтение/запись FTP | FTPC_ReadWrite.ico |
-| `FTPC_Rename` | Переименование файлов и папок FTP | FTPC_Rename.ico |
-| `FTP_Client` | FTP-клиент через WinAPI | FTP_Client.ico |
-| `HTTP_FileUpload` | Отправка файла на сервер | HTTP_FileUpload.ico |
-| `JB_Base` | Jabber клиент | JB_Base.ico |
-| `JB_Messages` | Сообщения | JB_Messages.ico |
-| `JB_RosterList` | Список контактов | JB_RosterList.ico |
-| `JB_Subscribe` | Подписка | JB_Subscribe.ico |
-| `JB_XMLConsole` | XML консоль | JB_XMLConsole.ico |
 | `MRA_Authorize` | Авторизация Mail.ru агента | MRA_Authorize.ico |
 | `MRA_Base` | Mail.ru agent | MRA_Base.ico |
 | `MRA_ChangeStatus` | Смена статуса | MRA_ChangeStatus.ico |
@@ -175,21 +162,6 @@
 | `MRA_Messages` | Сообщения Mail.ru agent | MRA_Messages.ico |
 | `MRA_NewMail` | Нотификация о приходе почты | MRA_NewMail.ico |
 | `MRA_SendSMS` | Отправка SMS | MRA_SendSMS.ico |
-| `ModemDial` | Управление модемом | ModemDial.ico |
-| `NetInterfaceInfo` | Информация об интерфейсе | NetInterfaceInfo.ico |
-| `NetworkLocator` | Локатор сети | NetworkLocator.ico |
-| `POP3` | POP3 | POP3.ico |
-| `POP3_Parse` | POP3 парсер | POP3_parse.ico |
-| `Ping` | Пинг | Ping.ico |
-| `Proxy` | Прокси | Proxy.ico |
-| `SMTP` | SMTP | SMTP.ico |
-| `TCPStat` | Информация по TCP и UDP протоколам | TCPStat.ico |
-| `TCP_Client` | TCP клиент | TCP_Client.ico |
-| `TCP_Server` | TCP сервер | TCP_Server.ico |
-| `TCP_ServerEx` | TCP Server | TCP_ServerEx.ico |
-| `TimeOnHost` | Определение даты и времени на удаленном компьютере | TimeOnHost.ico |
-| `UDP` | UDP | UDP.ico |
-| `WinFTP` | FTP | WinFTP.ico |
 
 ### DataBase (13)
 

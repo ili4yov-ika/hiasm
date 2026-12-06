@@ -1,0 +1,27 @@
+include('qtPackageArgs')
+func LegacyFtp()
+  if(this.name == 'WinFTP')
+    return('static_cast<HiasmNet::Ftp *>(form.findChild<QObject *>(QStringLiteral("WinFTP' && _id_ && 'Main")))')
+  end
+  return(PortState('HiasmNet::Ftp'))
+end
+func BindFtp()
+  PortStart('HiasmNet::Ftp')
+end
+func OpenFtp(userpoint, subdir, errpoint)
+  println('{ auto *ftp = ', LegacyFtp(), ';')
+  println('if (ftp->busy()) {')
+  event(errpoint, 'QStringLiteral("An FTP operation is already running")')
+  println('} else { ftp->opened = false;')
+  println('ftp->configure(', PortText('Host', cstr(get('Host'))), ', ', PortNumber('Port', get('Port')), ', ',
+    PortText(userpoint, cstr(get('Username'))), ', ', PortText('Password', cstr(get('Password'))), ', ',
+    'false, false, QString());')
+  println('ftp->directory = ', subdir, ';')
+  println('ftp->run(HiasmNet::Ftp::Probe, ftp->directory, QString(), [&form](int result, const QByteArray &) {')
+  println('if (result) {')
+  event(errpoint, 'HiasmNet::ftpError(' && LegacyFtp() && ', result)')
+  println('} else {')
+  println(LegacyFtp(), '->opened = true;')
+  event(onConnect)
+  println('} }); } }')
+end

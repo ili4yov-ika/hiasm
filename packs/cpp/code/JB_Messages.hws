@@ -1,0 +1,14 @@
+include('qtJabberPart')
+func doStart
+  if(linked(onReceive))
+    BindJabber('messages','QVariantList','jabberMessage')
+    event(onReceive,'jabberMessage')
+    EndJabber()
+  end
+end
+func doSend(_data)
+  println('{ const auto text = ', PortText('Text',PortPayload(_data,cstr(get('Text')))), ';')
+  println('if (auto *client = ', JabberConnection(), '; client && client->sendMessage(', PortText('JID',cstr(get('JID'))), ',text)) {')
+  event(onSend,'text')
+  println('} }')
+end

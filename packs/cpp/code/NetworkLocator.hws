@@ -1,0 +1,9 @@
+include('qtPackageArgs')
+func doBrowse(_data)
+  println('{ const auto domain = ', PortText('', PortPayload(_data,cstr(get('Domain')))), ';')
+  println('const auto computers = HiasmNet::localNetwork(domain); if (!computers.isEmpty()) {')
+  event(onDomain,'domain.isEmpty() ? QStringLiteral("Local") : domain')
+  println('for (const auto &hostname : computers) {')
+  event(onComputer,'hostname')
+  println('} } }')
+end

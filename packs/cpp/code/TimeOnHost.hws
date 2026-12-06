@@ -1,0 +1,7 @@
+include('qtPackageArgs')
+func doTimeOnHost(_data)
+  println('{ const auto dateFromHost = HiasmNet::dateOnHost(', PortText('Host', PortPayload(_data, cstr(get('Host')))), ');')
+  println('if (!dateFromHost.isEmpty()) {')
+  event(onTimeOnHost,'dateFromHost')
+  println('} }')
+end

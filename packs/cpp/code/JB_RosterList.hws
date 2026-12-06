@@ -1,0 +1,13 @@
+include('qtJabberPart')
+func doStart
+  if(linked(onContact))
+    BindJabber('contacts','QVariantList','jabberContact')
+    event(onContact,'jabberContact')
+    EndJabber()
+  end
+  if(linked(onState))
+    BindJabber('presence','QVariantList','jabberPresence')
+    event(onState,'jabberPresence')
+    EndJabber()
+  end
+end

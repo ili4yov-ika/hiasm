@@ -1,0 +1,18 @@
+include('qtPackageArgs')
+func Enum(tcp, point)
+  println('for (const auto &socketRow : HiasmNet::localSockets(', tcp, ')) {')
+  event(point,'socketRow')
+  println('}')
+end
+func doEnumTCP(_data)
+  Enum(1,onEnumTCP)
+end
+func doEnumUDP(_data)
+  Enum(0,onEnumUDP)
+end
+func doPortIsOpen(_data)
+  println('{ const int openPort = HiasmNet::reachablePort(', PortText('IP',PortPayload(mt_arg(0),'""')), ', ',
+    PortText('Port',PortPayload(mt_arg(1),'""')), ');')
+  event(onPortIsOpen,'openPort')
+  println('}')
+end

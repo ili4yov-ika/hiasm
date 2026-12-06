@@ -1,0 +1,21 @@
+include('qtPackageArgs')
+func PingState()
+  return(PortState('HiasmNet::Ping'))
+end
+func doStart
+  PortStart('HiasmNet::Ping')
+end
+func doPing(_data)
+  println('if (', PingState(), '->send(', PortText('Name', PortPayload(_data, cstr(get('Name')))), ', ',
+    get('ByteCount'), ', ', get('TimeOut'), ')) {')
+  event(onFind)
+  println('} else {')
+  event(onFailed)
+  println('}')
+end
+func Time()
+  return(PingState() && '->time')
+end
+func ByteCount()
+  return(PingState() && '->count')
+end

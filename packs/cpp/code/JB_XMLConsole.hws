@@ -1,0 +1,13 @@
+include('qtJabberPart')
+func doStart
+  if(linked(onSend))
+    BindJabber('outbound','QString','sentXml')
+    event(onSend,'sentXml')
+    EndJabber()
+  end
+  if(linked(onReceive))
+    BindJabber('inbound','QString','receivedXml')
+    event(onReceive,'receivedXml')
+    EndJabber()
+  end
+end

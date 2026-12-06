@@ -1,0 +1,25 @@
+include('qtFtpPart')
+func doDirAction(_data)
+  if(get('Action') == 0)
+    BeginFtp()
+    println('const auto directory = ', SharedPath('Directory',_data,'Directory'), ';')
+    println('ftp->run(HiasmNet::Ftp::Probe, directory, QString(), [&form,ftp,directory](int result,const QByteArray &) {')
+    println('if (result) {')
+    println('const auto ftpProblem = HiasmNet::ftpError(ftp, result);')
+  FtpErrorEvent()
+    println('} else { ftp->directory = directory;')
+    event(onDirAction,'directory')
+    println('} }); } }')
+  elseif(get('Action') == 1)
+    BeginFtp()
+    event(onDirAction,'ftp->directory')
+    println('} }')
+  elseif(get('Action') == 2)
+    FtpAction('MakeDirectory',SharedPath('Directory',_data,'Directory'),'QString()',onDirAction)
+  else
+    FtpAction('RemoveRemoteDirectory',SharedPath('Directory',_data,'Directory'),'QString()',onDirAction)
+  end
+end
+func CurrentDir()
+  return('(' && SharedFtp() && ' ? ' && SharedFtp() && '->directory : QString())')
+end

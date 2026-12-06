@@ -1,0 +1,13 @@
+include('qtPackageArgs')
+func JabberConnection()
+  return('static_cast<HiasmNet::Jabber *>(form.findChild<QObject *>(QStringLiteral(' && cstr(get('qtJabberTarget')) && ')))')
+end
+func BindJabber(slot, cppType, payload)
+  println('QTimer::singleShot(0, &form, [&form] { if (auto *client = ', JabberConnection(), ') {')
+  println('const auto previous = client->', slot, ';')
+  println('client->', slot, ' = [&form,previous](const ', cppType, ' &', payload, ') {')
+  println('if (previous) previous(', payload, ');')
+end
+func EndJabber()
+  println('}; } });')
+end

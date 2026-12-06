@@ -1,0 +1,33 @@
+include('qtPackageArgs')
+func MessageState()
+  return(PortState('HiasmNet::MailMessage'))
+end
+func doStart
+  PortStart('HiasmNet::MailMessage')
+end
+func doParse(_data)
+  println('if (', MessageState(), '->parse(HiasmPackage::bytes(qt_mst_value(', PortInput('MailText',PortPayload(_data,'QByteArray()')), ')))) {')
+  event(onParse)
+  println('}')
+end
+func From()
+  return(MessageState() && '->from')
+end
+func To()
+  return(MessageState() && '->to')
+end
+func Date()
+  return(MessageState() && '->date')
+end
+func Subject()
+  return(MessageState() && '->subject')
+end
+func Text()
+  return(MessageState() && '->text')
+end
+func HTML()
+  return(MessageState() && '->html')
+end
+func Attach()
+  return(MessageState() && '->attachment')
+end

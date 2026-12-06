@@ -35,10 +35,8 @@ func Request(value, head)
   else
     event(onDownload, 'body')
   end
-  if(this.name == 'HTTPS_Get')
-    println('} else {')
-    event(onError, Client() && '->error')
-  end
+  println('} else {')
+  event('onError', Client() && '->error')
   println('}')
   event(onStop)
   println('}); }')

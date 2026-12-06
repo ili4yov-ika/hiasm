@@ -1,0 +1,34 @@
+include('qtPackageArgs')
+func InterfaceState()
+  return(PortState('HiasmNet::InterfaceInfo'))
+end
+func doStart
+  PortStart('HiasmNet::InterfaceInfo')
+end
+func doReadinfo(_data)
+  println('{ const auto stats = ', InterfaceState(), '->read(', PortNumber('Index',PortPayload(_data,get('Index'))), ');')
+  println('if (!stats.isEmpty()) {')
+  event(onReadInfo,'stats')
+  println('} }')
+end
+func PhysAddr()
+  return(InterfaceState() && '->physical')
+end
+func Speed()
+  return(InterfaceState() && '->speed')
+end
+func Mtu()
+  return(InterfaceState() && '->mtu')
+end
+func InOctets()
+  return(InterfaceState() && '->inBytes')
+end
+func InErrors()
+  return(InterfaceState() && '->inErrors')
+end
+func OutOctets()
+  return(InterfaceState() && '->outBytes')
+end
+func OutErrors()
+  return(InterfaceState() && '->outErrors')
+end

@@ -1,0 +1,26 @@
+include('qtPackageArgs')
+func ModemState()
+  return(PortState('HiasmNet::Modem'))
+end
+func doStart
+  PortStart('HiasmNet::Modem')
+end
+func doEnum(_data)
+  println('for (const auto &profile : ', ModemState(), '->profiles()) {')
+  event(onEnum,'profile')
+  println('}')
+end
+func doDial(_data)
+  println('{ const int modemStatus = ', ModemState(), '->dial(', PortText('EntryName',PortPayload(_data,'""')), ', ',
+    PortText('Name','""'), ', ', PortText('Password','""'), ', ', PortText('Phone','""'), ');')
+  event(onStatus,'modemStatus')
+  println('}')
+end
+func doHandUp(_data)
+  println('{ const int modemStatus = ', ModemState(), '->close();')
+  event(onStatus,'modemStatus')
+  println('}')
+end
+func Params()
+  return(ModemState() && '->profiles()')
+end

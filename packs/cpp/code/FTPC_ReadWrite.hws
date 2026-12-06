@@ -1,0 +1,34 @@
+include('qtFtpPart')
+func doFileOperation(_data)
+  BeginFtp()
+  println('const auto local = qt_mst_value(', PortInput('LocalName',PortPayload(mt_arg(0),'QString()')), ');')
+  println('const auto stream = local.value<HiasmPackage::Stream>();')
+  println('const auto remote = ', SharedPath('RemoteName', mt_arg(1), 'RemoteName'), ';')
+  if(get('Mode') == 0)
+    println('ftp->run(HiasmNet::Ftp::Download, remote, stream ? QString() : local.toString(),')
+  else
+    println('const auto data = HiasmPackage::bytes(stream);')
+    println('ftp->run(HiasmNet::Ftp::Upload, remote, local.toString(),')
+  end
+  println('[&form,ftp,stream,remote](int result, const QByteArray &body) {')
+  if(get('Mode') == 0)
+    println('if (!result && stream && stream->write(body) != body.size()) result = 23;')
+  end
+  println('if (result) {')
+  println('const auto ftpProblem = HiasmNet::ftpError(ftp, result);')
+  FtpErrorEvent()
+  println('} else {')
+  event(onFileOperation, 'remote')
+  println('} },')
+  if(get('Mode') == 0)
+    println('[&form](qint64 amount) {')
+    event('onProgress','amount')
+    println('});')
+  else
+    println('{}, stream ? &data : nullptr);')
+  end
+  println('} }')
+end
+func doAbort(_data)
+  println('if (auto *ftp = ', SharedFtp(), ') ftp->stop();')
+end

@@ -1,0 +1,21 @@
+include('qtPackageArgs')
+func DynHttp()
+  return(PortState('HiasmNet::Http'))
+end
+func doStart
+  PortStart('HiasmNet::Http')
+end
+func doUpdate(_data)
+  println('{ HiasmNet::Http::Request request; request.tlsOnly = true;')
+  println('request.url = QUrl(qt_text(', cstr(get('Endpoint')), ')); QUrlQuery parameters;')
+  println('parameters.addQueryItem(QStringLiteral("hostname"), ', PortText('Host',cstr(get('Host'))), ');')
+  println('const auto requestedAddress = ', PortText('IP', PortPayload(_data, '""')), ';')
+  println('if (!requestedAddress.isEmpty()) parameters.addQueryItem(QStringLiteral("myip"), requestedAddress);')
+  println('request.url.setQuery(parameters);')
+  println('request.serverAuth = (', PortText('Login',cstr(get('Login'))), ' + QChar(58) + ',
+    PortText('Password',cstr(get('Password'))), ').toUtf8();')
+  println(DynHttp(), '->start(request, {}, [&form](bool success, const QByteArray &body, qint64) {')
+  println('const auto updateResult = success ? QString::fromUtf8(body).trimmed() : ', DynHttp(), '->error;')
+  event(onUpdate,'updateResult')
+  println('}); }')
+end

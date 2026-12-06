@@ -1,0 +1,40 @@
+include('qtPackageArgs')
+func PopState()
+  return(PortState('HiasmNet::Pop3'))
+end
+func doStart
+  PortStart('HiasmNet::Pop3')
+end
+func doConnect(_data)
+  println('if (', PopState(), '->connectTo(', PortText('Server',PortPayload(_data,cstr(get('Server')))), ', ',
+    get('Port'), ', ', get('Transport'), ', qt_text(', cstr(get('CAFile')), '), ',
+    PortText('Login',cstr(get('Login'))), ', ', PortText('Password',cstr(get('Password'))), ')) {')
+  event(onConnect,PopState() && '->count')
+  println('} else {')
+  event(onError,PopState() && '->error')
+  println('}')
+end
+func ReadPop(value,lines)
+  println('{ QByteArray mailMessage; if (', PopState(), '->read(', PortNumber('',PortPayload(value,1)), ', ',lines,',mailMessage)) {')
+  event(onRead,'mailMessage')
+  println('} else {')
+  event(onError,PopState() && '->error')
+  println('} }')
+end
+func doRead(_data)
+  ReadPop(_data,-1)
+end
+func doTop(_data)
+  ReadPop(_data,get('Count'))
+end
+func doDelete(_data)
+  println('if (!', PopState(), '->remove(', PortNumber('',PortPayload(_data,1)), ')) {')
+  event(onError,PopState() && '->error')
+  println('}')
+end
+func doClose(_data)
+  println(PopState(), '->close();')
+end
+func Count()
+  return(PopState() && '->count')
+end

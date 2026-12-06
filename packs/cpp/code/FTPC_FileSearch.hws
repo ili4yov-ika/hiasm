@@ -1,0 +1,44 @@
+include('qtFtpPart')
+func SearchState()
+  return(PortState('HiasmNet::FtpSearch'))
+end
+func doStart
+  PortStart('HiasmNet::FtpSearch')
+end
+func doSearch(_data)
+  println('{ auto *ftp = ', SharedFtp(), ';')
+  println('if (!ftp || !ftp->opened) {')
+  event(onNotFound)
+  println('} else { const auto mask = ', PortText('Mask',PortPayload(_data,cstr(get('Mask')))), ';')
+  println('ftp->run(HiasmNet::Ftp::Details,ftp->directory,QString(),[&form, mask](int code,const QByteArray &data) {')
+  println('const auto items = code ? QList<HiasmNet::FtpEntry>() : HiasmNet::ftpEntries(data,mask,', get('Include'), ');')
+  println('if (items.isEmpty()) {')
+  event(onNotFound)
+  println('} else for (const auto &item : items) {')
+  println(SearchState(), '->current = item;')
+  event(onSearch,'item.name')
+  println('}')
+  event(onEndSearch)
+  println('}); } }')
+end
+func doStop(_data)
+  println('if (auto *ftp = ', SharedFtp(), ') ftp->stop();')
+end
+func IsDirectory()
+  return('int(' && SearchState() && '->current.directory)')
+end
+func FileName()
+  return(SearchState() && '->current.name')
+end
+func FileSize()
+  return(SearchState() && '->current.size')
+end
+func DateCreate()
+  return('QString()')
+end
+func DateModify()
+  return(SearchState() && '->current.modified')
+end
+func FileIcon()
+  return('QApplication::style()->standardIcon(' && SearchState() && '->current.directory ? QStyle::SP_DirIcon : QStyle::SP_FileIcon)')
+end

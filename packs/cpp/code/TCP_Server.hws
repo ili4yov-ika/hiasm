@@ -1,0 +1,41 @@
+include('qtNetSocket')
+func doStart
+  PortStart('HiasmNet::TcpServer')
+  BindSocket()
+end
+func doOpen(_data)
+  fvar(defaultPort)
+  if(this.name == 'TCP_ServerEx')
+    defaultPort = get('ServerPort')
+  else
+    defaultPort = get('Port')
+  end
+  println('if (', SocketState(), '->open(qt_text(', cstr(get('BindAddress')), '), ', PortNumber('Port', PortPayload(_data, defaultPort)), ')) {')
+  event(onServerConnect)
+  println('}')
+end
+func doClose(_data)
+  println(SocketState(), '->close();')
+  event(onServerDisconnect)
+end
+func doCloseAll(_data)
+  println(SocketState(), '->closeAll();')
+end
+func doCloseByIP(_data)
+  println(SocketState(), '->closeAll(', PortText('', PortPayload(_data, '""')), ');')
+end
+func doSend(_data)
+  WriteSocket(_data, '')
+end
+func doSendByIp(_data)
+  WriteSocket(mt_arg(1), ', ' && PortText('', PortPayload(mt_arg(0), '""')))
+end
+func Count()
+  return(SocketState() && '->clients.size()')
+end
+func IP()
+  return(SocketState() && '->addresses()')
+end
+func ListenPort()
+  return(SocketState() && '->server.serverPort()')
+end

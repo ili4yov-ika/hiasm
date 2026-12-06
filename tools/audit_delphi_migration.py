@@ -132,6 +132,21 @@ PACKAGE_PORTS = (
      "Uses a separately installed BASS 2.4 library matching the runtime architecture. Device and audio playback require verification on target hardware."),
     ("Host HTTP_Get HTTP_PostBuilder URLBuilder NetInterfaces",
      "Qt networking and request encoding. Interface rate is available from sysfs on Linux where the driver reports it."),
+    ("Ping TimeOnHost NetworkLocator NetInterfaceInfo TCPStat ModemDial",
+     "Native network diagnostics: Win32 ICMP, RAS, network discovery and remote time where applicable; POSIX ping and NTP, and Linux interface counters and IPv4 socket tables. Windows RAS profiles and hardware are platform dependent."),
+    ("TCP_Server TCP_Client UDP",
+     "Qt socket events, TCP integer/real/string/stream values, and UDP datagrams with sender details. Text uses UTF-8."),
+    ("TCP_ServerEx",
+     "Qt TCP listener with public work and event points. Original nested TCP_Connection handlers require adapting."),
+    ("SMTP POP3 POP3_Parse",
+     "SMTP and POP3 over TLS, with UTF-8 MIME headers, text, HTML and attachments. SMTP and POP3 use bounded synchronous commands."),
+    ("DynDNS", "Dynamic DNS updates over HTTPS with a configurable endpoint and same-origin redirects"),
+    ("HTTP_FileUpload", "Builds a multipart HTTP request including the file and form fields"),
+    ("Proxy", "Forwards HTTP GET and HEAD through the configured destination port"),
+    ("JB_Base JB_XMLConsole JB_RosterList JB_Messages JB_Subscribe",
+     "XMPP with certificate verification, TLS, SASL PLAIN, resource binding, contacts, messages and subscriptions."),
+    ("WinFTP FTP_Client FTPC_DirAction FTPC_FileSearch FTPC_ReadWrite FTPC_Rename FTPC_DeleteFile",
+     "FTP commands via curl, named client selection and UNIX/DOS directory listing metadata. Available file dates depend on the listing."),
     ("SQLite_DB SQLite_Query SQLite_Exec SQLite_QueryScalar DS_SQLite DS_ODBC DS_MySQL "
      "DSC_Query DSC_Exec DSC_QueryScalar",
      "Qt SQL with real database connections and typed results. ODBC and MySQL require their own drivers; live tests use SQLite."),
@@ -222,7 +237,9 @@ def audit(root, native):
     rows = []
     for key, (name, config) in configs.items():
         props, methods = resolve(key)
-        native_name, note = PARTIAL.get(name, ("", "No reviewed native C++ implementation"))
+        missing = ("Mail.ru Agent closed in August 2024" if name.startswith("MRA_")
+                   else "No reviewed native C++ implementation")
+        native_name, note = PARTIAL.get(name, ("", missing))
         if native_name and not ((native / "conf" / (native_name + ".ini")).exists() or
                                 (native.parent / "_base" / "conf" / (native_name + ".ini")).exists()):
             # The application looks for a configuration in the package first, then in Core (packs/_base).
@@ -246,7 +263,10 @@ def write_report(rows, output):
         for row in rows:
             if row["group"] != group:
                 continue
-            mapped = f"; частичный аналог `{row['native']}`: {row['note']}" if row["native"] else "; C++-аналога пока нет"
+            if row["name"].startswith("MRA_"):
+                mapped = "; сервис «Агент Mail.ru» закрыт в августе 2024 года"
+            else:
+                mapped = f"; частичный аналог `{row['native']}`: {row['note']}" if row["native"] else "; C++-аналога пока нет"
             text.append(f"- [ ] `{row['name']}` — {len(row['properties'])} свойств, {len(row['methods'])} объявленных методов/точек{mapped}.")
         text.append("")
     (output / "DELPHI_MIGRATION.md").write_text("\n".join(text), encoding="utf-8")

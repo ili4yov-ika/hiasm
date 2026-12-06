@@ -1,0 +1,18 @@
+include('qtJabberPart')
+func doStart
+  if(linked(onSubscribe))
+    BindJabber('invitations','QVariantList','jabberInvite')
+    event(onSubscribe,'jabberInvite')
+    EndJabber()
+  end
+end
+func Subscription(value,remove)
+  println('if (auto *client = ', JabberConnection(), ') client->subscribe(', PortText('JID',PortPayload(value,'""')), ', ',
+    PortNumber('State',get('State')), ', ', remove, ');')
+end
+func doSubscribe(_data)
+  Subscription(_data,0)
+end
+func doRemove(_data)
+  Subscription(_data,1)
+end

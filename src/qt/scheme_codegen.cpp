@@ -1198,7 +1198,9 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         const bool printClient = n.name.startsWith("PC_") && graphicsElements().contains(n.name);
         const bool bassClient = n.name.startsWith("BASS_Channel") && PackagePorts::bass.contains(n.name);
         const bool sqlClient = n.name.startsWith("DSC_") && PackagePorts::sql.contains(n.name);
-        if (result.gui && (managedWidget || printClient || bassClient || sqlClient)) {
+        const bool ftpClient = n.name.startsWith("FTPC_") && PackagePorts::ftp.contains(n.name);
+        const bool jabberClient = n.name != "JB_Base" && PackagePorts::jabber.contains(n.name);
+        if (result.gui && (managedWidget || printClient || bassClient || sqlClient || ftpClient || jabberClient)) {
             const auto resolve = [&](const char *key, const char *output, const QList<QByteArray> &types) {
                 const auto *reference = named(n.props, key);
                 auto name = reference ? reference->text : QByteArray();
@@ -1223,6 +1225,8 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
             };
             if (bassClient) resolve("Channel", "qtBassTarget", {"BASS_StreamCreateFile"});
             if (sqlClient) resolve("DSManager", "qtSqlTarget", {"DS_SQLite", "DS_ODBC", "DS_MySQL"});
+            if (ftpClient) resolve("FTP_Client", "qtFtpTarget", {"FTP_Client"});
+            if (jabberClient) resolve("Jabber", "qtJabberTarget", {"JB_Base"});
             if (n.name.startsWith("CMD_")) resolve("CommandCenter", "qtCommandCenter", {"CommandCenter"});
             if (n.name == "CMD_ToolBar") resolve("ToolBar", "qtCommandToolBar", {"ToolBar"});
             if (n.name.startsWith("TVT_")) resolve("TreeView", "qtTreeView", {"TreeViewTrain"});
@@ -1544,7 +1548,14 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
             result.source.prepend("#include \"window_runtime.h\"\n");
         if (used.contains("Application"))
             result.source.prepend("#include <QAbstractEventDispatcher>\n");
-        if (used.intersects(PackagePorts::network)) result.source.prepend("#include \"network_ports.h\"\n");
+        if (std::any_of(used.cbegin(), used.cend(), PackagePorts::usesNetwork))
+            result.source.prepend("#include \"network_ports.h\"\n");
+        if (used.intersects(PackagePorts::sockets)) result.source.prepend("#include \"network_sockets.h\"\n");
+        if (used.intersects(PackagePorts::internetServices)) result.source.prepend("#include \"network_services.h\"\n");
+        if (used.intersects(PackagePorts::ftp)) result.source.prepend("#include \"network_ftp.h\"\n");
+        if (used.intersects(PackagePorts::mail)) result.source.prepend("#include \"network_mail.h\"\n");
+        if (used.intersects(PackagePorts::jabber)) result.source.prepend("#include \"network_jabber.h\"\n");
+        if (used.contains("Proxy")) result.source.prepend("#include \"network_proxy.h\"\n");
         if (used.intersects(PackagePorts::utilities)) result.source.prepend("#include \"package_utilities.h\"\n");
         if (used.contains("DirectoryChanges")) result.source.prepend("#include \"directory_watch.h\"\n");
         if (used.contains("DataToFile")) result.source.prepend("#include \"typed_stream.h\"\n");

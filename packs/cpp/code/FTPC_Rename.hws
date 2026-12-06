@@ -1,0 +1,5 @@
+include('qtFtpPart')
+func doRename(_data)
+  FtpAction('Rename', SharedPath('RemoteName', mt_arg(0), 'RemoteName'),
+    SharedPath('NewRemoteName', mt_arg(1), 'NewRemoteName'), onRename)
+end

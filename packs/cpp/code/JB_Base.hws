@@ -1,0 +1,20 @@
+include('qtPackageArgs')
+func JabberState()
+  return(PortState('HiasmNet::Jabber'))
+end
+func doStart
+  PortStart('HiasmNet::Jabber')
+  println(JabberState(), '->opened = [&form] {')
+  event(onConnect)
+  println('};')
+  println(JabberState(), '->error = [&form](const QString &jabberError) {')
+  event(onError,'jabberError')
+  println('};')
+end
+func doConnect(_data)
+  println(JabberState(), '->open(', PortText('IP',cstr(get('IP'))), ', ', PortNumber('Port',get('Port')), ', ',
+    PortText('JID',cstr(get('JID'))), ', ', PortText('Password',cstr(get('Password'))), ', qt_text(', cstr(get('CAFile')), '));')
+end
+func doDisconnect(_data)
+  println(JabberState(), '->close();')
+end

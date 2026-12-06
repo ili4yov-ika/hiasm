@@ -1,0 +1,54 @@
+include('qtPackageArgs')
+func UdpState()
+  return(PortState('HiasmNet::Datagram'))
+end
+func OpenDatagram()
+  println(UdpState(), '->open(', PortText('LocalIP', cstr(get('LocalIP'))), ', ', PortNumber('LocalPort', get('LocalPort')), ');')
+end
+func doStart
+  PortStart('HiasmNet::Datagram')
+  println(UdpState(), '->manual = ', get('ReceiveMode') == 1, ';')
+  println(UdpState(), '->received = [&form](const QByteArray &datagram) {')
+  event(onReceive, 'QString::fromUtf8(datagram)')
+  println('};')
+  println(UdpState(), '->failed = [&form](const QString &udpError) {')
+  event(onError, 'udpError')
+  println('};')
+  if(get('AutoConnect') == 'True')
+    OpenDatagram()
+  end
+end
+func doOpen(_data)
+  OpenDatagram()
+end
+func SendDatagram(host,port,data)
+  println(UdpState(), '->send(', host, ', ', port, ', HiasmPackage::bytes(qt_mst_value(', PortInput('Data', PortPayload(data, 'QByteArray()')), ')));')
+end
+func doSend(_data)
+  SendDatagram(PortText('RemoteIP', cstr(get('RemoteIP'))), PortNumber('RemotePort', get('RemotePort')), _data)
+end
+func doSendTo(_data)
+  SendDatagram(PortText('RemoteIP', PortPayload(mt_arg(0), cstr(get('RemoteIP')))),
+    PortNumber('RemotePort', PortPayload(mt_arg(1), get('RemotePort'))), mt_arg(2))
+end
+func doReceive(_data)
+  println(UdpState(), '->receive();')
+end
+func doReceiveFrom(_data)
+  println(UdpState(), '->receive(', PortText('RemoteIP', PortPayload(_data, cstr(get('RemoteIP')))), ');')
+end
+func doClose(_data)
+  println(UdpState(), '->socket.close();')
+end
+func ReceiveIP()
+  return(UdpState() && '->receivedIP')
+end
+func ReceivePort()
+  return(UdpState() && '->receivedPort')
+end
+func BoundPort()
+  return(UdpState() && '->socket.localPort()')
+end
+func Activate()
+  return('int(' && UdpState() && '->socket.state() == QAbstractSocket::BoundState)')
+end

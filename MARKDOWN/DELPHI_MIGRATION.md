@@ -2,7 +2,7 @@
 
 Источник: установленный Delphi-пакет HiAsm 4, только чтение. Перегенерация: `python tools/audit_delphi_migration.py --legacy-pack ПУТЬ --output MARKDOWN`.
 
-Конфигураций: 795; частичных функциональных аналогов: 213; без проверенного C++-аналога: 582; полностью совместимых: 0.
+Конфигураций: 795; частичных функциональных аналогов: 241; без проверенного C++-аналога: 554; полностью совместимых: 0.
 
 Сопоставление частичных аналогов выполнено явно; одинаковое имя метода не считается доказательством совместимости. Все строки открыты до проверки свойств, событий, данных, сохранения и рабочих примеров на целевых ОС. JSON содержит эффективные объявления с наследованием; исходные определения доступны в INI.
 
@@ -262,52 +262,52 @@
 
 ## Internet
 
-- [ ] `DynDNS` — 3 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `FTP_Client` — 6 свойств, 10 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `FTPC_DeleteFile` — 3 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `FTPC_DirAction` — 4 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `FTPC_FileSearch` — 6 свойств, 12 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `FTPC_ReadWrite` — 4 свойств, 7 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `FTPC_Rename` — 4 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `DynDNS` — 3 свойств, 6 объявленных методов/точек; частичный аналог `DynDNS`: Dynamic DNS updates over HTTPS with a configurable endpoint and same-origin redirects.
+- [ ] `FTP_Client` — 6 свойств, 10 объявленных методов/точек; частичный аналог `FTP_Client`: FTP commands via curl, named client selection and UNIX/DOS directory listing metadata. Available file dates depend on the listing..
+- [ ] `FTPC_DeleteFile` — 3 свойств, 4 объявленных методов/точек; частичный аналог `FTPC_DeleteFile`: FTP commands via curl, named client selection and UNIX/DOS directory listing metadata. Available file dates depend on the listing..
+- [ ] `FTPC_DirAction` — 4 свойств, 5 объявленных методов/точек; частичный аналог `FTPC_DirAction`: FTP commands via curl, named client selection and UNIX/DOS directory listing metadata. Available file dates depend on the listing..
+- [ ] `FTPC_FileSearch` — 6 свойств, 12 объявленных методов/точек; частичный аналог `FTPC_FileSearch`: FTP commands via curl, named client selection and UNIX/DOS directory listing metadata. Available file dates depend on the listing..
+- [ ] `FTPC_ReadWrite` — 4 свойств, 7 объявленных методов/точек; частичный аналог `FTPC_ReadWrite`: FTP commands via curl, named client selection and UNIX/DOS directory listing metadata. Available file dates depend on the listing..
+- [ ] `FTPC_Rename` — 4 свойств, 5 объявленных методов/точек; частичный аналог `FTPC_Rename`: FTP commands via curl, named client selection and UNIX/DOS directory listing metadata. Available file dates depend on the listing..
 - [ ] `Host` — 0 свойств, 8 объявленных методов/точек; частичный аналог `Host`: Qt networking and request encoding. Interface rate is available from sysfs on Linux where the driver reports it..
-- [ ] `HTTP_FileUpload` — 6 свойств, 9 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `HTTP_FileUpload` — 6 свойств, 9 объявленных методов/точек; частичный аналог `HTTP_FileUpload`: Builds a multipart HTTP request including the file and form fields.
 - [ ] `HTTP_Get` — 9 свойств, 16 объявленных методов/точек; частичный аналог `HTTP_Get`: Qt networking and request encoding. Interface rate is available from sysfs on Linux where the driver reports it..
 - [ ] `HTTP_PostBuilder` — 5 свойств, 9 объявленных методов/точек; частичный аналог `HTTP_PostBuilder`: Qt networking and request encoding. Interface rate is available from sysfs on Linux where the driver reports it..
-- [ ] `JB_Base` — 5 свойств, 7 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `JB_Messages` — 3 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `JB_RosterList` — 1 свойств, 2 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `JB_Subscribe` — 2 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `JB_XMLConsole` — 1 свойств, 2 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `ModemDial` — 1 свойств, 10 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `MRA_Authorize` — 4 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `MRA_Base` — 3 свойств, 9 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `MRA_ChangeStatus` — 1 свойств, 3 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `MRA_ContactAdd` — 1 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `MRA_ContactDelete` — 1 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `MRA_Contacts` — 2 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `MRA_GroupAdd` — 1 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `MRA_GroupDelete` — 1 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `MRA_Groups` — 1 свойств, 1 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `MRA_MessageReciever` — 1 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `MRA_Messages` — 1 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `MRA_NewMail` — 1 свойств, 2 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `MRA_SendSMS` — 3 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `NetInterfaceInfo` — 1 свойств, 10 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `JB_Base` — 5 свойств, 7 объявленных методов/точек; частичный аналог `JB_Base`: XMPP with certificate verification, TLS, SASL PLAIN, resource binding, contacts, messages and subscriptions..
+- [ ] `JB_Messages` — 3 свойств, 5 объявленных методов/точек; частичный аналог `JB_Messages`: XMPP with certificate verification, TLS, SASL PLAIN, resource binding, contacts, messages and subscriptions..
+- [ ] `JB_RosterList` — 1 свойств, 2 объявленных методов/точек; частичный аналог `JB_RosterList`: XMPP with certificate verification, TLS, SASL PLAIN, resource binding, contacts, messages and subscriptions..
+- [ ] `JB_Subscribe` — 2 свойств, 5 объявленных методов/точек; частичный аналог `JB_Subscribe`: XMPP with certificate verification, TLS, SASL PLAIN, resource binding, contacts, messages and subscriptions..
+- [ ] `JB_XMLConsole` — 1 свойств, 2 объявленных методов/точек; частичный аналог `JB_XMLConsole`: XMPP with certificate verification, TLS, SASL PLAIN, resource binding, contacts, messages and subscriptions..
+- [ ] `ModemDial` — 1 свойств, 10 объявленных методов/точек; частичный аналог `ModemDial`: Native network diagnostics: Win32 ICMP, RAS, network discovery and remote time where applicable; POSIX ping and NTP, and Linux interface counters and IPv4 socket tables. Windows RAS profiles and hardware are platform dependent..
+- [ ] `MRA_Authorize` — 4 свойств, 6 объявленных методов/точек; сервис «Агент Mail.ru» закрыт в августе 2024 года.
+- [ ] `MRA_Base` — 3 свойств, 9 объявленных методов/точек; сервис «Агент Mail.ru» закрыт в августе 2024 года.
+- [ ] `MRA_ChangeStatus` — 1 свойств, 3 объявленных методов/точек; сервис «Агент Mail.ru» закрыт в августе 2024 года.
+- [ ] `MRA_ContactAdd` — 1 свойств, 6 объявленных методов/точек; сервис «Агент Mail.ru» закрыт в августе 2024 года.
+- [ ] `MRA_ContactDelete` — 1 свойств, 6 объявленных методов/точек; сервис «Агент Mail.ru» закрыт в августе 2024 года.
+- [ ] `MRA_Contacts` — 2 свойств, 6 объявленных методов/точек; сервис «Агент Mail.ru» закрыт в августе 2024 года.
+- [ ] `MRA_GroupAdd` — 1 свойств, 4 объявленных методов/точек; сервис «Агент Mail.ru» закрыт в августе 2024 года.
+- [ ] `MRA_GroupDelete` — 1 свойств, 5 объявленных методов/точек; сервис «Агент Mail.ru» закрыт в августе 2024 года.
+- [ ] `MRA_Groups` — 1 свойств, 1 объявленных методов/точек; сервис «Агент Mail.ru» закрыт в августе 2024 года.
+- [ ] `MRA_MessageReciever` — 1 свойств, 4 объявленных методов/точек; сервис «Агент Mail.ru» закрыт в августе 2024 года.
+- [ ] `MRA_Messages` — 1 свойств, 4 объявленных методов/точек; сервис «Агент Mail.ru» закрыт в августе 2024 года.
+- [ ] `MRA_NewMail` — 1 свойств, 2 объявленных методов/точек; сервис «Агент Mail.ru» закрыт в августе 2024 года.
+- [ ] `MRA_SendSMS` — 3 свойств, 4 объявленных методов/точек; сервис «Агент Mail.ru» закрыт в августе 2024 года.
+- [ ] `NetInterfaceInfo` — 1 свойств, 10 объявленных методов/точек; частичный аналог `NetInterfaceInfo`: Native network diagnostics: Win32 ICMP, RAS, network discovery and remote time where applicable; POSIX ping and NTP, and Linux interface counters and IPv4 socket tables. Windows RAS profiles and hardware are platform dependent..
 - [ ] `NetInterfaces` — 0 свойств, 3 объявленных методов/точек; частичный аналог `NetInterfaces`: Qt networking and request encoding. Interface rate is available from sysfs on Linux where the driver reports it..
-- [ ] `NetworkLocator` — 1 свойств, 3 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Ping` — 3 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `POP3` — 5 свойств, 12 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `POP3_Parse` — 0 свойств, 10 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Proxy` — 4 свойств, 9 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `SMTP` — 10 свойств, 11 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `TCP_Client` — 3 свойств, 12 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `TCP_Server` — 2 свойств, 17 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `TCP_ServerEx` — 1 свойств, 0 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `TCPStat` — 0 свойств, 8 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `TimeOnHost` — 1 свойств, 3 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `UDP` — 7 свойств, 15 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `NetworkLocator` — 1 свойств, 3 объявленных методов/точек; частичный аналог `NetworkLocator`: Native network diagnostics: Win32 ICMP, RAS, network discovery and remote time where applicable; POSIX ping and NTP, and Linux interface counters and IPv4 socket tables. Windows RAS profiles and hardware are platform dependent..
+- [ ] `Ping` — 3 свойств, 6 объявленных методов/точек; частичный аналог `Ping`: Native network diagnostics: Win32 ICMP, RAS, network discovery and remote time where applicable; POSIX ping and NTP, and Linux interface counters and IPv4 socket tables. Windows RAS profiles and hardware are platform dependent..
+- [ ] `POP3` — 5 свойств, 12 объявленных методов/точек; частичный аналог `POP3`: SMTP and POP3 over TLS, with UTF-8 MIME headers, text, HTML and attachments. SMTP and POP3 use bounded synchronous commands..
+- [ ] `POP3_Parse` — 0 свойств, 10 объявленных методов/точек; частичный аналог `POP3_Parse`: SMTP and POP3 over TLS, with UTF-8 MIME headers, text, HTML and attachments. SMTP and POP3 use bounded synchronous commands..
+- [ ] `Proxy` — 4 свойств, 9 объявленных методов/точек; частичный аналог `Proxy`: Forwards HTTP GET and HEAD through the configured destination port.
+- [ ] `SMTP` — 10 свойств, 11 объявленных методов/точек; частичный аналог `SMTP`: SMTP and POP3 over TLS, with UTF-8 MIME headers, text, HTML and attachments. SMTP and POP3 use bounded synchronous commands..
+- [ ] `TCP_Client` — 3 свойств, 12 объявленных методов/точек; частичный аналог `TCP_Client`: Qt socket events, TCP integer/real/string/stream values, and UDP datagrams with sender details. Text uses UTF-8..
+- [ ] `TCP_Server` — 2 свойств, 17 объявленных методов/точек; частичный аналог `TCP_Server`: Qt socket events, TCP integer/real/string/stream values, and UDP datagrams with sender details. Text uses UTF-8..
+- [ ] `TCP_ServerEx` — 1 свойств, 0 объявленных методов/точек; частичный аналог `TCP_ServerEx`: Qt TCP listener with public work and event points. Original nested TCP_Connection handlers require adapting..
+- [ ] `TCPStat` — 0 свойств, 8 объявленных методов/точек; частичный аналог `TCPStat`: Native network diagnostics: Win32 ICMP, RAS, network discovery and remote time where applicable; POSIX ping and NTP, and Linux interface counters and IPv4 socket tables. Windows RAS profiles and hardware are platform dependent..
+- [ ] `TimeOnHost` — 1 свойств, 3 объявленных методов/точек; частичный аналог `TimeOnHost`: Native network diagnostics: Win32 ICMP, RAS, network discovery and remote time where applicable; POSIX ping and NTP, and Linux interface counters and IPv4 socket tables. Windows RAS profiles and hardware are platform dependent..
+- [ ] `UDP` — 7 свойств, 15 объявленных методов/точек; частичный аналог `UDP`: Qt socket events, TCP integer/real/string/stream values, and UDP datagrams with sender details. Text uses UTF-8..
 - [ ] `URLBuilder` — 1 свойств, 3 объявленных методов/точек; частичный аналог `URLBuilder`: Qt networking and request encoding. Interface rate is available from sysfs on Linux where the driver reports it..
-- [ ] `WinFTP` — 7 свойств, 32 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `WinFTP` — 7 свойств, 32 объявленных методов/точек; частичный аналог `WinFTP`: FTP commands via curl, named client selection and UNIX/DOS directory listing metadata. Available file dates depend on the listing..
 
 ## KernelChip
 
@@ -664,7 +664,7 @@
 - [ ] `ImgDrawXY` — 3 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `Line` — 0 свойств, 0 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `MainForm` — 38 свойств, 50 объявленных методов/точек; частичный аналог `MainForm`: GtkFixed window, Caption/Resizable/onCreate/doShow/doClose/doCaption; Delphi BorderStyle, Icon, Position, transparency, minimize/restore remain.
-- [ ] `MRA_Wire` — 1 свойств, 1 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `MRA_Wire` — 1 свойств, 1 объявленных методов/точек; сервис «Агент Mail.ru» закрыт в августе 2024 года.
 - [ ] `NET` — 0 свойств, 2 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `NTService` — 5 свойств, 8 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `PagePanel` — 23 свойств, 34 объявленных методов/точек; C++-аналога пока нет.

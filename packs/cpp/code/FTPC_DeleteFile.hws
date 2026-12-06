@@ -1,0 +1,4 @@
+include('qtFtpPart')
+func doDeleteFile(_data)
+  FtpAction('RemoveFile', SharedPath('RemoteName', _data, 'RemoteName'), 'QString()', onDeleteFile)
+end

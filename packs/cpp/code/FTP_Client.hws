@@ -1,0 +1,15 @@
+include('qtFtpLegacy')
+func doStart
+  BindFtp()
+  println(LegacyFtp(), '->globalError = [&form](const QString &ftpMessage) {')
+  event(onGlobalError, 'ftpMessage')
+  println('};')
+end
+func doOpen(_data)
+  OpenFtp('UserName','QStringLiteral("/")',onGlobalError)
+end
+func doClose(_data)
+  println(LegacyFtp(), '->opened = false;')
+  println(LegacyFtp(), '->stop();')
+  event(onDisconnect)
+end

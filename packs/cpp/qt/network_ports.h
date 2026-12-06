@@ -12,6 +12,7 @@
 #include <QSaveFile>
 #include <QSslCertificate>
 #include <QSslConfiguration>
+#include <QTemporaryFile>
 #include <QStandardPaths>
 #include <QUrl>
 #include <QUrlQuery>
@@ -26,7 +27,7 @@ inline QString hostAddress(const QString &name) {
     const auto addresses = QHostInfo::fromName(name).addresses();
     for (const auto &address : addresses)
         if (address.protocol() == QAbstractSocket::IPv4Protocol) return address.toString();
-    return addresses.isEmpty() ? QStringLiteral("127.0.0.1") : addresses.first().toString();
+    return addresses.isEmpty() ? QString() : addresses.first().toString();
 }
 
 inline QString hostName(const QString &address) {
@@ -74,7 +75,7 @@ public:
     struct Request {
         QUrl url;
         QString file, proxy, username, password, agent, caFile;
-        QByteArray payload;
+        QByteArray payload, serverAuth;
         qint64 offset = 0, length = 0;
         bool post = false, head = false, tlsOnly = false, wait = false;
     };
@@ -100,6 +101,10 @@ public:
         request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
         request.setTransferTimeout(30000);
         if (!args.agent.isEmpty()) request.setRawHeader("User-Agent", args.agent.toUtf8());
+        if (!args.serverAuth.isEmpty() && scheme == QStringLiteral("https")) {
+            request.setRawHeader("Authorization", "Basic " + args.serverAuth.toBase64());
+            request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::SameOriginRedirectPolicy);
+        }
         if (args.offset > 0 || args.length > 0) {
             QByteArray range = "bytes=" + QByteArray::number(qMax(qint64(0), args.offset)) + '-';
             if (args.length > 0 && args.offset <= std::numeric_limits<qint64>::max() - args.length)
@@ -191,8 +196,9 @@ inline QByteArray curlValue(QByteArray value) {
 class Ftp final : public QObject {
 public:
     using QObject::QObject;
-    enum Operation { Probe, List, Download, Upload };
+    enum Operation { Probe, List, Download, Upload, Details, MakeDirectory, RemoveRemoteDirectory, Rename, RemoveFile };
     using Completion = std::function<void(int, const QByteArray &)>;
+    using Progress = std::function<void(qint64)>;
 
     void configure(QString host, int port, QString username, QString password,
                    bool secure, bool implicit, QString caFile) {
@@ -211,16 +217,36 @@ public:
 
     bool busy() const { return process_ != nullptr; }
     void stop() { if (process_) process_->kill(); }
-    QString error;
+    QString error, directory = QStringLiteral("/");
+    std::function<void(const QString &)> globalError;
+    bool opened = false;
 
-    void run(Operation operation, const QString &remote, const QString &local, Completion done) {
-        if (busy()) return;
+    QString fullPath(const QString &path) const {
+        return path.startsWith(u'/') ? path : directory + (directory.endsWith(u'/') ? QString() : QStringLiteral("/")) + path;
+    }
+
+    void run(Operation operation, const QString &remote, const QString &local, Completion done,
+             Progress progress = {}, const QByteArray *upload = nullptr) {
+        if (busy()) {
+            error = tr("An FTP operation is already running");
+            done(1, {});
+            return;
+        }
         error.clear();
         auto url = base_;
         auto path = remote.isEmpty() ? QStringLiteral("/") : remote;
         if (!path.startsWith(u'/')) path.prepend(u'/');
-        if ((operation == Probe || operation == List) && !path.endsWith(u'/')) path.append(u'/');
-        url.setPath(path);
+        const bool quote = operation == MakeDirectory || operation == RemoveRemoteDirectory || operation == Rename || operation == RemoveFile;
+        if ((operation == Probe || operation == List || operation == Details) && !path.endsWith(u'/')) path.append(u'/');
+        const auto invalidCommandPath = [](const QString &value) {
+            return value.contains(u'\n') || value.contains(u'\r');
+        };
+        if (quote && (invalidCommandPath(path) || (operation == Rename && invalidCommandPath(local)))) {
+            error = tr("Invalid FTP command path");
+            done(1, {});
+            return;
+        }
+        url.setPath(quote ? QStringLiteral("/") : path);
         const auto executable = QStandardPaths::findExecutable(QStringLiteral("curl"));
         if (executable.isEmpty() || !url.isValid() || url.host().isEmpty()) {
             error = executable.isEmpty() ? tr("curl is unavailable") : tr("Invalid FTP host");
@@ -236,13 +262,30 @@ public:
                 return;
             }
         }
+        QString uploadPath = local;
+        if (operation == Upload && upload) {
+            transfer->upload = std::make_unique<QTemporaryFile>();
+            if (!transfer->upload->open() || transfer->upload->write(*upload) != upload->size() ||
+                !transfer->upload->flush()) {
+                error = transfer->upload->errorString();
+                done(23, {});
+                return;
+            }
+            uploadPath = transfer->upload->fileName();
+            transfer->upload->close();
+        }
         QStringList args{"-q", "--config", "-", "--proto", "=ftp,ftps", "--silent", "--show-error",
                          "--connect-timeout", "15", "--max-time", "120"};
         if (secure_) args << "--ssl-reqd" << "--tlsv1.2";
         if (!caFile_.isEmpty()) args << "--cacert" << caFile_;
-        if (operation == Probe) args << "--head";
+        if (operation == Probe || quote) args << "--head";
+        if (operation == MakeDirectory) args << "--quote" << (QStringLiteral("MKD ") + path);
+        if (operation == RemoveRemoteDirectory) args << "--quote" << (QStringLiteral("RMD ") + path);
+        if (operation == RemoveFile) args << "--quote" << (QStringLiteral("DELE ") + path);
+        if (operation == Rename)
+            args << "--quote" << (QStringLiteral("RNFR ") + path) << "--quote" << (QStringLiteral("RNTO ") + local);
         if (operation == List) args << "--list-only";
-        if (operation == Upload) args << "--upload-file" << QFileInfo(local).absoluteFilePath();
+        if (operation == Upload) args << "--upload-file" << QFileInfo(uploadPath).absoluteFilePath();
         args << "--url" << url.toString(QUrl::FullyEncoded);
         auto *process = new QProcess(this);
         process_ = process;
@@ -262,7 +305,11 @@ public:
             process->closeWriteChannel();
         });
         connect(process, &QProcess::readyReadStandardOutput, this,
-                [process, transfer] { transfer->consume(process); });
+                [process, transfer, progress] {
+                    const auto bytes = transfer->consume(process);
+                    if (progress && bytes > 0) progress(bytes);
+                    if (transfer->failed) process->kill();
+                });
         connect(process, &QProcess::finished, this, [finish](int code, QProcess::ExitStatus exit) {
             finish(exit == QProcess::NormalExit ? code : 1);
         });
@@ -279,11 +326,14 @@ private:
     struct Transfer {
         QByteArray data;
         std::unique_ptr<QSaveFile> file;
+        std::unique_ptr<QTemporaryFile> upload;
         bool failed = false;
-        void consume(QProcess *process) {
+        qint64 consume(QProcess *process) {
             const auto bytes = process->readAllStandardOutput();
             if (file) { if (!failed && file->write(bytes) != bytes.size()) failed = true; }
+            else if (bytes.size() > 64 * 1024 * 1024 - data.size()) failed = true;
             else data += bytes;
+            return bytes.size();
         }
     };
     QUrl base_;

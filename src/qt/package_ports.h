@@ -7,6 +7,18 @@ namespace PackagePorts {
 
 inline const QSet<QByteArray> network{"Host", "HTTP_Get", "HTTPS_Get", "FTPS_Client",
     "NetInterfaces", "HTTP_PostBuilder", "URLBuilder"};
+inline const QSet<QByteArray> sockets{"TCP_Server", "TCP_ServerEx", "TCP_Client", "UDP"};
+inline const QSet<QByteArray> internetServices{"Ping", "TCPStat", "TimeOnHost", "NetInterfaceInfo",
+    "NetworkLocator", "ModemDial", "HTTP_FileUpload"};
+inline const QSet<QByteArray> ftp{"FTP_Client", "WinFTP", "FTPC_DirAction", "FTPC_ReadWrite",
+    "FTPC_FileSearch", "FTPC_Rename", "FTPC_DeleteFile"};
+inline const QSet<QByteArray> mail{"SMTP", "POP3", "POP3_Parse"};
+inline const QSet<QByteArray> jabber{"JB_Base", "JB_Messages", "JB_RosterList", "JB_Subscribe", "JB_XMLConsole"};
+inline bool usesNetwork(const QByteArray &name) {
+    return network.contains(name) || sockets.contains(name) || internetServices.contains(name) ||
+           ftp.contains(name) || mail.contains(name) || jabber.contains(name) || name == "Proxy" || name == "DynDNS";
+}
+
 inline const QSet<QByteArray> sql{"SQLite_DB", "SQLite_Query", "SQLite_Exec", "SQLite_QueryScalar",
     "DS_SQLite", "DS_ODBC", "DS_MySQL", "DSC_Query", "DSC_Exec", "DSC_QueryScalar"};
 inline const QSet<QByteArray> utilities{"Position", "MultiBlockFind", "RE_Search", "RE_Check", "RE_Replace",
@@ -19,7 +31,7 @@ inline const QSet<QByteArray> bass{"BASS_Init", "BASS_Device", "BASS_Volume", "B
     "BASS_ChannelPosition", "BASS_ChannelAttribute", "BASS_CPU"};
 
 inline bool contains(const QByteArray &name) {
-    return network.contains(name) || sql.contains(name) || utilities.contains(name) ||
+    return usesNetwork(name) || sql.contains(name) || utilities.contains(name) ||
         multimedia.contains(name) || serial.contains(name) || bass.contains(name);
 }
 

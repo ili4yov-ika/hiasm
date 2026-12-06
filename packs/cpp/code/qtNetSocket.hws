@@ -1,0 +1,33 @@
+include('qtPackageArgs')
+func SocketState()
+  if(this.name == 'TCP_Client')
+    return(PortState('HiasmNet::TcpClient'))
+  end
+  return(PortState('HiasmNet::TcpServer'))
+end
+func BindSocket()
+  println(SocketState(), '->dataType = ', get('DataType'), ';')
+  println(SocketState(), '->received = [&form](const QVariant &netData, const QString &netAddress) {')
+  if(this.name == 'TCP_Client')
+    event(onRead, 'netData')
+  else
+    event(onRead, 'QVariantList{netData, netAddress}')
+  end
+  println('};')
+  println(SocketState(), '->connected = [&form](const QString &netAddress) {')
+  event(onConnect, 'netAddress')
+  println('};')
+  println(SocketState(), '->disconnected = [&form](const QString &netAddress) {')
+  event(onDisconnect, 'netAddress')
+  println('};')
+  println(SocketState(), '->failed = [&form](const QString &netError) {')
+  event(onError, 'netError')
+  println('};')
+  println(SocketState(), '->progress = [&form](qint64 netBytes) {')
+  event(onProgress, 'netBytes')
+  println('};')
+end
+func WriteSocket(data, address)
+  println(SocketState(), '->send(HiasmNet::wire(qt_mst_value(', PortInput('Data', PortPayload(data, 'QByteArray()')),
+    '), ', get('DataType'), ')', address, ');')
+end

@@ -1,0 +1,9 @@
+include('qtPackageArgs')
+func doBuild(_data)
+  println('{ const auto request = HiasmNet::multipartRequest(', PortText('URL',cstr(get('URL'))), ', ',
+    PortText('Host',cstr(get('Host'))), ', qt_text(', cstr(get('Name')), '), ',
+    PortText('FileName',PortPayload(_data,cstr(get('FileName')))), ', ', PortText('UserAgent',cstr(get('UserAgent'))), ', ',
+    PortText('Cookies','""'), ', qt_text(', cstr(get('VarsList')), '), ', PortText('VarsValue','""'), ');')
+  event(onBuild,'request')
+  println('}')
+end

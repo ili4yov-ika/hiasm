@@ -1,0 +1,35 @@
+include('qtPackageArgs')
+func SharedFtp()
+  return('static_cast<HiasmNet::Ftp *>(form.findChild<QObject *>(QStringLiteral(' && cstr(get('qtFtpTarget')) && ')))')
+end
+func SharedPath(point,value,property)
+  return('ftp->fullPath(' && PortText(point, PortPayload(value, cstr(get(property)))) && ')')
+end
+func BeginFtp()
+  println('{ auto *ftp = ', SharedFtp(), ';')
+  println('if (!ftp || !ftp->opened) {')
+  println('const auto ftpProblem = HiasmNet::ftpError(ftp, 1);')
+  FtpErrorEvent()
+  println('} else {')
+end
+func FtpErrorEvent()
+  println('HiasmNet::ftpNotify(ftp, ftpProblem, ', get('ErrorEvent'), ');')
+  if(get('ErrorEvent') != 0)
+    event(onError, 'ftpProblem')
+  end
+end
+func FtpAction(operation,remote,local,point)
+  BeginFtp()
+  println('const auto remotePath = ', remote, '; const auto localPath = ', local, ';')
+  println('ftp->run(HiasmNet::Ftp::', operation, ', remotePath, localPath, [&form,ftp,remotePath,localPath](int result, const QByteArray &) {')
+  println('if (result) {')
+  println('const auto ftpProblem = HiasmNet::ftpError(ftp, result);')
+  FtpErrorEvent()
+  println('} else {')
+  if(operation == 'Rename')
+    event(point,'localPath')
+  else
+    event(point,'remotePath')
+  end
+  println('} }); } }')
+end

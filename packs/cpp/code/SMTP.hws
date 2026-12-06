@@ -1,0 +1,23 @@
+include('qtPackageArgs')
+func SmtpState()
+  return(PortState('HiasmNet::Smtp'))
+end
+func doStart
+  PortStart('HiasmNet::Smtp')
+end
+func doSend(_data)
+  println('{ QStringList mailAttachments;')
+  if(linked('Attach'))
+    println('const auto list = ', d('Attach'), '; for (qsizetype i = 0; i < qsizetype(list.size()); ++i) mailAttachments.append(qt_mst_value(list[i]).toString());')
+  end
+  println('const auto mailSent = ', SmtpState(), '->send(', PortText('Server',cstr(get('Server'))), ', ',
+    get('Port'), ', ', get('Transport'), ', qt_text(', cstr(get('CAFile')), '), qt_text(', cstr(get('IntroduceAs')), '), ',
+    PortText('From',cstr(get('From'))), ', ', PortText('To',cstr(get('To'))), ', ', PortText('Subject',cstr(get('Subject'))), ', ',
+    PortText('Body',PortPayload(_data,'""')), ', ', PortText('Login',cstr(get('Login'))), ', ', PortText('Password',cstr(get('Password'))),
+    ', ', get('AuthType') == 1, ', mailAttachments);')
+  println('if (mailSent) {')
+  event(onSend)
+  println('} else {')
+  event(onStatus,SmtpState() && '->error')
+  println('} }')
+end

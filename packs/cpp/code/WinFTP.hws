@@ -1,0 +1,84 @@
+include('qtFtpLegacy')
+
+func CurrentEntry()
+  return(PortState('HiasmNet::FtpSearch'))
+end
+func doStart
+  println('{ auto *ftpState = new HiasmNet::Ftp(widgetParent); ftpState->setObjectName(QStringLiteral("WinFTP', _id_, 'Main")); }')
+  PortStart('HiasmNet::FtpSearch')
+end
+func doOpen(_data)
+  OpenFtp('Username','qt_text(' && cstr(get('Directory')) && ')',onError)
+end
+func doClose(_data)
+  println(LegacyFtp(), '->opened = false; ', LegacyFtp(), '->stop();')
+end
+func ExecuteWin(operation,remote,local,point)
+  println(LegacyFtp(), '->run(HiasmNet::Ftp::', operation, ', ', remote, ', ', local, ', [&form](int result, const QByteArray &list) {')
+  println('if (result) {')
+  event(onError, 'HiasmNet::ftpError(' && LegacyFtp() && ', result)')
+  println('} else {')
+  if(operation == 'Details')
+    println('for (const auto &item : HiasmNet::ftpEntries(list, ', PortText('Mask','QStringLiteral("*")'), ')) {')
+    println(CurrentEntry(), '->current = item;')
+    event(onFindFile, 'item.name')
+    println('}')
+    event(onEndFind)
+  elseif(operation == 'Download')
+    event(onReadProgress, 'list.size()')
+    event(point, 'list')
+  elseif(operation == 'Upload')
+    event(point)
+  else
+    event(point)
+  end
+  println('} });')
+end
+func Remote(value)
+  return(LegacyFtp() && '->fullPath(' && PortText('RemoteName', PortPayload(value, cstr(get('RemoteName')))) && ')')
+end
+func doReadFile(_data)
+  ExecuteWin('Download', Remote(''), PortText('LocalName', PortPayload(_data, '""')), onRead)
+end
+func doWriteFile(_data)
+  ExecuteWin('Upload', Remote(''), PortText('LocalName', PortPayload(_data, '""')), onWrite)
+end
+func doRename(_data)
+  ExecuteWin('Rename', Remote(''), LegacyFtp() && '->fullPath(' && PortText('NewRemoteName', PortPayload(_data, '""')) && ')', onWrite)
+end
+func doDelete(_data)
+  ExecuteWin('RemoveFile',Remote(_data),'QString()',onWrite)
+end
+func doCreateDirectory(_data)
+  ExecuteWin('MakeDirectory',Remote(_data),'QString()',onWrite)
+end
+func doRemoveDirectory(_data)
+  ExecuteWin('RemoveRemoteDirectory',Remote(_data),'QString()',onWrite)
+end
+func doFindFile(_data)
+  ExecuteWin('Details', LegacyFtp() && '->directory','QString()',onEndFind)
+end
+func doDirectory(_data)
+  println(LegacyFtp(), '->directory = ', LegacyFtp(), '->fullPath(', PortText('', PortPayload(_data,cstr(get('Directory')))), ');')
+end
+func doGetCurrentDirectory(_data)
+  event(onGetCurrentDirectory, LegacyFtp() && '->directory')
+end
+func CurrentDirectory()
+  return(LegacyFtp() && '->directory')
+end
+func FoundIsDirectory()
+  return('int(' && CurrentEntry() && '->current.directory)')
+end
+func FoundFileName()
+  return(CurrentEntry() && '->current.name')
+end
+func FoundFileSize()
+  return('QString::number(' && CurrentEntry() && '->current.size)')
+end
+func FoundDateCreate()
+  return('QString()')
+end
+func FoundDateLastWrite()
+  return(CurrentEntry() && '->current.modified')
+end
