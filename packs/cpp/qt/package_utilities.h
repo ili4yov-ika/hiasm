@@ -37,7 +37,7 @@ struct Position : QObject {
     qsizetype next = 0, found = 0;
     void reset() { source.clear(); needle.clear(); next = found = 0; }
     qsizetype search(const QString &text, const QString &target, qsizetype start, bool iterate) {
-        if (!iterate || source != text || needle != target || next == 0) next = qMax(qsizetype(0), start - 1);
+        if (!iterate || source != text || needle != target || next == 0) next = start <= 1 ? 0 : start - 1;
         source = text;
         needle = target;
         const auto index = target.isEmpty() ? -1 : source.indexOf(target, next);
@@ -231,7 +231,9 @@ struct Random : QObject {
         if (lower > upper) std::swap(lower, upper);
         if (mode == 2) {
             constexpr double pi = 3.14159265358979323846;
-            return result = std::cos(pi * uniform()) * std::sqrt(-std::log1p(-uniform()) / 2) *
+            const auto angle = pi * uniform();
+            const auto radius = std::sqrt(-std::log1p(-uniform()) / 2);
+            return result = std::cos(angle) * radius *
                 (upper - lower) + (lower / 2 + upper / 2);
         }
         if (mode == 1) return result = lower + (upper - lower) * uniform();
