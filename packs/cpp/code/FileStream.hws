@@ -1,0 +1,52 @@
+include('qtPackageArgs')
+
+func State()
+  return(PortState('HiasmPackage::Storage'))
+end
+
+func doStart
+  PortStart('HiasmPackage::Storage')
+end
+
+func doOpen(_data)
+  println('if (', State(), '->open(', PortText('FileName', PortPayload(_data, cstr(get('FileName')))), ', ', get('Mode'), ')) {')
+  event(onLoad, State() && '->device')
+  println('}')
+end
+
+func doClose(_data)
+  println('if (', State(), '->device) ', State(), '->device->close();')
+  println(State(), '->device.reset();')
+end
+
+func doCopyFromStream(_data)
+  println('{ const auto data = HiasmPackage::bytes(', PortPayload(_data, 'QByteArray()'), ');')
+  if(get('AutoCopy') == 'True')
+    println('const bool temporary = !', State(), '->device;')
+    println('if (temporary) ', State(), '->open(', PortText('FileName', cstr(get('FileName'))), ', ', get('Mode'), ');')
+    if(get('Mode') == 2)
+      println('if (temporary && ', State(), '->device) ', State(), '->device->seek(', State(), '->device->size());')
+    end
+  end
+  println('if (', State(), '->device && ', State(), '->device->isWritable()) ', State(), '->device->write(data);')
+  if(get('AutoCopy') == 'True')
+    println('if (temporary) ', State(), '->device.reset();')
+  end
+  println('}')
+end
+
+func doPosition(_data)
+  println('if (', State(), '->device) ', State(), '->device->seek(', PortNumber('', PortPayload(_data, 0)), ');')
+end
+
+func Size()
+  return('(' && State() && '->device ? ' && State() && '->device->size() : 0)')
+end
+
+func Position()
+  return('(' && State() && '->device ? ' && State() && '->device->pos() : 0)')
+end
+
+func Stream()
+  return(State() && '->device')
+end

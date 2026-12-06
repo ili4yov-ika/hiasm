@@ -1287,6 +1287,7 @@ func qtStart
   println('    }')
   println('  }')
   println('};')
+  println('static QString qt_text(const QByteArray &value) { return QString::fromUtf8(value); }')
   println('template<class T> static QString qt_text(T value) { return QString::number(value); }')
   println('struct HiasmMathState { double value; bool error = false; };')
   println('static HiasmMathState &qt_math_state(QWidget &form, int id, double initial) {')

@@ -1,0 +1,8 @@
+include('qtPackageArgs')
+
+func doCopy(_data)
+  println('{ const auto copied = HiasmPackage::copyStream(', PortInput('Dest', 'HiasmPackage::Stream()'), ', ',
+    PortInput('Source', PortPayload(_data, 'HiasmPackage::Stream()')), ', ', PortNumber('Count', get('Count')), ');')
+  event(onCopy, 'copied')
+  println('}')
+end

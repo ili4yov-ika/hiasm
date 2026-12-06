@@ -2,7 +2,7 @@
 
 Источник: установленный Delphi-пакет HiAsm 4, только чтение. Перегенерация: `python tools/audit_delphi_migration.py --legacy-pack ПУТЬ --output MARKDOWN`.
 
-Конфигураций: 795; частичных функциональных аналогов: 164; без проверенного C++-аналога: 631; полностью совместимых: 0.
+Конфигураций: 795; частичных функциональных аналогов: 213; без проверенного C++-аналога: 582; полностью совместимых: 0.
 
 Сопоставление частичных аналогов выполнено явно; одинаковое имя метода не считается доказательством совместимости. Все строки открыты до проверки свойств, событий, данных, сохранения и рабочих примеров на целевых ОС. JSON содержит эффективные объявления с наследованием; исходные определения доступны в INI.
 
@@ -18,8 +18,8 @@
 - [ ] `ArraySum` — 2 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `CharArray` — 0 свойств, 9 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `IntegerArray` — 4 свойств, 7 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Matrix` — 3 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `MatrixRW` — 3 свойств, 11 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `Matrix` — 3 свойств, 6 объявленных методов/точек; частичный аналог `Matrix`: Typed Qt matrix with resizing, reads and writes..
+- [ ] `MatrixRW` — 3 свойств, 11 объявленных методов/точек; частичный аналог `MatrixRW`: Typed Qt matrix with resizing, reads and writes..
 - [ ] `RealArray` — 4 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
 
 ## Cables
@@ -62,37 +62,37 @@
 - [ ] `dbMySQL_Query` — 1 свойств, 11 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `dbMySQL_ShowQuery` — 0 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `dbMySQL_Tables` — 1 свойств, 8 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `DS_MySQL` — 5 свойств, 8 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `DS_ODBC` — 2 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `DS_MySQL` — 5 свойств, 8 объявленных методов/точек; частичный аналог `DS_MySQL`: Qt SQL with real database connections and typed results. ODBC and MySQL require their own drivers; live tests use SQLite..
+- [ ] `DS_ODBC` — 2 свойств, 5 объявленных методов/точек; частичный аналог `DS_ODBC`: Qt SQL with real database connections and typed results. ODBC and MySQL require their own drivers; live tests use SQLite..
 - [ ] `DS_OLEDB` — 2 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `DS_SQLite` — 3 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `DSC_Exec` — 2 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `DSC_Query` — 2 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `DSC_QueryScalar` — 2 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `DS_SQLite` — 3 свойств, 6 объявленных методов/точек; частичный аналог `DS_SQLite`: Qt SQL with real database connections and typed results. ODBC and MySQL require their own drivers; live tests use SQLite..
+- [ ] `DSC_Exec` — 2 свойств, 4 объявленных методов/точек; частичный аналог `DSC_Exec`: Qt SQL with real database connections and typed results. ODBC and MySQL require their own drivers; live tests use SQLite..
+- [ ] `DSC_Query` — 2 свойств, 5 объявленных методов/точек; частичный аналог `DSC_Query`: Qt SQL with real database connections and typed results. ODBC and MySQL require their own drivers; live tests use SQLite..
+- [ ] `DSC_QueryScalar` — 2 свойств, 5 объявленных методов/точек; частичный аналог `DSC_QueryScalar`: Qt SQL with real database connections and typed results. ODBC and MySQL require their own drivers; live tests use SQLite..
 - [ ] `MSSQL` — 1 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `ODBC` — 10 свойств, 25 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `OLEdb` — 1 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `OLEdb_Query` — 1 свойств, 7 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `OLEdb_Session` — 0 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `SQLite_DB` — 2 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `SQLite_Exec` — 1 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `SQLite_Query` — 1 свойств, 7 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `SQLite_QueryScalar` — 1 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `SQLite_DB` — 2 свойств, 6 объявленных методов/точек; частичный аналог `SQLite_DB`: Qt SQL with real database connections and typed results. ODBC and MySQL require their own drivers; live tests use SQLite..
+- [ ] `SQLite_Exec` — 1 свойств, 4 объявленных методов/точек; частичный аналог `SQLite_Exec`: Qt SQL with real database connections and typed results. ODBC and MySQL require their own drivers; live tests use SQLite..
+- [ ] `SQLite_Query` — 1 свойств, 7 объявленных методов/точек; частичный аналог `SQLite_Query`: Qt SQL with real database connections and typed results. ODBC and MySQL require their own drivers; live tests use SQLite..
+- [ ] `SQLite_QueryScalar` — 1 свойств, 6 объявленных методов/точек; частичный аналог `SQLite_QueryScalar`: Qt SQL with real database connections and typed results. ODBC and MySQL require their own drivers; live tests use SQLite..
 
 ## Files
 
 - [ ] `Browse` — 6 свойств, 3 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `ChangeFileSecurity` — 1 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `DataToFile` — 1 свойств, 7 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `DataToFile` — 1 свойств, 7 объявленных методов/точек; частичный аналог `DataToFile`: Qt byte streams with Delphi value formats for typed I/O..
 - [ ] `Dir` — 0 свойств, 17 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `DirectoryChanges` — 3 свойств, 8 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `DirectoryChanges` — 3 свойств, 8 объявленных методов/точек; частичный аналог `DirectoryChanges`: Qt file watching; rename notifications are emitted as removal and creation..
 - [ ] `DirTools` — 9 свойств, 9 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `FileAttributes` — 6 свойств, 25 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `FilePartElm` — 1 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `FilesContextMenu` — 0 свойств, 3 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `FileSearch` — 8 свойств, 17 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `FileSecurity` — 1 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `FileStream` — 3 свойств, 9 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `FileStream` — 3 свойств, 9 объявленных методов/точек; частичный аналог `FileStream`: Qt byte streams with Delphi value formats for typed I/O..
 - [ ] `FileTools` — 3 свойств, 7 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `FSGetDACL` — 0 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `FSOwner` — 0 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
@@ -100,7 +100,7 @@
 - [ ] `INI` — 4 свойств, 14 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `LZH` — 3 свойств, 16 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `LZMA` — 8 свойств, 13 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `MemoryStream` — 1 свойств, 10 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `MemoryStream` — 1 свойств, 10 объявленных методов/точек; частичный аналог `MemoryStream`: Qt byte streams with Delphi value formats for typed I/O..
 - [ ] `ODialog` — 5 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `SDialog` — 4 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `SharedStream` — 4 свойств, 21 объявленных методов/точек; C++-аналога пока нет.
@@ -122,7 +122,7 @@
 - [ ] `STG_Rename` — 1 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `StreamArray` — 4 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `StreamConvertor` — 2 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `StreamCopy` — 1 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `StreamCopy` — 1 свойств, 5 объявленных методов/точек; частичный аналог `StreamCopy`: Qt byte streams with Delphi value formats for typed I/O..
 - [ ] `StreamPack` — 1 свойств, 3 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `StreamUnPack` — 1 свойств, 3 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `TempFileStream` — 3 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
@@ -258,7 +258,7 @@
 ## Helpers
 
 - [ ] `Debug` — 8 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Version` — 4 свойств, 0 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `Version` — 4 свойств, 0 объявленных методов/точек; частичный аналог `Version`: Sets runtime application version and metadata for a Qt form..
 
 ## Internet
 
@@ -269,10 +269,10 @@
 - [ ] `FTPC_FileSearch` — 6 свойств, 12 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `FTPC_ReadWrite` — 4 свойств, 7 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `FTPC_Rename` — 4 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Host` — 0 свойств, 8 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `Host` — 0 свойств, 8 объявленных методов/точек; частичный аналог `Host`: Qt networking and request encoding. Interface rate is available from sysfs on Linux where the driver reports it..
 - [ ] `HTTP_FileUpload` — 6 свойств, 9 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `HTTP_Get` — 9 свойств, 16 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `HTTP_PostBuilder` — 5 свойств, 9 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `HTTP_Get` — 9 свойств, 16 объявленных методов/точек; частичный аналог `HTTP_Get`: Qt networking and request encoding. Interface rate is available from sysfs on Linux where the driver reports it..
+- [ ] `HTTP_PostBuilder` — 5 свойств, 9 объявленных методов/точек; частичный аналог `HTTP_PostBuilder`: Qt networking and request encoding. Interface rate is available from sysfs on Linux where the driver reports it..
 - [ ] `JB_Base` — 5 свойств, 7 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `JB_Messages` — 3 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `JB_RosterList` — 1 свойств, 2 объявленных методов/точек; C++-аналога пока нет.
@@ -293,7 +293,7 @@
 - [ ] `MRA_NewMail` — 1 свойств, 2 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `MRA_SendSMS` — 3 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `NetInterfaceInfo` — 1 свойств, 10 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `NetInterfaces` — 0 свойств, 3 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `NetInterfaces` — 0 свойств, 3 объявленных методов/точек; частичный аналог `NetInterfaces`: Qt networking and request encoding. Interface rate is available from sysfs on Linux where the driver reports it..
 - [ ] `NetworkLocator` — 1 свойств, 3 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `Ping` — 3 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `POP3` — 5 свойств, 12 объявленных методов/точек; C++-аналога пока нет.
@@ -306,7 +306,7 @@
 - [ ] `TCPStat` — 0 свойств, 8 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `TimeOnHost` — 1 свойств, 3 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `UDP` — 7 свойств, 15 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `URLBuilder` — 1 свойств, 3 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `URLBuilder` — 1 свойств, 3 объявленных методов/точек; частичный аналог `URLBuilder`: Qt networking and request encoding. Interface rate is available from sysfs on Linux where the driver reports it..
 - [ ] `WinFTP` — 7 свойств, 32 объявленных методов/точек; C++-аналога пока нет.
 
 ## KernelChip
@@ -326,29 +326,29 @@
 - [ ] `Between` — 4 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `BitsToInt` — 1 свойств, 3 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `CounterEx` — 5 свойств, 12 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `FastMathParse` — 5 свойств, 9 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `FastMathParse` — 5 свойств, 9 объявленных методов/точек; частичный аналог `FastMathParse`: Native arithmetic and common functions, dynamic arguments and angle units. Legacy parser diagnostics and extension callbacks are partial..
 - [ ] `For` — 6 свойств, 8 объявленных методов/точек; частичный аналог `hcFor`: Dynamic range, descending steps, stop and nested invocation; end is exclusive unlike Delphi.
 - [ ] `If_else` — 3 свойств, 5 объявленных методов/точек; частичный аналог `hcIf_else`: Dynamic numeric comparison; Delphi string and heterogeneous type semantics remain.
 - [ ] `IntToBits` — 4 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `Math` — 6 свойств, 7 объявленных методов/точек; частичный аналог `hcMath`: All 44 operations, dynamic operands, result/default/clear, angle units and errors; point names/conversions differ.
-- [ ] `MathParse` — 6 свойств, 8 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Random` — 4 свойств, 9 объявленных методов/точек; частичный аналог `hcRandom`: Integer range with a shared generator; Delphi real/gaussian modes and seeds remain.
+- [ ] `MathParse` — 6 свойств, 8 объявленных методов/точек; частичный аналог `MathParse`: Native arithmetic and common functions, dynamic arguments and angle units. Legacy parser diagnostics and extension callbacks are partial..
+- [ ] `Random` — 4 свойств, 9 объявленных методов/точек; частичный аналог `Random`: Native Simple and Xorshift128 generators, seeded ranges and permutations. Floating-point details can differ from Delphi x87..
 - [ ] `Repeat` — 4 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
 
 ## Media
 
-- [ ] `BASS_ChannelAttribute` — 2 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `BASS_ChannelAttribute` — 2 свойств, 4 объявленных методов/точек; частичный аналог `BASS_ChannelAttribute`: Uses a separately installed BASS 2.4 library matching the runtime architecture. Device and audio playback require verification on target hardware..
 - [ ] `BASS_ChannelEnumTags` — 2 свойств, 3 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `BASS_ChannelFX_Eq` — 4 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `BASS_ChannelPause` — 1 свойств, 2 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `BASS_ChannelPlay` — 2 свойств, 3 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `BASS_ChannelPosition` — 2 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `BASS_ChannelStop` — 1 свойств, 2 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `BASS_ChannelPause` — 1 свойств, 2 объявленных методов/точек; частичный аналог `BASS_ChannelPause`: Uses a separately installed BASS 2.4 library matching the runtime architecture. Device and audio playback require verification on target hardware..
+- [ ] `BASS_ChannelPlay` — 2 свойств, 3 объявленных методов/точек; частичный аналог `BASS_ChannelPlay`: Uses a separately installed BASS 2.4 library matching the runtime architecture. Device and audio playback require verification on target hardware..
+- [ ] `BASS_ChannelPosition` — 2 свойств, 5 объявленных методов/точек; частичный аналог `BASS_ChannelPosition`: Uses a separately installed BASS 2.4 library matching the runtime architecture. Device and audio playback require verification on target hardware..
+- [ ] `BASS_ChannelStop` — 1 свойств, 2 объявленных методов/точек; частичный аналог `BASS_ChannelStop`: Uses a separately installed BASS 2.4 library matching the runtime architecture. Device and audio playback require verification on target hardware..
 - [ ] `BASS_ChannelVisibleOcilloScope` — 7 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `BASS_ChannelVisibleSpectrum` — 12 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `BASS_CPU` — 0 свойств, 1 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `BASS_Device` — 1 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `BASS_Init` — 3 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `BASS_CPU` — 0 свойств, 1 объявленных методов/точек; частичный аналог `BASS_CPU`: Uses a separately installed BASS 2.4 library matching the runtime architecture. Device and audio playback require verification on target hardware..
+- [ ] `BASS_Device` — 1 свойств, 4 объявленных методов/точек; частичный аналог `BASS_Device`: Uses a separately installed BASS 2.4 library matching the runtime architecture. Device and audio playback require verification on target hardware..
+- [ ] `BASS_Init` — 3 свойств, 6 объявленных методов/точек; частичный аналог `BASS_Init`: Uses a separately installed BASS 2.4 library matching the runtime architecture. Device and audio playback require verification on target hardware..
 - [ ] `BASS_InputControl` — 2 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `BASS_MusicLoad` — 3 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `BASS_RecordCenter` — 1 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
@@ -356,16 +356,16 @@
 - [ ] `BASS_RecordInput` — 0 свойств, 2 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `BASS_RecordStart` — 5 свойств, 7 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `BASS_StreamCreate` — 5 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `BASS_StreamCreateFile` — 3 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `BASS_StreamCreateFile` — 3 свойств, 6 объявленных методов/точек; частичный аналог `BASS_StreamCreateFile`: Uses a separately installed BASS 2.4 library matching the runtime architecture. Device and audio playback require verification on target hardware..
 - [ ] `BASS_StreamCreateURL` — 4 свойств, 7 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `BASS_Version` — 0 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `BASS_Volume` — 1 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `BASS_Version` — 0 свойств, 4 объявленных методов/точек; частичный аналог `BASS_Version`: Uses a separately installed BASS 2.4 library matching the runtime architecture. Device and audio playback require verification on target hardware..
+- [ ] `BASS_Volume` — 1 свойств, 4 объявленных методов/точек; частичный аналог `BASS_Volume`: Uses a separately installed BASS 2.4 library matching the runtime architecture. Device and audio playback require verification on target hardware..
 - [ ] `Beep` — 2 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `DirectShowPlayer` — 1 свойств, 9 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `MediaPlayer` — 2 свойств, 10 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `MediaPlayer` — 2 свойств, 10 объявленных методов/точек; частичный аналог `MediaPlayer`: Qt Multimedia playback with file sources and embedded WAV for PlaySound. Supported codecs depend on the Qt multimedia backend..
 - [ ] `MP3_Info` — 1 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `PlayMIDI` — 1 свойств, 8 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `PlaySound` — 3 свойств, 3 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `PlaySound` — 3 свойств, 3 объявленных методов/точек; частичный аналог `PlaySound`: Qt Multimedia playback with file sources and embedded WAV for PlaySound. Supported codecs depend on the Qt multimedia backend..
 - [ ] `Record` — 5 свойств, 9 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `SoundBuffer` — 1 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `VolControl` — 1 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
@@ -380,10 +380,10 @@
 ## Misc
 
 - [ ] `CallDLL` — 5 свойств, 0 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `COM` — 4 свойств, 11 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `COMEX` — 7 свойств, 17 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `COM` — 4 свойств, 11 объявленных методов/точек; частичный аналог `COM`: Qt Serial Port configuration and byte I/O. Hardware-level modem signal notifications still need parity verification..
+- [ ] `COMEX` — 7 свойств, 17 объявленных методов/точек; частичный аналог `COMEX`: Qt Serial Port configuration and byte I/O. Hardware-level modem signal notifications still need parity verification..
 - [ ] `DynamicHiDLL` — 1 свойств, 0 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `EnumCOM` — 1 свойств, 2 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `EnumCOM` — 1 свойств, 2 объявленных методов/точек; частичный аналог `EnumCOM`: Qt Serial Port configuration and byte I/O. Hardware-level modem signal notifications still need parity verification..
 - [ ] `GamePort` — 0 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `KeyHook` — 0 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `LPT` — 2 свойств, 25 объявленных методов/точек; C++-аналога пока нет.
@@ -470,14 +470,14 @@
 - [ ] `FormatStr` — 2 свойств, 3 объявленных методов/точек; частичный аналог `hcFormatStr`: %N and %% as in Delphi, dynamic StrN points.
 - [ ] `Insert` — 4 свойств, 5 объявленных методов/точек; частичный аналог `hcInsert`: UTF-8 aware, 1-based positions and RightToLeft as in Delphi.
 - [ ] `Length` — 0 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `MultiBlockFind` — 2 свойств, 2 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `MultiBlockFind` — 2 свойств, 2 объявленных методов/точек; частичный аналог `MultiBlockFind`: Delimiter chains, inclusion and exclusion of delimiters, and one result tuple per configured chain..
 - [ ] `MultiReplace` — 5 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `MultiStrData` — 4 свойств, 3 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `MultiStrPart` — 4 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Position` — 4 свойств, 7 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `RE_Check` — 2 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `RE_Replace` — 2 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `RE_Search` — 8 свойств, 11 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `Position` — 4 свойств, 7 объявленных методов/точек; частичный аналог `Position`: Unicode search and Qt regular expressions. The legacy regular expression engine has dialect differences..
+- [ ] `RE_Check` — 2 свойств, 5 объявленных методов/точек; частичный аналог `RE_Check`: Unicode search and Qt regular expressions. The legacy regular expression engine has dialect differences..
+- [ ] `RE_Replace` — 2 свойств, 6 объявленных методов/точек; частичный аналог `RE_Replace`: Unicode search and Qt regular expressions. The legacy regular expression engine has dialect differences..
+- [ ] `RE_Search` — 8 свойств, 11 объявленных методов/точек; частичный аналог `RE_Search`: Unicode search and Qt regular expressions. The legacy regular expression engine has dialect differences..
 - [ ] `Replace` — 2 свойств, 8 объявленных методов/точек; частичный аналог `hcReplace`: Replaces every occurrence of Source.
 - [ ] `SearchInFile` — 3 свойств, 9 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `Str_Enum` — 7 свойств, 8 объявленных методов/точек; C++-аналога пока нет.
@@ -497,7 +497,7 @@
 - [ ] `BenchmarkHDD` — 3 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `BenchmarkRAM` — 2 свойств, 3 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `CDROM` — 1 свойств, 10 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Clipboard` — 2 свойств, 13 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `Clipboard` — 2 свойств, 13 объявленных методов/точек; частичный аналог `Clipboard`: Qt clipboard text, images and file lists. Text is Unicode..
 - [ ] `ComputerInfo` — 2 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `CPU` — 0 свойств, 7 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `CPUUsage` — 1 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
@@ -563,7 +563,7 @@
 - [ ] `DoData` — 1 свойств, 3 объявленных методов/точек; частичный аналог `hcDoData`: Constant or linked input; Delphi event fallback and conversion details differ.
 - [ ] `EnCrypt` — 3 свойств, 6 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `EnumKeyContainers` — 0 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `EnvVars` — 3 свойств, 13 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `EnvVars` — 3 свойств, 13 объявленных методов/точек; частичный аналог `EnvVars`: Native rectangle values and process environment operations..
 - [ ] `EventFromData` — 0 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `ExportSessionKey` — 2 свойств, 7 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `FTCG_Tools` — 0 свойств, 0 объявленных методов/точек; C++-аналога пока нет.
@@ -590,7 +590,7 @@
 - [ ] `PolyGate` — 2 свойств, 4 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `PolymorphMulti` — 3 свойств, 0 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `Project` — 2 свойств, 0 объявленных методов/точек; C++-аналога пока нет.
-- [ ] `Rect` — 4 свойств, 5 объявленных методов/точек; C++-аналога пока нет.
+- [ ] `Rect` — 4 свойств, 5 объявленных методов/точек; частичный аналог `Rect`: Native rectangle values and process environment operations..
 - [ ] `RSRepair` — 2 свойств, 13 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `SampleDelta` — 1 свойств, 3 объявленных методов/точек; C++-аналога пока нет.
 - [ ] `Stack` — 2 свойств, 9 объявленных методов/точек; C++-аналога пока нет.

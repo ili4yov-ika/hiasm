@@ -1,0 +1,13 @@
+func Channel()
+  return('static_cast<HiasmBass::Channel *>(form.findChild<QObject *>(QStringLiteral(' && cstr(get('qtBassTarget')) && ')))')
+end
+
+func doPlay(_data)
+  println('if (auto *channel = ', Channel(), '; channel && channel->play(', get('Restart') == 0, ')) {')
+  event(onPlay)
+  println('}')
+end
+
+func State()
+  return('(' && Channel() && ' ? ' && Channel() && '->state() : 0)')
+end

@@ -1,0 +1,25 @@
+include('qtPackageArgs')
+
+func State()
+  return(PortState('HiasmPackage::Position'))
+end
+
+func doStart
+  PortStart('HiasmPackage::Position')
+end
+
+func doReset(_data)
+  println(State(), '->reset();')
+end
+
+func doSearch(_data)
+  println('{ const auto found = ', State(), '->search(', PortText('Str', PortPayload(_data, '""')), ', ',
+    PortText('Target', cstr(get('Target'))), ', ', PortNumber('StartPos', get('StartPos')), ', ', get('ShortSearch') == 0, ');')
+  println('if (found || ', get('ZeroPos') == 0, ') {')
+  event(onSearch, 'found')
+  println('} }')
+end
+
+func Position()
+  return(State() && '->found')
+end

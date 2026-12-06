@@ -1,0 +1,29 @@
+include('qtPackageArgs')
+
+func Serial()
+  return(PortState('HiasmSerial::Port'))
+end
+
+func BaudRate()
+  return(PortNumber('BaudRate', get('BaudRate')))
+end
+
+func PortName(value)
+  return(PortText('Port', PortPayload(value, get('Port') + 1)))
+end
+
+func doClose(_data)
+  println(Serial(), '->close();')
+end
+
+func doRXClear(_data)
+  println(Serial(), '->clear(QSerialPort::Input);')
+end
+
+func doRTS(_data)
+  println(Serial(), '->setRequestToSend(', PortNumber('', PortPayload(_data, 0)), ' != 0);')
+end
+
+func doDTR(_data)
+  println(Serial(), '->setDataTerminalReady(', PortNumber('', PortPayload(_data, 0)), ' != 0);')
+end

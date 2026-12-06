@@ -1,0 +1,10 @@
+include('qtPackageArgs')
+
+func doInit(_data)
+  println('if (HiasmBass::init(int(', PortNumber('Device', get('Device')), '), quint32(', PortNumber('Freq', get('Freq')),
+    '), quint32(', get('Flags'), '), ', PortNumber('Handle', 0), ')) {')
+  event(onInit)
+  println('} else {')
+  event(onError, 'HiasmBass::Api::instance().error()')
+  println('}')
+end

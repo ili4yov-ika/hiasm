@@ -124,6 +124,32 @@ for names, note in GRAPHICS_PORTS:
     PARTIAL.update((name, (name, note)) for name in names.split())
 
 
+PACKAGE_PORTS = (
+    ("Clipboard", "Qt clipboard text, images and file lists. Text is Unicode."),
+    ("MediaPlayer PlaySound", "Qt Multimedia playback with file sources and embedded WAV for PlaySound. Supported codecs depend on the Qt multimedia backend."),
+    ("BASS_Init BASS_Device BASS_Volume BASS_Version BASS_CPU BASS_StreamCreateFile "
+     "BASS_ChannelPlay BASS_ChannelPause BASS_ChannelStop BASS_ChannelPosition BASS_ChannelAttribute",
+     "Uses a separately installed BASS 2.4 library matching the runtime architecture. Device and audio playback require verification on target hardware."),
+    ("Host HTTP_Get HTTP_PostBuilder URLBuilder NetInterfaces",
+     "Qt networking and request encoding. Interface rate is available from sysfs on Linux where the driver reports it."),
+    ("SQLite_DB SQLite_Query SQLite_Exec SQLite_QueryScalar DS_SQLite DS_ODBC DS_MySQL "
+     "DSC_Query DSC_Exec DSC_QueryScalar",
+     "Qt SQL with real database connections and typed results. ODBC and MySQL require their own drivers; live tests use SQLite."),
+    ("Position RE_Search RE_Check RE_Replace", "Unicode search and Qt regular expressions. The legacy regular expression engine has dialect differences."),
+    ("MultiBlockFind", "Delimiter chains, inclusion and exclusion of delimiters, and one result tuple per configured chain."),
+    ("FileStream MemoryStream DataToFile StreamCopy", "Qt byte streams with Delphi value formats for typed I/O."),
+    ("DirectoryChanges", "Qt file watching; rename notifications are emitted as removal and creation."),
+    ("Random", "Native Simple and Xorshift128 generators, seeded ranges and permutations. Floating-point details can differ from Delphi x87."),
+    ("MathParse FastMathParse", "Native arithmetic and common functions, dynamic arguments and angle units. Legacy parser diagnostics and extension callbacks are partial."),
+    ("Matrix MatrixRW", "Typed Qt matrix with resizing, reads and writes."),
+    ("Rect EnvVars", "Native rectangle values and process environment operations."),
+    ("Version", "Sets runtime application version and metadata for a Qt form."),
+    ("COM COMEX EnumCOM", "Qt Serial Port configuration and byte I/O. Hardware-level modem signal notifications still need parity verification."),
+)
+for names, note in PACKAGE_PORTS:
+    PARTIAL.update((name, (name, note)) for name in names.split())
+
+
 def decode_bytes(raw):
     try:
         return raw.decode("utf-8-sig")

@@ -1,0 +1,15 @@
+include('qtPackageArgs')
+
+func State()
+  return('qt_legacy_state(form, ' && _id_ && ', QString())')
+end
+
+func doReplace(_data)
+  println(State(), ' = HiasmPackage::regexReplace(', PortText('SourceStr', PortPayload(_data, '""')), ', ',
+    PortText('Expression', cstr(get('Expression'))), ', ', PortText('ReplaceStr', cstr(get('ReplaceStr'))), ');')
+  event(onReplace, State() && '.toString()')
+end
+
+func Result()
+  return(State() && '.toString()')
+end

@@ -1,0 +1,17 @@
+include('qtPackageArgs')
+
+func doEnumPorts(_data)
+  println('{ const auto ports = HiasmSerial::Port::portNames();')
+  println('for (qsizetype i = 0; i < ports.size(); ++i) {')
+  if(get('OutType') == 1)
+    event(onEnumPorts, 'ports.at(i)')
+  else
+    println('#ifdef Q_OS_WIN')
+    println('const auto number = ports.at(i).mid(3).toInt();')
+    println('#else')
+    println('const auto number = int(i + 1);')
+    println('#endif')
+    event(onEnumPorts, 'number')
+  end
+  println('} }')
+end

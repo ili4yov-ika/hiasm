@@ -1,0 +1,45 @@
+include('qtPackageArgs')
+
+func State()
+  return(PortState('HiasmPackage::Storage'))
+end
+
+func doStart
+  PortStart('HiasmPackage::Storage')
+  println(State(), '->assign(HiasmPackage::bytes(', cstr(get('Stream')), '));')
+end
+
+func doCopy(_data)
+  println(State(), '->assign(HiasmPackage::bytes(', PortInput('SrcStream', PortPayload(_data, 'QByteArray()')), '));')
+  event(onCopy, State() && '->device')
+end
+
+func doClear(_data)
+  println(State(), '->assign(QByteArray());')
+end
+
+func doPosition(_data)
+  println(State(), '->device->seek(', PortNumber('', PortPayload(_data, 0)), ');')
+end
+
+func doSize(_data)
+  println('{ const auto length = ', PortNumber('', PortPayload(_data, 0)), ';')
+  println('if (length >= 0 && length <= INT_MAX) { auto *buffer = static_cast<QBuffer *>(', State(), '->device.get());')
+  println('buffer->buffer().resize(int(length)); buffer->seek(qMin(length, buffer->pos())); } }')
+end
+
+func Size()
+  return(State() && '->device->size()')
+end
+
+func Position()
+  return(State() && '->device->pos()')
+end
+
+func Memory()
+  return('qint64(quintptr(static_cast<QBuffer *>(' && State() && '->device.get())->data().constData()))')
+end
+
+func Stream()
+  return(State() && '->device')
+end

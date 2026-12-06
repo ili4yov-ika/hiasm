@@ -1,0 +1,67 @@
+include('qtPackageArgs')
+
+func State()
+  return(PortState('HiasmPackage::Regex'))
+end
+
+func doStart
+  PortStart('HiasmPackage::Regex')
+end
+
+func RunMatch()
+  println('{ auto *regex = ', State(), ';')
+  println('if (!regex->expression.isValid()) {')
+  event(onError, 'regex->expression.errorString()')
+  println('} else if (regex->next()) {')
+  println('const auto match = regex->captures(0);')
+  event(onMatch, 'match[0]', 'match[1]', 'match[2]')
+  println('} else {')
+  event(onNotFound)
+  println('} }')
+end
+
+func doExec(_data)
+  println('{ QRegularExpression::PatternOptions options = QRegularExpression::NoPatternOption;')
+  if(get('ModifierI') == 'True')
+    println('options |= QRegularExpression::CaseInsensitiveOption;')
+  end
+  if(get('ModifierR') == 'True')
+    println('options |= QRegularExpression::UseUnicodePropertiesOption;')
+  end
+  if(get('ModifierS') == 'True')
+    println('options |= QRegularExpression::DotMatchesEverythingOption;')
+  end
+  if(get('ModifierG') == 'False')
+    println('options |= QRegularExpression::InvertedGreedinessOption;')
+  end
+  if(get('ModifierM') == 'True')
+    println('options |= QRegularExpression::MultilineOption;')
+  end
+  if(get('ModifierX') == 'True')
+    println('options |= QRegularExpression::ExtendedPatternSyntaxOption;')
+  end
+  println(State(), '->open(', PortText('SourceStr', PortPayload(_data, cstr(get('SourceStr')))), ', ',
+    PortText('Expression', cstr(get('Expression'))), ', options);')
+  RunMatch()
+  println('}')
+end
+
+func doExecNext(_data)
+  RunMatch()
+end
+
+func Match()
+  return(State() && '->match.captured()')
+end
+
+func MatchPos()
+  return(State() && '->captures(0).at(1).toInt()')
+end
+
+func MatchLen()
+  return(State() && '->match.capturedLength()')
+end
+
+func Matches()
+  return(State() && '->array<HiasmQtArray>()')
+end

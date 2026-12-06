@@ -1,0 +1,15 @@
+include('qtPackageArgs')
+
+func State()
+  return(PortState('HiasmMedia::Player'))
+end
+
+func doStart
+  PortStart('HiasmMedia::Player')
+end
+
+func doPlay(_data)
+  println(State(), '->play(', PortText('FileName', PortPayload(_data, cstr(get('FileName')))), ', ',
+    'HiasmAssets::embedded(qt_text(', cstr(get('Sound')), ')), ', get('PlayType'), ');')
+  event(onEndPlay)
+end

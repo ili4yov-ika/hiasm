@@ -1,3 +1,5 @@
+include('qtPackageArgs')
+
 func MatrixTarget()
   if(linked('Matrix'))
     return(d('Matrix'))
@@ -64,4 +66,14 @@ end
 
 func CountRow()
   return('(' && MatrixTarget() && ').rowCount()')
+end
+
+func doSize(_data)
+  println('{ const auto matrix = ', MatrixTarget(), ';')
+  println('const auto size = quint32(', PortNumber('', PortPayload(_data, 0)), ');')
+  println('if (matrix.resize) matrix.resize(size & 65535, size >> 16); }')
+end
+
+func doClear(_data)
+  println('{ const auto matrix = ', MatrixTarget(), '; if (matrix.clear) matrix.clear(); }')
 end

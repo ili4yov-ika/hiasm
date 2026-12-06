@@ -1,0 +1,25 @@
+include('qtPackageArgs')
+
+func ValueState()
+  return('qt_legacy_state(form, ' && _id_ && ', QVariant())')
+end
+
+func doQuery(_data)
+  fvar(statement)
+  statement = cstr(get('SQL'))
+  if(linked('dbHandle'))
+    statement = PortPayload(_data, statement)
+  end
+  println('{ const auto query = HiasmSql::query(HiasmSql::database(', PortInput('dbHandle', PortPayload(_data, 0)), '), ',
+    PortText('SQL', statement), ', HiasmSql::Scalar);')
+  println('if (!query.error.isEmpty()) {')
+  event(onError, 'query.error')
+  println('} else {')
+  println(ValueState(), ' = query.rows.isEmpty() ? QVariant() : query.rows.first().value(0);')
+  event(onQuery, ValueState())
+  println('} }')
+end
+
+func Result()
+  return(ValueState())
+end

@@ -1,0 +1,58 @@
+include('qtPackageArgs')
+
+func State()
+  return(PortState('HiasmPackage::Random'))
+end
+
+func doStart
+  PortStart('HiasmPackage::Random')
+  println(State(), '->min = ', get('Min'), ';')
+  println(State(), '->max = ', get('Max'), ';')
+  println(State(), '->xorshift = ', get('Quality') == 'Xorshift128', ';')
+end
+
+func doMin(_data)
+  println(State(), '->min = qt_mst_value(', PortPayload(_data, 0), ').toDouble();')
+end
+
+func doMax(_data)
+  println(State(), '->max = qt_mst_value(', PortPayload(_data, 0), ').toDouble();')
+end
+
+func doRandSeed(_data)
+  println(State(), '->reseed(qt_mst_value(', PortPayload(_data, 0), '));')
+end
+
+func doRandomize(_data)
+  println('HiasmPackage::Random::words[0] += QRandomGenerator::global()->generate(); ', State(), '->uniform();')
+end
+
+func RandomMinimum()
+  return('qt_mst_value(' && PortInput('Min', State() && '->min') && ').toDouble()')
+end
+
+func RandomMaximum()
+  return('qt_mst_value(' && PortInput('Max', State() && '->max') && ').toDouble()')
+end
+
+func doRandom(_data)
+  println('{ const auto value = ', State(), '->next(', RandomMinimum(), ', ', RandomMaximum(), ', ', get('Mode'), ');')
+  println('if (value.isValid()) {')
+  event(onRandom, 'value')
+  println('} }')
+end
+
+func doRandomWithoutRepeats(_data)
+  println('for (const auto value : ', State(), '->permutation(', RandomMinimum(), ', ', RandomMaximum(), ')) {')
+  println(State(), '->result = value;')
+  event(onRandom, 'value')
+  println('}')
+end
+
+func Random()
+  return(State() && '->result')
+end
+
+func RandSeed()
+  return(State() && '->seed()')
+end

@@ -1,0 +1,11 @@
+include('qtPackageArgs')
+
+func doDevice(_data)
+  println('if (HiasmBass::Api::instance().call<int>("BASS_SetDevice", quint32(', PortNumber('Index', PortPayload(_data, get('Index'))), '))) {')
+  event(onDevice)
+  println('}')
+end
+
+func CuIndex()
+  return('HiasmBass::Api::instance().call<quint32>("BASS_GetDevice")')
+end

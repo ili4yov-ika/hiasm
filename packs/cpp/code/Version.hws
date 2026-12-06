@@ -1,0 +1,10 @@
+include('qtPackageArgs')
+
+func doStart
+  println('QCoreApplication::setApplicationVersion(qt_text(', cstr(get('Version')), '));')
+  if(len(get('InternalName')) > 0)
+    println('QCoreApplication::setApplicationName(qt_text(', cstr(get('InternalName')), '));')
+  end
+  println('QCoreApplication::instance()->setProperty("hiasmDescription", qt_text(', cstr(get('Description')), '));')
+  println('QCoreApplication::instance()->setProperty("hiasmContact", qt_text(', cstr(get('E-mail')), '));')
+end

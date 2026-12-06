@@ -1,8 +1,8 @@
 {
   "format": 1,
   "summary": {
-    "partial": 164,
-    "not_ported": 631
+    "partial": 213,
+    "not_ported": 582
   },
   "elements": [
     {
@@ -1873,9 +1873,9 @@
           "source": "BASS_ChannelAttribute"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "BASS_ChannelAttribute",
+      "status": "partial",
+      "note": "Uses a separately installed BASS 2.4 library matching the runtime architecture. Device and audio playback require verification on target hardware."
     },
     {
       "name": "BASS_ChannelEnumTags",
@@ -1997,9 +1997,9 @@
           "source": "BASS_ChannelPause"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "BASS_ChannelPause",
+      "status": "partial",
+      "note": "Uses a separately installed BASS 2.4 library matching the runtime architecture. Device and audio playback require verification on target hardware."
     },
     {
       "name": "BASS_ChannelPlay",
@@ -2035,9 +2035,9 @@
           "source": "BASS_ChannelPlay"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "BASS_ChannelPlay",
+      "status": "partial",
+      "note": "Uses a separately installed BASS 2.4 library matching the runtime architecture. Device and audio playback require verification on target hardware."
     },
     {
       "name": "BASS_ChannelPosition",
@@ -2083,9 +2083,9 @@
           "source": "BASS_ChannelPosition"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "BASS_ChannelPosition",
+      "status": "partial",
+      "note": "Uses a separately installed BASS 2.4 library matching the runtime architecture. Device and audio playback require verification on target hardware."
     },
     {
       "name": "BASS_ChannelStop",
@@ -2111,9 +2111,9 @@
           "source": "BASS_ChannelStop"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "BASS_ChannelStop",
+      "status": "partial",
+      "note": "Uses a separately installed BASS 2.4 library matching the runtime architecture. Device and audio playback require verification on target hardware."
     },
     {
       "name": "BASS_ChannelVisibleOcilloScope",
@@ -2725,9 +2725,9 @@
           "source": "BASS_CPU"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "BASS_CPU",
+      "status": "partial",
+      "note": "Uses a separately installed BASS 2.4 library matching the runtime architecture. Device and audio playback require verification on target hardware."
     },
     {
       "name": "BASS_Device",
@@ -2763,9 +2763,9 @@
           "source": "BASS_Device"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "BASS_Device",
+      "status": "partial",
+      "note": "Uses a separately installed BASS 2.4 library matching the runtime architecture. Device and audio playback require verification on target hardware."
     },
     {
       "name": "BASS_Global",
@@ -2879,9 +2879,9 @@
           "source": "BASS_Init"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "BASS_Init",
+      "status": "partial",
+      "note": "Uses a separately installed BASS 2.4 library matching the runtime architecture. Device and audio playback require verification on target hardware."
     },
     {
       "name": "BASS_InputControl",
@@ -3547,9 +3547,9 @@
           "source": "BASS_StreamCreateFile"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "BASS_StreamCreateFile",
+      "status": "partial",
+      "note": "Uses a separately installed BASS 2.4 library matching the runtime architecture. Device and audio playback require verification on target hardware."
     },
     {
       "name": "BASS_StreamCreateURL",
@@ -3789,9 +3789,9 @@
           "source": "BASS_Version"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "BASS_Version",
+      "status": "partial",
+      "note": "Uses a separately installed BASS 2.4 library matching the runtime architecture. Device and audio playback require verification on target hardware."
     },
     {
       "name": "BASS_Volume",
@@ -3827,9 +3827,9 @@
           "source": "BASS_Volume"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "BASS_Volume",
+      "status": "partial",
+      "note": "Uses a separately installed BASS 2.4 library matching the runtime architecture. Device and audio playback require verification on target hardware."
     },
     {
       "name": "Beep",
@@ -8491,9 +8491,9 @@
           "source": "Clipboard"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Clipboard",
+      "status": "partial",
+      "note": "Qt clipboard text, images and file lists. Text is Unicode."
     },
     {
       "name": "ClipboardHook",
@@ -9235,9 +9235,9 @@
           "source": "COM"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "COM",
+      "status": "partial",
+      "note": "Qt Serial Port configuration and byte I/O. Hardware-level modem signal notifications still need parity verification."
     },
     {
       "name": "ComboBox",
@@ -9847,9 +9847,9 @@
           "source": "COMEX"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "COMEX",
+      "status": "partial",
+      "note": "Qt Serial Port configuration and byte I/O. Hardware-level modem signal notifications still need parity verification."
     },
     {
       "name": "CommandCenter",
@@ -11425,9 +11425,9 @@
           "source": "DataToFile"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "DataToFile",
+      "status": "partial",
+      "note": "Qt byte streams with Delphi value formats for typed I/O."
     },
     {
       "name": "DateConvertor",
@@ -13154,9 +13154,9 @@
           "source": "DirectoryChanges"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "DirectoryChanges",
+      "status": "partial",
+      "note": "Qt file watching; rename notifications are emitted as removal and creation."
     },
     {
       "name": "DirectShowPlayer",
@@ -14240,9 +14240,9 @@
           "source": "DS_MySQL"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "DS_MySQL",
+      "status": "partial",
+      "note": "Qt SQL with real database connections and typed results. ODBC and MySQL require their own drivers; live tests use SQLite."
     },
     {
       "name": "DS_ODBC",
@@ -14288,9 +14288,9 @@
           "source": "DS_ODBC"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "DS_ODBC",
+      "status": "partial",
+      "note": "Qt SQL with real database connections and typed results. ODBC and MySQL require their own drivers; live tests use SQLite."
     },
     {
       "name": "DS_OLEDB",
@@ -14394,9 +14394,9 @@
           "source": "DS_SQLite"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "DS_SQLite",
+      "status": "partial",
+      "note": "Qt SQL with real database connections and typed results. ODBC and MySQL require their own drivers; live tests use SQLite."
     },
     {
       "name": "DS_StaticData",
@@ -14507,9 +14507,9 @@
           "source": "DSC_Exec"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "DSC_Exec",
+      "status": "partial",
+      "note": "Qt SQL with real database connections and typed results. ODBC and MySQL require their own drivers; live tests use SQLite."
     },
     {
       "name": "DSC_Query",
@@ -14555,9 +14555,9 @@
           "source": "DSC_Query"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "DSC_Query",
+      "status": "partial",
+      "note": "Qt SQL with real database connections and typed results. ODBC and MySQL require their own drivers; live tests use SQLite."
     },
     {
       "name": "DSC_QueryScalar",
@@ -14603,9 +14603,9 @@
           "source": "DSC_QueryScalar"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "DSC_QueryScalar",
+      "status": "partial",
+      "note": "Qt SQL with real database connections and typed results. ODBC and MySQL require their own drivers; live tests use SQLite."
     },
     {
       "name": "DSKSwitch",
@@ -15517,9 +15517,9 @@
           "source": "EnumCOM"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "EnumCOM",
+      "status": "partial",
+      "note": "Qt Serial Port configuration and byte I/O. Hardware-level modem signal notifications still need parity verification."
     },
     {
       "name": "EnumKeyContainers",
@@ -15870,9 +15870,9 @@
           "source": "EnvVars"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "EnvVars",
+      "status": "partial",
+      "note": "Native rectangle values and process environment operations."
     },
     {
       "name": "EventFromData",
@@ -16149,9 +16149,9 @@
           "source": "FastMathParse"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "FastMathParse",
+      "status": "partial",
+      "note": "Native arithmetic and common functions, dynamic arguments and angle units. Legacy parser diagnostics and extension callbacks are partial."
     },
     {
       "name": "FileAttributes",
@@ -16684,9 +16684,9 @@
           "source": "FileStream"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "FileStream",
+      "status": "partial",
+      "note": "Qt byte streams with Delphi value formats for typed I/O."
     },
     {
       "name": "FileTools",
@@ -26458,9 +26458,9 @@
           "source": "Host"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Host",
+      "status": "partial",
+      "note": "Qt networking and request encoding. Interface rate is available from sysfs on Linux where the driver reports it."
     },
     {
       "name": "HTTP_FileUpload",
@@ -26684,9 +26684,9 @@
           "source": "HTTP_Get"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "HTTP_Get",
+      "status": "partial",
+      "note": "Qt networking and request encoding. Interface rate is available from sysfs on Linux where the driver reports it."
     },
     {
       "name": "HTTP_PostBuilder",
@@ -26767,9 +26767,9 @@
           "source": "HTTP_PostBuilder"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "HTTP_PostBuilder",
+      "status": "partial",
+      "note": "Qt networking and request encoding. Interface rate is available from sysfs on Linux where the driver reports it."
     },
     {
       "name": "Hub",
@@ -35562,9 +35562,9 @@
           "source": "MathParse"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "MathParse",
+      "status": "partial",
+      "note": "Native arithmetic and common functions, dynamic arguments and angle units. Legacy parser diagnostics and extension callbacks are partial."
     },
     {
       "name": "Matrix",
@@ -35620,9 +35620,9 @@
           "source": "Matrix"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Matrix",
+      "status": "partial",
+      "note": "Typed Qt matrix with resizing, reads and writes."
     },
     {
       "name": "MatrixRW",
@@ -35703,9 +35703,9 @@
           "source": "MatrixRW"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "MatrixRW",
+      "status": "partial",
+      "note": "Typed Qt matrix with resizing, reads and writes."
     },
     {
       "name": "MediaPlayer",
@@ -35776,9 +35776,9 @@
           "source": "MediaPlayer"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "MediaPlayer",
+      "status": "partial",
+      "note": "Qt Multimedia playback with file sources and embedded WAV for PlaySound. Supported codecs depend on the Qt multimedia backend."
     },
     {
       "name": "MemFifo",
@@ -36542,9 +36542,9 @@
           "source": "MemoryStream"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "MemoryStream",
+      "status": "partial",
+      "note": "Qt byte streams with Delphi value formats for typed I/O."
     },
     {
       "name": "Menu",
@@ -41283,9 +41283,9 @@
           "source": "MultiBlockFind"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "MultiBlockFind",
+      "status": "partial",
+      "note": "Delimiter chains, inclusion and exclusion of delimiters, and one result tuple per configured chain."
     },
     {
       "name": "MultiElement",
@@ -41879,9 +41879,9 @@
           "source": "NetInterfaces"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "NetInterfaces",
+      "status": "partial",
+      "note": "Qt networking and request encoding. Interface rate is available from sysfs on Linux where the driver reports it."
     },
     {
       "name": "NetworkLocator",
@@ -44942,9 +44942,9 @@
           "source": "PlaySound"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "PlaySound",
+      "status": "partial",
+      "note": "Qt Multimedia playback with file sources and embedded WAV for PlaySound. Supported codecs depend on the Qt multimedia backend."
     },
     {
       "name": "PlotAxis",
@@ -47195,9 +47195,9 @@
           "source": "Position"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Position",
+      "status": "partial",
+      "note": "Unicode search and Qt regular expressions. The legacy regular expression engine has dialect differences."
     },
     {
       "name": "PosWindow",
@@ -49840,9 +49840,9 @@
           "source": "Random"
         }
       },
-      "native": "hcRandom",
+      "native": "Random",
       "status": "partial",
-      "note": "Integer range with a shared generator; Delphi real/gaussian modes and seeds remain"
+      "note": "Native Simple and Xorshift128 generators, seeded ranges and permutations. Floating-point details can differ from Delphi x87."
     },
     {
       "name": "RE_Check",
@@ -49888,9 +49888,9 @@
           "source": "RE_Check"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "RE_Check",
+      "status": "partial",
+      "note": "Unicode search and Qt regular expressions. The legacy regular expression engine has dialect differences."
     },
     {
       "name": "RE_Replace",
@@ -49941,9 +49941,9 @@
           "source": "RE_Replace"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "RE_Replace",
+      "status": "partial",
+      "note": "Unicode search and Qt regular expressions. The legacy regular expression engine has dialect differences."
     },
     {
       "name": "RE_Search",
@@ -50049,9 +50049,9 @@
           "source": "RE_Search"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "RE_Search",
+      "status": "partial",
+      "note": "Unicode search and Qt regular expressions. The legacy regular expression engine has dialect differences."
     },
     {
       "name": "RealArray",
@@ -50253,9 +50253,9 @@
           "source": "Rect"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Rect",
+      "status": "partial",
+      "note": "Native rectangle values and process environment operations."
     },
     {
       "name": "RedrawManager",
@@ -56179,9 +56179,9 @@
           "source": "SQLite_DB"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "SQLite_DB",
+      "status": "partial",
+      "note": "Qt SQL with real database connections and typed results. ODBC and MySQL require their own drivers; live tests use SQLite."
     },
     {
       "name": "SQLite_Exec",
@@ -56217,9 +56217,9 @@
           "source": "SQLite_Exec"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "SQLite_Exec",
+      "status": "partial",
+      "note": "Qt SQL with real database connections and typed results. ODBC and MySQL require their own drivers; live tests use SQLite."
     },
     {
       "name": "SQLite_Query",
@@ -56270,9 +56270,9 @@
           "source": "SQLite_Query"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "SQLite_Query",
+      "status": "partial",
+      "note": "Qt SQL with real database connections and typed results. ODBC and MySQL require their own drivers; live tests use SQLite."
     },
     {
       "name": "SQLite_QueryScalar",
@@ -56318,9 +56318,9 @@
           "source": "SQLite_QueryScalar"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "SQLite_QueryScalar",
+      "status": "partial",
+      "note": "Qt SQL with real database connections and typed results. ODBC and MySQL require their own drivers; live tests use SQLite."
     },
     {
       "name": "SStorage_DS",
@@ -57668,9 +57668,9 @@
           "source": "StreamCopy"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "StreamCopy",
+      "status": "partial",
+      "note": "Qt byte streams with Delphi value formats for typed I/O."
     },
     {
       "name": "StreamPack",
@@ -66379,9 +66379,9 @@
           "source": "URLBuilder"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "URLBuilder",
+      "status": "partial",
+      "note": "Qt networking and request encoding. Interface rate is available from sysfs on Linux where the driver reports it."
     },
     {
       "name": "UseActiveX",
@@ -67016,9 +67016,9 @@
         }
       },
       "methods": {},
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Version",
+      "status": "partial",
+      "note": "Sets runtime application version and metadata for a Qt form."
     },
     {
       "name": "VisualInline",

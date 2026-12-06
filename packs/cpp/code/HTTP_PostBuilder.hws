@@ -1,0 +1,10 @@
+include('qtPackageArgs')
+
+func doBuild(_data)
+  println('{ const auto request = HiasmNet::postRequest(', PortText('URL', cstr(get('URL'))), ', ',
+    PortText('Host', cstr(get('Host'))), ', ', PortText('Referer', cstr(get('Referer'))), ', ',
+    PortText('UserAgent', cstr(get('UserAgent'))), ', ', PortText('Session', '""'), ', ',
+    PortText('Cookies', '""'), ', ', PortText('Content', PortPayload(_data, cstr(get('Content')))), ');')
+  event(onBuild, 'request')
+  println('}')
+end

@@ -1,0 +1,31 @@
+include('qtPackageArgs')
+
+func Device()
+  return(PortInput('Stream', 'HiasmPackage::Stream()'))
+end
+
+func ValueType()
+  return('HiasmFiles::' && get('Type'))
+end
+
+func doPut(_data)
+  println('HiasmFiles::writeValue(', Device(), ', ', ValueType(), ', qt_mst_value(', PortPayload(_data, 'QVariant()'), '));')
+end
+
+func Data()
+  return('HiasmFiles::readValue(' && Device() && ', ' && ValueType() && ')')
+end
+
+func doGet(_data)
+  println('{ const auto value = ', Data(), ';')
+  event(onGet, 'value')
+  println('}')
+end
+
+func doPosition(_data)
+  println('if (const auto stream = ', Device(), ') stream->seek(', PortNumber('', PortPayload(_data, 0)), ');')
+end
+
+func Position()
+  return('(' && Device() && ' ? ' && Device() && '->pos() : -1)')
+end

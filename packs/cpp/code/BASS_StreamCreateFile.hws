@@ -1,0 +1,27 @@
+include('qtPackageArgs')
+
+func State()
+  return(PortState('HiasmBass::Channel'))
+end
+
+func doStart
+  PortStart('HiasmBass::Channel')
+  if(linked(onEndPlay))
+    println('{ auto *channel = ', State(), '; auto *timer = new QTimer(channel);')
+    println('QObject::connect(timer, &QTimer::timeout, &form, [&form, channel] { if (channel->finished()) {')
+    event(onEndPlay)
+    println('} }); timer->start(100); }')
+  end
+end
+
+func doCreate(_data)
+  println('if (', State(), '->open(', PortText('FileName', PortPayload(_data, cstr(get('FileName')))), ', quint32(', get('Flags'), '))) {')
+  event(onCreate)
+  println('} else {')
+  event(onError, 'HiasmBass::Api::instance().error()')
+  println('}')
+end
+
+func doDestroy(_data)
+  println(State(), '->close();')
+end

@@ -1,0 +1,22 @@
+include('qtSerialPorts')
+
+func doStart
+  PortStart('HiasmSerial::Port')
+end
+
+func doOpen(_data)
+  println(Serial(), '->connectPort(', PortName(_data), ', ', BaudRate(), ', 1, ', get('Parity'), ', 0);')
+end
+
+func doWrite(_data)
+  println('{ const auto sent = qMax(qint64(0), ', Serial(), '->write(qt_mst_value(', PortPayload(_data, 'QByteArray()'), ').toByteArray()));')
+  event(onWrite, 'sent')
+  println('}')
+end
+
+func doRead(_data)
+  println('{ const auto data = ', Serial(), '->readCount(', PortNumber('', PortPayload(_data, 0)), ', ', get('TimeOut'), ');')
+  println('if (!data.isEmpty()) {')
+  event(onRead, 'data')
+  println('} }')
+end

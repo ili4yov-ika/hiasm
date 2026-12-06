@@ -1,0 +1,65 @@
+include('qtPackageArgs')
+
+func Client()
+  return(PortState('HiasmNet::Http'))
+end
+
+func doStart
+  PortStart('HiasmNet::Http')
+end
+
+func Request(value, head)
+  println('{ HiasmNet::Http::Request request;')
+  println('request.url = QUrl(', PortText('URL', PortPayload(value, cstr(get('URL')))), ');')
+  println('request.head = ', head, '; request.wait = ', get('Wait') == 'True', ';')
+  println('request.tlsOnly = ', this.name == 'HTTPS_Get', ';')
+  println('request.file = ', PortText('FileName', cstr(get('FileName'))), ';')
+  println('request.proxy = ', PortText('Proxy', cstr(get('Proxy'))), ';')
+  println('request.username = ', PortText('ProxyUsername', cstr(get('ProxyUsername'))), ';')
+  println('request.password = ', PortText('ProxyPassword', cstr(get('ProxyPassword'))), ';')
+  println('request.agent = qt_text(', cstr(get('UserAgent')), ');')
+  if(this.name == 'HTTPS_Get')
+    println('request.caFile = qt_text(', cstr(get('CAFile')), ');')
+  end
+  if(not head)
+    println('request.offset = ', PortNumber('Position', 0), '; request.length = ', PortNumber('Length', get('Length')), ';')
+    println('request.post = ', get('Method') == 1, ';')
+    println('request.payload = ', PortText('PostData', '""'), '.toUtf8();')
+  end
+  println(Client(), '->start(request, [&form](qint64 received) {')
+  event(onStatus, 'received')
+  println('}, [&form](bool success, const QByteArray &body, qint64 length) {')
+  println('if (success) {')
+  if(head)
+    event(onURLSize, 'length')
+  else
+    event(onDownload, 'body')
+  end
+  if(this.name == 'HTTPS_Get')
+    println('} else {')
+    event(onError, Client() && '->error')
+  end
+  println('}')
+  event(onStop)
+  println('}); }')
+end
+
+func doDownload(_data)
+  Request(_data, 0)
+end
+
+func GetURLSize(_data)
+  Request(_data, 1)
+end
+
+func doStop(_data)
+  println(Client(), '->stop();')
+end
+
+func Busy()
+  return('int(' && Client() && '->busy())')
+end
+
+func StatusCode()
+  return(Client() && '->status')
+end

@@ -1,0 +1,38 @@
+include('qtPackageArgs')
+
+func State()
+  return(PortState('HiasmPackage::Matrix'))
+end
+
+func doStart
+  PortStart('HiasmPackage::Matrix')
+  if(get('MatrixType') == 'mxReal')
+    println(State(), '->initial = 0.0;')
+  elseif(get('MatrixType') == 'mxString')
+    println(State(), '->initial = QString();')
+  else
+    println(State(), '->initial = 0;')
+  end
+  println(State(), '->resize(', get('Col'), ', ', get('Row'), ');')
+end
+
+func doSize(_data)
+  println('{ const auto packed = quint32(', PortNumber('Size', PortPayload(_data, 0)), ');')
+  println(State(), '->resize(packed & 65535, packed >> 16); }')
+end
+
+func doClear(_data)
+  println(State(), '->clear();')
+end
+
+func Matrix()
+  return(State() && '->view<HiasmQtMatrix>()')
+end
+
+func CountCol()
+  return(State() && '->columns')
+end
+
+func CountRow()
+  return(State() && '->rows')
+end

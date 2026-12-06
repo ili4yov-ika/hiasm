@@ -157,6 +157,14 @@ int compile(const QString &scheme, const QString &output, bool generateOnly, boo
     if (generated.sdkControl) configure << "-DHIASM_SDK_CONTROL=ON";
     if (generated.activeX) configure << "-DHIASM_ACTIVEX=ON";
     if (generated.taskProgress) configure << "-DHIASM_TASK_PROGRESS=ON";
+    const bool network = generated.source.contains("#include \"network_ports.h\"");
+    const bool sql = generated.source.contains("#include \"sql_ports.h\"");
+    const bool serial = generated.source.contains("#include \"serial_ports.h\"");
+    const bool multimedia = generated.source.contains("#include \"media_ports.h\"");
+    if (network) configure << "-DHIASM_NETWORK=ON";
+    if (sql) configure << "-DHIASM_SQL=ON";
+    if (serial) configure << "-DHIASM_SERIALPORT=ON";
+    if (multimedia) configure << "-DHIASM_MULTIMEDIA=ON";
     auto flags = qEnvironmentVariable("HIASM_CXX_FLAGS");
     if (!flags.isEmpty()) configure << "-DCMAKE_CXX_FLAGS_INIT=" + flags.replace(u'\r', u' ').replace(u'\n', u' ');
     if (web)
@@ -168,11 +176,11 @@ int compile(const QString &scheme, const QString &output, bool generateOnly, boo
     execute(cmake, {"--build", build, "--config", config}, env);
     const auto executable = build + "/program" + artifactSuffix(generated.type);
 #ifdef Q_OS_WIN
-    if (web) {
+    if (web || network || sql || serial || multimedia) {
         const auto deploy = QDir(prefix).absoluteFilePath("bin/windeployqt.exe");
         const auto destination = QFileInfo(output).absoluteDir();
         execute(deploy, {"--no-translations", "--dir", destination.absolutePath(), executable}, env);
-        deployFile(build + "/WebView2Loader.dll", destination.filePath("WebView2Loader.dll"));
+        if (web) deployFile(build + "/WebView2Loader.dll", destination.filePath("WebView2Loader.dll"));
         for (const auto &runtime : {"libc++.dll", "libunwind.dll"}) {
             const auto path = QDir(compilerBin).filePath(runtime);
             if (QFileInfo(path).isFile()) deployFile(path, destination.filePath(runtime));

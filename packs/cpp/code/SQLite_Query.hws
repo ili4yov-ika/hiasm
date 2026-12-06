@@ -1,0 +1,28 @@
+include('qtPackageArgs')
+
+func ValueState()
+  return('qt_legacy_state(form, ' && _id_ && ', QVariant())')
+end
+
+func doQuery(_data)
+  fvar(statement)
+  statement = cstr(get('SQL'))
+  if(linked('dbHandle'))
+    statement = PortPayload(_data, statement)
+  end
+  println('{ const auto query = HiasmSql::query(HiasmSql::database(', PortInput('dbHandle', PortPayload(_data, 0)), '), ',
+    PortText('SQL', statement), ', HiasmSql::Rows);')
+  println('if (!query.error.isEmpty()) {')
+  event(onError, 'query.error')
+  println('} else {')
+  println(ValueState(), ' = query.lastId;')
+  event(onColumns, 'query.columns')
+  println('for (const auto &row : query.rows) {')
+  event(onQuery, 'row')
+  println('}')
+  println('} }')
+end
+
+func LastRowID()
+  return(ValueState())
+end

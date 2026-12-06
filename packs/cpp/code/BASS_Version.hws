@@ -1,0 +1,11 @@
+func doCheck(_data)
+  println('if ((HiasmBass::Api::instance().version() >> 16) == 0x0204) {')
+  event(onCheckOk)
+  println('} else {')
+  event(onCheckFailed)
+  println('}')
+end
+
+func Version()
+  return('HiasmBass::Api::instance().version()')
+end

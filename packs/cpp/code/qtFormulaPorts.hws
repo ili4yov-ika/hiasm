@@ -1,0 +1,37 @@
+include('qtPackageArgs')
+
+func ErrorPosition()
+  return('qt_legacy_state(form, -' && _id_ && ', -1)')
+end
+
+func PosErr()
+  return(ErrorPosition() && '.toInt()')
+end
+
+func Result()
+  return('qt_legacy_state(form, ' && _id_ && ', ' && get('Default') && ')')
+end
+
+func doClear(_data)
+  println(Result(), ' = ', get('Default'), '; ', ErrorPosition(), ' = -1;')
+end
+
+func doCalc(_data)
+  fvar(values, i, value, parser)
+  values = 'formulaValues' && _id_
+  parser = 'formula' && _id_
+  println('{ QVariantList ', values, '{', Result(), '};')
+  for(i = 1; i <= get('DataCount'); i++)
+    value = d('X' && i)
+    println(values, '.append(qt_mst_value(', isnull(value) ? '0' : value, '));')
+  end
+  println('const auto expression = ', PortText('MathStr', cstr(get('MathStr'))), ';')
+  println('HiasmLegacyFormula ', parser, '(expression, ', values, ', ', get('AngleMode') == 1, ');')
+  println(Result(), ' = ', parser, '.evaluate(', get('ResultType') == 0, ');')
+  println(ErrorPosition(), ' = ', parser, '.errorPosition();')
+  println('if (', Result(), '.isValid()) {')
+  event(onResult, Result())
+  println('} else {')
+  event(onError, '(' && parser && '.syntaxError ? 0 : 1)')
+  println('} }')
+end

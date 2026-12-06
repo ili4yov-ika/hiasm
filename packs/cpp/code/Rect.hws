@@ -1,0 +1,6 @@
+include('qtPackageArgs')
+
+func Rect()
+  return('QRect(QPoint(int(' && PortNumber('X1', get('X1')) && '), int(' && PortNumber('Y1', get('Y1')) &&
+    ')), QPoint(int(' && PortNumber('X2', get('X2')) && '), int(' && PortNumber('Y2', get('Y2')) && '))).normalized()')
+end

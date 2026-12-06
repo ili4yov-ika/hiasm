@@ -1,0 +1,9 @@
+func Channel()
+  return('static_cast<HiasmBass::Channel *>(form.findChild<QObject *>(QStringLiteral(' && cstr(get('qtBassTarget')) && ')))')
+end
+
+func doPause(_data)
+  println('if (auto *channel = ', Channel(), '; channel && channel->pause()) {')
+  event(onPause)
+  println('}')
+end

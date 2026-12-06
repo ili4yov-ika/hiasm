@@ -1,0 +1,5 @@
+include('qtPackageArgs')
+
+func Channel()
+  return('static_cast<HiasmBass::Channel *>(form.findChild<QObject *>(QStringLiteral(' && cstr(get('qtBassTarget')) && ')))')
+end

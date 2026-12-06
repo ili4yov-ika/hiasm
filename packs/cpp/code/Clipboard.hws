@@ -1,0 +1,46 @@
+include('qtPackageArgs')
+
+func Mode()
+  return('qt_legacy_state(form, ' && _id_ && ', ' && get('PutType') && ')')
+end
+
+func doPutText(_data)
+  println('QGuiApplication::clipboard()->setText(', PortText('PutText', PortPayload(_data, '""')), ');')
+end
+
+func doPutBitmap(_data)
+  println('QGuiApplication::clipboard()->setImage(qt_mst_value(', PortInput('PutBitmap', PortPayload(_data, 'QImage()')), ').value<QImage>());')
+end
+
+func doPutItems(_data)
+  println('HiasmPackage::putClipboardItems(', PortInput('List', PortPayload(_data, 'QStringList()')), ', ', PortNumber('PutType', Mode()), ');')
+end
+
+func doGetItems(_data)
+  println('{ const auto *mime = QGuiApplication::clipboard()->mimeData();')
+  println('const auto urls = mime ? mime->urls() : QList<QUrl>(); int count = 0;')
+  println('for (const auto &url : urls) { if (!url.isLocalFile()) continue; ++count;')
+  event(onGetItems, 'url.toLocalFile()')
+  println('}')
+  event(onGetFinish, 'count')
+  println('}')
+end
+
+func Text()
+  return('QGuiApplication::clipboard()->text()')
+end
+
+func Bitmap()
+  return('QGuiApplication::clipboard()->image()')
+end
+
+func DropType()
+  return('HiasmPackage::clipboardDropType()')
+end
+
+func doUnicode(_data)
+end
+
+func doPutType(_data)
+  println(Mode(), ' = qt_mst_value(', PortPayload(_data, 0), ');')
+end

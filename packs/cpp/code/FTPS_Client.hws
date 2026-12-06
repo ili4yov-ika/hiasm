@@ -1,0 +1,52 @@
+include('qtPackageArgs')
+
+func Client()
+  return(PortState('HiasmNet::Ftp'))
+end
+
+func doStart
+  PortStart('HiasmNet::Ftp')
+  println(Client(), '->configure(qt_text(', cstr(get('Host')), '), ', get('Port'), ', qt_text(', cstr(get('Username')),
+    '), qt_text(', cstr(get('Password')), '), true, ', get('Mode') == 1, ', qt_text(', cstr(get('CAFile')), '));')
+end
+
+func Transfer(operation, point, value)
+  println(Client(), '->run(HiasmNet::Ftp::', operation, ', ',
+    PortText('RemoteName', PortPayload(value, cstr(get('RemoteName')))), ', ',
+    PortText('FileName', cstr(get('FileName'))), ', [&form](int code, const QByteArray &data) {')
+  println('if (code) {')
+  event(onError, Client() && '->error.isEmpty() ? QString::number(code) : ' && Client() && '->error')
+  println('} else {')
+  if(operation == 'List')
+    event(point, 'QString::fromUtf8(data)')
+  elseif(operation == 'Download')
+    event(point, 'data')
+  else
+    event(point)
+  end
+  println('} });')
+end
+
+func doOpen(_data)
+  Transfer('Probe', onConnect, _data)
+end
+
+func doList(_data)
+  Transfer('List', onList, _data)
+end
+
+func doDownload(_data)
+  Transfer('Download', onDownload, _data)
+end
+
+func doUpload(_data)
+  Transfer('Upload', onUpload, _data)
+end
+
+func doStop(_data)
+  println(Client(), '->stop();')
+end
+
+func Busy()
+  return('int(' && Client() && '->busy())')
+end

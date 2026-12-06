@@ -1,0 +1,12 @@
+include('qtBassChannel')
+
+func doAttribute(_data)
+  println('if (auto *channel = ', Channel(), '; channel && channel->setAttribute(', get('Attrib') + 1,
+    ', qt_mst_value(', PortInput('Value', PortPayload(_data, 0)), ').toFloat())) {')
+  event(onAttribute)
+  println('}')
+end
+
+func CurValue()
+  return('(' && Channel() && ' ? ' && Channel() && '->attribute(' && (get('Attrib') + 1) && ') : 0.0f)')
+end

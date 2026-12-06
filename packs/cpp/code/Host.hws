@@ -1,0 +1,21 @@
+include('qtPackageArgs')
+
+func doIPByHost(_data)
+  println('{ const auto address = HiasmNet::hostAddress(', PortText('HostName', PortPayload(_data, '""')), ');')
+  event(onIPByHost, 'address')
+  println('}')
+end
+
+func doHostByIP(_data)
+  println('{ const auto host = HiasmNet::hostName(', PortText('IP', PortPayload(_data, '""')), ');')
+  event(onHostByIP, 'host')
+  println('}')
+end
+
+func LoacalHostName()
+  return('QHostInfo::localHostName()')
+end
+
+func LoacalIP()
+  return('HiasmNet::hostAddress(QHostInfo::localHostName())')
+end

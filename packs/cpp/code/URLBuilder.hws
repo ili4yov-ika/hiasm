@@ -1,0 +1,25 @@
+include('qtPackageArgs')
+
+func UrlState()
+  return('qt_legacy_state(form, ' && _id_ && ', QString())')
+end
+
+func doBuild(_data)
+  fvar(names, i, name, entry, value)
+  names = split(get('Args'), '\n')
+  println('{ QStringList queryParts;')
+  for(i = 0; i < names.size(); i++)
+    entry = split(names.get(i), '=')
+    name = entry.get(0)
+    value = mt_arg(i)
+    println('queryParts.append(QString::fromLatin1(QUrl::toPercentEncoding(qt_text(', cstr(name),
+      '))) + QChar(61) + QString::fromLatin1(QUrl::toPercentEncoding(', PortText(name, PortPayload(value, '""')), ')));')
+  end
+  println(UrlState(), ' = queryParts.join(QChar(38));')
+  event(onBuild, UrlState() && '.toString()')
+  println('}')
+end
+
+func Result()
+  return(UrlState() && '.toString()')
+end

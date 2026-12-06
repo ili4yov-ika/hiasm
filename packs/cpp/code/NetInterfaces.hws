@@ -1,0 +1,9 @@
+func doEnum(_data)
+  println('for (const auto &iface : QNetworkInterface::allInterfaces()) {')
+  event(onEnum, 'QVariantList{iface.name(), iface.humanReadableName(), HiasmNet::interfaceSpeed(iface)}')
+  println('}')
+end
+
+func Count()
+  return('QNetworkInterface::allInterfaces().size()')
+end

@@ -1,4 +1,5 @@
 #include "scheme_codegen.h"
+#include "package_ports.h"
 #include "element_config.h"
 #include "package_paths.h"
 #include "../../packs/cpp/qt/widget_theme_colors.h"
@@ -198,6 +199,7 @@ QByteArray graphicsLayout(const SchemeLayer &layer, const QString &packs, const 
 
 // These are the event/data endpoints implemented by the Qt branches in the package templates.
 bool supportedQtPort(const Node &n, const QByteArray &name) {
+    if (PackagePorts::contains(n.name)) return true;
     if (graphicsElements().contains(n.name) || windowElements().contains(n.name) || regionElements().contains(n.name)) return true;
     if (n.name == "ChildPanelPoly" || n.name == "ChildFormPoly" || n.name == "PageControl" ||
         n.name == "HubEx" || n.name == "GetDataEx" ||
@@ -916,7 +918,11 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
       auto &ids = layerIds[li];
       for (const auto &e : diagram.layers[li].elements) {
         if (ids.contains(e.id)) fail(QStringLiteral("Duplicate element ID: %1").arg(e.id));
-        if (e.name == "InfoTip" || (pack == "cpp" && e.name == "Version")) { ids.insert(e.id, nullptr); continue; }
+        if (e.name == "InfoTip" || (pack == "cpp" && e.name == "Version" &&
+            (!entry || projectType(QString::fromUtf8(entry->name), pack) != ProjectType::Form))) {
+            ids.insert(e.id, nullptr);
+            continue;
+        }
          const bool isEntry = projectType(e.name,pack) != ProjectType::Unknown &&
              !(li != 0 && e.name.toUtf8() == sdks[li].hostClass);
         int codeId = e.id;
@@ -998,7 +1004,7 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         }
         for (const auto &p : config.properties)
             n.props.push_back({p.name, ((n.name == "BitBtn" && p.name == "Bitmap") ||
-                ((n.name == "Image" || n.name == "AlphaImage") && p.name == "Picture") ||
+                ((n.name == "Image" || n.name == "AlphaImage") && p.name == "Picture") || (n.name == "PlaySound" && p.name == "Sound") ||
                 (n.name == "ImgBtn" && p.type == data_bitmap) || ((n.name == "ButtonRush" || n.name == "PanelRush") && p.name == "Glyphs") ||
                 (n.name == "TransparentManager" && p.name == "Picture") ||
                 ((n.name == "TabControl" || n.name == "MenuEx" || n.name == "PopupMenuEx") && p.name == "Bitmaps") || (n.name == "ToolBar" && p.name == "Buttons") ||
@@ -1184,13 +1190,15 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
             n.name == "ChildFormPoly" || n.name == "ChildPanelPoly" || n.name == "MTStrTbl" || n.name == "CommandCenter" || n.name == "CMD_State" || n.name == "CMD_PopupMenu" ||
             n.name == "CMD_ToolBar" || n.name == "TreeViewTrain" || n.name.startsWith("TVT_") || n.name == "PlotMarker" || n.name == "PlotStream" || n.name == "PlotSeriesMarker" || n.name == "PlotDiffSeries";
         if (!textArtifact(result.type) && !n.entry && !n.custom && !(result.gui ? gui : console).contains(n.name) &&
-            !(result.gui && (controls.contains(n.name) || graphicsElements().contains(n.name) || windowElements().contains(n.name) ||
+            !(result.gui && (controls.contains(n.name) || PackagePorts::contains(n.name) || graphicsElements().contains(n.name) || windowElements().contains(n.name) ||
                              regionElements().contains(n.name) || guiUtilities.contains(n.name) || managedWidget || n.name == "PlotAxis" || n.name == "PlotMouseValues")) &&
             !(result.gui && (n.name == "ButtonRush" || n.name == "CheckBoxRush" || n.name == "RadioButtonRush" || n.name == "TrackBarRush" || n.name == "ChildPanelRush" || n.name == "PanelRush")) &&
             !(result.gui && (boxLayout(n) || n.name == "LayoutSpacer" || controlClient || n.name == "RichEdit" || n.name == "Splitter" || n.name == "Menu" || n.name == "GLabel" || n.name == "StatusBarEx" || n.name == "TransparentManager" || n.name == "HintManager" || n.name == "UserHintManager" || n.name == "IndexManager" || n.name == "IconsManager" || n.name == "WorkIconsManager" || n.name == "PageControl" || n.name == "PagePanel" || n.name == "EditPolyMulti")))
             fail(QStringLiteral("Unsupported element for this project: %1").arg(QString::fromUtf8(n.name)));
         const bool printClient = n.name.startsWith("PC_") && graphicsElements().contains(n.name);
-        if (result.gui && (managedWidget || printClient)) {
+        const bool bassClient = n.name.startsWith("BASS_Channel") && PackagePorts::bass.contains(n.name);
+        const bool sqlClient = n.name.startsWith("DSC_") && PackagePorts::sql.contains(n.name);
+        if (result.gui && (managedWidget || printClient || bassClient || sqlClient)) {
             const auto resolve = [&](const char *key, const char *output, const QList<QByteArray> &types) {
                 const auto *reference = named(n.props, key);
                 auto name = reference ? reference->text : QByteArray();
@@ -1213,6 +1221,8 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
                 n.props.push_back({output, data_str, {}, target, {}});
                 n.props.back().decode();
             };
+            if (bassClient) resolve("Channel", "qtBassTarget", {"BASS_StreamCreateFile"});
+            if (sqlClient) resolve("DSManager", "qtSqlTarget", {"DS_SQLite", "DS_ODBC", "DS_MySQL"});
             if (n.name.startsWith("CMD_")) resolve("CommandCenter", "qtCommandCenter", {"CommandCenter"});
             if (n.name == "CMD_ToolBar") resolve("ToolBar", "qtCommandToolBar", {"ToolBar"});
             if (n.name.startsWith("TVT_")) resolve("TreeView", "qtTreeView", {"TreeViewTrain"});
@@ -1534,6 +1544,14 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
             result.source.prepend("#include \"window_runtime.h\"\n");
         if (used.contains("Application"))
             result.source.prepend("#include <QAbstractEventDispatcher>\n");
+        if (used.intersects(PackagePorts::network)) result.source.prepend("#include \"network_ports.h\"\n");
+        if (used.intersects(PackagePorts::utilities)) result.source.prepend("#include \"package_utilities.h\"\n");
+        if (used.contains("DirectoryChanges")) result.source.prepend("#include \"directory_watch.h\"\n");
+        if (used.contains("DataToFile")) result.source.prepend("#include \"typed_stream.h\"\n");
+        if (used.intersects(PackagePorts::serial)) result.source.prepend("#include \"serial_ports.h\"\n");
+        if (used.intersects(PackagePorts::multimedia)) result.source.prepend("#include \"media_ports.h\"\n");
+        if (used.intersects(PackagePorts::bass)) result.source.prepend("#include \"bass_ports.h\"\n");
+        if (used.intersects(PackagePorts::sql)) result.source.prepend("#include \"sql_ports.h\"\n");
         if (used.intersects(graphicsElements())) {
             result.source.prepend("#include \"graphics_raster.h\"\n");
             const QSet<QByteArray> media{"BitmapArray", "Icon", "Jpeg", "PNG", "Gif", "ColorDialog", "ColorShade", "Font",

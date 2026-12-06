@@ -1,0 +1,4 @@
+HTTPS request with certificate verification=HTTPS-запрос с проверкой сертификата
+Additional trusted CA certificates in PEM format=Дополнительные доверенные сертификаты ЦС в формате PEM
+Request error text=Описание ошибки запроса
+HTTP response status code=Код ответа HTTP

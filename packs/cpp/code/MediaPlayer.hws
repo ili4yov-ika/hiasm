@@ -1,0 +1,43 @@
+include('qtPackageArgs')
+
+func State()
+  return(PortState('HiasmMedia::Player'))
+end
+
+func doStart
+  PortStart('HiasmMedia::Player')
+  println(State(), '->ended = [&form] {')
+  event(onEndPlay)
+  println('};')
+end
+
+func doPlay(_data)
+  println('{ auto *media = ', State(), ';')
+  println('const auto surface = ', PortNumber('Handle', 0), ';')
+  println('media->setVideo(surface ? QWidget::find(WId(surface)) : nullptr, ', get('VideoScale'), ');')
+  println('media->play(', PortText('FileName', PortPayload(_data, cstr(get('Filename')))), ', QByteArray(), 1); }')
+end
+
+func doStop(_data)
+  println(State(), '->stop();')
+end
+
+func doPause(_data)
+  println(State(), '->player.pause();')
+end
+
+func doClose(_data)
+  println(State(), '->close();')
+end
+
+func doPosition(_data)
+  println(State(), '->player.setPosition(', PortNumber('', PortPayload(_data, 0)), ');')
+end
+
+func Position()
+  return(State() && '->player.position()')
+end
+
+func Length()
+  return(State() && '->player.duration()')
+end

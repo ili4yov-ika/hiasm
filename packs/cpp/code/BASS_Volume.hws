@@ -1,0 +1,12 @@
+include('qtPackageArgs')
+
+func doVolume(_data)
+  println('if (HiasmBass::Api::instance().call<int>("BASS_SetVolume", qBound(0.0f, qt_mst_value(',
+    PortInput('Volume', PortPayload(_data, get('Volume'))), ').toFloat(), 1.0f))) {')
+  event(onVolume, CurVolume())
+  println('}')
+end
+
+func CurVolume()
+  return('HiasmBass::Api::instance().call<float>("BASS_GetVolume")')
+end

@@ -1,0 +1,21 @@
+include('qtPackageArgs')
+
+func Db()
+  return(PortState('HiasmSql::Database'))
+end
+
+func doStart
+  PortStart('HiasmSql::Database')
+end
+
+func doOpen(_data)
+  println('if (', Db(), '->open(', PortText('Driver', PortPayload(_data, cstr(get('Driver')))), ', QStringLiteral("QODBC"))) {')
+  event(onCreate)
+  println('} else {')
+  event(onError, Db() && '->error')
+  println('}')
+end
+
+func doClose(_data)
+  println(Db(), '->close();')
+end

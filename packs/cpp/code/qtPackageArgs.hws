@@ -1,0 +1,31 @@
+func PortInput(name, fallback)
+  if(linked(name))
+    return(d(name))
+  end
+  return(fallback)
+end
+
+func PortPayload(value, fallback)
+  if(isnull(value) or len(value) == 0)
+    return(fallback)
+  end
+  return(value)
+end
+
+func PortText(name, fallback)
+  return('qt_text(' && PortInput(name, fallback) && ')')
+end
+
+func PortNumber(name, fallback)
+  return('qt_mst_value(' && PortInput(name, fallback) && ').toLongLong()')
+end
+
+func PortState(type)
+  return('static_cast<' && type && ' *>(form.findChild<QObject *>(QStringLiteral("' &&
+    this.name && _id_ && '")))')
+end
+
+func PortStart(type)
+  println('{ auto *state = new ', type, '(widgetParent);')
+  println('state->setObjectName(QStringLiteral("', this.name, _id_, '")); }')
+end

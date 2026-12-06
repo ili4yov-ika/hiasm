@@ -1,0 +1,3 @@
+func UsageCPU()
+  return('HiasmBass::Api::instance().call<float>("BASS_GetCPU")')
+end

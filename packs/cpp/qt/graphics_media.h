@@ -1,6 +1,7 @@
 #pragma once
 
 #include "graphics_raster.h"
+#include "package_assets.h"
 #include <QColorDialog>
 #include <QDataStream>
 #include <QDir>
@@ -31,15 +32,7 @@ inline QByteArray fileBytes(const QString &path) {
     return file.readAll();
 }
 
-inline QByteArray embedded(QString text) {
-    if (!text.startsWith("[ZIP") || !text.endsWith(u']')) return {};
-    auto encoded = QByteArray::fromHex(text.mid(4, text.size() - 5).toLatin1());
-    if (encoded.size() < 5) return {};
-    const auto size = qFromLittleEndian<quint32>(encoded.constData());
-    if (size > 64 * 1024 * 1024) return {};
-    qToBigEndian(size, encoded.data());
-    return qUncompress(encoded);
-}
+using HiasmAssets::embedded;
 
 inline QColor shade(QColor color, int depth, bool light) {
     const auto component = [depth, light](int n) {

@@ -1,0 +1,32 @@
+include('qtPackageArgs')
+
+func Watcher()
+  return(PortState('HiasmFiles::DirectoryWatch'))
+end
+
+func doStart
+  PortStart('HiasmFiles::DirectoryWatch')
+  println(Watcher(), '->changed = [&form](int operation) {')
+  event(onChange, 'operation')
+  println('};')
+end
+
+func doStartWatch(_data)
+  println('{ const auto error = ', Watcher(), '->start(', PortText('DirName', PortPayload(_data, cstr(get('DirName')))),
+    ', ', PortNumber('Flags', get('Flags')), ', ', get('SubTree') == 'True', ');')
+  println('if (!error.isEmpty()) {')
+  event(onError, 'error')
+  println('} }')
+end
+
+func doStopWatch(_data)
+  println(Watcher(), '->stop();')
+end
+
+func OldFileName()
+  return(Watcher() && '->previousPath')
+end
+
+func NewFileName()
+  return(Watcher() && '->currentPath')
+end

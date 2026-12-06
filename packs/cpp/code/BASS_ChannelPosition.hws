@@ -1,0 +1,16 @@
+include('qtBassChannel')
+
+func doPosition(_data)
+  println('if (auto *channel = ', Channel(), '; channel && channel->setPosition(', get('Mode'),
+    ', qt_mst_value(', PortInput('Position', PortPayload(_data, 0)), ').toDouble())) {')
+  event(onPosition)
+  println('}')
+end
+
+func CurPosition()
+  return('(' && Channel() && ' ? ' && Channel() && '->position(' && get('Mode') && ') : -1.0)')
+end
+
+func Length()
+  return('(' && Channel() && ' ? ' && Channel() && '->position(' && get('Mode') && ', true) : -1.0)')
+end

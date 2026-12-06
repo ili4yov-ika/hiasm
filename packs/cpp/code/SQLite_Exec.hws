@@ -1,0 +1,14 @@
+include('qtPackageArgs')
+
+func doExec(_data)
+  fvar(statement)
+  statement = cstr(get('SQL'))
+  if(linked('dbHandle'))
+    statement = PortPayload(_data, statement)
+  end
+  println('{ const auto query = HiasmSql::query(HiasmSql::database(', PortInput('dbHandle', PortPayload(_data, 0)), '), ',
+    PortText('SQL', statement), ', HiasmSql::Execute);')
+  println('if (!query.error.isEmpty()) {')
+  event(onError, 'query.error')
+  println('} }')
+end

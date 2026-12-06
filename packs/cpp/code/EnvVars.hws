@@ -1,0 +1,38 @@
+include('qtPackageArgs')
+
+func State()
+  return('qt_legacy_state(form, ' && _id_ && ', QString())')
+end
+
+func Variable(value)
+  return(PortText('Name', PortPayload(value, cstr(get('Name')))))
+end
+
+func doExpand(_data)
+  println(State(), ' = HiasmPackage::expandEnvironment(', PortText('String', PortPayload(_data, cstr(get('String')))), ');')
+  event(onExpand, State() && '.toString()')
+end
+
+func doGet(_data)
+  println(State(), ' = qEnvironmentVariable(', Variable(_data), '.toUtf8().constData());')
+  event(onGet, State() && '.toString()')
+end
+
+func doSet(_data)
+  println('qputenv(', Variable(''), '.toUtf8().constData(), ', PortText('Value', PortPayload(_data, cstr(get('Value')))), '.toUtf8());')
+end
+
+func doDelete(_data)
+  println('qunsetenv(', Variable(_data), '.toUtf8().constData());')
+end
+
+func doEnum(_data)
+  println('for (const auto &item : QProcessEnvironment::systemEnvironment().toStringList()) {')
+  event(onEnum, 'item')
+  println('}')
+  event(onEndEnum)
+end
+
+func Result()
+  return(State() && '.toString()')
+end

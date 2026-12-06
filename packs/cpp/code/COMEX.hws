@@ -1,0 +1,29 @@
+include('qtSerialPorts')
+
+func doStart
+  PortStart('HiasmSerial::Port')
+  println('{ auto *serial = ', Serial(), ';')
+  println('QObject::connect(serial, &QSerialPort::readyRead, &form, [&form, serial] {')
+  println('const auto data = serial->readAll();')
+  event(onRead, 'data')
+  event(onSyncRead, 'data')
+  println('}); }')
+end
+
+func doOpen(_data)
+  println('{ auto *serial = ', Serial(), ';')
+  println('if (serial->connectPort(', PortName(_data), ', ', BaudRate(), ', ', get('DataBits'), ', ', get('Parity'), ', ', get('StopBits'), ')) {')
+  println('serial->setDataTerminalReady(', get('DTR') != 0, '); serial->setRequestToSend(', get('RTS') != 0, '); } }')
+end
+
+func doWrite(_data)
+  println('{ const auto sent = qMax(qint64(0), ', Serial(), '->write(qt_mst_value(', PortPayload(_data, 'QByteArray()'), ').toByteArray()));')
+  event(onSyncWrite, 'sent')
+  println('}')
+end
+
+func doSetComState(_data)
+  println('{ const auto configured = ', Serial(), '->configure(', BaudRate(), ', ', get('DataBits'), ', ', get('Parity'), ', ', get('StopBits'), ');')
+  event(onSetComState, 'int(configured)')
+  println('}')
+end
