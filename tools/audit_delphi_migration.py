@@ -159,7 +159,12 @@ PACKAGE_PORTS = (
     ("Matrix MatrixRW", "Typed Qt matrix with resizing, reads and writes."),
     ("Rect EnvVars", "Native rectangle values and process environment operations."),
     ("Version", "Sets runtime application version and metadata for a Qt form."),
-    ("COM COMEX EnumCOM", "Qt Serial Port configuration and byte I/O. Hardware-level modem signal notifications still need parity verification."),
+    ("COM COMEX EnumCOM", "Qt Serial Port. COMEX обрабатывает запись и изменения линий DSR, CTS, DCD и RI; физические линии требуют проверки с оборудованием"),
+    ("KeyHook", "Перехват в приложении Qt; глобальный режим доступен в Windows"),
+    ("CallDLL", "Индексные точки и экспорт doWork, GetVar, DllInit. Библиотека должна совпадать по архитектуре с приложением"),
+    ("UseHiDLL DynamicHiDLL UseLoadDLL", "Именованные точки и нативный C ABI; бинарный интерфейс Delphi _hi_DllInit не поддерживается"),
+    ("LPT PortIO", "Windows с InpOut, Linux x86 с доступом к ioperm либо файловое устройство. Физические порты требуют проверки с оборудованием"),
+    ("GamePort", "Опрос WinMM и Linux joystick; отдельный бэкенд для macOS не реализован"),
 )
 for names, note in PACKAGE_PORTS:
     PARTIAL.update((name, (name, note)) for name in names.split())

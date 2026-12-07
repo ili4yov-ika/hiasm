@@ -1,0 +1,41 @@
+include('qtHardwarePort')
+
+func IoState()
+  return(PortState('HiasmSpecial::PortIO'))
+end
+
+func doStart
+  PortStart('HiasmSpecial::PortIO')
+  println('{ auto *io = ', IoState(), ';')
+  println('io->base = ', get('Port'), '; io->count = ', get('Count'), ';')
+  fvar(kind)
+  kind = get('Type')
+  if(kind == 'dtDWord')
+    println('io->width = 4;')
+  else
+    if(kind == 'dtWord')
+      println('io->width = 2;')
+    end
+  end
+  println('io->bus.setDevice(', PortText('', cstr(get('Device'))), '); }')
+end
+
+func doPort(_data)
+  println(IoState(), '->base = ', PortNumber('Port', PortPayload(_data, get('Port'))), ';')
+end
+
+func doRead(_data)
+  println('{ const auto value = ', IoState(), '->read(', PortNumber('Index', PortPayload(_data, get('Index'))), ');')
+  println('if (value) {')
+  event(onRead, 'int(qint32(*value))')
+  println('} else {')
+  PortError()
+  println('} }')
+end
+
+func doWrite(_data)
+  println('{ const auto value = ', PortNumber('Data', PortPayload(_data, 0)), ';')
+  println('if (!', IoState(), '->write(', PortNumber('Index', PortPayload(mt_arg(1), get('Index'))), ', quint32(value))) {')
+  PortError()
+  println('} }')
+end

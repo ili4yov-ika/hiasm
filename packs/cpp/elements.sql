@@ -1330,6 +1330,15 @@ INSERT INTO elements (name,info,tab,pos,hash) SELECT name,info,16,208,'' FROM pl
 DELETE FROM planned_elements WHERE name='Version';
 INSERT INTO groups (id,name,info,pos) VALUES (17,'Special','Special',16);
 INSERT INTO elements (name,info,tab,pos,hash) VALUES ('*Special_Порты','Порты',17,6,'');
+INSERT INTO elements (name,info,tab,pos,hash) SELECT name,info,17,1,'' FROM planned_elements WHERE name='KeyHook';
+INSERT INTO elements (name,info,tab,pos,hash) SELECT name,info,17,2,'' FROM planned_elements WHERE name='CallDLL';
+INSERT INTO elements (name,info,tab,pos,hash) SELECT name,info,17,3,'' FROM planned_elements WHERE name='UseHiDLL';
+INSERT INTO elements (name,info,tab,pos,hash) SELECT name,info,17,4,'' FROM planned_elements WHERE name='DynamicHiDLL';
+INSERT INTO elements (name,info,tab,pos,hash) SELECT name,info,17,5,'' FROM planned_elements WHERE name='UseLoadDLL';
+INSERT INTO elements (name,info,tab,pos,hash) SELECT name,info,17,7,'' FROM planned_elements WHERE name='LPT';
+INSERT INTO elements (name,info,tab,pos,hash) SELECT name,info,17,10,'' FROM planned_elements WHERE name='GamePort';
+INSERT INTO elements (name,info,tab,pos,hash) SELECT name,info,17,11,'' FROM planned_elements WHERE name='PortIO';
+DELETE FROM planned_elements WHERE group_name='Special' AND name IN ('KeyHook','CallDLL','UseHiDLL','DynamicHiDLL','UseLoadDLL','LPT','GamePort','PortIO');
 INSERT INTO elements (name,info,tab,pos,hash) SELECT name,info,17,12,'' FROM planned_elements WHERE name='EnumCOM';
 DELETE FROM planned_elements WHERE name='EnumCOM';
 INSERT INTO elements (name,info,tab,pos,hash) VALUES ('HTTPS_Get','HTTPS requests with TLS certificate verification',9,106,'');

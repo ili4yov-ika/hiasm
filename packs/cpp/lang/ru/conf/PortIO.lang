@@ -8,3 +8,5 @@ Writes data to a port=Записывает данные в порт
 The event occurs every time after data is read and outputs it to the stream=Событие происходит всякий раз после чтения данных и выдает их в поток
 Defines the data to be written to the port=Определяет данные для записи в порт
 Specifies the offset relative to the base port for read-write operations=Определяет смещение относительно базового порта для операций чтения записи
+Device or file used for port I/O=Устройство или файл для портов ввода-вывода
+Device access error=Ошибка доступа к устройству

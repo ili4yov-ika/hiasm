@@ -13,3 +13,4 @@ Sets/resets the signal on the RTS line=Устанавливает/сбрасыв
 If the recording is successful, it displays the number of bytes written, otherwise - 0=В случае успешной записи выдает кол-во записанных байт, иначе - 0
 If the reading is successful, it displays the read byte string=В случае успешного чтения выдает прочитанную строку байт
 Port number (1 to N)=Номер порта (от 1 до N)
+Serial port error=Ошибка последовательного порта

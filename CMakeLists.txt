@@ -46,9 +46,14 @@ if(BUILD_TESTING)
         "$<TARGET_EXISTS:Qt6::MultimediaWidgets>" "$<TARGET_EXISTS:Qt6::SerialPort>")
     add_test(NAME qt_internet_ports COMMAND Python3::Interpreter
         "${PROJECT_SOURCE_DIR}/tests/qt_internet_ports_test.py" "$<TARGET_FILE:hiasm>" "${PROJECT_SOURCE_DIR}")
+    add_library(qt_special_library SHARED tests/qt_special_library.cpp)
+    target_include_directories(qt_special_library PRIVATE packs/cpp/qt)
+    add_test(NAME qt_special_ports COMMAND Python3::Interpreter
+        "${PROJECT_SOURCE_DIR}/tests/qt_special_ports_test.py" "$<TARGET_FILE:hiasm>" "${PROJECT_SOURCE_DIR}"
+        "$<TARGET_FILE:qt_special_library>" "$<TARGET_EXISTS:Qt6::SerialPort>")
     if(WIN32)
         get_filename_component(widget_test_qt "${Qt6_DIR}/../../.." ABSOLUTE)
-        set_tests_properties(qt_widget_ports qt_control_ports qt_graphics_ports qt_window_ports qt_package_ports qt_internet_ports PROPERTIES ENVIRONMENT "QT_PLUGIN_PATH=${widget_test_qt}/plugins"
+        set_tests_properties(qt_widget_ports qt_control_ports qt_graphics_ports qt_window_ports qt_package_ports qt_internet_ports qt_special_ports PROPERTIES ENVIRONMENT "QT_PLUGIN_PATH=${widget_test_qt}/plugins"
             ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:${widget_test_qt}/bin")
     endif()
     add_executable(runner_payload_test tests/runner_payload_test.cpp)

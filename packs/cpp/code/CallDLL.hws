@@ -1,0 +1,27 @@
+include('qtDllBinding')
+
+func doStart
+  fvar(i, key)
+  BeginLibrary()
+  for(i = 0; i < get('EventCount'); i++)
+    key = 'QByteArray::number(' && i && ')'
+    BindLibraryEvent('onEvent' && (i + 1), key)
+  end
+  for(i = 0; i < get('DataCount'); i++)
+    key = 'QByteArray::number(' && i && ')'
+    BindLibraryInput('Data' && (i + 1), key)
+  end
+  println('library->openOnStart(', PortText('', cstr(get('DLLName'))), ', true); }')
+end
+
+func LibraryIndex(index)
+  return('QByteArray::number(' && index && ')')
+end
+
+func doEvent(index, _data)
+  LibraryWork(LibraryIndex(index), _data)
+end
+
+func EVar(index)
+  return(LibraryRead(LibraryIndex(index)))
+end

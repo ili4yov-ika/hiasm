@@ -1,0 +1,5 @@
+include('qtPackageArgs')
+
+func PortError()
+  event(onError, 'QStringLiteral("I/O port is unavailable")')
+end

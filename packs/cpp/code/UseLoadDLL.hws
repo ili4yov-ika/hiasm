@@ -1,0 +1,27 @@
+include('qtPackageArgs')
+
+func LoaderTarget()
+  return('static_cast<HiasmSpecial::Library *>(form.findChild<QObject *>(QStringLiteral(' && cstr(get('qtDllTarget')) && ')))')
+end
+
+func doLoad(_data)
+  println('{ auto *library = ', LoaderTarget(), ';')
+  println('if (library && library->open(', PortText('DLLName', PortPayload(_data, cstr(get('DLLName')))), ')) {')
+  event(onLoad)
+  println('} else {')
+  event(onError, 'QStringLiteral("Could not load the HiAsm library")')
+  println('} }')
+end
+
+func doUnLoad(_data)
+  println('{ auto *library = ', LoaderTarget(), ';')
+  println('if (library && library->close()) {')
+  event(onUnLoad)
+  println('} else {')
+  event(onError, 'QStringLiteral("Could not unload the HiAsm library")')
+  println('} }')
+end
+
+func Handle()
+  return('([](auto *library) { return library ? qulonglong(library->handle()) : 0ull; })(' && LoaderTarget() && ')')
+end

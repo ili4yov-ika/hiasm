@@ -1,0 +1,6 @@
+include('qtDllBinding')
+
+func doStart
+  BindNamedLibrary()
+  println('}')
+end

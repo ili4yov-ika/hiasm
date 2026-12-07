@@ -996,6 +996,8 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
             n.classIndex = CI_EditMulti;
         }
         if (config.className == "DPLElement") n.classIndex = CI_DPLElement;
+        if (PackagePorts::namedLibrary(n.name)) n.classIndex = CI_DPLElement;
+        if (n.name == "CallDLL") n.classIndex = CI_DPElement;
         for (const auto &interfaceName : config.interfaces.split(','))
             if (interfaceName.trimmed() == "ControlManager") n.controlManager = true;
         if (isEntry) {
@@ -1059,8 +1061,15 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
                 const auto fields = config.sub.split(',').value(p.kind - 1).split('|');
                 if (fields.size() == 2) n.ports.back().dynamicName = fields[1];
             }
-            if (n.classIndex == CI_DPLElement)
+            if (PackagePorts::namedLibrary(n.name)) {
+                if (p.kind == pt_Work) n.ports.back().dynamicName = "qtDllWork";
+                if (p.kind == pt_Var) n.ports.back().dynamicName = "qtDllRead";
+            } else if (n.name == "CallDLL") {
+                if (p.kind == pt_Work) n.ports.back().dynamicName = "doEvent";
+                if (p.kind == pt_Var) n.ports.back().dynamicName = "EVar";
+            } else if (n.classIndex == CI_DPLElement) {
                 n.ports.back().dynamicName = config.sub.split(',').value(p.kind - 1).split('|').value(0);
+            }
             if (n.classIndex == CI_EditMulti) {
                 const int mirror = p.kind % 2 ? p.kind + 1 : p.kind - 1;
                 n.parent->owner->ports.push_back({p.name, n.parent->owner, mirror, p.type});
@@ -1078,6 +1087,17 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
                 if (auto *color = named(n.props, key.chopped(qstrlen(HiasmColors::darkSuffix))); color && color->type == data_color)
                     color->darkColor = value.trimmed().toUtf8();
             }
+        }
+        if (PackagePorts::namedLibrary(n.name)) {
+            int events = 0, inputs = 0;
+            for (const auto &point : n.ports) {
+                if (point.kind == pt_Event && point.name != "onError")
+                    n.props.push_back({"qtDllEvent" + QByteArray::number(events++), data_str, {}, point.name, {}});
+                if (point.kind == pt_Data)
+                    n.props.push_back({"qtDllData" + QByteArray::number(inputs++), data_str, {}, point.name, {}});
+            }
+            n.props.push_back({"qtDllEventCount", data_int, {}, QByteArray::number(events), {}});
+            n.props.push_back({"qtDllDataCount", data_int, {}, QByteArray::number(inputs), {}});
         }
         for (auto &p : n.props) p.decode();
       }
@@ -1200,7 +1220,8 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         const bool sqlClient = n.name.startsWith("DSC_") && PackagePorts::sql.contains(n.name);
         const bool ftpClient = n.name.startsWith("FTPC_") && PackagePorts::ftp.contains(n.name);
         const bool jabberClient = n.name != "JB_Base" && PackagePorts::jabber.contains(n.name);
-        if (result.gui && (managedWidget || printClient || bassClient || sqlClient || ftpClient || jabberClient)) {
+        const bool dllClient = n.name == "UseLoadDLL";
+        if (result.gui && (managedWidget || printClient || bassClient || sqlClient || ftpClient || jabberClient || dllClient)) {
             const auto resolve = [&](const char *key, const char *output, const QList<QByteArray> &types) {
                 const auto *reference = named(n.props, key);
                 auto name = reference ? reference->text : QByteArray();
@@ -1226,6 +1247,7 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
             if (bassClient) resolve("Channel", "qtBassTarget", {"BASS_StreamCreateFile"});
             if (sqlClient) resolve("DSManager", "qtSqlTarget", {"DS_SQLite", "DS_ODBC", "DS_MySQL"});
             if (ftpClient) resolve("FTP_Client", "qtFtpTarget", {"FTP_Client"});
+            if (dllClient) resolve("LoadDllManager", "qtDllTarget", {"DynamicHiDLL"});
             if (jabberClient) resolve("Jabber", "qtJabberTarget", {"JB_Base"});
             if (n.name.startsWith("CMD_")) resolve("CommandCenter", "qtCommandCenter", {"CommandCenter"});
             if (n.name == "CMD_ToolBar") resolve("ToolBar", "qtCommandToolBar", {"ToolBar"});
@@ -1560,6 +1582,8 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         if (used.contains("DirectoryChanges")) result.source.prepend("#include \"directory_watch.h\"\n");
         if (used.contains("DataToFile")) result.source.prepend("#include \"typed_stream.h\"\n");
         if (used.intersects(PackagePorts::serial)) result.source.prepend("#include \"serial_ports.h\"\n");
+        if (used.intersects(PackagePorts::specialDevices)) result.source.prepend("#include \"special_devices.h\"\n");
+        if (used.intersects(PackagePorts::specialLibraries)) result.source.prepend("#include \"special_dll.h\"\n");
         if (used.intersects(PackagePorts::multimedia)) result.source.prepend("#include \"media_ports.h\"\n");
         if (used.intersects(PackagePorts::bass)) result.source.prepend("#include \"bass_ports.h\"\n");
         if (used.intersects(PackagePorts::sql)) result.source.prepend("#include \"sql_ports.h\"\n");

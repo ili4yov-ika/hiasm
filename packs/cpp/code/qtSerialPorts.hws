@@ -27,3 +27,12 @@ end
 func doDTR(_data)
   println(Serial(), '->setDataTerminalReady(', PortNumber('', PortPayload(_data, 0)), ' != 0);')
 end
+
+func SerialWatchErrors()
+  if(linked('onError'))
+    println('QObject::connect(serial, &QSerialPort::errorOccurred, &form, [&form, serial](auto error) {')
+    println('if (error != QSerialPort::NoError && error != QSerialPort::TimeoutError) {')
+    event(onError, 'serial->errorString()')
+    println('} });')
+  end
+end

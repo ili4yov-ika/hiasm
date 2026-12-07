@@ -1,0 +1,125 @@
+include('qtHardwarePort')
+
+func Parallel()
+  return(PortState('HiasmSpecial::ParallelPort'))
+end
+
+func doStart
+  PortStart('HiasmSpecial::ParallelPort')
+  println('{ auto *port = ', Parallel(), ';')
+  println('port->bus.setDevice(', PortText('', cstr(get('Device'))), ');')
+  println('port->select(', get('Port') + 1, '); }')
+end
+
+func doPort(_data)
+  println(Parallel(), '->select(', PortNumber('LPT', PortPayload(_data, get('Port') + 1)), ');')
+end
+
+func WriteParallel(offset, value)
+  println('if (!', Parallel(), '->write(', offset, ', quint32(', value, '))) {')
+  PortError()
+  println('}')
+end
+
+func doData(_data)
+  WriteParallel(0, PortNumber('Byte', PortPayload(_data, 0)))
+end
+
+func doControl(_data)
+  WriteParallel(2, '(' && PortNumber('Byte', PortPayload(_data, 0)) && ' & 0xEF)')
+end
+
+func doDataIn(_data)
+  println('{ const auto value = ', Parallel(), '->read(0);')
+  println('if (value) {')
+  event(onDataIn, 'int(*value)')
+  println('} else {')
+  PortError()
+  println('} }')
+end
+
+func LptStatus(bit, point)
+  if(linked(point))
+    println('if (changed & (1 << ', bit, ')) {')
+    event(point, '((status >> ' && bit && ') & 1)')
+    println('}')
+  end
+end
+
+func doCheck(_data)
+  println('{ auto *port = ', Parallel(), ';')
+  println('if (port->check()) { const auto status = port->status; const auto changed = port->changed;')
+  LptStatus(3, 'onERR')
+  LptStatus(4, 'onSLCT')
+  LptStatus(5, 'onPE')
+  LptStatus(6, 'onACK')
+  LptStatus(7, 'onBUSY')
+  event(onStatus, 'status')
+  println('} else {')
+  PortError()
+  println('} }')
+end
+
+func doD0(_data)
+  println('if (!', Parallel(), '->setBit(0, ', PortNumber('', PortPayload(_data, 0)), ' != 0)) {')
+  PortError()
+  println('}')
+end
+
+func doD1(_data)
+  println('if (!', Parallel(), '->setBit(1, ', PortNumber('', PortPayload(_data, 0)), ' != 0)) {')
+  PortError()
+  println('}')
+end
+
+func doD2(_data)
+  println('if (!', Parallel(), '->setBit(2, ', PortNumber('', PortPayload(_data, 0)), ' != 0)) {')
+  PortError()
+  println('}')
+end
+
+func doD3(_data)
+  println('if (!', Parallel(), '->setBit(3, ', PortNumber('', PortPayload(_data, 0)), ' != 0)) {')
+  PortError()
+  println('}')
+end
+
+func doD4(_data)
+  println('if (!', Parallel(), '->setBit(4, ', PortNumber('', PortPayload(_data, 0)), ' != 0)) {')
+  PortError()
+  println('}')
+end
+
+func doD5(_data)
+  println('if (!', Parallel(), '->setBit(5, ', PortNumber('', PortPayload(_data, 0)), ' != 0)) {')
+  PortError()
+  println('}')
+end
+
+func doD6(_data)
+  println('if (!', Parallel(), '->setBit(6, ', PortNumber('', PortPayload(_data, 0)), ' != 0)) {')
+  PortError()
+  println('}')
+end
+
+func doD7(_data)
+  println('if (!', Parallel(), '->setBit(7, ', PortNumber('', PortPayload(_data, 0)), ' != 0)) {')
+  PortError()
+  println('}')
+end
+
+func PortInfo()
+  return(Parallel() && '->info(' && PortText('', cstr(get('Format'))) && ')')
+end
+
+func Port0()
+  return('int(' && Parallel() && '->read(0).value_or(0))')
+end
+
+func Port1()
+  return('int(' && Parallel() && '->read(1).value_or(0))')
+end
+
+func Port2()
+  return('int(' && Parallel() && '->read(2).value_or(0))')
+end

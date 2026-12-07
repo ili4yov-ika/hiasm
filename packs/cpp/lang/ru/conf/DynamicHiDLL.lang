@@ -1,2 +1,7 @@
 Dynamic use of HiAsm DLLs=Динамическое использование DLL HiAsm
 DLL name=Имя DLL библиотеки
+Library error=Ошибка библиотеки
+Methods exported by the library=Методы библиотеки
+Events sent by the library=События библиотеки
+Variables exported by the library=Переменные библиотеки
+Data requested by the library=Данные, которые запрашивает библиотека

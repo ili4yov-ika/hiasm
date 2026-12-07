@@ -4,3 +4,5 @@ The event occurs whenever a key is pressed=Событие происходит �
 The event occurs whenever a key is released=Событие происходит всякий раз при отпускании клавиши
 Event occurs whenever a key is held down (loop)=Событие происходит всякий раз при удержании клавиши (циклический повтор)
 Stores the identifier of the currently active form=Хранит идентификатор активной, в данный момент, формы
+Keyboard hook scope=Область перехвата
+Keyboard hook error=Ошибка перехвата клавиатуры

@@ -2,6 +2,9 @@ include('qtSerialPorts')
 
 func doStart
   PortStart('HiasmSerial::Port')
+  println('{ auto *serial = ', Serial(), ';')
+  SerialWatchErrors()
+  println('}')
 end
 
 func doOpen(_data)
@@ -9,7 +12,7 @@ func doOpen(_data)
 end
 
 func doWrite(_data)
-  println('{ const auto sent = qMax(qint64(0), ', Serial(), '->write(qt_mst_value(', PortPayload(_data, 'QByteArray()'), ').toByteArray()));')
+  println('{ const auto sent = ', Serial(), '->writeCount(qt_mst_value(', PortPayload(_data, 'QByteArray()'), ').toByteArray(), ', get('TimeOut'), ');')
   event(onWrite, 'sent')
   println('}')
 end

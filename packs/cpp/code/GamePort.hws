@@ -1,0 +1,35 @@
+include('qtPackageArgs')
+
+func Joystick()
+  return(PortState('HiasmSpecial::GamePort'))
+end
+
+func doStart
+  PortStart('HiasmSpecial::GamePort')
+  println(Joystick(), '->device = ', get('Device'), ';')
+end
+
+func doCheck(_data)
+  println('{ auto *joystick = ', Joystick(), ';')
+  println('if (joystick->poll()) {')
+  event(onButtons, 'int(qint32(joystick->buttons))')
+  println('} else {')
+  event(onError, 'QStringLiteral("Joystick is unavailable")')
+  println('} }')
+end
+
+func X()
+  return(Joystick() && '->axis[0]')
+end
+
+func Y()
+  return(Joystick() && '->axis[1]')
+end
+
+func Z()
+  return(Joystick() && '->axis[2]')
+end
+
+func R()
+  return(Joystick() && '->axis[3]')
+end

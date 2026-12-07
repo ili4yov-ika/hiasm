@@ -5,3 +5,5 @@ Contains the X axis value=Содержит значение оси X
 Contains the Y axis value=Содержит значение оси Y
 Contains the Z axis value=Содержит значение оси Z
 Contains the R axis value=Содержит значение оси R
+Joystick number starting at zero=Номер джойстика с нуля
+Device access error=Ошибка доступа к устройству

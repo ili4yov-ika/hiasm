@@ -1,8 +1,8 @@
 {
   "format": 1,
   "summary": {
-    "partial": 241,
-    "not_ported": 554
+    "partial": 249,
+    "not_ported": 546
   },
   "elements": [
     {
@@ -5990,9 +5990,9 @@
         }
       },
       "methods": {},
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "CallDLL",
+      "status": "partial",
+      "note": "Индексные точки и экспорт doWork, GetVar, DllInit. Библиотека должна совпадать по архитектуре с приложением"
     },
     {
       "name": "Case",
@@ -9237,7 +9237,7 @@
       },
       "native": "COM",
       "status": "partial",
-      "note": "Qt Serial Port configuration and byte I/O. Hardware-level modem signal notifications still need parity verification."
+      "note": "Qt Serial Port. COMEX обрабатывает запись и изменения линий DSR, CTS, DCD и RI; физические линии требуют проверки с оборудованием"
     },
     {
       "name": "ComboBox",
@@ -9849,7 +9849,7 @@
       },
       "native": "COMEX",
       "status": "partial",
-      "note": "Qt Serial Port configuration and byte I/O. Hardware-level modem signal notifications still need parity verification."
+      "note": "Qt Serial Port. COMEX обрабатывает запись и изменения линий DSR, CTS, DCD и RI; физические линии требуют проверки с оборудованием"
     },
     {
       "name": "CommandCenter",
@@ -14688,9 +14688,9 @@
         }
       },
       "methods": {},
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "DynamicHiDLL",
+      "status": "partial",
+      "note": "Именованные точки и нативный C ABI; бинарный интерфейс Delphi _hi_DllInit не поддерживается"
     },
     {
       "name": "DynDNS",
@@ -15519,7 +15519,7 @@
       },
       "native": "EnumCOM",
       "status": "partial",
-      "note": "Qt Serial Port configuration and byte I/O. Hardware-level modem signal notifications still need parity verification."
+      "note": "Qt Serial Port. COMEX обрабатывает запись и изменения линий DSR, CTS, DCD и RI; физические линии требуют проверки с оборудованием"
     },
     {
       "name": "EnumKeyContainers",
@@ -19361,9 +19361,9 @@
           "source": "GamePort"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "GamePort",
+      "status": "partial",
+      "note": "Опрос WinMM и Linux joystick; отдельный бэкенд для macOS не реализован"
     },
     {
       "name": "Gamma",
@@ -32279,9 +32279,9 @@
           "source": "KeyHook"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "KeyHook",
+      "status": "partial",
+      "note": "Перехват в приложении Qt; глобальный режим доступен в Windows"
     },
     {
       "name": "KeyMask",
@@ -34626,9 +34626,9 @@
           "source": "LPT"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "LPT",
+      "status": "partial",
+      "note": "Windows с InpOut, Linux x86 с доступом к ioperm либо файловое устройство. Физические порты требуют проверки с оборудованием"
     },
     {
       "name": "LZH",
@@ -47127,9 +47127,9 @@
           "source": "PortIO"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "PortIO",
+      "status": "partial",
+      "note": "Windows с InpOut, Linux x86 с доступом к ioperm либо файловое устройство. Физические порты требуют проверки с оборудованием"
     },
     {
       "name": "Position",
@@ -66592,9 +66592,9 @@
         }
       },
       "methods": {},
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "UseHiDLL",
+      "status": "partial",
+      "note": "Именованные точки и нативный C ABI; бинарный интерфейс Delphi _hi_DllInit не поддерживается"
     },
     {
       "name": "UseLoadDLL",
@@ -66645,9 +66645,9 @@
           "source": "UseLoadDLL"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "UseLoadDLL",
+      "status": "partial",
+      "note": "Именованные точки и нативный C ABI; бинарный интерфейс Delphi _hi_DllInit не поддерживается"
     },
     {
       "name": "UserHintManager",

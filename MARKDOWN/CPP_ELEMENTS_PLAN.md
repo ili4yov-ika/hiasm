@@ -4,7 +4,7 @@
 
 Группа WinCE не переносится: её элементы и иконки удалены. Частичные аналоги Delphi перечислены в `tools/audit_delphi_migration.py` (таблица PARTIAL) и в `MARKDOWN/DELPHI_MIGRATION.md`.
 
-Реализовано элементов: 513; в плане: 343; из них с иконкой 303, без иконки 40.
+Реализовано элементов: 521; в плане: 335; из них с иконкой 295, без иконки 40.
 
 ## Итог по группам
 
@@ -25,7 +25,7 @@
 | Arrays | 13 | 0 |
 | Tools | 21 | 24 |
 | Helpers | 4 | 13 |
-| Special | 3 | 8 |
+| Special | 11 | 0 |
 | RTCG | 31 | 0 |
 | Core | 57 | 11 |
 | (скрытая группа) | 18 | 30 |
@@ -267,19 +267,6 @@
 | `Shape` | Фигура | — |
 | `Translator` | Перевод | — |
 | `ViewSHA` | Отображение SHA | — |
-
-### Special (8)
-
-| Элемент | Описание | Иконка |
-|---|---|---|
-| `CallDLL` | Обращение к DLL | CallDLL.ico |
-| `DynamicHiDLL` | Динамический DLL HiAsm | DynamicHiDLL.ico |
-| `GamePort` | Игровой порт | GamePort.ico |
-| `KeyHook` | Перехват клавиш | KeyHook.ico |
-| `LPT` | LPT порт | LPT.ico |
-| `PortIO` | Ввод\вывод в порт | PortIO.ico |
-| `UseHiDLL` | DLL HiAsm | UseHiDLL.ico |
-| `UseLoadDLL` | Управление загрузкой DLL | UseLoadDLL.ico |
 
 ### Core (11)
 

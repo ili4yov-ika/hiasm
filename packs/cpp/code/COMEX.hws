@@ -3,27 +3,62 @@ include('qtSerialPorts')
 func doStart
   PortStart('HiasmSerial::Port')
   println('{ auto *serial = ', Serial(), ';')
+  println('serial->setFraming(', get('DataBits'), ', ', get('Parity'), ', ', get('StopBits'), ');')
   println('QObject::connect(serial, &QSerialPort::readyRead, &form, [&form, serial] {')
   println('const auto data = serial->readAll();')
   event(onRead, 'data')
   event(onSyncRead, 'data')
-  println('}); }')
+  println('});')
+  println('serial->writeComplete = [&form](qint64 count) {')
+  event(onSyncWrite, 'count')
+  println('};')
+  if(linked('onDSR') or linked('onCTS') or linked('onDCD') or linked('onRING'))
+    println('serial->watchPins([&form](auto changed, auto pins) {')
+    StateChange('onDSR', 'DataSetReadySignal')
+    StateChange('onCTS', 'ClearToSendSignal')
+    StateChange('onDCD', 'DataCarrierDetectSignal')
+    StateChange('onRING', 'RingIndicatorSignal')
+    println('});')
+  end
+  SerialWatchErrors()
+  println('}')
+end
+
+func StateChange(point, flag)
+  if(linked(point))
+    println('if (changed.testFlag(QSerialPort::', flag, ')) {')
+    event(point, 'int(pins.testFlag(QSerialPort::' && flag && '))')
+    println('}')
+  end
 end
 
 func doOpen(_data)
   println('{ auto *serial = ', Serial(), ';')
-  println('if (serial->connectPort(', PortName(_data), ', ', BaudRate(), ', ', get('DataBits'), ', ', get('Parity'), ', ', get('StopBits'), ')) {')
-  println('serial->setDataTerminalReady(', get('DTR') != 0, '); serial->setRequestToSend(', get('RTS') != 0, '); } }')
+  println('if (serial->connectPort(', PortName(_data), ', ', BaudRate(), ', serial->bits, serial->parityMode, serial->stop)) {')
+  println('if (', get('DTR') != 0, ') serial->setDataTerminalReady(true);')
+  println('if (', get('RTS') != 0, ') serial->setRequestToSend(true);')
+  println('} }')
 end
 
 func doWrite(_data)
-  println('{ const auto sent = qMax(qint64(0), ', Serial(), '->write(qt_mst_value(', PortPayload(_data, 'QByteArray()'), ').toByteArray()));')
-  event(onSyncWrite, 'sent')
-  println('}')
+  println(Serial(), '->transmit(qt_mst_value(', PortPayload(_data, 'QByteArray()'), ').toByteArray());')
 end
 
 func doSetComState(_data)
-  println('{ const auto configured = ', Serial(), '->configure(', BaudRate(), ', ', get('DataBits'), ', ', get('Parity'), ', ', get('StopBits'), ');')
+  println('{ auto *serial = ', Serial(), ';')
+  println('const auto configured = serial->isOpen() && serial->configure(', PortNumber('BaudRate', PortPayload(_data, get('BaudRate'))), ', serial->bits, serial->parityMode, serial->stop);')
   event(onSetComState, 'int(configured)')
   println('}')
+end
+
+func doDataBits(_data)
+  println(Serial(), '->bits = ', PortNumber('', PortPayload(_data, get('DataBits'))), ';')
+end
+
+func doParity(_data)
+  println(Serial(), '->parityMode = ', PortNumber('', PortPayload(_data, get('Parity'))), ';')
+end
+
+func doStopBits(_data)
+  println(Serial(), '->stop = ', PortNumber('', PortPayload(_data, get('StopBits'))), ';')
 end

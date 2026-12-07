@@ -1,0 +1,60 @@
+include('qtPackageArgs')
+
+func DllState()
+  return(PortState('HiasmSpecial::Library'))
+end
+
+func BeginLibrary()
+  PortStart('HiasmSpecial::Library')
+  println('{ auto *library = ', DllState(), ';')
+  println('library->error = [&form](const QString &problem) {')
+  if(linked('onError'))
+    event(onError, 'problem')
+  else
+    println('qWarning("%s", qPrintable(problem));')
+  end
+  println('};')
+end
+
+func BindLibraryEvent(point, key)
+  if(linked(point))
+    println('library->events.insert(', key, ', [&form](const QVariant &payload) {')
+    event(point, 'payload')
+    println('});')
+  end
+end
+
+func BindLibraryInput(point, key)
+  if(linked(point))
+    println('library->inputs.insert(', key, ', [&form](const QVariant &) { return qt_mst_value(', d(point), '); });')
+  end
+end
+
+func BindNamedLibrary()
+  fvar(i, name)
+  BeginLibrary()
+  for(i = 0; i < get('qtDllEventCount'); i++)
+    name = get('qtDllEvent' && i)
+    BindLibraryEvent(name, cstr(name))
+  end
+  for(i = 0; i < get('qtDllDataCount'); i++)
+    name = get('qtDllData' && i)
+    BindLibraryInput(name, cstr(name))
+  end
+end
+
+func LibraryWork(key, data)
+  println(DllState(), '->work(', key, ', qt_mst_value(', PortPayload(data, 'QVariant()'), '));')
+end
+
+func LibraryRead(key)
+  return(DllState() && '->read(' && key && ')')
+end
+
+func qtDllWork(point, _data)
+  LibraryWork(cstr(point), _data)
+end
+
+func qtDllRead(point)
+  return(LibraryRead(cstr(point)))
+end

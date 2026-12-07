@@ -26,13 +26,17 @@ inline const QSet<QByteArray> utilities{"Position", "MultiBlockFind", "RE_Search
     "Clipboard", "Rect", "Version", "EnvVars", "DirectoryChanges", "DataToFile"};
 inline const QSet<QByteArray> multimedia{"MediaPlayer", "PlaySound"};
 inline const QSet<QByteArray> serial{"COM", "COMEX", "EnumCOM"};
+inline const QSet<QByteArray> specialDevices{"KeyHook", "LPT", "GamePort", "PortIO"};
+inline const QSet<QByteArray> specialLibraries{"CallDLL", "UseHiDLL", "DynamicHiDLL", "UseLoadDLL"};
+inline bool namedLibrary(const QByteArray &name) { return name == "UseHiDLL" || name == "DynamicHiDLL"; }
 inline const QSet<QByteArray> bass{"BASS_Init", "BASS_Device", "BASS_Volume", "BASS_Version",
     "BASS_StreamCreateFile", "BASS_ChannelPlay", "BASS_ChannelPause", "BASS_ChannelStop",
     "BASS_ChannelPosition", "BASS_ChannelAttribute", "BASS_CPU"};
 
 inline bool contains(const QByteArray &name) {
     return usesNetwork(name) || sql.contains(name) || utilities.contains(name) ||
-        multimedia.contains(name) || serial.contains(name) || bass.contains(name);
+        multimedia.contains(name) || serial.contains(name) || bass.contains(name) ||
+        specialDevices.contains(name) || specialLibraries.contains(name);
 }
 
 }

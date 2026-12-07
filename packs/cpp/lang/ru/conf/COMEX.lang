@@ -22,3 +22,4 @@ The event occurs when the signal on the RI line changes, outputting the state of
 The event occurs after resetting the port parameters (1 - successful resetting, 0 - unsuccessful)=Событие происходит после переустановки параметров порта (1 - успешная переустановка, 0 - неуспешная)
 Port number (1 to N)=Номер порта (от 1 до N)
 Port speed=Скорость порта
+Serial port error=Ошибка последовательного порта

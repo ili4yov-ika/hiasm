@@ -240,7 +240,8 @@ QList<ConfigPort> elementPorts(const ElementConfig &config, const QList<QPair<QS
     const bool hub = config.className == "Hub" || config.className == "HCHub" || config.className == "DPElement";
     const bool format = config.className == "HCFormatStr";
     const bool namedFrame = config.className == "EditMultiEx" || config.className == "EditPoliMulti";
-    const bool namedPoints = config.className == "DPLElement";
+    const bool namedPoints = (config.className == "UseHiDLL" && !config.sub.isEmpty()) ||
+                             config.className == "DPLElement";
     if (hub || format || namedFrame || namedPoints || config.className == "EditMulti" || config.className == "HCEditMulti") {
         if (namedFrame) ports.clear(); // Runtime instance commands belong to Dynamic mode.
         const auto names = hub || format || namedPoints ? config.sub.split(',') :
@@ -255,7 +256,13 @@ QList<ConfigPort> elementPorts(const ElementConfig &config, const QList<QPair<QS
                 for (const auto &[key,value] : values) {
                     if (key.toUtf8() != field[0]) continue;
                     lines.clear();
-                    if (!value.isEmpty() && !decodeSchemeLines(value, lines)) lines.clear();
+                    if (!value.isEmpty() && !decodeSchemeLines(value, lines)) {
+                        lines.clear();
+                        // HiAsm 4 also writes a one-line point list in single quotes.
+                        if (config.className == "UseHiDLL" && value.size() >= 2 &&
+                            value.startsWith(QLatin1Char(39)) && value.endsWith(QLatin1Char(39)))
+                            lines.append(value.mid(1, value.size() - 2));
+                    }
                 }
                 for (const auto &line : lines) {
                     const auto name = line.section('=', 0, 0).trimmed().toUtf8();

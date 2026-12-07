@@ -1,0 +1,30 @@
+include('qtPackageArgs')
+
+func KeyState()
+  return(PortState('HiasmSpecial::KeyHook'))
+end
+
+func doStart
+  PortStart('HiasmSpecial::KeyHook')
+  println('{ auto *hook = ', KeyState(), ';')
+  println('hook->changed = [&form](int type, int key) {')
+  println('switch (type) {')
+  println('case 0: {')
+  event(onKeyDown, 'key')
+  println('break; } case 1: {')
+  event(onKeyUp, 'key')
+  println('break; } case 2: {')
+  event(onRepeat, 'key')
+  println('break; } } };')
+  println('if (!hook->start(', get('Scope') == 1, ')) {')
+  event(onError, 'QStringLiteral("Global keyboard hook is unavailable")')
+  println('} }')
+end
+
+func doKillKey(_data)
+  println(KeyState(), '->consume();')
+end
+
+func Handle()
+  return('qulonglong(HiasmSpecial::KeyHook::window())')
+end
