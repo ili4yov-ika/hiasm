@@ -1727,6 +1727,6 @@ INSERT INTO elements (name,info,tab,pos,hash) VALUES
 
 INSERT INTO groups (id,name,info,pos) VALUES (19,'Localization','Localization',5);
 INSERT INTO elements (name,info,tab,pos,hash) VALUES
-  ('QtTsExport','Exports scheme strings for Qt Linguist',19,1,''),
-  ('QtTranslationCatalog','Loads Qt translation catalogs',19,2,''),
-  ('QtTranslateText','Translates text from the active Qt catalog',19,3,'');
+  ('TsExport','Exports scheme strings for Qt Linguist',19,1,''),
+  ('TranslationCatalog','Loads Qt translation catalogs',19,2,''),
+  ('TranslateText','Translates text from the active Qt catalog',19,3,'');

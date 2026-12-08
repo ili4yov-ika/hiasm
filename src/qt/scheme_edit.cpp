@@ -458,7 +458,7 @@ bool SchemeEditor::pasteFragment(const QString &input, bool allowExternalLink) {
     QString text = input;
     text.replace(QStringLiteral("\r\n"), QStringLiteral("\n")).replace(u'\r', u'\n');
     const auto pack = packName();
-    auto fragment = readSchemeDiagram(text);
+    auto fragment = readSchemeDiagram(text, pack);
     if (fragment.errorLine || fragment.layers.first().elements.isEmpty()) return false;
 
     const auto root = editorPackRoot(pack);
@@ -483,7 +483,7 @@ bool SchemeEditor::pasteFragment(const QString &input, bool allowExternalLink) {
     }
     if (!exclusions.isEmpty()) {
         text = editedText(text, exclusions);
-        fragment = readSchemeDiagram(text);
+        fragment = readSchemeDiagram(text, pack);
         if (fragment.errorLine) return false;
         if (fragment.layers.first().elements.isEmpty()) {
             showPasteCompatibility(this, fragment, root, pack, reserved.values());
@@ -528,6 +528,8 @@ bool SchemeEditor::pasteFragment(const QString &input, bool allowExternalLink) {
         const auto &layer = fragment.layers.at(layerId);
         const auto &ids = mapped.at(layerId);
         for (const auto &element : layer.elements) {
+            if (text.mid(element.nameText.start, element.nameText.length).trimmed() != element.name)
+                edits.append({element.nameText, element.name});
             edits.append({element.idText, QString::number(ids.value(element.id))});
             if (const auto primary = lineBreakPrimary(element))
                 editProperty(edits, element, "Primary", QStringLiteral("[%1,%2,%3]").arg(ids.value(primary->first))

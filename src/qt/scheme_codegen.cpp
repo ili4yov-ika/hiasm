@@ -708,7 +708,7 @@ static QJsonArray collectLinguistMessages(const SchemeDiagram &diagram, const QS
     QJsonArray messages;
     for (const auto &layer : diagram.layers) {
         for (const auto &element : layer.elements) {
-            const bool textElement = element.name == "QtTranslateText";
+            const bool textElement = element.name == "TranslateText";
             if (!textElement && element.translatedProperties.isEmpty()) continue;
             const auto config = elementConfig(packs, QStringLiteral("cpp"), element.name);
             const auto property = [&](const ConfigProperty &definition) {
@@ -1651,9 +1651,9 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         entry->props.push_back({"qtFormIconData", data_str, {}, icon, {}});
         entry->props.back().decode();
         QJsonArray catalogs;
-        if (linguist.contains("QtTranslationCatalog")) {
+        if (linguist.contains("TranslationCatalog")) {
             for (auto &element : model.nodes) {
-                if (element.name != "QtTranslationCatalog") continue;
+                if (element.name != "TranslationCatalog") continue;
                 const auto *file = named(element.props, "FileName");
                 const auto *load = named(element.props, "AutoLoad");
                 if (file && !file->text.isEmpty() && load && load->number == 0)
@@ -1718,7 +1718,7 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         QByteArray translationSource = "#include <QJsonDocument>\n#include <string>\n";
         if (!linguist.isEmpty()) translationSource += "#include \"linguist_translations.h\"\n";
         if (!translators.isEmpty()) translationSource += "#include \"project_translation.h\"\n";
-        if (linguist.contains("QtTsExport")) {
+        if (linguist.contains("TsExport")) {
             translationSource += "static const QJsonArray &hiasm_ts_messages() {\n    static const auto messages = ";
             appendJsonArray(translationSource, collectLinguistMessages(unfiltered, packs));
             translationSource += ";\n    return messages;\n}\n";

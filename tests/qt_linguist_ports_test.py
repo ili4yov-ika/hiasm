@@ -18,12 +18,12 @@ def fixture(work):
     bad.write_text("<not-a-catalog/>", encoding="utf-8")
     add("MainForm", 1, 'Caption="Localization test"')
     add("Label", 2, 'Caption="Ready & <start>"', "MakeTrans(Caption)")
-    add("QtTsExport", 3, f'FileName="{ts.with_suffix("").as_posix()}"', 'Language="de"')
-    add("QtTranslationCatalog", 4, f'FileName="{ts.as_posix()}"', link("onError", 14, "doData"))
-    add("QtTranslateText", 5, 'Source="Open"', 'Context="Items"', 'Disambiguation="verb"',
+    add("TsExport", 3, f'FileName="{ts.with_suffix("").as_posix()}"', 'Language="de"')
+    add("TranslationCatalog", 4, f'FileName="{ts.as_posix()}"', link("onError", 14, "doData"))
+    add("TranslateText", 5, 'Source="Open"', 'Context="Items"', 'Disambiguation="verb"',
         link("onText", 8, "doAdd"))
-    add("QtTranslateText", 6, 'Source="%n file(s)"', 'Context="Items"', "Number=2", link("onText", 8, "doAdd"))
-    add("QtTranslateText", 7, 'Source="Draft"', 'Context="Items"', link("onText", 8, "doAdd"))
+    add("TranslateText", 6, 'Source="%n file(s)"', 'Context="Items"', "Number=2", link("onText", 8, "doAdd"))
+    add("TranslateText", 7, 'Source="Draft"', 'Context="Items"', link("onText", 8, "doAdd"))
     add("Memo", 8, f'FileName="{log.as_posix()}"')
     add("DoData", 9, link("Data", 2, "Caption"), link("onEventData", 8, "doAdd"))
     add("Timer", 10, "Interval=25", "AutoStop=1", link("onTimer", 11, "doEvent1"))
@@ -50,7 +50,7 @@ def main():
         db.executescript((root / "packs/cpp/elements.sql").read_text(encoding="utf-8-sig"))
         names = db.execute("SELECT e.name FROM elements e JOIN groups g ON e.tab=g.id "
                            "WHERE g.name='Localization' ORDER BY e.pos").fetchall()
-    assert names == [("QtTsExport",), ("QtTranslationCatalog",), ("QtTranslateText",)]
+    assert names == [("TsExport",), ("TranslationCatalog",), ("TranslateText",)]
     env = dict(os.environ, QT_QPA_PLATFORM="offscreen")
     env["PATH"] = str(app.parent) + os.pathsep + str(lrelease.parent) + os.pathsep + env.get("PATH", "")
 
@@ -101,10 +101,13 @@ def main():
         assert [node.text for node in updated[("Items", "%n file(s)", "")].findall("translation/numerusform")] == [
             "%n Datei", "%n Dateien"]
 
-        extra = source.read_text(encoding="utf-8") + 'Add(Label,30,20,20)\n{\n Caption="Added"\n MakeTrans(Caption)\n}\n'
+        extra = text + 'Add(Label,30,20,20)\n{\n Caption="Added"\n MakeTrans(Caption)\n}\n'
+        for name in ("TsExport", "TranslationCatalog", "TranslateText"):
+            extra = extra.replace(f"Add({name},", f"Add(Qt{name},")
         source.write_text(extra, encoding="utf-8")
         run(app, "--build", source, program, timeout=160)
         run(program)
+        assert log.read_text(encoding="utf-8-sig").splitlines() == output
         updated = entries(ET.parse(ts).getroot())
         assert updated[ready].findtext("translation") == "Bereit & <Start>"
         assert updated[("HiAsmProject", "Added", "")].find("translation").get("type") == "unfinished"

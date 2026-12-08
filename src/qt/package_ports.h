@@ -57,7 +57,7 @@ inline const QSet<QByteArray> multimedia{"MediaPlayer", "PlaySound", "WaveArray"
 inline const QSet<QByteArray> audioProcessors{"SoundBuffer", "VolumeDetector", "VolumeSummator",
     "VolumeSmoothing", "VolumeEdge", "VolumeComparator"};
 inline const QSet<QByteArray> serial{"COM", "COMEX", "EnumCOM", "SerialPort"};
-inline const QSet<QByteArray> linguist{"QtTsExport", "QtTranslationCatalog", "QtTranslateText"};
+inline const QSet<QByteArray> linguist{"TsExport", "TranslationCatalog", "TranslateText"};
 
 enum class PlatformFlag { None, Win32, Posix, Linux, MacOS, Other };
 inline const QHash<QByteArray, PlatformFlag> platformFlags{

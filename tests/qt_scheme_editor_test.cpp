@@ -260,6 +260,25 @@ int checkPlatformContainer() {
     return 0;
 }
 
+int checkRenamedLocalizationElement() {
+    const auto fragment = QStringLiteral("Add(QtTranslateText,1,20,20)\n{\n Source=\"Open\"\n}\n");
+    const auto source = QStringLiteral("Make(cpp)\n") + fragment;
+    SchemeEditor original(source, {}, {});
+    const auto *node = element(original.findChild<QGraphicsView *>("canvas")->scene(), 0);
+    CHECK(node && node->pen().style() == Qt::SolidLine);
+    CHECK(original.source() == source);
+    CHECK(readSchemeDiagram("Make(web)\n" + fragment).layers.first().elements.first().name == "QtTranslateText");
+
+    for (const auto &clipboardText : {source, fragment}) {
+        SchemeEditor target(QStringLiteral("Make(cpp)\n"), {}, {});
+        QApplication::clipboard()->setText(clipboardText);
+        CHECK(target.editState().paste && pasteAndReadReport(target).isEmpty());
+        CHECK(target.source().contains("Add(TranslateText,") && target.source().contains("Source=\"Open\""));
+    }
+    QApplication::clipboard()->clear();
+    return 0;
+}
+
 int checkDiagramSelection() {
     const QString scheme = QStringLiteral(
         "Make(cpp)\nAdd(MainForm,1,24,24)\n{\n}\n"
@@ -708,7 +727,8 @@ int main(int argc, char **argv) {
         return checkCrossPackagePaste();
     }
     if (checkDiagramSelection() || checkCloseWireRouting() || checkWireRouteEditing() ||
-        checkFixtureCrossPackagePaste() || checkNativePackagePaste() || checkPlatformContainer()) return 1;
+        checkFixtureCrossPackagePaste() || checkNativePackagePaste() || checkPlatformContainer() ||
+        checkRenamedLocalizationElement()) return 1;
     {
         const auto script = QStringList{
             "Function CmdEvent(Command)", "If Command = \"build\" Then",

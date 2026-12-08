@@ -34,7 +34,15 @@ QList<QPair<QString, QString>> linkedProperties(const SchemeElement &element, co
     return result;
 }
 
-SchemeDiagram readSchemeDiagram(const QString &source) {
+static QString cppElementName(const QString &name) {
+    // Keep schemes saved before the Localization elements were renamed readable.
+    if (name == "QtTsExport") return QStringLiteral("TsExport");
+    if (name == "QtTranslationCatalog") return QStringLiteral("TranslationCatalog");
+    if (name == "QtTranslateText") return QStringLiteral("TranslateText");
+    return name;
+}
+
+SchemeDiagram readSchemeDiagram(const QString &source, const QString &defaultPack) {
     // Keep the same structural rules as the legacy loader, including opaque properties.
     int errorLine;
     if (!validateSchemeSyntax(source.toStdString(), errorLine))
@@ -51,6 +59,7 @@ SchemeDiagram readSchemeDiagram(const QString &source) {
     qsizetype lineStart = 0;
     int lineNumber = 0;
     bool inProperties = false;
+    bool cpp = defaultPack == "cpp";
     for (const auto &line : source.split(u'\n')) {
         const qsizetype start = lineStart;
         const auto directive = line.trimmed();
@@ -58,7 +67,9 @@ SchemeDiagram readSchemeDiagram(const QString &source) {
         lineStart += line.size() + 1;
         ++lineNumber;
         auto &layer = diagram.layers[stack.last()];
-        if (directive.startsWith(QStringLiteral("Add("))) {
+        if (directive.startsWith(QStringLiteral("Make("))) {
+            cpp = directive.mid(5, directive.size() - 6).trimmed().compare("cpp", Qt::CaseInsensitive) == 0;
+        } else if (directive.startsWith(QStringLiteral("Add("))) {
             const auto match = add.match(directive);
             bool validId, validX, validY;
             const auto id = match.captured(2).trimmed().toInt(&validId);
@@ -67,7 +78,8 @@ SchemeDiagram readSchemeDiagram(const QString &source) {
             constexpr double limit = std::numeric_limits<int>::max();
             if (!validId || !validX || !validY || qAbs(x) > limit || qAbs(y) > limit)
                 return {{}, lineNumber};
-            layer.elements.append({match.captured(1).trimmed(), id, QPointF(x, y),
+            const auto name = match.captured(1).trimmed();
+            layer.elements.append({cpp ? cppElementName(name) : name, id, QPointF(x, y),
                 {position + match.capturedStart(3), match.capturedLength(3)},
                 {position + match.capturedStart(4), match.capturedLength(4)}, {}, {}});
             auto &element = layer.elements.last();

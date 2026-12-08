@@ -68,7 +68,7 @@ struct SchemeDiagram {
     int errorLine = 0;
 };
 
-SchemeDiagram readSchemeDiagram(const QString &source);
+SchemeDiagram readSchemeDiagram(const QString &source, const QString &defaultPack = {});
 bool isCoreAnnotation(const QString &name);
 std::optional<QPair<int, QPoint>> lineBreakPrimary(const SchemeElement &element);
 const SchemeElement *linkedOriginal(const SchemeLayer &layer, const SchemeElement &element);

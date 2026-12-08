@@ -55,13 +55,13 @@ Add(SDialog,7,98,175)
  Title="Сохранить каталог для Qt Linguist"
  link(onExecute,9:doExport,[])
 }
-Add(QtTranslationCatalog,8,194,88)
+Add(TranslationCatalog,8,194,88)
 {
  link(onLoaded,10:doData,[])
  link(onCleared,10:doData,[])
  link(onError,12:doText,[])
 }
-Add(QtTsExport,9,194,175)
+Add(TsExport,9,194,175)
 {
  Language="de"
  link(onExport,12:doText,[])
@@ -72,7 +72,7 @@ Add(DoData,10,273,91)
  Data=String(Welcome to HiAsm!)
  link(onEventData,11:doTranslate,[])
 }
-Add(QtTranslateText,11,352,91)
+Add(TranslateText,11,352,91)
 {
  Source="Welcome to HiAsm!"
  link(onText,2:doText,[])
