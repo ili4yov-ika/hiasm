@@ -8,6 +8,7 @@
 #include "element_config.h"
 #include "form_canvas.h"
 #include "package_paths.h"
+#include "package_ports.h"
 #include "legacy_build.h"
 #include "workspace_panels.h"
 #include <QListWidget>
@@ -1123,7 +1124,7 @@ void HiasmQtMainWindow::updatePalette() {
                 if (lastGroup != id) {
                     const bool first = !group;
                     auto *header = new QToolButton(contents);
-                    header->setText(groupName);
+                    header->setText(pack == "cpp" && groupName == "CrossPlatform" ? trMain("Cross-platform") : groupName);
                     header->setCheckable(true);
                     header->setChecked(first);
                     header->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
@@ -1973,7 +1974,7 @@ void HiasmQtMainWindow::startBuild(LaunchMode mode) {
     const bool externalSource = isInLegacyInstallation(editor->fileName());
     if (!editor->fileName().isEmpty() && !externalSource && editor->document()->isModified() && !saveCurrent()) return;
     const auto fileName = editor->fileName();
-    const auto diagram = readSchemeDiagram(editor->source());
+    auto diagram = readSchemeDiagram(editor->source());
     if (diagram.errorLine) {
         showBuildError(fileName, trMain("Invalid scheme."), diagram.errorLine);
         return;
@@ -2006,6 +2007,7 @@ void HiasmQtMainWindow::startBuild(LaunchMode mode) {
     }
     const QFileInfo scheme(input);
     QDir directory = scheme.absoluteDir();
+    if (pack == "cpp") PackagePorts::pruneInactivePlatformSchemes(diagram);
     const bool webWidgets = pack == "cpp" && schemeWebWidgets(diagram).needsWebEngine();
 #ifdef Q_OS_WIN
     const QString webBuildDir = QStringLiteral("build/qt-webview2");

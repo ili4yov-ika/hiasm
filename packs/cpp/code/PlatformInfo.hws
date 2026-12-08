@@ -1,0 +1,23 @@
+func doDetect(_data)
+  println('#if defined(Q_OS_WIN)')
+  event(onWindows, 'QSysInfo::prettyProductName()')
+  println('#elif defined(Q_OS_MACOS)')
+  event(onMacOS, 'QSysInfo::prettyProductName()')
+  println('#elif defined(Q_OS_LINUX)')
+  event(onLinux, 'QSysInfo::prettyProductName()')
+  println('#else')
+  event(onOther, 'QSysInfo::prettyProductName()')
+  println('#endif')
+end
+
+func Name()
+  return('QSysInfo::prettyProductName()')
+end
+
+func Kernel()
+  return('QSysInfo::kernelType()')
+end
+
+func Architecture()
+  return('QSysInfo::currentCpuArchitecture()')
+end

@@ -1,0 +1,290 @@
+Make(cpp)
+Add(Entry,1,21,105)
+{
+ link(onStart,2:doCheck,[])
+}
+Add(Win32Flag,2,91,105)
+{
+ link(onTrue,3:doWork1,[])
+ link(onFalse,4:doCheck,[])
+}
+Add(Win32FlagContainer,3,245,49)
+{
+}
+BEGIN_SDK
+  Add(PlatformFlagFrame,20,14,14)
+  {
+   Width=380
+   Height=320
+   link(doWork1,21:doEvent1,[])
+  }
+  Add(Hub,21,60,55)
+  {
+   OutCount=7
+   link(onEvent1,22:doData,[])
+   link(onEvent2,23:doData,[])
+   link(onEvent3,24:doData,[])
+   link(onEvent4,25:doData,[])
+   link(onEvent5,26:doData,[])
+   link(onEvent6,27:doData,[])
+   link(onEvent7,28:doData,[])
+  }
+  Add(DoData,22,140,41)
+  {
+   Data=String(Terminal: cmd)
+   link(onEventData,35:doWrite,[])
+  }
+  Add(DoData,23,140,83)
+  {
+   Data=String(HiAsm on Windows!)
+   link(onEventData,35:doWrite,[])
+  }
+  Add(DoData,24,140,125)
+  {
+   Data=String(+-----+-----+)
+   link(onEventData,35:doWrite,[])
+  }
+  Add(DoData,25,140,167)
+  {
+   Data=String(|     |     |)
+   link(onEventData,35:doWrite,[])
+  }
+  Add(DoData,26,140,209)
+  {
+   Data=String(+-----+-----+)
+   link(onEventData,35:doWrite,[])
+  }
+  Add(DoData,27,140,251)
+  {
+   Data=String(|     |     |)
+   link(onEventData,35:doWrite,[])
+  }
+  Add(DoData,28,140,293)
+  {
+   Data=String(+-----+-----+)
+   link(onEventData,35:doWrite,[])
+  }
+  Add(Write,35,279,139)
+  {
+  }
+END_SDK
+Add(POSIXFlag,4,168,133)
+{
+ link(onTrue,5:doWork1,[])
+ link(onFalse,6:doCheck,[])
+}
+Add(POSIXFlagContainer,5,245,119)
+{
+ link(onEvent1,6:doCheck,[])
+}
+BEGIN_SDK
+  Add(PlatformFlagFrame,40,14,14)
+  {
+   Width=458
+   Height=300
+   EventCount=1
+   link(doWork1,41:doEvent1,[])
+  }
+  Add(Hub,41,56,70)
+  {
+   OutCount=2
+   link(onEvent1,42:doData,[])
+   link(onEvent2,44:doCheck,[])
+  }
+  Add(DoData,42,126,56)
+  {
+   Data=String(Terminal: Bash/zsh)
+   link(onEventData,43:doWrite,[])
+  }
+  Add(Write,43,224,56)
+  {
+  }
+  Add(LinuxFlag,44,126,112)
+  {
+   link(onTrue,45:doWork1,[])
+   link(onFalse,46:doCheck,[])
+  }
+  Add(LinuxFlagContainer,45,315,93)
+  {
+  }
+  BEGIN_SDK
+    Add(PlatformFlagFrame,60,14,14)
+    {
+     Width=380
+     Height=320
+     link(doWork1,61:doEvent1,[])
+    }
+    Add(Hub,61,60,55)
+    {
+     OutCount=7
+     link(onEvent1,62:doData,[])
+     link(onEvent2,63:doData,[])
+     link(onEvent3,64:doData,[])
+     link(onEvent4,65:doData,[])
+     link(onEvent5,66:doData,[])
+     link(onEvent6,67:doData,[])
+     link(onEvent7,68:doData,[])
+    }
+    Add(DoData,62,140,41)
+    {
+     Data=String(HiAsm on Linux!)
+     link(onEventData,75:doWrite,[])
+    }
+    Add(DoData,63,140,83)
+    {
+     Data=String(    .--.)
+     link(onEventData,75:doWrite,[])
+    }
+    Add(DoData,64,140,125)
+    {
+     Data=String(   |o_o |)
+     link(onEventData,75:doWrite,[])
+    }
+    Add(DoData,65,140,167)
+    {
+     Data=String(   |:_/ |)
+     link(onEventData,75:doWrite,[])
+    }
+    Add(DoData,66,140,209)
+    {
+     Data=String(  //   \ \ )
+     link(onEventData,75:doWrite,[])
+    }
+    Add(DoData,67,140,251)
+    {
+     Data=String( (|     | ))
+     link(onEventData,75:doWrite,[])
+    }
+    Add(DoData,68,140,293)
+    {
+     Data=String( /'-----'\)
+     link(onEventData,75:doWrite,[])
+    }
+    Add(Write,75,279,139)
+    {
+    }
+  END_SDK
+  Add(MacOSFlag,46,224,168)
+  {
+   link(onTrue,47:doWork1,[])
+   link(onFalse,40:onEvent1,[])
+  }
+  Add(MacOSFlagContainer,47,315,160)
+  {
+  }
+  BEGIN_SDK
+    Add(PlatformFlagFrame,80,14,14)
+    {
+     Width=380
+     Height=320
+     link(doWork1,81:doEvent1,[])
+    }
+    Add(Hub,81,60,55)
+    {
+     OutCount=7
+     link(onEvent1,82:doData,[])
+     link(onEvent2,83:doData,[])
+     link(onEvent3,84:doData,[])
+     link(onEvent4,85:doData,[])
+     link(onEvent5,86:doData,[])
+     link(onEvent6,87:doData,[])
+     link(onEvent7,88:doData,[])
+    }
+    Add(DoData,82,140,41)
+    {
+     Data=String(HiAsm on macOS!)
+     link(onEventData,95:doWrite,[])
+    }
+    Add(DoData,83,140,83)
+    {
+     Data=String(       ,)
+     link(onEventData,95:doWrite,[])
+    }
+    Add(DoData,84,140,125)
+    {
+     Data=String(      /)
+     link(onEventData,95:doWrite,[])
+    }
+    Add(DoData,85,140,167)
+    {
+     Data=String( .---.---.)
+     link(onEventData,95:doWrite,[])
+    }
+    Add(DoData,86,140,209)
+    {
+     Data=String((         ))
+     link(onEventData,95:doWrite,[])
+    }
+    Add(DoData,87,140,251)
+    {
+     Data=String( \       /)
+     link(onEventData,95:doWrite,[])
+    }
+    Add(DoData,88,140,293)
+    {
+     Data=String(  '-----')
+     link(onEventData,95:doWrite,[])
+    }
+    Add(Write,95,279,139)
+    {
+    }
+  END_SDK
+END_SDK
+Add(OtherOSFlag,6,322,175)
+{
+ link(onTrue,7:doWork1,[])
+}
+Add(OtherOSFlagContainer,7,413,161)
+{
+}
+BEGIN_SDK
+  Add(PlatformFlagFrame,100,14,14)
+  {
+   Width=380
+   Height=320
+   link(doWork1,101:doEvent1,[])
+  }
+  Add(Hub,101,60,55)
+  {
+   OutCount=6
+   link(onEvent1,102:doData,[])
+   link(onEvent2,103:doData,[])
+   link(onEvent3,104:doData,[])
+   link(onEvent4,105:doData,[])
+   link(onEvent5,106:doData,[])
+   link(onEvent6,107:doData,[])
+  }
+  Add(DoData,102,140,41)
+  {
+   Data=String(HiAsm on another OS!)
+   link(onEventData,115:doWrite,[])
+  }
+  Add(DoData,103,140,83)
+  {
+   Data=String(  +-------+)
+   link(onEventData,115:doWrite,[])
+  }
+  Add(DoData,104,140,125)
+  {
+   Data=String( / HiAsm /|)
+   link(onEventData,115:doWrite,[])
+  }
+  Add(DoData,105,140,167)
+  {
+   Data=String(+-------+ |)
+   link(onEventData,115:doWrite,[])
+  }
+  Add(DoData,106,140,209)
+  {
+   Data=String(|       | +)
+   link(onEventData,115:doWrite,[])
+  }
+  Add(DoData,107,140,251)
+  {
+   Data=String(|_______|/)
+   link(onEventData,115:doWrite,[])
+  }
+  Add(Write,115,279,139)
+  {
+  }
+END_SDK

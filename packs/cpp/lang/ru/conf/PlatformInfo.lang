@@ -1,0 +1,9 @@
+Detects the operating system=Определение операционной системы
+Detects the current platform=Определяет текущую платформу
+Runs on Windows and outputs the system name=Срабатывает в Windows и выдаёт название системы
+Runs on Linux and outputs the system name=Срабатывает в Linux и выдаёт название системы
+Runs on macOS and outputs the system name=Срабатывает в macOS и выдаёт название системы
+Runs on other platforms and outputs the system name=Срабатывает на других платформах и выдаёт название системы
+Operating system name=Название операционной системы
+Operating system kernel identifier=Идентификатор ядра операционной системы
+Current CPU architecture=Архитектура процессора

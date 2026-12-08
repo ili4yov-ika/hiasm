@@ -1708,3 +1708,19 @@ INSERT INTO elements (name,info,tab,pos,hash) SELECT name,info,12,50,'' FROM pla
 DELETE FROM planned_elements WHERE name='STG_AddFileTo';
 INSERT INTO elements (name,info,tab,pos,hash) SELECT name,info,12,51,'' FROM planned_elements WHERE name='STG_ExtractFileFrom';
 DELETE FROM planned_elements WHERE name='STG_ExtractFileFrom';
+
+-- Portable components with the same scheme interface on Windows, Linux and macOS.
+INSERT INTO groups (id,name,info,pos) VALUES (18,'CrossPlatform','Cross-platform',5);
+INSERT INTO elements (name,info,tab,pos,hash) VALUES
+  ('PlatformInfo','Detects the operating system',18,1,''),
+  ('Win32Flag','Checks for Windows',18,2,''),
+  ('POSIXFlag','Checks for a POSIX platform',18,3,''),
+  ('LinuxFlag','Checks for Linux',18,4,''),
+  ('MacOSFlag','Checks for macOS',18,5,''),
+  ('OtherOSFlag','Checks for another operating system',18,6,''),
+  ('Win32FlagContainer','Nested scheme for Windows',18,7,''),
+  ('POSIXFlagContainer','Nested scheme for POSIX platforms',18,8,''),
+  ('LinuxFlagContainer','Nested scheme for Linux',18,9,''),
+  ('MacOSFlagContainer','Nested scheme for macOS',18,10,''),
+  ('OtherOSFlagContainer','Nested scheme for other operating systems',18,11,''),
+  ('SerialPort','Cross-platform serial port',17,13,'');

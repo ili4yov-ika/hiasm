@@ -402,7 +402,7 @@ bool supportedQtPort(const Node &n, const QByteArray &name) {
         {"LedLadder", {"doPosition","doMax","doMinMid","doMidMax","doCount","doSpacing","doGradient","doFonColor","doSegColorMin","doNoSegColorMin","doSegColorMid","doNoSegColorMid","doSegColorMax","doNoSegColorMax","onClick","Position"}},
         {"ComboBox", {"doAdd","doClear","doDelete","doText","doLoad","doSave","doSelect","doEditText","doEditTextNoEvents","doSelectString","doAddDir","doReplace","onChange","onClick","onChangeText","onSelect","String","Text","Count","EndIdx","EditText","Index","Str","FileName"}},
         {"ListBox", {"doAdd","doClear","doDelete","doText","doLoad","doSave","doSelect","doSelectAll","doSelectString","doAddDir","doReplace","doInsert","doAppend","doEnsureVisible","doUp","doDown","onChange","onClick","onSelect","Text","Count","EndIdx","String","Index","Str","Value","FileName"}},
-        {"Memo", {"doAdd","doClear","doDelete","doText","doLoad","doSave","doSetSelect","doSetSelStart","doSetSelLength","doEnsureVisible","onChange","Text","Array","Count","EndIdx","SelText","Position","Str","FileName"}},
+        {"Memo", {"doAdd","doAppend","doClear","doDelete","doText","doLoad","doSave","doSetSelect","doSetSelStart","doSetSelLength","doEnsureVisible","onChange","Text","Array","Count","EndIdx","SelText","Position","Str","FileName"}},
         {"WebBrowser", {"doNavigate","doRefresh","doBack","doForward","doFromText","doPrint","doPreview","doSavePage","doStop",
                         "onNavigate","onTitle","onStatus","onProgress","onQuit","CurrentURL","Page","URL","Navigate","NewWindow"}},
         {"Flash", {"doPlay","doPause","doStop","doGoToFrame","doBgColor","onPlay","onPause","onStop","CurrentFrame","FileName"}},
@@ -903,6 +903,7 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
             diagram.layers[layerIndex].elements[elementIndex] = std::move(element);
         }
     }
+    if (pack == "cpp") PackagePorts::pruneInactivePlatformSchemes(diagram);
     const auto &root = diagram.layers.first().elements;
     const bool nativeForm = std::any_of(root.cbegin(), root.cend(), [&](const SchemeElement &element) {
         return projectType(element.name, pack) == ProjectType::Form;
@@ -954,6 +955,11 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         if (pack == "cpp" && graphicsChild(n.name))
             fail(QStringLiteral("Place %1 inside a graphics container").arg(e.name));
         n.custom = config.custom && pack == "cpp";
+        const auto platformFlag = pack == "cpp" ? PackagePorts::platformFlags.value(n.name) : PackagePorts::PlatformFlag::None;
+        if (platformFlag != PackagePorts::PlatformFlag::None)
+            n.props.push_back({"qtPlatformMatch", data_int, {}, PackagePorts::matchesPlatform(platformFlag) ? "1" : "0", {}});
+        if (pack == "cpp" && e.child < 0 && PackagePorts::containerFlag(n.name) != PackagePorts::PlatformFlag::None)
+            fail(QStringLiteral("%1 is missing its child scheme").arg(e.name));
         const bool genericPoly = n.name == "PolymorphMulti";
         const bool poly = genericPoly || n.name == "ChildFormPoly" || n.name == "ChildPanelPoly";
         if (pack == "cpp" && graphicsContainer(n.name)) {
@@ -1300,6 +1306,7 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
             n.name == "ChildFormPoly" || n.name == "ChildPanelPoly" || n.name == "MTStrTbl" || n.name == "CommandCenter" || n.name == "CMD_State" || n.name == "CMD_PopupMenu" ||
             n.name == "CMD_ToolBar" || n.name == "TreeViewTrain" || n.name.startsWith("TVT_") || n.name == "PlotMarker" || n.name == "PlotStream" || n.name == "PlotSeriesMarker" || n.name == "PlotDiffSeries";
         if (!textArtifact(result.type) && !n.entry && !n.custom && !(result.gui ? gui : console).contains(n.name) &&
+            !(pack == "cpp" && PackagePorts::platformControl(n.name)) &&
             !(result.gui && (controls.contains(n.name) || PackagePorts::contains(n.name) || graphicsElements().contains(n.name) || windowElements().contains(n.name) ||
                              regionElements().contains(n.name) || guiUtilities.contains(n.name) || managedWidget || n.name == "PlotAxis" || n.name == "PlotMouseValues")) &&
             !(result.gui && (n.name == "ButtonRush" || n.name == "CheckBoxRush" || n.name == "RadioButtonRush" || n.name == "TrackBarRush" || n.name == "ChildPanelRush" || n.name == "PanelRush")) &&
@@ -1724,6 +1731,7 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         if (used.contains("DirectoryChanges")) result.source.prepend("#include \"directory_watch.h\"\n");
         if (used.contains("DataToFile")) result.source.prepend("#include \"typed_stream.h\"\n");
         if (used.intersects(PackagePorts::serial)) result.source.prepend("#include \"serial_ports.h\"\n");
+        if (used.contains("PlatformInfo")) result.source.prepend("#include <QSysInfo>\n");
         if (used.intersects(PackagePorts::specialDevices)) result.source.prepend("#include \"special_devices.h\"\n");
         if (used.intersects(PackagePorts::specialLibraries)) result.source.prepend("#include \"special_dll.h\"\n");
         if (used.intersects(PackagePorts::multimedia)) result.source.prepend("#include \"media_ports.h\"\n");

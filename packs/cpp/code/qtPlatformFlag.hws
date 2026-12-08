@@ -1,0 +1,11 @@
+func doCheck(_data)
+  if(get('qtPlatformMatch') != 0)
+    event(onTrue, _data)
+  else
+    event(onFalse, _data)
+  end
+end
+
+func Match()
+  return(get('qtPlatformMatch'))
+end

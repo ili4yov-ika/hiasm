@@ -244,6 +244,22 @@ int checkNativePackagePaste() {
     return 0;
 }
 
+int checkPlatformContainer() {
+    SchemeEditor editor(QStringLiteral("Make(cpp)\nAdd(Entry,1,20,20)\n{\n}\n"), {}, {});
+    CHECK(editor.insertElement("Win32FlagContainer"));
+    CHECK(editor.canEditCompositeComponent());
+    const auto diagram = readSchemeDiagram(editor.source());
+    CHECK(!diagram.errorLine && diagram.layers.size() == 2 && diagram.layers.last().elements.size() == 1);
+    const auto &container = diagram.layers.first().elements.last();
+    const auto ports = schemeElementPorts(editorPackRoot("cpp"), "cpp", diagram, container);
+    CHECK(ports.size() == 1 && ports.first().name == "doWork1" && ports.first().kind == 1);
+    editor.editCompositeComponent();
+    CHECK(editor.currentLayerIndex() == 1);
+    CHECK(editor.insertElement("DoData"));
+    CHECK(readSchemeDiagram(editor.source()).layers.last().elements.last().name == "DoData");
+    return 0;
+}
+
 int checkDiagramSelection() {
     const QString scheme = QStringLiteral(
         "Make(cpp)\nAdd(MainForm,1,24,24)\n{\n}\n"
@@ -692,7 +708,7 @@ int main(int argc, char **argv) {
         return checkCrossPackagePaste();
     }
     if (checkDiagramSelection() || checkCloseWireRouting() || checkWireRouteEditing() ||
-        checkFixtureCrossPackagePaste() || checkNativePackagePaste()) return 1;
+        checkFixtureCrossPackagePaste() || checkNativePackagePaste() || checkPlatformContainer()) return 1;
     {
         const auto script = QStringList{
             "Function CmdEvent(Command)", "If Command = \"build\" Then",

@@ -141,6 +141,14 @@ func doAdd(_data)
   println('hiasm_text_add(GTK_TEXT_VIEW(hiasm_widget("Memo', _id_, '").get()), hiasm_text(', Arg(_data), ').c_str(), ', First(), ');')
 end
 
+func doAppend(_data)
+  if(is_qt_project())
+    println('{ auto *target = ', qtTarget(), '; auto cursor = target->textCursor();')
+    println('cursor.movePosition(QTextCursor::End); cursor.insertText(qt_text(', Arg(_data), '));')
+    println('target->setTextCursor(cursor); target->ensureCursorVisible(); }')
+  end
+end
+
 func doText(_data)
   if(is_qt_project())
     println(qtTarget(), '->setPlainText(qt_text(', Arg(_data), '));')

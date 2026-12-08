@@ -18,7 +18,7 @@ def verify_catalog(root):
         )]
         assert rows == [
             "KeyHook", "CallDLL", "UseHiDLL", "DynamicHiDLL", "UseLoadDLL", "*Special_Порты",
-            "LPT", "COM", "COMEX", "GamePort", "PortIO", "EnumCOM",
+            "LPT", "COM", "COMEX", "GamePort", "PortIO", "EnumCOM", "SerialPort",
         ], rows
         assert not catalog.execute(
             "SELECT name FROM planned_elements WHERE group_name IN ('Misc','Special')"

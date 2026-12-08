@@ -58,7 +58,7 @@ jobs:
           host: ${{ inputs.qt-host }}
           target: desktop
           arch: ${{ inputs.qt-arch }}
-          modules: qtwebchannel qtpositioning
+          modules: qtwebchannel qtpositioning qtserialport
           extra: --base https://ftp.fau.de/qtproject
           aqtversion: '==3.3.0'
           setup-python: false

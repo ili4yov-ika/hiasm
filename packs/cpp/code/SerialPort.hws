@@ -1,0 +1,97 @@
+include('qtPackageArgs')
+
+func SerialDevice()
+  return(PortState('HiasmSerial::Port'))
+end
+
+func doStart
+  PortStart('HiasmSerial::Port')
+  println('{ auto *serial = ', SerialDevice(), ';')
+  println('QObject::connect(serial, &QSerialPort::readyRead, &form, [&form, serial] {')
+  println('const auto bytes = serial->readAll();')
+  if(linked('onText'))
+    println('const auto decoded = serial->decodeText(bytes);')
+    println('if (!decoded.isEmpty()) {')
+    event(onText, 'decoded')
+    println('}')
+  end
+  event(onRead, 'bytes')
+  println('});')
+  if(linked('onClose'))
+    println('serial->disconnected = [&form] {')
+    event(onClose, '0')
+    println('};')
+  end
+  if(linked('onWrite'))
+    println('serial->writeComplete = [&form](qint64 count) {')
+    event(onWrite, 'count')
+    println('};')
+  end
+  println('QObject::connect(serial, &QSerialPort::errorOccurred, &form, [&form, serial](auto error) {')
+  println('if (error == QSerialPort::NoError || error == QSerialPort::TimeoutError) return;')
+  println('if (error == QSerialPort::ResourceError) QTimer::singleShot(0, serial, [serial] {')
+  println('if (serial->isOpen() && serial->error() == QSerialPort::ResourceError) serial->close(); });')
+  event(onError, 'serial->errorString()')
+  println('}); }')
+end
+
+func doEnumPorts(_data)
+  event(onPorts, 'HiasmSerial::Port::portNames().join(QLatin1Char(10))')
+end
+
+func doOpen(_data)
+  println('{ auto *serial = ', SerialDevice(), ';')
+  println('const auto deviceName = ', PortText('Port', PortPayload(_data, get('PortName'))), '.trimmed();')
+  println('if (deviceName.isEmpty()) {')
+  event(onError, 'QStringLiteral("Select or enter a serial port name.")')
+  println('} else {')
+  println('if (serial->isOpen()) serial->close();')
+  println('const bool opened = [&] { const QSignalBlocker block(serial);')
+  println('return serial->connectNamedPort(deviceName, ', get('BaudRate'), ', ', get('DataBits'), ', ',
+    get('Parity'), ', ', get('StopBits'), '); }();')
+  println('if (opened) {')
+  event(onOpen, 'serial->portName()')
+  println('} else {')
+  event(onError, 'serial->errorString()')
+  println('} } }')
+end
+
+func doClose(_data)
+  println('if (', SerialDevice(), '->isOpen()) ', SerialDevice(), '->close();')
+end
+
+func doToggle(_data)
+  println('if (', SerialDevice(), '->isOpen()) {')
+  doClose(_data)
+  println('} else {')
+  doOpen(_data)
+  println('}')
+end
+
+func doWrite(_data)
+  println('{ auto *serial = ', SerialDevice(), ';')
+  println('if (serial->isOpen()) {')
+  println('serial->transmit(qt_mst_value(', PortPayload(_data, 'QByteArray()'), ').toByteArray());')
+  println('} else {')
+  event(onError, 'QStringLiteral("The serial port is closed.")')
+  println('} }')
+end
+
+func doSendText(_data)
+  println('{ auto *serial = ', SerialDevice(), ';')
+  println('if (serial->isOpen()) {')
+  println('auto bytes = ', PortText('Text', PortPayload(_data, 'QString()')), '.toUtf8();')
+  if(get('LineEnding') == 1)
+    println('bytes += char(10);')
+  elseif(get('LineEnding') == 2)
+    println('bytes += char(13); bytes += char(10);')
+  end
+  println('serial->transmit(bytes);')
+  println('} else {')
+  event(onError, 'QStringLiteral("The serial port is closed.")')
+  println('} }')
+end
+
+func Connected()
+  return('int(' && SerialDevice() && '->isOpen())')
+end

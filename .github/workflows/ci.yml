@@ -43,6 +43,7 @@ jobs:
           host: windows
           target: desktop
           arch: win64_llvm_mingw
+          modules: qtserialport
           aqtversion: '==3.3.0'
           setup-python: false
           cache: true

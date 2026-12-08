@@ -4,6 +4,7 @@
 #include <QSerialPort>
 #include <QSerialPortInfo>
 #include <QStringList>
+#include <QStringDecoder>
 #include <QQueue>
 #include <QTimer>
 #include <QSignalBlocker>
@@ -38,6 +39,7 @@ public:
     int parityMode = 0;
     int stop = 0;
     std::function<void(qint64)> writeComplete;
+    std::function<void()> disconnected;
 
     void setFraming(int dataBits, int parity, int stopBits) {
         bits = dataBits;
@@ -52,10 +54,15 @@ public:
     }
 
     void close() override {
+        const auto wasOpen = isOpen();
         writes_.clear();
         pins_ = {};
+        utf8_.resetState();
         QSerialPort::close();
+        if (wasOpen && disconnected) disconnected();
     }
+
+    QString decodeText(QByteArrayView data) { return utf8_(data); }
 
     void watchPins(std::function<void(PinoutSignals, PinoutSignals)> changed) {
         auto *timer = new QTimer(this);
@@ -101,10 +108,13 @@ public:
     }
 
     bool connectPort(const QString &name, int rate, int bits, int parity, int stop) {
+        return connectNamedPort(selectPort(name), rate, bits, parity, stop);
+    }
+
+    bool connectNamedPort(const QString &name, int rate, int bits, int parity, int stop) {
         if (isOpen()) close();
-        const auto selected = selectPort(name);
         if (!configure(rate, bits, parity, stop)) return false;
-        setPortName(selected);
+        setPortName(name);
         return open(QIODevice::ReadWrite);
     }
 
@@ -130,6 +140,7 @@ public:
 private:
     struct PendingWrite { qint64 total; qint64 remaining; };
     QQueue<PendingWrite> writes_;
+    QStringDecoder utf8_{QStringDecoder::Utf8};
     PinoutSignals pins_;
 };
 

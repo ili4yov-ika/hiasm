@@ -1,0 +1,149 @@
+Make(cpp)
+Add(MainForm,1,28,42)
+{
+ Backend=1
+ Width=514
+ Height=300
+ ClientSize=0
+ Resizable=1
+ Caption="Кроссплатформенная программа для работы с серийным портом"
+ link(onCreate,10:doEvent1,[])
+}
+Add(Label,2,28,133)
+{
+ Left=8
+ Top=9
+ Width=36
+ Height=21
+ Caption="Порт"
+}
+Add(ComboBox,3,378,42)
+{
+ Left=46
+ Top=7
+ Width=110
+ Height=24
+ Text=""
+ Hint="Выберите порт или введите имя устройства"
+ Point(EditText)
+ Point(doSelect)
+ link(onChange,11:doData,[])
+}
+Add(Button,4,126,133)
+{
+ Left=163
+ Top=7
+ Width=117
+ Height=24
+ Caption="Подключиться"
+ Point(doCaption)
+ link(onClick,12:doToggle,[])
+}
+Add(Button,5,28,84)
+{
+ Left=287
+ Top=7
+ Width=82
+ Height=24
+ Caption="Обновить"
+ link(onClick,12:doEnumPorts,[])
+}
+Add(LED,6,490,196)
+{
+ Left=482
+ Top=6
+ Width=24
+ Height=24
+ ColorOn=#26944C
+ ColorOff=#800000
+ Value=1
+ Hint="Состояние подключения"
+}
+Add(Memo,7,490,130)
+{
+ Left=8
+ Top=38
+ Width=498
+ Height=223
+ ReadOnly=0
+ ScrollBars=2
+ Point(doAppend)
+}
+Add(Edit,8,126,245)
+{
+ Left=8
+ Top=270
+ Width=399
+ Height=23
+ Text=""
+ ClearAfterEnter=0
+ Hint="Введите текст для отправки"
+ link(onEnter,12:doSendText,[])
+}
+Add(Button,9,126,196)
+{
+ Left=414
+ Top=269
+ Width=92
+ Height=24
+ Caption="Отправить"
+ Enabled=1
+ Point(doEnabled)
+ link(onClick,12:doSendText,[])
+}
+Add(Hub,10,78,42)
+{
+ OutCount=2
+ link(onEvent1,12:doEnumPorts,[])
+ link(onEvent2,16:doData,[])
+}
+Add(DoData,11,490,42)
+{
+ Data=Integer(0)
+ link(onEventData,3:doSelect,[])
+}
+Add(SerialPort,12,252,116)
+{
+ LineEnding=2
+ link(onPorts,3:doText,[])
+ link(onOpen,13:doEvent1,[])
+ link(onClose,14:doEvent1,[])
+ link(onText,7:doAppend,[])
+ link(onError,7:doAdd,[])
+ link(Port,3:EditText,[])
+ link(Text,8:Text,[])
+}
+Add(Hub,13,378,140)
+{
+ OutCount=3
+ link(onEvent1,6:doOn,[])
+ link(onEvent2,15:doData,[])
+ link(onEvent3,17:doData,[])
+}
+Add(Hub,14,378,220)
+{
+ OutCount=3
+ link(onEvent1,6:doOff,[])
+ link(onEvent2,16:doData,[])
+ link(onEvent3,18:doData,[])
+}
+Add(DoData,15,490,252)
+{
+ Data=Integer(1)
+ link(onEventData,9:doEnabled,[])
+}
+Add(DoData,16,490,294)
+{
+ Data=Integer(0)
+ link(onEventData,9:doEnabled,[])
+}
+Add(DoData,17,490,346)
+{
+ Data=String(Отключиться)
+ link(onEventData,4:doCaption,[])
+}
+Add(DoData,18,490,388)
+{
+ Data=String(Подключиться)
+ link(onEventData,4:doCaption,[])
+}

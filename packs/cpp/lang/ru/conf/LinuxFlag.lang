@@ -1,0 +1,5 @@
+Checks for Linux=Проверка платформы Linux
+Checks the target platform=Проверяет целевую платформу
+Passes the incoming data when the platform matches=Передаёт входные данные при совпадении платформы
+Passes the incoming data when the platform does not match=Передаёт входные данные при несовпадении платформы
+Returns 1 if the target platform matches=Выдаёт 1, если целевая платформа совпадает

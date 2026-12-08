@@ -1,6 +1,8 @@
 #pragma once
 
+#include "scheme_diagram.h"
 #include <QByteArray>
+#include <QHash>
 #include <QSet>
 
 namespace PackagePorts {
@@ -54,7 +56,65 @@ inline const QSet<QByteArray> multimedia{"MediaPlayer", "PlaySound", "WaveArray"
     "Record", "VolControl", "PlayMIDI", "DirectShowPlayer"};
 inline const QSet<QByteArray> audioProcessors{"SoundBuffer", "VolumeDetector", "VolumeSummator",
     "VolumeSmoothing", "VolumeEdge", "VolumeComparator"};
-inline const QSet<QByteArray> serial{"COM", "COMEX", "EnumCOM"};
+inline const QSet<QByteArray> serial{"COM", "COMEX", "EnumCOM", "SerialPort"};
+
+enum class PlatformFlag { None, Win32, Posix, Linux, MacOS, Other };
+inline const QHash<QByteArray, PlatformFlag> platformFlags{
+    {"Win32Flag", PlatformFlag::Win32}, {"POSIXFlag", PlatformFlag::Posix},
+    {"LinuxFlag", PlatformFlag::Linux}, {"MacOSFlag", PlatformFlag::MacOS},
+    {"OtherOSFlag", PlatformFlag::Other}
+};
+
+inline PlatformFlag containerFlag(const QByteArray &name) {
+    constexpr QByteArrayView suffix("Container");
+    return name.endsWith(suffix) ? platformFlags.value(name.chopped(suffix.size())) : PlatformFlag::None;
+}
+
+inline bool matchesPlatform(PlatformFlag flag) {
+#if defined(Q_OS_WIN)
+    constexpr auto platform = PlatformFlag::Win32;
+#elif defined(Q_OS_MACOS)
+    constexpr auto platform = PlatformFlag::MacOS;
+#elif defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+    constexpr auto platform = PlatformFlag::Linux;
+#else
+    constexpr auto platform = PlatformFlag::Other;
+#endif
+#ifdef Q_OS_UNIX
+    if (flag == PlatformFlag::Posix) return true;
+#endif
+    return flag == platform;
+}
+
+inline bool platformControl(const QByteArray &name) {
+    return platformFlags.contains(name) || containerFlag(name) != PlatformFlag::None || name == "PlatformFlagFrame";
+}
+
+inline void pruneInactivePlatformSchemes(SchemeDiagram &diagram) {
+    enum class LayerContents { All, Frame, None };
+    QList<LayerContents> modes(diagram.layers.size(), LayerContents::All);
+    for (qsizetype i = 0; i < diagram.layers.size(); ++i) {
+        auto &layer = diagram.layers[i];
+        const auto mode = modes.at(i);
+        for (const auto &element : layer.elements) {
+            if (mode != LayerContents::All) {
+                for (const int child : element.childLayers) modes[child] = LayerContents::None;
+            } else {
+                const auto flag = containerFlag(element.name.toUtf8());
+                if (flag != PlatformFlag::None && !matchesPlatform(flag))
+                    for (const int child : element.childLayers) modes[child] = LayerContents::Frame;
+            }
+        }
+        if (mode == LayerContents::All) continue;
+        // The frame keeps the port names usable in the outer scheme.
+        layer.elements.removeIf([mode](const SchemeElement &element) {
+            return mode == LayerContents::None ||
+                (element.name != "PlatformFlagFrame" && element.name != "EditMulti" && element.name != "EditMultiEx");
+        });
+        layer.connections.clear();
+    }
+}
+
 inline const QSet<QByteArray> specialDevices{"KeyHook", "LPT", "GamePort", "PortIO"};
 inline const QSet<QByteArray> specialLibraries{"CallDLL", "UseHiDLL", "DynamicHiDLL", "UseLoadDLL"};
 inline bool namedLibrary(const QByteArray &name) { return name == "UseHiDLL" || name == "DynamicHiDLL"; }
@@ -82,7 +142,7 @@ inline bool contains(const QByteArray &name) {
     return usesNetwork(name) || sql.contains(name) || utilities.contains(name) || strings.contains(name) || logical.contains(name) || arrays.contains(name) || tools.contains(name) ||
         fileTools.contains(name) || fileStreams.contains(name) || storage.contains(name) ||
         multimedia.contains(name) || audioProcessors.contains(name) || name == "MP3_Info" ||
-        serial.contains(name) || bass.contains(name) ||
+        serial.contains(name) || bass.contains(name) || name == "PlatformInfo" || platformControl(name) ||
         specialDevices.contains(name) || specialLibraries.contains(name) ||
         systemSync.contains(name) || systemInfo.contains(name) || systemProcess.contains(name) ||
         systemBenchmark.contains(name) || systemDesktop.contains(name) || systemNative.contains(name) ||
