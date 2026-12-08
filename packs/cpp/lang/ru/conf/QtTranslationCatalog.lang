@@ -1,0 +1,10 @@
+Loads Qt translation catalogs=Загрузка каталогов перевода Qt
+TS or QM catalog path=Путь к каталогу TS или QM
+Load the catalog before creating the form=Загружает каталог до создания формы
+Loads a TS or QM catalog=Загружает каталог TS или QM
+Clears the active catalog=Очищает активный каталог
+Outputs the catalog language=Выдаёт язык загруженного каталога
+The active catalog was cleared=Активный каталог очищен
+Reports the load error=Сообщает об ошибке загрузки
+Current catalog language=Язык активного каталога
+System locale name=Название системной локали

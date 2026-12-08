@@ -704,6 +704,51 @@ static QJsonArray collectCppTranslators(SchemeDiagram &diagram, const QString &p
     return definitions;
 }
 
+static QJsonArray collectLinguistMessages(const SchemeDiagram &diagram, const QString &packs) {
+    QJsonArray messages;
+    for (const auto &layer : diagram.layers) {
+        for (const auto &element : layer.elements) {
+            const bool textElement = element.name == "QtTranslateText";
+            if (!textElement && element.translatedProperties.isEmpty()) continue;
+            const auto config = elementConfig(packs, QStringLiteral("cpp"), element.name);
+            const auto property = [&](const ConfigProperty &definition) {
+                const int index = element.propertyIndex(QString::fromUtf8(definition.name));
+                Property value{definition.name, definition.type, definition.initial,
+                    index < 0 ? definition.initial : element.properties.at(index).second.toUtf8(), definition.choices};
+                value.decode();
+                return value;
+            };
+            const auto append = [&](const QString &context, const QByteArray &text, const QByteArray &comment = {},
+                                    bool plural = false) {
+                if (!text.isEmpty()) messages.append(QJsonObject{{"context", context}, {"source", QString::fromUtf8(text)},
+                    {"comment", QString::fromUtf8(comment)}, {"plural", plural}});
+            };
+            if (textElement) {
+                QHash<QByteArray, QByteArray> values;
+                for (const auto &p : config.properties) values.insert(p.name, property(p).text);
+                append(QString::fromUtf8(values.value("Context")), values.value("Source"), values.value("Disambiguation"),
+                       values.value("Number").toInt() >= 0);
+                continue;
+            }
+            for (const auto &p : config.properties) {
+                if ((p.type != data_str && p.type != data_list && p.type != data_data) ||
+                    !element.translatedProperties.contains(QString::fromUtf8(p.name), Qt::CaseInsensitive)) continue;
+                const auto value = property(p);
+                if (p.type != data_data || value.dataType == data_str) append(QStringLiteral("HiAsmProject"), value.text);
+            }
+        }
+    }
+    return messages;
+}
+
+static void appendJsonArray(QByteArray &source, const QJsonArray &array) {
+    const auto encoded = QJsonDocument(array).toJson(QJsonDocument::Compact).toBase64();
+    source += "QJsonDocument::fromJson(QByteArray::fromBase64(\n";
+    for (qsizetype i = 0; i < encoded.size(); i += 512)
+        source += '"' + encoded.mid(i, 512) + "\"\n";
+    source += ")).array()";
+}
+
 static GeneratedScheme generateCoreScheme(const SchemeDiagram &diagram, const QString &packs, bool trace) {
     using Endpoint = QPair<int, QString>;
     QHash<Endpoint, Endpoint> wires;
@@ -903,12 +948,18 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
             diagram.layers[layerIndex].elements[elementIndex] = std::move(element);
         }
     }
+    const auto unfiltered = diagram;
     if (pack == "cpp") PackagePorts::pruneInactivePlatformSchemes(diagram);
     const auto &root = diagram.layers.first().elements;
     const bool nativeForm = std::any_of(root.cbegin(), root.cend(), [&](const SchemeElement &element) {
         return projectType(element.name, pack) == ProjectType::Form;
     });
     const auto translators = pack == "cpp" ? collectCppTranslators(diagram, packs, nativeForm) : QJsonArray();
+    QSet<QByteArray> linguist;
+    if (nativeForm && pack == "cpp")
+        for (const auto &layer : diagram.layers)
+            for (const auto &element : layer.elements)
+                if (const auto name = element.name.toUtf8(); PackagePorts::linguist.contains(name)) linguist.insert(name);
     if (coreProject || pack == "cpp") routeCoreHelpers(diagram, coreProject);
     if (coreProject) return generateCoreScheme(diagram, packs, trace);
     Model model;
@@ -1148,7 +1199,7 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         }
         for (auto &p : n.props) {
             p.decode();
-            if (!nativeForm || translators.isEmpty() ||
+            if (!nativeForm || (translators.isEmpty() && linguist.isEmpty()) ||
                 !e.translatedProperties.contains(QString::fromUtf8(p.name), Qt::CaseInsensitive) ||
                 (p.type != data_str && p.type != data_list && !(p.type == data_data && p.dataType == data_str))) continue;
             const auto literal = QJsonDocument(QJsonArray{QString::fromUtf8(p.text)}).toJson(QJsonDocument::Compact);
@@ -1599,6 +1650,19 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         const auto icon = encodedFormIcon(packs, pack);
         entry->props.push_back({"qtFormIconData", data_str, {}, icon, {}});
         entry->props.back().decode();
+        QJsonArray catalogs;
+        if (linguist.contains("QtTranslationCatalog")) {
+            for (auto &element : model.nodes) {
+                if (element.name != "QtTranslationCatalog") continue;
+                const auto *file = named(element.props, "FileName");
+                const auto *load = named(element.props, "AutoLoad");
+                if (file && !file->text.isEmpty() && load && load->number == 0)
+                    catalogs.append(QString::fromUtf8(file->text));
+            }
+        }
+        const auto catalogFiles = catalogs.isEmpty() ? QByteArray() : QJsonDocument(catalogs).toJson(QJsonDocument::Compact).toBase64();
+        entry->props.push_back({"qtLinguistFiles", data_str, {}, catalogFiles, {}});
+        entry->props.back().decode();
         for (auto &element : model.nodes) for (auto &property : element.props) {
             if (property.type != data_color) continue;
             if (property.darkColor.isEmpty() && !property.value.toLower().startsWith("cl") &&
@@ -1650,17 +1714,25 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
     if (status || !request.result || !model.errors.isEmpty())
         fail(QStringLiteral("RTCG (%1): %2").arg(status).arg(model.errors.join(u'\n')));
     result.source = static_cast<const char *>(request.result);
-    if (result.gui && !translators.isEmpty()) {
-        const auto encoded = QJsonDocument(translators).toJson(QJsonDocument::Compact).toBase64();
-        QByteArray translationSource = "#include \"project_translation.h\"\n#include <QJsonDocument>\n#include <string>\n"
-            "static std::string hiasm_project_translate(const char *source) {\n"
-            "    static const auto translations = HiasmHelpers::projectTranslations(\n"
-            "        QJsonDocument::fromJson(QByteArray::fromBase64(\n";
-        for (qsizetype i = 0; i < encoded.size(); i += 512)
-            translationSource += '"' + encoded.mid(i, 512) + "\"\n";
-        translationSource += "        )).array());\n"
-            "    const auto text = QString::fromUtf8(source);\n"
-            "    return translations.value(text, text).toStdString();\n}\n";
+    if (result.gui && (!translators.isEmpty() || !linguist.isEmpty())) {
+        QByteArray translationSource = "#include <QJsonDocument>\n#include <string>\n";
+        if (!linguist.isEmpty()) translationSource += "#include \"linguist_translations.h\"\n";
+        if (!translators.isEmpty()) translationSource += "#include \"project_translation.h\"\n";
+        if (linguist.contains("QtTsExport")) {
+            translationSource += "static const QJsonArray &hiasm_ts_messages() {\n    static const auto messages = ";
+            appendJsonArray(translationSource, collectLinguistMessages(unfiltered, packs));
+            translationSource += ";\n    return messages;\n}\n";
+        }
+        translationSource += "static std::string hiasm_project_translate(const char *source) {\n"
+            "    const auto text = QString::fromUtf8(source);\n";
+        if (!linguist.isEmpty())
+            translationSource += "    const auto translated = HiasmLinguist::catalog().lookup(QStringLiteral(\"HiAsmProject\"), text);\n"
+                "    if (!translated.isNull()) return translated.toStdString();\n";
+        if (!translators.isEmpty()) {
+            translationSource += "    static const auto translations = HiasmHelpers::projectTranslations(";
+            appendJsonArray(translationSource, translators);
+            translationSource += ");\n    return translations.value(text, text).toStdString();\n}\n";
+        } else translationSource += "    return text.toStdString();\n}\n";
         result.source.prepend(translationSource);
     }
     if (result.gui) {

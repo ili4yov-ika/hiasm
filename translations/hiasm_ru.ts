@@ -160,6 +160,7 @@
     <message><source>Data</source><translation>Данные</translation></message>
     <message><source>System</source><translation>Система</translation></message>
     <message><source>Cross-platform</source><translation>Кроссплатформенность</translation></message>
+    <message><source>Localization</source><translation>Локализация</translation></message>
     <message><source>Element palette</source><translation>Элементы</translation></message>
     <message><source>Properties</source><translation>Свойства</translation></message>
     <message><source>Optional points</source><translation>Дополнительные точки</translation></message>

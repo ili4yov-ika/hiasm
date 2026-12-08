@@ -1,0 +1,15 @@
+include('qtPackageArgs')
+
+func TranslatedValue(value)
+  return('HiasmLinguist::catalog().text(' &&
+    PortText('Context', get('Context')) && ', ' && PortText('Text', PortPayload(value, get('Source'))) && ', ' &&
+    PortText('Disambiguation', get('Disambiguation')) && ', int(' && PortNumber('Number', get('Number')) && '))')
+end
+
+func doTranslate(_data)
+  event(onText, TranslatedValue(_data))
+end
+
+func Translation()
+  return(TranslatedValue(get('Source')))
+end

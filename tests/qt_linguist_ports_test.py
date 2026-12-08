@@ -1,0 +1,114 @@
+"""Verify export, update, startup translation and runtime loading of TS and QM catalogs."""
+
+import os
+from pathlib import Path
+import sqlite3
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import xml.etree.ElementTree as ET
+
+from qt_package_ports_test import Scheme
+
+
+def fixture(work):
+    s = Scheme()
+    add, link = s.add, s.link
+    log, ts, qm, bad = (work / name for name in ("log.txt", "project.ts", "project.de.qm", "bad.ts"))
+    bad.write_text("<not-a-catalog/>", encoding="utf-8")
+    add("MainForm", 1, 'Caption="Localization test"')
+    add("Label", 2, 'Caption="Ready & <start>"', "MakeTrans(Caption)")
+    add("QtTsExport", 3, f'FileName="{ts.with_suffix("").as_posix()}"', 'Language="de"')
+    add("QtTranslationCatalog", 4, f'FileName="{ts.as_posix()}"', link("onError", 14, "doData"))
+    add("QtTranslateText", 5, 'Source="Open"', 'Context="Items"', 'Disambiguation="verb"',
+        link("onText", 8, "doAdd"))
+    add("QtTranslateText", 6, 'Source="%n file(s)"', 'Context="Items"', "Number=2", link("onText", 8, "doAdd"))
+    add("QtTranslateText", 7, 'Source="Draft"', 'Context="Items"', link("onText", 8, "doAdd"))
+    add("Memo", 8, f'FileName="{log.as_posix()}"')
+    add("DoData", 9, link("Data", 2, "Caption"), link("onEventData", 8, "doAdd"))
+    add("Timer", 10, "Interval=25", "AutoStop=1", link("onTimer", 11, "doEvent1"))
+    s.hub(11, (3, "doExport"), (9, "doData"), (5, "doTranslate"), (7, "doTranslate"),
+          (12, "doData"), (6, "doTranslate"), (13, "doData"), (5, "doTranslate"),
+          (4, "doClear"), (5, "doTranslate"), (8, "doSave"), (1, "doClose"))
+    add("DoData", 12, f"Data=String({qm.as_posix()})", link("onEventData", 4, "doLoad"))
+    add("DoData", 13, f"Data=String({bad.as_posix()})", link("onEventData", 4, "doLoad"))
+    add("DoData", 14, "Data=String(load error)", link("onEventData", 8, "doAdd"))
+    add("MultiElement", 15)
+    s.nodes.extend(["BEGIN_SDK", "Add(EditMulti,16,14,14)", "{", "}", "Add(Label,17,50,45)", "{",
+                    ' Caption="Nested"', " MakeTrans(Caption)", "}", "END_SDK"])
+    return s.text(), log, ts, qm
+
+
+def entries(root):
+    return {(context.findtext("name"), message.findtext("source"), message.findtext("comment", "")): message
+            for context in root.findall("context") for message in context.findall("message")}
+
+
+def main():
+    app, root, lrelease = (Path(arg).resolve() for arg in sys.argv[1:4])
+    with sqlite3.connect(":memory:") as db:
+        db.executescript((root / "packs/cpp/elements.sql").read_text(encoding="utf-8-sig"))
+        names = db.execute("SELECT e.name FROM elements e JOIN groups g ON e.tab=g.id "
+                           "WHERE g.name='Localization' ORDER BY e.pos").fetchall()
+    assert names == [("QtTsExport",), ("QtTranslationCatalog",), ("QtTranslateText",)]
+    env = dict(os.environ, QT_QPA_PLATFORM="offscreen")
+    env["PATH"] = str(app.parent) + os.pathsep + str(lrelease.parent) + os.pathsep + env.get("PATH", "")
+
+    def run(*command, timeout=20):
+        result = subprocess.run(command, env=env, capture_output=True, timeout=timeout)
+        if result.returncode:
+            raise RuntimeError(f"{command}: " + (result.stdout + result.stderr).decode("utf-8", "replace"))
+
+    with TemporaryDirectory(prefix="hiasm-linguist-") as workdir:
+        work = Path(workdir)
+        text, log, ts, qm = fixture(work)
+        source = work / "localization.sha"
+        source.write_text(text, encoding="utf-8")
+        program = work / ("localization.exe" if os.name == "nt" else "localization")
+        run(app, "--build", source, program, timeout=160)
+        run(program)
+        output = log.read_text(encoding="utf-8-sig").splitlines()
+        assert output == ["Ready & <start>", "Open", "Draft", "load error", "2 file(s)", "load error", "Open", "Open"], output
+
+        document = ET.parse(ts)
+        catalog = document.getroot()
+        assert catalog.attrib == {"version": "2.1", "language": "de", "sourcelanguage": "en"}, catalog.attrib
+        rows = entries(catalog)
+        assert set(rows) == {("HiAsmProject", "Ready & <start>", ""), ("HiAsmProject", "Nested", ""),
+                             ("Items", "Open", "verb"), ("Items", "Draft", ""), ("Items", "%n file(s)", "")}, rows
+        ready = ("HiAsmProject", "Ready & <start>", "")
+        verb = ("Items", "Open", "verb")
+        plural = rows[("Items", "%n file(s)", "")]
+        assert plural.get("numerus") == "yes" and plural.find("translation/numerusform") is not None
+        for key, translation in [(ready, "Bereit & <Start>"), (verb, "Öffnen")]:
+            element = rows[key].find("translation")
+            element.attrib.clear()
+            element.text = translation
+        ET.SubElement(rows[verb], "translatorcomment").text = "Action, not adjective"
+        rows[("Items", "Draft", "")].find("translation").text = "Entwurf"
+        translated_plural = plural.find("translation")
+        translated_plural.clear()
+        for form in ("%n Datei", "%n Dateien"):
+            ET.SubElement(translated_plural, "numerusform").text = form
+        document.write(ts, encoding="utf-8", xml_declaration=True)
+        run(lrelease, "-nounfinished", ts, "-qm", qm)
+        run(program)
+        output = log.read_text(encoding="utf-8-sig").splitlines()
+        assert output == ["Bereit & <Start>", "Öffnen", "Draft", "2 Dateien", "load error", "Öffnen", "Open"], output
+        updated = entries(ET.parse(ts).getroot())
+        assert updated[ready].findtext("translation") == "Bereit & <Start>"
+        assert updated[verb].findtext("translatorcomment") == "Action, not adjective"
+        assert [node.text for node in updated[("Items", "%n file(s)", "")].findall("translation/numerusform")] == [
+            "%n Datei", "%n Dateien"]
+
+        extra = source.read_text(encoding="utf-8") + 'Add(Label,30,20,20)\n{\n Caption="Added"\n MakeTrans(Caption)\n}\n'
+        source.write_text(extra, encoding="utf-8")
+        run(app, "--build", source, program, timeout=160)
+        run(program)
+        updated = entries(ET.parse(ts).getroot())
+        assert updated[ready].findtext("translation") == "Bereit & <Start>"
+        assert updated[("HiAsmProject", "Added", "")].find("translation").get("type") == "unfinished"
+
+
+if __name__ == "__main__":
+    main()

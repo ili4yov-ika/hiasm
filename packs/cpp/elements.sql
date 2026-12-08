@@ -1724,3 +1724,9 @@ INSERT INTO elements (name,info,tab,pos,hash) VALUES
   ('MacOSFlagContainer','Nested scheme for macOS',18,10,''),
   ('OtherOSFlagContainer','Nested scheme for other operating systems',18,11,''),
   ('SerialPort','Cross-platform serial port',17,13,'');
+
+INSERT INTO groups (id,name,info,pos) VALUES (19,'Localization','Localization',5);
+INSERT INTO elements (name,info,tab,pos,hash) VALUES
+  ('QtTsExport','Exports scheme strings for Qt Linguist',19,1,''),
+  ('QtTranslationCatalog','Loads Qt translation catalogs',19,2,''),
+  ('QtTranslateText','Translates text from the active Qt catalog',19,3,'');

@@ -1,0 +1,12 @@
+include('qtPackageArgs')
+
+func doExport(_data)
+  println('{ const auto path = ', PortText('FileName', PortPayload(_data, get('FileName'))), '.trimmed();')
+  println('const auto error = HiasmLinguist::exportTs(path, ', PortText('Language', get('Language')), '.trimmed(), ',
+    PortText('', get('SourceLanguage')), '.trimmed(), hiasm_ts_messages());')
+  println('if (error.isEmpty()) {')
+  event(onExport, 'HiasmLinguist::tsPath(path)')
+  println('} else {')
+  event(onError, 'error')
+  println('} }')
+end

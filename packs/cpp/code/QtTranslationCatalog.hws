@@ -1,0 +1,24 @@
+include('qtPackageArgs')
+
+func doLoad(_data)
+  println('{ const auto error = HiasmLinguist::catalog().load(',
+    PortText('FileName', PortPayload(_data, get('FileName'))), '.trimmed());')
+  println('if (error.isEmpty()) {')
+  event(onLoaded, 'HiasmLinguist::catalog().language()')
+  println('} else {')
+  event(onError, 'error')
+  println('} }')
+end
+
+func doClear(_data)
+  println('HiasmLinguist::catalog().clear();')
+  event(onCleared, 'QString()')
+end
+
+func Language()
+  return('HiasmLinguist::catalog().language()')
+end
+
+func SystemLocale()
+  return('QLocale::system().name()')
+end

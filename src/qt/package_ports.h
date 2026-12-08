@@ -57,6 +57,7 @@ inline const QSet<QByteArray> multimedia{"MediaPlayer", "PlaySound", "WaveArray"
 inline const QSet<QByteArray> audioProcessors{"SoundBuffer", "VolumeDetector", "VolumeSummator",
     "VolumeSmoothing", "VolumeEdge", "VolumeComparator"};
 inline const QSet<QByteArray> serial{"COM", "COMEX", "EnumCOM", "SerialPort"};
+inline const QSet<QByteArray> linguist{"QtTsExport", "QtTranslationCatalog", "QtTranslateText"};
 
 enum class PlatformFlag { None, Win32, Posix, Linux, MacOS, Other };
 inline const QHash<QByteArray, PlatformFlag> platformFlags{
@@ -142,7 +143,7 @@ inline bool contains(const QByteArray &name) {
     return usesNetwork(name) || sql.contains(name) || utilities.contains(name) || strings.contains(name) || logical.contains(name) || arrays.contains(name) || tools.contains(name) ||
         fileTools.contains(name) || fileStreams.contains(name) || storage.contains(name) ||
         multimedia.contains(name) || audioProcessors.contains(name) || name == "MP3_Info" ||
-        serial.contains(name) || bass.contains(name) || name == "PlatformInfo" || platformControl(name) ||
+        serial.contains(name) || linguist.contains(name) || bass.contains(name) || name == "PlatformInfo" || platformControl(name) ||
         specialDevices.contains(name) || specialLibraries.contains(name) ||
         systemSync.contains(name) || systemInfo.contains(name) || systemProcess.contains(name) ||
         systemBenchmark.contains(name) || systemDesktop.contains(name) || systemNative.contains(name) ||

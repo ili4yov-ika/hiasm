@@ -2566,6 +2566,9 @@ func qtStart
   println('HiasmFlash::registerScheme();')
   println('#endif')
   println('QApplication app(argc, argv);')
+  if(len(get('qtLinguistFiles')) > 0)
+    println('HiasmLinguist::loadAtStartup(QByteArray::fromBase64(', cstr(get('qtLinguistFiles')), '));')
+  end
   if(len(get('qtFormIconData')) > 0)
     println('QPixmap packageIcon;')
     println('if (packageIcon.loadFromData(QByteArray::fromBase64(', cstr(get('qtFormIconData')), '), "ICO")) app.setWindowIcon(QIcon(packageIcon));')

@@ -191,12 +191,14 @@ int compile(const QString &scheme, const QString &output, bool generateOnly, boo
         generated.source.contains("#include \"system_devices.h\"") ||
         generated.source.contains("#include \"system_mailslot.h\"");
     const bool sql = generated.source.contains("#include \"sql_ports.h\"");
+    const bool linguist = generated.source.contains("#include \"linguist_translations.h\"");
     const bool serial = generated.source.contains("#include \"serial_ports.h\"");
     const bool multimedia = generated.source.contains("#include \"media_ports.h\"") ||
         generated.source.contains("#include \"system_camera.h\"");
     const bool printer = generated.source.contains("#include \"system_printer.h\"");
     if (network) configure << "-DHIASM_NETWORK=ON";
     if (sql) configure << "-DHIASM_SQL=ON";
+    if (linguist) configure << "-DHIASM_LINGUIST=ON";
     if (generated.source.contains("#include \"tool_script.h\"")) configure << "-DHIASM_TOOL_SCRIPT=ON";
     const bool gentee = generated.source.contains("#include \"tool_gentee.h\"");
     if (gentee) configure << "-DHIASM_GENTEE=ON";

@@ -40,7 +40,7 @@ if(BUILD_TESTING)
         "${PROJECT_SOURCE_DIR}/tests/qt_graphics_ports_test.py" "$<TARGET_FILE:hiasm>" "${PROJECT_SOURCE_DIR}")
     add_test(NAME qt_window_ports COMMAND Python3::Interpreter
         "${PROJECT_SOURCE_DIR}/tests/qt_window_ports_test.py" "$<TARGET_FILE:hiasm>" "${PROJECT_SOURCE_DIR}")
-    find_package(Qt6 QUIET OPTIONAL_COMPONENTS MultimediaWidgets SerialPort)
+    find_package(Qt6 6.9 REQUIRED COMPONENTS LinguistTools OPTIONAL_COMPONENTS MultimediaWidgets SerialPort)
     add_test(NAME qt_crossplatform_ports COMMAND Python3::Interpreter
         "${PROJECT_SOURCE_DIR}/tests/qt_crossplatform_ports_test.py" "$<TARGET_FILE:hiasm>" "${PROJECT_SOURCE_DIR}"
         "$<TARGET_EXISTS:Qt6::SerialPort>")
@@ -64,6 +64,10 @@ if(BUILD_TESTING)
         "${PROJECT_SOURCE_DIR}/tests/qt_tools_ports_test.py" "$<TARGET_FILE:hiasm>" "${PROJECT_SOURCE_DIR}")
     add_test(NAME qt_helpers_ports COMMAND Python3::Interpreter
         "${PROJECT_SOURCE_DIR}/tests/qt_helpers_ports_test.py" "$<TARGET_FILE:hiasm>" "${PROJECT_SOURCE_DIR}")
+    add_test(NAME qt_linguist_ports COMMAND Python3::Interpreter
+        "${PROJECT_SOURCE_DIR}/tests/qt_linguist_ports_test.py" "$<TARGET_FILE:hiasm>" "${PROJECT_SOURCE_DIR}"
+        "$<TARGET_FILE:Qt6::lrelease>")
+    set_tests_properties(qt_linguist_ports PROPERTIES TIMEOUT 380)
     add_test(NAME qt_system_ports COMMAND Python3::Interpreter
         "${PROJECT_SOURCE_DIR}/tests/qt_system_ports_test.py" "$<TARGET_FILE:hiasm>" "${PROJECT_SOURCE_DIR}"
         "$<TARGET_EXISTS:Qt6::MultimediaWidgets>")
@@ -77,7 +81,7 @@ if(BUILD_TESTING)
         "$<TARGET_FILE:qt_special_library>" "$<TARGET_EXISTS:Qt6::SerialPort>")
     if(WIN32)
         get_filename_component(widget_test_qt "${Qt6_DIR}/../../.." ABSOLUTE)
-        set_tests_properties(qt_widget_ports qt_control_ports qt_graphics_ports qt_window_ports qt_package_ports qt_system_ports qt_media_ports qt_internet_ports qt_database_ports qt_string_ports qt_file_ports qt_logical_ports qt_array_ports qt_tools_ports qt_helpers_ports qt_special_ports qt_crossplatform_ports PROPERTIES ENVIRONMENT "QT_PLUGIN_PATH=${widget_test_qt}/plugins"
+        set_tests_properties(qt_widget_ports qt_control_ports qt_graphics_ports qt_window_ports qt_package_ports qt_system_ports qt_media_ports qt_internet_ports qt_database_ports qt_string_ports qt_file_ports qt_logical_ports qt_array_ports qt_tools_ports qt_helpers_ports qt_linguist_ports qt_special_ports qt_crossplatform_ports PROPERTIES ENVIRONMENT "QT_PLUGIN_PATH=${widget_test_qt}/plugins"
             ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:${widget_test_qt}/bin")
     endif()
     add_executable(runner_payload_test tests/runner_payload_test.cpp)

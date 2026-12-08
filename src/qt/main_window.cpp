@@ -1124,7 +1124,10 @@ void HiasmQtMainWindow::updatePalette() {
                 if (lastGroup != id) {
                     const bool first = !group;
                     auto *header = new QToolButton(contents);
-                    header->setText(pack == "cpp" && groupName == "CrossPlatform" ? trMain("Cross-platform") : groupName);
+                    auto caption = groupName;
+                    if (pack == "cpp" && groupName == "CrossPlatform") caption = trMain("Cross-platform");
+                    if (pack == "cpp" && groupName == "Localization") caption = trMain("Localization");
+                    header->setText(caption);
                     header->setCheckable(true);
                     header->setChecked(first);
                     header->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);

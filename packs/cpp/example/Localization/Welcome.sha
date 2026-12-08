@@ -1,0 +1,88 @@
+Make(cpp)
+Add(MainForm,1,25,28)
+{
+ Backend=1
+ Width=440
+ Height=148
+ ClientSize=0
+ Caption="Qt Linguist translation"
+}
+Add(Label,2,422,100)
+{
+ Left=14
+ Top=10
+ Width=405
+ Height=28
+ Caption="Welcome to HiAsm!"
+ MakeTrans(Caption)
+}
+Add(Button,3,25,77)
+{
+ Left=14
+ Top=50
+ Width=130
+ Height=28
+ Caption="Открыть перевод"
+ link(onClick,6:doExecute,[])
+}
+Add(Button,4,25,175)
+{
+ Left=153
+ Top=50
+ Width=130
+ Height=28
+ Caption="Экспортировать TS"
+ link(onClick,7:doExecute,[])
+}
+Add(Button,5,25,126)
+{
+ Left=292
+ Top=50
+ Width=130
+ Height=28
+ Caption="Исходный текст"
+ link(onClick,8:doClear,[])
+}
+Add(ODialog,6,98,77)
+{
+ Filter="Qt translation catalogs||*.ts *.qm"
+ Title="Выберите каталог перевода"
+ link(onExecute,8:doLoad,[])
+}
+Add(SDialog,7,98,175)
+{
+ Filter="Qt Linguist catalog||*.ts"
+ Title="Сохранить каталог для Qt Linguist"
+ link(onExecute,9:doExport,[])
+}
+Add(QtTranslationCatalog,8,194,88)
+{
+ link(onLoaded,10:doData,[])
+ link(onCleared,10:doData,[])
+ link(onError,12:doText,[])
+}
+Add(QtTsExport,9,194,175)
+{
+ Language="de"
+ link(onExport,12:doText,[])
+ link(onError,12:doText,[])
+}
+Add(DoData,10,273,91)
+{
+ Data=String(Welcome to HiAsm!)
+ link(onEventData,11:doTranslate,[])
+}
+Add(QtTranslateText,11,352,91)
+{
+ Source="Welcome to HiAsm!"
+ link(onText,2:doText,[])
+}
+Add(Memo,12,422,175)
+{
+ Left=14
+ Top=91
+ Width=408
+ Height=43
+ ReadOnly=0
+ ScrollBars=2
+}
