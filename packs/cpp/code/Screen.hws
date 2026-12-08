@@ -1,0 +1,52 @@
+include('qtPackageArgs')
+func UpdateDisplay(w, h, f, b)
+  println('HiasmSystem::changeScreen(', w, ', ', h, ', ', f, ', ', b, ', ', get('SetChange') == 1, ');')
+end
+func doSetScreen(_data)
+  UpdateDisplay(PortNumber('X', PortPayload(mt_arg(0), get('X'))), PortNumber('Y', PortPayload(mt_arg(1), get('Y'))),
+    PortNumber('Frequency', PortPayload(mt_arg(2), get('Frequency'))), PortNumber('BitsPerPixel', PortPayload(mt_arg(3), get('BitsPerPixel'))))
+end
+func doResolution(_data)
+  UpdateDisplay(PortNumber('X', PortPayload(mt_arg(0), get('X'))), PortNumber('Y', PortPayload(mt_arg(1), get('Y'))), 0, 0)
+end
+func doFrequency(_data)
+  UpdateDisplay(0, 0, PortNumber('Frequency', PortPayload(_data, get('Frequency'))), 0)
+end
+func doBitsPerPixel(_data)
+  UpdateDisplay(0, 0, 0, PortNumber('BitsPerPixel', PortPayload(_data, get('BitsPerPixel'))))
+end
+func doEnum(_data)
+  println('for (const auto &displayMode : HiasmSystem::screenModes(qt_text(', cstr(get('EnumMask')), '))) {')
+  event(onEnum, 'displayMode')
+  println('}')
+end
+func Width()
+  return('HiasmSystem::screenArea().width()')
+end
+func Height()
+  return('HiasmSystem::screenArea().height()')
+end
+func TopWorkarea()
+  return('HiasmSystem::screenArea(true).top()')
+end
+func LeftWorkarea()
+  return('HiasmSystem::screenArea(true).left()')
+end
+func BottomWorkarea()
+  return('HiasmSystem::screenArea(true).bottom() + 1')
+end
+func RightWorkarea()
+  return('HiasmSystem::screenArea(true).right() + 1')
+end
+func CurBitsPerPixel()
+  return('HiasmSystem::screenValue(0)')
+end
+func CurFrequency()
+  return('HiasmSystem::screenValue(1)')
+end
+func CurDPIX()
+  return('HiasmSystem::screenValue(2)')
+end
+func CurDPIY()
+  return('HiasmSystem::screenValue(3)')
+end

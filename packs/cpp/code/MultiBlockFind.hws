@@ -1,16 +1,18 @@
-include('qtPackageArgs')
+include('qtStringArgs')
 
 func Tags()
-  return('qt_legacy_state(form, ' && _id_ && ', ' && cstr(get('TagList')) && ')')
+  return(StringResult(cstr(get('TagList'))))
 end
 
 func doTagList(_data)
   println(Tags(), ' = qt_text(', PortPayload(_data, cstr(get('TagList'))), ');')
 end
 
-func doMultiBlockFind(_data)
-  fvar(i)
-  println('{ const auto matches = HiasmPackage::findBlocks(', PortText('Text', PortPayload(_data, '""')), ', ', Tags(), '.toString());')
+func doMultiBlockFind(_data, _tags)
+  fvar(i, text, tagExpression)
+  text = StringText(d('Text'), '""')
+  tagExpression = StringText(d(''), Tags() && '.toString()')
+  println('{ const auto matches = HiasmStrings::findBlocks(', text, ', ', tagExpression, ');')
   for(i = 0; i < get('Count'); i++)
     println('if (matches.size() > ', i, ') {')
     event('onResult' && (i + 1), 'matches.at(' && i && ')')

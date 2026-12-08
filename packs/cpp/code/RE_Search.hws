@@ -1,11 +1,11 @@
-include('qtPackageArgs')
+include('qtStringArgs')
 
 func State()
-  return(PortState('HiasmPackage::Regex'))
+  return(PortState('HiasmStrings::Regex'))
 end
 
 func doStart
-  PortStart('HiasmPackage::Regex')
+  PortStart('HiasmStrings::Regex')
 end
 
 func RunMatch()
@@ -13,14 +13,16 @@ func RunMatch()
   println('if (!regex->expression.isValid()) {')
   event(onError, 'regex->expression.errorString()')
   println('} else if (regex->next()) {')
-  println('const auto match = regex->captures(0);')
-  event(onMatch, 'match[0]', 'match[1]', 'match[2]')
+  fvar(matchName)
+  matchName = 'regexMatch' && _id_
+  println('const auto ', matchName, ' = regex->captures(0);')
+  event(onMatch, matchName && '[0]', matchName && '[1]', matchName && '[2]')
   println('} else {')
   event(onNotFound)
   println('} }')
 end
 
-func doExec(_data)
+func doExec(_data, _pattern)
   println('{ QRegularExpression::PatternOptions options = QRegularExpression::NoPatternOption;')
   if(get('ModifierI') == 'True')
     println('options |= QRegularExpression::CaseInsensitiveOption;')
@@ -40,8 +42,8 @@ func doExec(_data)
   if(get('ModifierX') == 'True')
     println('options |= QRegularExpression::ExtendedPatternSyntaxOption;')
   end
-  println(State(), '->open(', PortText('SourceStr', PortPayload(_data, cstr(get('SourceStr')))), ', ',
-    PortText('Expression', cstr(get('Expression'))), ', options);')
+  println(State(), '->open(', StringText(d('SourceStr'), cstr(get('SourceStr'))), ', ',
+    StringText(d('Expression'), cstr(get('Expression'))), ', options);')
   RunMatch()
   println('}')
 end
@@ -59,7 +61,7 @@ func MatchPos()
 end
 
 func MatchLen()
-  return(State() && '->match.capturedLength()')
+  return(State() && '->captures(0).at(2).toLongLong()')
 end
 
 func Matches()

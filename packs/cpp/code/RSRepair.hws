@@ -1,0 +1,72 @@
+include('qtToolArgs')
+
+func RepairState()
+  return(PortState('HiasmTools::RSRepair'))
+end
+
+func doStart
+  PortStart('HiasmTools::RSRepair')
+  println(RepairState(), '->length = qBound(1, ', get('LengthDataBlock'), ', 223);')
+  println(RepairState(), '->fill = ', get('ValueSymbolFill'), ';')
+end
+
+func doLengthDataBlock(_data)
+  println(RepairState(), '->length = qBound(1, ', ToolScalar('', _data), '.toInt(), 223);')
+end
+
+func doValueSymbolFill(_data)
+  println(RepairState(), '->fill = ', ToolScalar('', _data), '.toInt();')
+end
+
+func doEncode(_data)
+  fvar(encoded)
+  encoded = 'repairEncoded' && _id_
+  println('{ auto *repair = ', RepairState(), ';')
+  println('repair->encode(HiasmPackage::bytes(', ToolScalar('DataEncode', _data), '));')
+  println('const QVariantList ', encoded, '{repair->parity, repair->data, repair->remainder};')
+  event(onEncode, encoded)
+  println('}')
+end
+
+func doDecode(_data)
+  fvar(args, input, check, status, info, i)
+  args = 'repairInputs' && _id_
+  input = 'repairData' && _id_
+  check = 'repairParity' && _id_
+  status = 'repairStatus' && _id_
+  info = 'repairInfo' && _id_
+  println('{ QVariantList ', args, ';')
+  for(i = 0; i < mt_count(); i++)
+    ToolAppend(args, mt_arg(i))
+  end
+  println('const auto ', input, ' = HiasmPackage::bytes(', ToolRead('DataDecode', args, 'QVariant()'), ');')
+  println('const auto ', check, ' = HiasmPackage::bytes(', ToolRead('ChkSumDecode', args, 'QVariant()'), ');')
+  println('auto *repair = ', RepairState(), ';')
+  println('const auto ', status, ' = repair->decode(', input, ', ', check, ');')
+  println('const QVariantList ', info, '{', status, ', repair->errors};')
+  println('if (', status, ' <= 2) {')
+  event(onDecode, 'repair->restored')
+  println('}')
+  event(onInfo, info)
+  println('}')
+end
+
+func DataBlock()
+  return(RepairState() && '->data')
+end
+
+func Remaind()
+  return(RepairState() && '->remainder')
+end
+
+func ChkSumBlock()
+  return(RepairState() && '->parity')
+end
+
+func RepairDataBlock()
+  return(RepairState() && '->restored')
+end
+
+func CountErrors()
+  return(RepairState() && '->errors')
+end

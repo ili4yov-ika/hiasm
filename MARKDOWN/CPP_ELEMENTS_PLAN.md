@@ -4,7 +4,7 @@
 
 Группа WinCE не переносится: её элементы и иконки удалены. Частичные аналоги Delphi перечислены в `tools/audit_delphi_migration.py` (таблица PARTIAL) и в `MARKDOWN/DELPHI_MIGRATION.md`.
 
-Реализовано элементов: 521; в плане: 335; из них с иконкой 295, без иконки 40.
+Реализовано элементов: 667; в плане: 189; из них с иконкой 162, без иконки 27.
 
 ## Итог по группам
 
@@ -13,21 +13,20 @@
 | Widgets | 132 | 0 |
 | Controls | 17 | 0 |
 | Graphics | 77 | 0 |
-| Windows | 25 | 9 |
-| System | 15 | 39 |
-| Media | 3 | 13 |
-| BASS | 11 | 12 |
+| Windows | 34 | 0 |
+| System | 54 | 0 |
+| Media | 27 | 12 |
 | Internet | 35 | 13 |
-| DataBase | 10 | 13 |
-| Strings | 24 | 0 |
-| Files | 10 | 35 |
-| Logical | 7 | 0 |
+| DataBase | 23 | 0 |
+| Strings | 26 | 0 |
+| Files | 45 | 0 |
+| Logical | 11 | 0 |
 | Arrays | 13 | 0 |
-| Tools | 21 | 24 |
-| Helpers | 4 | 13 |
+| Tools | 56 | 0 |
+| Helpers | 18 | 0 |
 | Special | 11 | 0 |
 | RTCG | 31 | 0 |
-| Core | 57 | 11 |
+| Core | 39 | 11 |
 | (скрытая группа) | 18 | 30 |
 | Cables | 0 | 8 |
 | GameEngine | 0 | 11 |
@@ -52,83 +51,7 @@
 
 ## Все элементы в плане
 
-### Windows (9)
-
-| Элемент | Описание | Иконка |
-|---|---|---|
-| `RGN_Array` | Массив регионов | RGN_Array.ico |
-| `RGN_Collision` | Коллизия регионов | RGN_Collision.ico |
-| `RGN_Draw` | Рисование региона | RGN_Draw.ico |
-| `RGN_Form` | Создание региона на основе контролов формы или панели | RGN_Form.ico |
-| `RGN_MultiCombine` | Комбинирует много регионов | RGN_MultiCombine.ico |
-| `RGN_OutlinePicture` | Контурный регион | RGN_OutlinePicture.ico |
-| `RGN_Path` | Регион из траектории | RGN_Path.ico |
-| `RGN_Script` | Создание региона по скрипту | RGN_Script.ico |
-| `RGN_Text` | Регион из строки | RGN_Text.ico |
-
-### System (39)
-
-| Элемент | Описание | Иконка |
-|---|---|---|
-| `AdapterInfo` | Cетевые адаптеры | AdapterInfo.ico |
-| `BenchmarkCPU` | Тест CPU | BenchmarkCPU.ico |
-| `BenchmarkHDD` | Тест HDD | BenchmarkHDD.ico |
-| `BenchmarkRAM` | Тест RAM | BenchmarkRAM.ico |
-| `CDROM` | СД-РОМ | CDROM.ico |
-| `DDEClient` | DDE клиент | DDEClient.ico |
-| `DDEServer` | DDE сервер | DDEServer.ico |
-| `DSKSwitch` | Перключатель рабочих столов | DSKSwitch.ico |
-| `DeferredEvent` | Отложенное событие | DeferredEvent.ico |
-| `DefragMemory` | Дефрагментация памяти | DefragMemory.ico |
-| `Desktop` | Рабочий стол | Desktop.ico |
-| `DeviceInfo` | Информация об устройствах | DeviceInfo.ico |
-| `DiskInfo` | Логические диски | DiskInfo.ico |
-| `EnumProcess` | Список процессов | EnumProcess.ico |
-| `Events` | События | Events.ico |
-| `FSMonitor` | Мониторинг ФС | FSMonitor.ico |
-| `GHotKey` | Горячая клавиша | GHotKey.ico |
-| `HardDisk` | Диски | HardDisk.ico |
-| `KeyEvent` | Эмуляция нажатия клавиш | KeyEvent.ico |
-| `KeyboardLayout` | Переключатель языков | KeyboardLayout.ico |
-| `LedKey` | Клавиши-лампочки | LedKey.ico |
-| `MailSlot_Client` | MailSlot клиент | MailSlot_Client.ico |
-| `MailSlot_Server` | MailSlot сервер | MailSlot_Server.ico |
-| `MemoryInfo` | Физическая память | MemoryInfo.ico |
-| `MonthCalendar` | Месячный календарь | MonthCalendar.ico |
-| `MotherBoardInfo` | Материнская плата | MotherBoardInfo.ico |
-| `MouseEvent` | Эмулятор мыши | MouseEvent.ico |
-| `MutexThread` | Синхронизируемый поток | MutexThread.ico |
-| `Printer` | Принтер | Printer.ico |
-| `ProcInfo` | Процессоры | ProcInfo.ico |
-| `ProcessInfo` | Запущенные процессы | ProcessInfo.ico |
-| `SCR` | Управление скринсейвером | SCR.ico |
-| `SafeMode` | Защита ресурсов мьютексом | SafeMode.ico |
-| `ServiceTools` | Управление сервисами | ServiceTools.ico |
-| `Synchronize` | Вызов события в главном потоке из параллельного потока | Synchronize.ico |
-| `TWAIN` | Управление сканером | TWAIN.ico |
-| `Thread` | Поток | Thread.ico |
-| `WebCam` | Захват изображения с WEB-камеры | WebCam.ico |
-| `Zipper` | Zip архивы | Zipper.ico |
-
-### Media (13)
-
-| Элемент | Описание | Иконка |
-|---|---|---|
-| `DirectShowPlayer` | Медиа плеер | DirectShowPlayer.ico |
-| `MP3_Info` | Информация об MP3 | MP3_Info.ico |
-| `PlayMIDI` | Проигрывание MIDI-файлов | PlayMIDI.ico |
-| `Record` | Запись звука | Record.ico |
-| `SoundBuffer` | Звуковой буфер | SoundBuffer.ico |
-| `VolControl` | Контролер звука | VolControl.ico |
-| `Volume` | Громкость | Volume.ico |
-| `VolumeComparator` | Сравнение звука | VolumeComparator.ico |
-| `VolumeDetector` | Детектор звука | VolumeDetector.ico |
-| `VolumeEdge` | Огибающая звукового потока | VolumeEdge.ico |
-| `VolumeSmoothing` | Сглаживание звукового потока | VolumeSmoothing.ico |
-| `VolumeSummator` | Усреднение звукового потока | VolumeSummator.ico |
-| `WaveArray` | Массив звуков | WaveArray.ico |
-
-### BASS (12)
+### Media (12)
 
 | Элемент | Описание | Иконка |
 |---|---|---|
@@ -162,111 +85,6 @@
 | `MRA_Messages` | Сообщения Mail.ru agent | MRA_Messages.ico |
 | `MRA_NewMail` | Нотификация о приходе почты | MRA_NewMail.ico |
 | `MRA_SendSMS` | Отправка SMS | MRA_SendSMS.ico |
-
-### DataBase (13)
-
-| Элемент | Описание | Иконка |
-|---|---|---|
-| `DS_OLEDB` | Источник данных OLEDB | DS_OLEDB.ico |
-| `DataGrid` | Таблица | DataGrid.ico |
-| `MSSQL` | MSSQL | MSSQL.ico |
-| `ODBC` | ODBC Access | ODBC.ico |
-| `OLEdb` | База данных OLE | OLEDb.ico |
-| `OLEdb_Query` | Запрос к OLE базе данных | OLEDb_Query.ico |
-| `OLEdb_Session` | Сессия OLE БД | OLEDb_Session.ico |
-| `dbMySQL` | MySQL | dbMySQL.ico |
-| `dbMySQL_Databases` | Базы данных | dbMySQL_Databases.ico |
-| `dbMySQL_Exec` | MySQL Execute | dbMySQL_Exec.ico |
-| `dbMySQL_Query` | Запрос к MySQL базе данных | dbMySQL_Query.ico |
-| `dbMySQL_ShowQuery` | Показ результата запроса | dbMySQL_ShowQuery.ico |
-| `dbMySQL_Tables` | Таблицы | dbMySQL_Tables.ico |
-
-### Files (35)
-
-| Элемент | Описание | Иконка |
-|---|---|---|
-| `Browse` | Обзор | Browse.ico |
-| `ChangeFileSecurity` | Безопасность файла | ChangeFileSecurity.ico |
-| `DirTools` | Операции с папками | DirTools.ico |
-| `FSOwner` | Владелец файла | FSOwner.ico |
-| `FileAttributes` | Атрибуты файла | FileAttributes.ico |
-| `FileSearch` | Поиск файлов | FileSearch.ico |
-| `FileSecurity` | Безопасность файла | FileSecurity.ico |
-| `FilesContextMenu` | Контекстное меню файлов | FilesContextMenu.ico |
-| `GVarContainer` | Контейнер переменных | GVarContainer.ico |
-| `Ini` | Работа с INI файлами | INI.ico |
-| `LZH` | LZH компрессия | LZH.ico |
-| `LZMA` | LZMA компрессия | LZMA.ico |
-| `ODialog` | Открытие файла | ODialog.ico |
-| `SDialog` | Сохранение файла | SDialog.ico |
-| `SIDConvertor` | Конвертор SID | SIDConvertor.ico |
-| `SIDInfo` | Информация о SID | SIDInfo.ico |
-| `SStorage_DS` | Структуированное хранилище | SStorage_DS.ico |
-| `STG_AddFileTo` | Добавление файла | STG_AddFileTo.ico |
-| `STG_CopyTo` | Копирование | STG_CopyTo.ico |
-| `STG_CreateFolder` | Создание папки | STG_CreateFolder.ico |
-| `STG_Delete` | Удаление | STG_Delete.ico |
-| `STG_Enumerator` | Перечисление элементов | STG_Enumerator.ico |
-| `STG_Exists` | Проверка наличия | STG_Exists.ico |
-| `STG_ExtractFileFrom` | Извлечение файла | STG_ExtractFileFrom.ico |
-| `STG_GetSize` | Получение размера | STG_GetSize.ico |
-| `STG_Merge` | Объединение хранилищ | STG_Merge.ico |
-| `STG_MoveTo` | Пересылка | STG_MoveTo.ico |
-| `STG_Pack` | Упаковка хранилища | STG_Pack.ico |
-| `STG_Rename` | Переименование | STG_Rename.ico |
-| `SharedStream` | Проекция файла | SharedStream.ico |
-| `ShortCut` | Ярлык файла | Shortcut.ico |
-| `StreamArray` | Содержит массив стримов | StreamArray.ico |
-| `StreamPack` | Упаковка данных | StreamPack.ico |
-| `StreamUnPack` | Распаковка данных | StreamUnPack.ico |
-| `ZLIB` | ZIP компрессия | ZLIB.ico |
-
-### Tools (24)
-
-| Элемент | Описание | Иконка |
-|---|---|---|
-| `CreateSignature` | Создание цифровой подписи | CreateSignature.ico |
-| `CrossLine` | Пересечение отрезков | CrossLine.ico |
-| `EnumKeyContainers` | Перечисление контейнеров ключей | EnumKeyContainers.ico |
-| `ExportSessionKey` | Экспорт сессионного ключа | ExportSessionKey.ico |
-| `FTCG_Tools` | Вложенная схема | FTCG_Tools.ico |
-| `GenKeyPairs` | Генератор ключевых пар | GenKeyPairs.ico |
-| `Gentee` | Gentee | Gentee.ico |
-| `ImportSessionKey` | Импорт сессионного ключа | ImportSessionKey.ico |
-| `Informer` | Информатор | Informer.ico |
-| `InlineCode` | Вставка кода | InlineCode.ico |
-| `KeyContainer` | Контейнер ключей | KeyContainer.ico |
-| `MemFIFO` | Запоминает данные из потока в очередь FIFO | MemFifo.ico |
-| `MultiElement` | Вложенная схема | MultiElement.ico |
-| `MultiElementEx` | Вложенная схема | MultiElementEx.ico |
-| `MultiSetParam` | Установка параметров выходов согласно списка | MultiSetParam.ico |
-| `PolyGate` | Шлюз полиморфа | PolyGate.ico |
-| `PolymorphMulti` | Полиморфный контейнер | PolymorphMulti.ico |
-| `Project` | Проект | Project.ico |
-| `RSRepair` | Восстановление данных RS-кодами | RSRepair.ico |
-| `SampleDelta` | Разность сигнала | SampleDelta.ico |
-| `VBJScript` | Visual Basic & Java Script | VBJScript.ico |
-| `VBScript` | Visual Basic Script | VBScript.ico |
-| `VerifySignature` | Проверка цифровой подписи | VerifySignature.ico |
-| `VisualStrings` | Вставка текста | VisualStrings.ico |
-
-### Helpers (13)
-
-| Элемент | Описание | Иконка |
-|---|---|---|
-| `AccessFTP` | Доступ к FTP | — |
-| `Check` | Флажок | — |
-| `ImageMulti` | Картинка-контейнер | — |
-| `LineBreak` | Разрыв | — |
-| `LineBreakEx` | Разрыв связи | — |
-| `LinkTip` | Гиперссылка | — |
-| `PictureTip` | Картинка в редакторе | — |
-| `PointHint` | Сноска | — |
-| `SDKBtn` | Кнопка | — |
-| `ScriptEvents` | События скрипта | — |
-| `Shape` | Фигура | — |
-| `Translator` | Перевод | — |
-| `ViewSHA` | Отображение SHA | — |
 
 ### Core (11)
 

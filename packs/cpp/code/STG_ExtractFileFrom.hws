@@ -1,0 +1,25 @@
+include('qtStorageArgs')
+
+func ExtractStream()
+  return(StringResult('QVariant()') && '.value<HiasmPackage::Stream>()')
+end
+func doExtractFileFrom(_data)
+  println('{ auto *storage = ', Storage(), ';')
+  println('const auto extracted = storage ? storage->extract(', StringText(d('InPath'), '""'), ') : HiasmPackage::Stream();')
+  println(StringResult('QVariant()'), ' = QVariant::fromValue(extracted);')
+  println('if (extracted) {')
+  StringOutput(onExtractFileFrom, 'extracted')
+  println('} }')
+end
+
+func doPosExtractStream(_data)
+  println('if (auto input = ', ExtractStream(), ') input->seek(', StringNumber(d(''), 0), ');')
+end
+
+func ExtractStreamSize()
+  return('(' && ExtractStream() && ' ? ' && ExtractStream() && '->size() : 0)')
+end
+
+func PosExtractStream()
+  return('(' && ExtractStream() && ' ? ' && ExtractStream() && '->pos() : 0)')
+end

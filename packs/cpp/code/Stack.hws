@@ -1,0 +1,52 @@
+include('qtToolArgs')
+
+func Contents()
+  return('qt_legacy_state(form, -' && _id_ && ', QVariantList())')
+end
+
+func LastValue()
+  return(StringResult(ToolScalar('', get('Default'))))
+end
+
+func doPush(_data)
+  fvar(values, item)
+  values = 'stackValues' && _id_
+  item = 'stackItem' && _id_
+  println('{ auto ', values, ' = ', Contents(), '.toList();')
+  println('const auto ', item, ' = ', ToolScalar('Data', _data), ';')
+  println(values, '.append(', item, ');')
+  println(Contents(), ' = ', values, ';')
+  println(LastValue(), ' = ', item, ';')
+  event(onPush, item)
+  println('}')
+end
+
+func doPop(_data)
+  fvar(values)
+  values = 'stackValues' && _id_
+  println('{ auto ', values, ' = ', Contents(), '.toList();')
+  if(get('IgnorEmpty') == 'True')
+    println('if (', values, '.isEmpty()) {')
+    event(onEmpty)
+    println('} else {')
+  end
+  println(LastValue(), ' = ', values, '.isEmpty() ? ', ToolScalar('', get('Default')), ' : ', values, '.takeLast();')
+  println(Contents(), ' = ', values, ';')
+  StringOutput(onPop, LastValue())
+  if(get('IgnorEmpty') == 'True')
+    println('}')
+  end
+  println('}')
+end
+
+func doClear(_data)
+  println(Contents(), ' = QVariantList();')
+end
+
+func Value()
+  return(LastValue())
+end
+
+func Peek()
+  return('([&] { const auto values = ' && Contents() && '.toList(); return values.isEmpty() ? ' && ToolScalar('', get('Default')) && ' : values.last(); }())')
+end

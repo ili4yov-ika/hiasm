@@ -1,3 +1,5 @@
+include('qtStringArgs')
+
 func String(value)
   if(linked('String'))
     return(d('String'))
@@ -25,6 +27,31 @@ func OnlyFull()
 end
 
 func doEnum(_data)
+  if(is_qt_project())
+    println('{ auto *state = ', PortState('HiasmStrings::Enumeration'), ';')
+    println('const auto groups = HiasmStrings::Enumeration::groups(', StringText(d('String'), '""'),
+      ', HiasmStrings::firstCharacter(', StringSetting('Delimiter', cstr(get('Delimiter'))), '.toString()), ',
+      'qMax(1, ', StringSetting('Step', get('Step')), '.toInt()), ', get('Direct') == 1, ', ',
+      StringSetting('OnlyDivGroup', get('OnlyDivGroup') == 'True' ? 0 : 1), '.toInt() == 0);')
+    println('const int first = qMax(1, ', StringSetting('From', get('From')), '.toInt());')
+    println('const int last = ', StringSetting('To', get('To')), '.toInt();')
+    println('state->stopped = false; state->index = 0; state->part.clear();')
+    println('for (qsizetype i = first - 1; i < groups.size() && (last <= 0 || i < last) && !state->stopped; ++i) {')
+    println('state->index = i + 1; state->part = groups.at(i);')
+    StringOutput(onEnum, 'state->part')
+    println('}')
+    if(get('onBreakEnable') == 'True')
+      println('if (state->stopped) {')
+      StringOutput(onBreak, 'state->part')
+      println('} else {')
+      event(onEndEnum)
+      println('}')
+    else
+      event(onEndEnum)
+    end
+    println('}')
+    return()
+  end
   println('{')
   block.inclvl()
   println('const std::string hiasm_text', _id_, ' = std::string(', String(_data), ');')
@@ -70,13 +97,59 @@ func doEnum(_data)
 end
 
 func doStop(_data)
+  if(is_qt_project())
+    println(PortState('HiasmStrings::Enumeration'), '->stopped = true;')
+    return()
+  end
   println('break;')
 end
 
 func NumSubStr()
+  if(is_qt_project())
+    return(PortState('HiasmStrings::Enumeration') && '->index')
+  end
   return('hiasm_int_state(' && _id_ && ' * 10 + 2, 0)')
 end
 
 func Part()
+  if(is_qt_project())
+    return(PortState('HiasmStrings::Enumeration') && '->part')
+  end
   return('hiasm_str_state(' && _id_ && ' * 10 + 1)')
+end
+
+func doStart
+  if(is_qt_project())
+    PortStart('HiasmStrings::Enumeration')
+  end
+end
+
+func doDelimiter(_data)
+  if(is_qt_project())
+    StringSet('Delimiter', _data)
+  end
+end
+
+func doFrom(_data)
+  if(is_qt_project())
+    StringSet('From', _data)
+  end
+end
+
+func doTo(_data)
+  if(is_qt_project())
+    StringSet('To', _data)
+  end
+end
+
+func doStep(_data)
+  if(is_qt_project())
+    StringSet('Step', _data)
+  end
+end
+
+func doOnlyDivGroup(_data)
+  if(is_qt_project())
+    StringSet('OnlyDivGroup', _data)
+  end
 end

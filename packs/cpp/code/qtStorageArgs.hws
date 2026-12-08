@@ -1,0 +1,5 @@
+include('qtStringArgs')
+
+func Storage()
+  return('HiasmFiles::storage(form, ' && cstr(get('qtStorageTarget')) && ')')
+end

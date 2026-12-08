@@ -41,7 +41,7 @@ struct Property {
     int number = 0;
     unsigned char dataType = data_null;
     QByteArray darkColor;
-    QByteArray colorExpression;
+    QByteArray codeExpression;
 
     void decode() {
         text = value;
@@ -101,6 +101,7 @@ struct Sdk {
     Node *host = nullptr;
     QByteArray pageClass;
     bool polyContainer = false;
+    bool dynamicContainer = false;
 };
 
 struct Node {
@@ -116,6 +117,7 @@ struct Node {
     unsigned char classIndex = 0;
     bool controlManager = false;
     bool custom = false;
+    QByteArray generatorName;
 };
 
 struct Model {
@@ -161,8 +163,10 @@ const QSet<QByteArray> &windowElements() {
 
 const QSet<QByteArray> &regionElements() {
     static const QSet<QByteArray> elements{
-        "RGN_Rect", "RGN_RoundRect", "RGN_Elliptic", "RGN_Combine", "RGN_Offset", "RGN_Rotate", "RGN_Transform",
-        "RGN_GetData", "RGN_File", "RGN_SetToWindow", "RGN_PointXY", "RGN_InRect", "RGN_Convertor"};
+        "RGN_Rect", "RGN_RoundRect", "RGN_Elliptic", "RGN_OutlinePicture", "RGN_Text", "RGN_Script",
+        "RGN_Path", "RGN_Form", "RGN_Combine", "RGN_MultiCombine", "RGN_Offset", "RGN_Rotate", "RGN_Transform",
+        "RGN_Array", "RGN_GetData", "RGN_File", "RGN_SetToWindow", "RGN_Draw", "RGN_PointXY", "RGN_Collision",
+        "RGN_InRect", "RGN_Convertor"};
     return elements;
 }
 
@@ -203,30 +207,22 @@ bool supportedQtPort(const Node &n, const QByteArray &name) {
     if (graphicsElements().contains(n.name) || windowElements().contains(n.name) || regionElements().contains(n.name)) return true;
     if (n.name == "ChildPanelPoly" || n.name == "ChildFormPoly" || n.name == "PageControl" ||
         n.name == "HubEx" || n.name == "GetDataEx" ||
-        (n.name == "EditPolyMulti" && n.parent->polyContainer)) return true;
+        (n.name == "EditPolyMulti" && n.parent->polyContainer) ||
+        (n.name == "EditMultiEx" && n.parent->dynamicContainer) || n.name == "MultiElementEx") return true;
     if ((n.name == "FormatStr" && name.startsWith("Str")) || (n.name == "GetIndexData" && name.startsWith("Data")))
         return true;
     if (((n.name == "MT_IndexToChanel" || n.name == "IndexToChanel") && name.startsWith("onEvent")) ||
         (n.name == "ChanelToIndex" && name.startsWith("doWork"))) return true;
-    if ((n.name == "IntToBits" && name.startsWith("onBit")) || (n.name == "BitsToInt" && name.startsWith("Bit")) ||
-        (n.name == "MathParse" && name.startsWith("X"))) return true;
     static const QHash<QByteArray, QList<QByteArray>> ports{
         {"MST_ArrayRows", {"Strings","Count","EndIdx"}},
         {"MST_ArrayCols", {"ColumnArray","MTCols","CountCol","EndIdxCol"}},
         {"MST_Virtual", {"doNextPage","doPrevPage","doSetPage","doResetPage","doInitPage","doSetVirtIdx","onChangeVirtIdx","CurVirtIdx","CurPage","PerPage","VirtualData","Page","VirtIdx"}},
-        {"ArrayEnum", {"doEnum","doStop","onItem","onEndEnum","Array","Item","Index"}},
-        {"ArrayRW", {"doRead","doWrite","doAdd","onRead","Array","Item","Count","Index","Value"}},
-        {"MatrixRW", {"doRead","doWrite","onRead","CountCol","CountRow","Matrix","Value","X","Y"}},
         {"Case", {"doCase","onTrue","onNextCase","Value","DataOnTrue"}},
-        {"If_else", {"doCompare","onTrue","onFalse","Op1","Op2","Result"}},
         {"Memory", {"doValue","doClear","onData","Value","Data"}},
         {"Switch", {"doSwitch","doReset","doOn","doCheck","State","onOn","onOff","onSwitch"}},
         {"IndexToChanel", {"doEvent","Index","Data","Count","EndIdx"}},
         {"ChanelToIndex", {"onIndex","Data","Count","EndIdx"}},
         {"Registry", {"doRead","doWrite","onRead","Key","Value","Data","RData"}},
-        {"IntToBits", {"doBits","doBitsRev","doStop","Value"}},
-        {"BitsToInt", {"doNumber","onNumber","Number"}},
-        {"BlockFind", {"doSearch","doStop","onSearch","onEndSearch","onNotFind","Text","Replace"}},
         {"Application", {"doProcessMessages","doLoopMessages","doInfo","onTerminate","AppFileName","Params"}},
         {"DragText", {"doDrag","doDragDefaultCursor","onResult","onDrop","onFeedBack","Text"}},
         {"DropFile", {"doAccept","doDrag","doDragDefaultCursor","onStartDrop","onDropFile","onEndDrop","onResult","onDrop","onFeedBack","List"}},
@@ -245,18 +241,11 @@ bool supportedQtPort(const Node &n, const QByteArray &name) {
         {"UseActiveX", {"doExecute","doGetProp","doSetProp","doSendToBack","doBringToFront","doSetFocus","doLeft","doTop","doWidth","doHeight","doVisible",
                         "doEnabled","doAlign","Left","Top","Width","Height","Handle","onEvent","onGetProp","onError"}},
         {"BitmapArray", {"Array","Count"}},
-        {"IntegerArray", {"Array","Count"}},
-        {"DirTools", {"doExists","onOK","Source"}},
-        {"FileSearch", {"doSearch","onSearch","onEndSearch","Count","Dir","Ext"}},
-        {"FileAttributes", {"doRead","doGetFileIcon","onRead","onGetFileIcon","FileName","FileSize"}},
         {"FilePart", {"doPart","onPath","onName","onExt","FileName"}},
         {"Icon", {"Icon"}},
         {"PointXY", {"Point","X","Y"}},
         {"WinExec", {"doShellExec","FileName"}},
-        {"Trim", {"doTrim","onTrim","Result"}},
-        {"StrCat", {"doStrCat","onStrCat","Result","Str1","Str2"}},
         {"ChangeMon", {"doData","onData","onNoData","Value","Data"}},
-        {"MathParse", {"doCalc","onResult","onError","Result","doClear"}},
         {"MTStrTbl", {"doClientRect","doGrid","doStyle","doInfoTip","doTrackSelect","doMultiSelect","doEnableOnClick","doChangeWidth","doNColorRow","doColor","doSetFocus","doVisible","doEnabled","doHint","onClientRect","onClick","onSelect","onColumnClick","onCheck","onLineChange","Row","Col","Select","Index","Count","CountCol","EndIdx","EndIdxCol","ItemAtPos","TopItem","PerPage","MTStrTbl"}},
         {"MST_DB", {"doAddRow","doAddCols","doClear","doClearAll","onChange","onChangeColLst","Count","EndIdx","CountCol","EndIdxCol"}},
         {"MST_Clear", {"doClear","onChange"}},
@@ -297,11 +286,7 @@ bool supportedQtPort(const Node &n, const QByteArray &name) {
         {"MListBox", {"doRefresh","doCaptionField","doDataType","doDataField","onSelectChange"}},
         {"DS_UserData", {"onInit","onClose","Count","Columns","Row"}},
         {"GetIndexData", {"doIndex","onIndex","Var"}},
-        {"FormatStr", {"doString","onFString","FString"}},
-        {"For", {"doFor","doStop","onEvent","onStop","Position","Start","End"}},
         {"Counter", {"doNext","doPrev","doReset","doValue","onNext","Count","Min","Max","Step"}},
-        {"Math", {"doOperation","doClear","onResult","onError","Result","Op1","Op2"}},
-        {"StrList", {"doAdd","doClear","Array","Text","Count"}},
         {"MT_String", {"doMT","doMTString","onResult","Str1"}},
         {"MT_IndexToChanel", {"doEvent","Index","Data"}},
         {"ODialog", {"doExecute","onExecute","onCancel","doFilter","doFileName","doStartDir","FileName","StartDir"}},
@@ -320,7 +305,7 @@ bool supportedQtPort(const Node &n, const QByteArray &name) {
         {"TreeView", {"doAdd","doClear","doDelete","doLoad","doSave","doRename","doSelect","doLoadFromText","onChange","onClick","Count","Array","Index","Str","FileName","IconID"}},
         {"StringTable", {"doAdd","doClear","doDelete","doLoad","doSave","doInsert","doAddColumn","doSort","doSortDigit",
                          "doSortExtCmp","doSelect","doEnsureVisible","onClick","onSelect","onColumnClick","onLineChange",
-                         "onBeforeLineChange","Count","Select","EndIdx","Index","PerPage","Strings","Matrix","Str","FileName","ExtCmp"}},
+                         "onBeforeLineChange","Count","Select","EndIdx","Index","PerPage","Strings","Matrix","StringTable","Str","FileName","ExtCmp"}},
         {"StringTableMT", {"doAdd","doClear","doDelete","doLoad","doSave","doInsert","doReplace","doSort","doSortDigit","doSelect","doSelEndStr","doEnsureVisible","doAddColumn",
                            "doDeleteCol","doClearCol","doAutoColWidth","doRefresh","doMT_Add","doMT_Insert","doMT_Replace","doMT_AddCols","doMT_NameCol","doMT_WidthCol","onChangeColLst",
                            "doMT_AlignTxtCol","doMT_InsertCol","doMT_ReplaceCol","doMT_CheckBox","doGetCol_MT","onMT_GetCol","doMT_EMatrix","doMT_ChkEMatrix","doMT_SelEMatrix",
@@ -335,7 +320,7 @@ bool supportedQtPort(const Node &n, const QByteArray &name) {
                            "onMT_Check","onMT_CellClick",
                            "doEndEdit","EndEdit","onEscCell",
                            "doSortExtCmp","onClick","onSelect","onChange","onColumnClick","onLineChange","onBeforeLineChange",
-                           "Count","Select","EndIdx","Index","PerPage","Strings","Matrix","CountCol","EndIdxCol","Str","FileName","ExtCmp"}},
+                           "Count","Select","EndIdx","Index","PerPage","Strings","Matrix","StringTable","CountCol","EndIdxCol","Str","FileName","ExtCmp"}},
         {"TreeViewEx", {"doAdd","doClear","doDelete","doLoad","doSave","doRename","doSelect","doLoadFromText",
                         "doDirectory","SelectedPath",
                         "doExpand","doCollapse","doExpandToggle","doSort","doItemBold","doItemHasChild","doItemPath","doAddChild","doInsert",
@@ -344,7 +329,7 @@ bool supportedQtPort(const Node &n, const QByteArray &name) {
                         "IconArray","IconStArray","CheckArray","Matrix","ItemAtPos",
                         "Str","FileName","IconID","Parent","Child"}},
         {"PagePanel", {"doCaption","doImageIndex","onChange"}},
-        {"MainForm", {"onCreate","onClose","onActivate","onDeactivate","onMouseDown","onResize","doCaption","doClose","doMinimize","doRestore","doVisible","doEnabled","doHint","doShowModal","Handle"}},
+        {"MainForm", {"onCreate","onClose","onActivate","onDeactivate","onMouseDown","onResize","doCaption","doClose","doMinimize","doRestore","doVisible","doEnabled","doHint","doShowModal","Handle","Width","Height"}},
         {"Message", {"doMessage","doType","doIcon","doDefButton","onMessage","onOK","onCANCEL","onABORT","onRETRY","onIGNORE","onYES","onNO","Message","Caption"}},
         {"Button", {"onClick","doCaption","doEnabled"}}, {"BitBtn", {"onClick","doCaption"}}, {"Panel", {"onClick","doCaption","doBringToFront"}}, {"GroupBox", {"onClick"}}, {"Label", {"Caption","doText","Text","onClick"}},
         {"CheckBox", {"doCheck","onCheck","onClick","Checked"}},
@@ -395,7 +380,7 @@ bool supportedQtPort(const Node &n, const QByteArray &name) {
         {"DropFileManager", {"doListen","doStop","doDropType","onDrop","onDropEnd","onDragEnter","onDragOver","onDragLeave"}},
         {"DropTextManager", {"doListen","doStop","doDropType","onDrop","onDragEnter","onDragOver","onDragLeave"}},
         {"VisualShape", {"doColor2","doPColor","doShapeType","doPWidth","doPStyle"}},
-        {"PaintBox", {"doRefresh","doClear","doColor","onBeforeDraw","onPaint","onClick","Bitmap","Width","Height"}},
+        {"PaintBox", {"doRefresh","doClear","doColor","onBeforeDraw","onPaint","onClick","Bitmap","Width","Height","Handle"}},
         {"ScrollBox", {"doHScroll","doVScroll","onHScroll","onVScroll","HScroll","VScroll","HPos","VPos"}},
         {"ColorBox", {"doInitList","doAdd","doSelectColor","doSelectName","doFormatColor","onClick","Index","CurrentColor","ColorArray","Str","Value"}},
         {"ScrollBar", {"doPosition","doMin","doMax","doPage","onPosition","onEndScroll","Position"}},
@@ -463,14 +448,19 @@ TCodeGenTools callbacks() {
     t.elGetFlag = [](id_element e) {
         const auto *n = node(e);
         if (n->name == "PagePanel" || n->name == "EditPolyMulti" || n->name == "HubEx" || n->name == "GetDataEx" ||
-            (n->parent->polyContainer && n->parent->host == n)) return ELEMENT_FLG_IS_SYSTEM;
+            (n->parent->polyContainer && n->parent->host == n) ||
+            (n->parent->dynamicContainer && n->name == "EditMultiEx")) return ELEMENT_FLG_IS_SYSTEM;
         return (n->entry || n->parent->host == n) ? ELEMENT_FLG_IS_PARENT : 0;
     };
     t.elGetClassIndex = [](id_element e) { return node(e)->classIndex; };
-    t.elGetClassName = [](id_element e) { return node(e)->name.data(); };
+    t.elGetClassName = [](id_element e) {
+        auto *n = node(e);
+        return n->generatorName.isEmpty() ? n->name.data() : n->generatorName.data();
+    };
     t.elGetEID = [](id_element e) { return e ? node(e)->id : 0; };
     t.elGetCodeName = [](id_element e) { return node(e)->name.data(); };
     t.elGetSDKByIndex = [](id_element e, int i) -> id_sdk { return node(e)->childSdks.value(i); };
+    t.elGetSDKCount = [](id_element e) { return int(node(e)->childSdks.size()); };
     t.resAddFile = [](const char *file) {
         active->errors.append(QStringLiteral("External resource is not packaged: %1").arg(QString::fromUtf8(file)));
         return 0;
@@ -497,12 +487,12 @@ TCodeGenTools callbacks() {
     t.elGetProperty = [](id_element e, int i) -> id_prop { return &node(e)->props.at(i); };
     t.elIsDefProp = [](id_element e, int i) { const auto &p = node(e)->props.at(i); return p.initial == p.value && p.darkColor.isEmpty(); };
     // RTCG already uses data_comboEx for property values emitted as C++ expressions.
-    t.propGetType = [](id_prop p) { return prop(p)->colorExpression.isEmpty() ? prop(p)->type : data_comboEx; };
+    t.propGetType = [](id_prop p) { return prop(p)->codeExpression.isEmpty() ? prop(p)->type : data_comboEx; };
     t.propGetName = [](id_prop p) { return prop(p)->name.data(); };
     t.propGetValue = [](id_prop p) -> void * { return p; };
     t.propToInteger = t.dtInt = [](void *p) { return prop(p)->number; };
     t.propToReal = t.dtReal = [](void *p) { return prop(p)->text.toDouble(); };
-    t.propToString = [](void *p) { auto *property = prop(p); return property->colorExpression.isEmpty() ? property->text.data() : property->colorExpression.data(); };
+    t.propToString = [](void *p) { auto *property = prop(p); return property->codeExpression.isEmpty() ? property->text.data() : property->codeExpression.data(); };
     t.dtStr = [](void *p) { return prop(p)->text.data(); };
     t.dtType = [](id_data p) { return prop(p)->dataType; };
     t.elGetPtCount = [](id_element e) { return int(node(e)->ports.size()); };
@@ -598,6 +588,9 @@ static void routeCoreHelpers(SchemeDiagram &diagram, bool coreProject) {
                 const auto type = element.value("Type").toInt();
                 if (type == 0 || type == 2)
                     routes.insert({id, type == 0 ? "dowork" : "getvar"}, namedRoutes.value({type + 1, caption(element)}));
+            } else if (element.name == "PointHint") {
+                routes.insert({id, "method"}, outgoing.value({id, "event"}));
+                routes.insert({id, "var"}, outgoing.value({id, "data"}));
             } else if (element.name == "Check") {
                 routes.insert({id, "dowork"}, element.value("Check").toInt() == 0 ? outgoing.value({id, "onevent"}) : QList<Endpoint>{});
             } else if (coreProject && element.name == "HubEx") {
@@ -675,17 +668,30 @@ static QJsonObject translationDictionary(const SchemeElement &element) {
     return words;
 }
 
-static void applyCppTranslation(SchemeDiagram &diagram) {
+static QJsonArray collectCppTranslators(SchemeDiagram &diagram, const QString &packs, bool gui) {
+    QJsonArray definitions;
     QJsonObject dictionary;
     for (const auto &layer : diagram.layers)
         for (const auto &element : layer.elements)
             if (element.name == "Translator") {
                 const auto words = translationDictionary(element);
-                for (auto it = words.constBegin(); it != words.constEnd(); ++it) dictionary.insert(it.key(), it.value());
+                const auto config = elementConfig(packs, QStringLiteral("cpp"), element.name);
+                QJsonObject definition{{"LangWords", words}};
+                for (const auto &p : config.properties) {
+                    const auto name = QString::fromUtf8(p.name);
+                    if (name == "LangWords") continue;
+                    auto text = element.propertyIndex(name) >= 0 ? element.value(name) : QString::fromUtf8(p.initial);
+                    if (text.startsWith(u'"') && text.endsWith(u'"')) text = text.mid(1, text.size() - 2);
+                    definition.insert(name, text);
+                }
+                definitions.append(definition);
+                if (!gui)
+                    for (auto it = words.constBegin(); it != words.constEnd(); ++it) dictionary.insert(it.key(), it.value());
             }
     for (auto &layer : diagram.layers) {
         for (auto &element : layer.elements) {
             if (element.name == "Translator") { element.name = "InfoTip"; continue; }
+            if (gui) continue;
             for (auto &[key, value] : element.properties) {
                 if (!element.translatedProperties.contains(key, Qt::CaseInsensitive)) continue;
                 auto text = value.trimmed();
@@ -695,6 +701,7 @@ static void applyCppTranslation(SchemeDiagram &diagram) {
             }
         }
     }
+    return definitions;
 }
 
 static GeneratedScheme generateCoreScheme(const SchemeDiagram &diagram, const QString &packs, bool trace) {
@@ -896,7 +903,11 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
             diagram.layers[layerIndex].elements[elementIndex] = std::move(element);
         }
     }
-    if (pack == "cpp") applyCppTranslation(diagram);
+    const auto &root = diagram.layers.first().elements;
+    const bool nativeForm = std::any_of(root.cbegin(), root.cend(), [&](const SchemeElement &element) {
+        return projectType(element.name, pack) == ProjectType::Form;
+    });
+    const auto translators = pack == "cpp" ? collectCppTranslators(diagram, packs, nativeForm) : QJsonArray();
     if (coreProject || pack == "cpp") routeCoreHelpers(diagram, coreProject);
     if (coreProject) return generateCoreScheme(diagram, packs, trace);
     Model model;
@@ -918,8 +929,7 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
       auto &ids = layerIds[li];
       for (const auto &e : diagram.layers[li].elements) {
         if (ids.contains(e.id)) fail(QStringLiteral("Duplicate element ID: %1").arg(e.id));
-        if (e.name == "InfoTip" || (pack == "cpp" && e.name == "Version" &&
-            (!entry || projectType(QString::fromUtf8(entry->name), pack) != ProjectType::Form))) {
+        if (e.name == "InfoTip" || (pack == "cpp" && e.name == "Version" && !nativeForm)) {
             ids.insert(e.id, nullptr);
             continue;
         }
@@ -931,7 +941,9 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
             codeId = spareId++;
         }
         assigned.insert(codeId);
-        model.nodes.push_back({e.name.toUtf8(), codeId, isEntry});
+        auto className = e.name.toUtf8();
+        if (pack == "cpp" && className.compare("MemFifo", Qt::CaseInsensitive) == 0) className = "MemFifo";
+        model.nodes.push_back({className, codeId, isEntry});
         auto &n = model.nodes.back();
         ids.insert(e.id, &n);
         n.parent = &sdks[li];
@@ -942,7 +954,8 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         if (pack == "cpp" && graphicsChild(n.name))
             fail(QStringLiteral("Place %1 inside a graphics container").arg(e.name));
         n.custom = config.custom && pack == "cpp";
-        const bool poly = n.name == "ChildFormPoly" || n.name == "ChildPanelPoly";
+        const bool genericPoly = n.name == "PolymorphMulti";
+        const bool poly = genericPoly || n.name == "ChildFormPoly" || n.name == "ChildPanelPoly";
         if (pack == "cpp" && graphicsContainer(n.name)) {
             QByteArray items = "[]";
             if (e.child >= 0) {
@@ -964,7 +977,7 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
                 const auto layer = e.childLayers[i];
                 const auto &elements = diagram.layers[layer].elements;
                 if (elements.isEmpty() || elements.first().name != "EditPolyMulti" ||
-                    (i && (elements.size() < 2 || elements[1].name != host)))
+                    (i && !genericPoly && (elements.size() < 2 || elements[1].name != host)))
                     fail(QStringLiteral("Invalid PageControl child scheme"));
                 auto *sdk = &sdks[layer];
                 sdk->owner = &n;
@@ -983,21 +996,26 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         } else if (e.child >= 0) {
             if (config.className != "MultiElement" && config.className != "MultiElementEx") fail(QStringLiteral("Unsupported nested container: %1").arg(e.name));
             if (e.childLayers.size() != 1) fail(QStringLiteral("Unexpected multiple child schemes: %1").arg(e.name));
-             if (config.className == "MultiElementEx")
-                for (const auto &[key,value] : e.properties)
-                    if (key == "Mode" && value.toInt() != 0) fail(QStringLiteral("Dynamic MultiElementEx is not supported"));
+            const auto mode = n.name == "MultiElementEx" ? e.value("Mode").toInt() : 0;
             n.child = &sdks[e.child];
             n.childSdks.append(n.child);
             n.child->owner = &n;
             n.child->hostClass = config.sub;
-            n.classIndex = CI_MultiElement;
+            if (mode == 1 || mode == 2) {
+                const auto &children = diagram.layers.at(e.child).elements;
+                if (children.isEmpty() || children.first().name != "EditMultiEx")
+                    fail(QStringLiteral("Invalid MultiElementEx child scheme"));
+                n.child->dynamicContainer = true;
+                n.generatorName = "qtDynamicMultiElementEx";
+                n.props.push_back({"qtPolyClassCount", data_int, {}, "1", {}});
+            } else n.classIndex = CI_MultiElement;
         } else if (config.className == "EditMulti" || config.className == "EditMultiEx") {
             if (!n.parent->owner) fail(QStringLiteral("Unexpected top-level EditMulti"));
-            n.classIndex = CI_EditMulti;
+            if (n.parent->dynamicContainer) n.generatorName = "qtDynamicEditMultiEx";
+            else n.classIndex = CI_EditMulti;
         }
-        if (config.className == "DPLElement") n.classIndex = CI_DPLElement;
-        if (PackagePorts::namedLibrary(n.name)) n.classIndex = CI_DPLElement;
-        if (n.name == "CallDLL") n.classIndex = CI_DPElement;
+        if (config.className == "DPLElement" || config.className == "InlineCode" || PackagePorts::namedLibrary(n.name)) n.classIndex = CI_DPLElement;
+        if (config.className == "DPElement") n.classIndex = CI_DPElement;
         for (const auto &interfaceName : config.interfaces.split(','))
             if (interfaceName.trimmed() == "ControlManager") n.controlManager = true;
         if (isEntry) {
@@ -1007,23 +1025,29 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         for (const auto &p : config.properties)
             n.props.push_back({p.name, ((n.name == "BitBtn" && p.name == "Bitmap") ||
                 ((n.name == "Image" || n.name == "AlphaImage") && p.name == "Picture") || (n.name == "PlaySound" && p.name == "Sound") ||
+                (n.name == "WaveArray" && p.name == "Waves") ||
+                (n.name == "MonthCalendar" && p.name == "Holidays") ||
                 (n.name == "ImgBtn" && p.type == data_bitmap) || ((n.name == "ButtonRush" || n.name == "PanelRush") && p.name == "Glyphs") ||
                 (n.name == "TransparentManager" && p.name == "Picture") ||
                 ((n.name == "TabControl" || n.name == "MenuEx" || n.name == "PopupMenuEx") && p.name == "Bitmaps") || (n.name == "ToolBar" && p.name == "Buttons") ||
+                (n.name == "RGN_OutlinePicture" && p.name == "Picture") || (n.name == "RGN_Text" && p.name == "Font") ||
                 (graphicsElements().contains(n.name) && (p.type == data_array || p.type == data_bitmap ||
                     p.type == data_icon || p.type == data_jpeg || p.type == data_stream || p.type == data_font)) ||
                 (n.name == "IconAnimation" && (p.name == "Bitmaps" || p.name == "IndexArray")) ||
-                (n.name == "IntegerArray" && p.name == "IntArray" && entry &&
-                 projectType(QString::fromUtf8(entry->name), pack) == ProjectType::Form) ||
                 (n.name == "IndexManager" && p.name == "Index") || (n.name == "CommandCenter" && p.name == "Commands") ||
                 ((n.name == "IconsManager" || n.name == "TreeView" || n.name == "TreeViewEx") && p.name == "Icons") ||
                 (n.name == "StringTableMT" && (p.name == "Icons" || p.name == "MiscIcons" || p.name == "IconsCheck")) ||
                 (n.name == "TreeViewEx" && p.name == "IconsState")) ? data_pixbuf : p.type,
                  p.initial, p.initial, p.choices});
+        if (n.name == "PolyGate") {
+            if (!n.parent->polyContainer)
+                fail(QStringLiteral("Place PolyGate inside a polymorphic container"));
+            n.props.push_back({"qtGateSide", data_int, {}, n.parent->pageClass.isEmpty() ? "0" : "1", {}});
+        }
         if (n.name == "PagePanel") n.props.push_back({"qtPageClassName", data_str, {}, n.parent->pageClass, {}});
         if (n.name == "MainForm")
             n.props.push_back({"qtPolyForm", data_int, {}, n.parent->polyContainer ? "1" : "0", {}});
-        if (n.name == "EditPolyMulti" && n.parent->polyContainer)
+        if ((n.name == "EditPolyMulti" && n.parent->polyContainer) || (n.name == "EditMultiEx" && n.parent->dynamicContainer))
             n.props.push_back({"qtPolyClassName", data_str, {}, n.parent->pageClass, {}});
         if (n.name == "TreeView" || n.name == "TreeViewEx")
             n.props.push_back({"qtExtendedTree", data_int, {}, n.name == "TreeViewEx" ? "1" : "0", {}});
@@ -1032,7 +1056,8 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         if (n.name == "MenuEx" || n.name == "PopupMenuEx")
             n.props.push_back({"qtExtendedMainMenu", data_int, {}, n.name == "MenuEx" ? "1" : "0", {}});
         for (const auto &p : elementPorts(config, e.properties)) {
-            n.ports.push_back({p.name, &n, p.kind, p.type});
+            const auto name = p.name == "doStart" && PackagePorts::systemWorkStart(n.name) ? QByteArray("doStartWork") : p.name;
+            n.ports.push_back({name, &n, p.kind, p.type});
             if (n.name == "EditPolyMulti" && n.parent->polyContainer) {
                 const int inverted = p.kind % 2 ? p.kind + 1 : p.kind - 1;
                 if (n.parent->pageClass.isEmpty()) {
@@ -1051,11 +1076,21 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
                         if (kind == pt_Work) owner->ports.back().dynamicName = "polyWork";
                         if (kind == pt_Var) owner->ports.back().dynamicName = "polyVar";
                     }
-                } else {
+                }
+                if (!n.parent->pageClass.isEmpty() || n.parent->owner->name == "PolymorphMulti") {
                     auto &port = n.ports.back();
                     if (port.kind == pt_Work) port.dynamicName = "polyEmit";
                     if (port.kind == pt_Var) port.dynamicName = "polyData";
                 }
+            }
+            if (n.name == "EditMultiEx" && n.parent->dynamicContainer) {
+                auto *owner = n.parent->owner;
+                const int mirror = p.kind % 2 ? p.kind + 1 : p.kind - 1;
+                owner->ports.push_back({p.name, owner, mirror, p.type});
+                if (mirror == pt_Work) owner->ports.back().dynamicName = "polyWork";
+                if (mirror == pt_Var) owner->ports.back().dynamicName = "polyVar";
+                if (p.kind == pt_Work) n.ports.back().dynamicName = "polyEmit";
+                if (p.kind == pt_Var) n.ports.back().dynamicName = "polyData";
             }
             if (config.className == "Hub") {
                 const auto fields = config.sub.split(',').value(p.kind - 1).split('|');
@@ -1070,6 +1105,12 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
             } else if (n.classIndex == CI_DPLElement) {
                 n.ports.back().dynamicName = config.sub.split(',').value(p.kind - 1).split('|').value(0);
             }
+            if (n.classIndex == CI_DPElement && (n.name == "ChanelToIndex" || n.name == "MemFifo")) {
+                const auto prefix = config.sub.split(',').value(p.kind - 1).split('|').value(1);
+                if (!prefix.isEmpty() && p.name.startsWith(prefix)) n.ports.back().dynamicName = prefix;
+            }
+            if (n.name == "MultiStrPart" && p.kind == pt_Var)
+                n.ports.back().dynamicName = "Part";
             if (n.classIndex == CI_EditMulti) {
                 const int mirror = p.kind % 2 ? p.kind + 1 : p.kind - 1;
                 n.parent->owner->ports.push_back({p.name, n.parent->owner, mirror, p.type});
@@ -1099,7 +1140,40 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
             n.props.push_back({"qtDllEventCount", data_int, {}, QByteArray::number(events), {}});
             n.props.push_back({"qtDllDataCount", data_int, {}, QByteArray::number(inputs), {}});
         }
-        for (auto &p : n.props) p.decode();
+        for (auto &p : n.props) {
+            p.decode();
+            if (!nativeForm || translators.isEmpty() ||
+                !e.translatedProperties.contains(QString::fromUtf8(p.name), Qt::CaseInsensitive) ||
+                (p.type != data_str && p.type != data_list && !(p.type == data_data && p.dataType == data_str))) continue;
+            const auto literal = QJsonDocument(QJsonArray{QString::fromUtf8(p.text)}).toJson(QJsonDocument::Compact);
+            p.codeExpression = "hiasm_project_translate(" + literal.mid(1, literal.size() - 2) + ')';
+        }
+        if (n.name == "InlineCode" || n.name == "VBScript" || n.name == "VBJScript" || n.name == "Gentee") {
+            const auto *prop = named(n.props, n.name == "InlineCode" || n.name == "Gentee" ? QByteArray("Code") : QByteArray("Script"));
+            QString code = QString::fromUtf8(prop->value);
+            QStringList lines;
+            if (decodeSchemeLines(code, lines)) code = lines.join(u'\n');
+            else code.replace(QStringLiteral("#13#10"), QStringLiteral("\n"));
+            n.props.push_back({"qtToolsCode", data_str, {}, code.toUtf8(), {}});
+            n.props.back().decode();
+        }
+        if (n.name == "StreamArray") {
+            QJsonArray initial;
+            if (const auto items = decodeSchemeArray(e.value("Streams").trimmed()))
+                for (const auto &item : *items) initial.append(QJsonArray{item.name, item.value});
+            n.props.push_back({"qtStreamSeed", data_str, {}, QJsonDocument(initial).toJson(QJsonDocument::Compact), {}});
+            n.props.back().decode();
+        } else if (pack == "cpp" && (n.name == "IntegerArray" || n.name == "RealArray")) {
+            const auto *property = named(n.props, n.name == "IntegerArray" ? QByteArray("IntArray") : n.name);
+            QJsonArray initial;
+            if (const auto items = decodeSchemeArray(QString::fromUtf8(property->value).trimmed()))
+                for (const auto &item : *items) initial.append(QJsonArray{item.name, item.value});
+            n.props.push_back({"qtArraySeed", data_str, {}, QJsonDocument(initial).toJson(QJsonDocument::Compact), {}});
+            n.props.back().decode();
+        } else if (n.name == "MemoryStream" || n.name == "TempFileStream") {
+            n.props.push_back({"qtStreamSeed", data_str, {}, e.value("Stream").trimmed().toUtf8(), {}});
+            n.props.back().decode();
+        }
       }
     }
     if (!entry) fail(QStringLiteral("Project entry element not found"));
@@ -1109,6 +1183,21 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         fail(QStringLiteral("Scheme debugging requires a native C++ form or console project."));
     model.trace = trace;
     result.gui = result.type == ProjectType::Form;
+    if (pack == "cpp") {
+        for (const auto &element : diagram.layers.first().elements) {
+            if (element.name != "Version") continue;
+            const auto field = [&](const char *name) {
+                auto text = element.value(QString::fromLatin1(name));
+                if (text.startsWith(u'"') && text.endsWith(u'"')) text = text.mid(1, text.size() - 2);
+                return text;
+            };
+            result.version = field("Version");
+            result.description = field("Description");
+            result.internalName = field("InternalName");
+            result.contact = field("E-mail");
+            break;
+        }
+    }
     result.webWidgets = pack == "cpp" ? schemeWebWidgets(diagram) : SchemeWebWidgets{};
     if (result.webWidgets.needsWebEngine() && !result.gui)
         fail(QStringLiteral("WebBrowser and Flash require a C++ form project."));
@@ -1198,15 +1287,16 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         static const QList<QByteArray> gui{"DoData", "Hub", "BoxDrawManager", "DS_StaticData", "DS_UserData", "GetIndexData", "FormatStr", "ODialog", "SDialog", "MReadWrite", "MEnumerator", "MListBox", "CtrlPalette", "MenuEx", "PopupMenuEx", "MainForm", "Button", "BitBtn", "Edit", "Label", "CheckBox", "Panel", "ChildPanel", "GroupBox", "ChildForm", "WebBrowser", "Flash",
                                              "ChildGroupBox", "ChildPanelEx", "ChildFormEx", "RadioButton", "TrackBar", "ProgressBar", "ProgressBarRush", "ScrollBar", "UpDown", "ComboBox", "ListBox", "Memo", "HilightMemo", "LED", "FontBox", "ToolBar", "TreeView", "TreeViewEx", "StringTable", "StringTableMT",
                                              "LedNumber", "LedLadder", "StatusBar", "DatePicker", "Image", "AlphaImage", "ImgBtn", "GProgressBar", "Grapher", "Plotter", "PlotLines", "PlotPoints", "PlotHistogram", "VisualShape", "PaintBox", "DriveBox", "ColorBox", "TabControl", "ChildScrollBox", "ScrollBox", "ScrollBarEx", "MultiElement", "MultiElementEx", "EditMulti", "EditMultiEx"};
-        static const QList<QByteArray> console{"Entry", "DoData", "hcConsole", "MultiElement", "EditMulti", "MultiElementEx", "EditMultiEx", "Hub", "Data", "Write", "Print", "Math", "Memory", "If", "For", "Counter", "StrCat", "HubEx", "GetDataEx"};
-        static const QList<QByteArray> guiUtilities{"For", "Math", "Counter", "StrList", "MT_String", "MT_IndexToChanel", "GetDataEx", "HubEx",
-            "Case", "If_else", "Memory", "Switch", "IndexToChanel", "ChanelToIndex", "Registry", "IntToBits", "BitsToInt",
-            "IntegerArray", "BlockFind", "DirTools", "FileSearch", "FileAttributes", "PointXY",
-            "FilePart", "WinExec", "Trim", "StrCat", "ChangeMon", "MathParse"};
+        static const QList<QByteArray> console{"Entry", "DoData", "hcConsole", "MultiElement", "EditMulti", "MultiElementEx", "EditMultiEx", "Hub", "Data", "Write", "Print", "Math", "Memory", "If", "For", "Counter", "StrCat", "HubEx", "GetDataEx", "Debug"};
+        static const QList<QByteArray> guiUtilities{"Counter", "StrList", "MT_String", "MT_IndexToChanel", "GetDataEx", "HubEx",
+            "Case", "Memory", "Switch", "IndexToChanel", "ChanelToIndex", "Registry",
+            "BlockFind", "DirTools", "FileSearch", "FileAttributes", "PointXY",
+            "FilePart", "WinExec", "Trim", "StrCat", "ChangeMon"};
         const bool controlClient = n.name == "RedrawManager" || n.name == "DropFileManager" ||
-            n.name == "DropTextManager" || n.name == "FontManager" || n.name == "UseExtCursor" || n.name == "UseWinAnimation";
+            n.name == "DropTextManager" || n.name == "FontManager" || n.name == "UseExtCursor" ||
+            n.name == "UseWinAnimation" || n.name == "RGN_Form";
         const bool mstClient = n.name.startsWith("MST_") && QFileInfo::exists(QDir(packs).filePath(QStringLiteral("cpp/code/hi%1.hws").arg(QString::fromUtf8(n.name))));
-        const bool managedWidget = mstClient || n.name == "ArrayEnum" || n.name == "ArrayRW" || n.name == "MatrixRW" ||
+        const bool managedWidget = mstClient ||
             n.name == "ChildFormPoly" || n.name == "ChildPanelPoly" || n.name == "MTStrTbl" || n.name == "CommandCenter" || n.name == "CMD_State" || n.name == "CMD_PopupMenu" ||
             n.name == "CMD_ToolBar" || n.name == "TreeViewTrain" || n.name.startsWith("TVT_") || n.name == "PlotMarker" || n.name == "PlotStream" || n.name == "PlotSeriesMarker" || n.name == "PlotDiffSeries";
         if (!textArtifact(result.type) && !n.entry && !n.custom && !(result.gui ? gui : console).contains(n.name) &&
@@ -1220,8 +1310,9 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         const bool sqlClient = n.name.startsWith("DSC_") && PackagePorts::sql.contains(n.name);
         const bool ftpClient = n.name.startsWith("FTPC_") && PackagePorts::ftp.contains(n.name);
         const bool jabberClient = n.name != "JB_Base" && PackagePorts::jabber.contains(n.name);
+        const bool storageClient = n.name.startsWith("STG_") && PackagePorts::storage.contains(n.name);
         const bool dllClient = n.name == "UseLoadDLL";
-        if (result.gui && (managedWidget || printClient || bassClient || sqlClient || ftpClient || jabberClient || dllClient)) {
+        if (result.gui && (managedWidget || printClient || bassClient || sqlClient || ftpClient || jabberClient || storageClient || dllClient)) {
             const auto resolve = [&](const char *key, const char *output, const QList<QByteArray> &types) {
                 const auto *reference = named(n.props, key);
                 auto name = reference ? reference->text : QByteArray();
@@ -1244,8 +1335,9 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
                 n.props.push_back({output, data_str, {}, target, {}});
                 n.props.back().decode();
             };
+            if (storageClient) resolve("SStorage_DS", "qtStorageTarget", {"SStorage_DS"});
             if (bassClient) resolve("Channel", "qtBassTarget", {"BASS_StreamCreateFile"});
-            if (sqlClient) resolve("DSManager", "qtSqlTarget", {"DS_SQLite", "DS_ODBC", "DS_MySQL"});
+            if (sqlClient) resolve("DSManager", "qtSqlTarget", {"DS_SQLite", "DS_ODBC", "DS_MySQL", "DS_OLEDB"});
             if (ftpClient) resolve("FTP_Client", "qtFtpTarget", {"FTP_Client"});
             if (dllClient) resolve("LoadDllManager", "qtDllTarget", {"DynamicHiDLL"});
             if (jabberClient) resolve("Jabber", "qtJabberTarget", {"JB_Base"});
@@ -1506,7 +1598,7 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
                 !property.value.startsWith('$') && !property.value.startsWith('-')) continue;
             auto args = QJsonDocument(QJsonArray{QString::fromUtf8(property.value),
                                                 QString::fromUtf8(property.darkColor.isEmpty() ? property.value : property.darkColor)}).toJson(QJsonDocument::Compact);
-            property.colorExpression = "HiasmColors::themedValue(" + args.mid(1, args.size() - 2) + ')';
+            property.codeExpression = "HiasmColors::themedValue(" + args.mid(1, args.size() - 2) + ')';
         }
     }
     for (int li = 0; li < diagram.layers.size(); ++li) {
@@ -1519,6 +1611,7 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         if (!sourceNode || !targetNode || sourceNode->parent != targetNode->parent) fail(QStringLiteral("Missing link endpoint"));
         auto *from = named(sourceNode->ports, wire.sourcePoint.toUtf8());
         auto targetPoint = wire.targetPoint.toUtf8();
+        if (targetPoint == "doStart" && PackagePorts::systemWorkStart(targetNode->name)) targetPoint = "doStartWork";
         if (targetNode->name == "RGN_Convertor" && (targetPoint == "doConvert0" || targetPoint == "doConvert1"))
             targetPoint = "doConvert";
         auto *to = named(targetNode->ports, targetPoint);
@@ -1550,6 +1643,19 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
     if (status || !request.result || !model.errors.isEmpty())
         fail(QStringLiteral("RTCG (%1): %2").arg(status).arg(model.errors.join(u'\n')));
     result.source = static_cast<const char *>(request.result);
+    if (result.gui && !translators.isEmpty()) {
+        const auto encoded = QJsonDocument(translators).toJson(QJsonDocument::Compact).toBase64();
+        QByteArray translationSource = "#include \"project_translation.h\"\n#include <QJsonDocument>\n#include <string>\n"
+            "static std::string hiasm_project_translate(const char *source) {\n"
+            "    static const auto translations = HiasmHelpers::projectTranslations(\n"
+            "        QJsonDocument::fromJson(QByteArray::fromBase64(\n";
+        for (qsizetype i = 0; i < encoded.size(); i += 512)
+            translationSource += '"' + encoded.mid(i, 512) + "\"\n";
+        translationSource += "        )).array());\n"
+            "    const auto text = QString::fromUtf8(source);\n"
+            "    return translations.value(text, text).toStdString();\n}\n";
+        result.source.prepend(translationSource);
+    }
     if (result.gui) {
         QSet<QByteArray> used;
         for (const auto &node : model.nodes) used.insert(node.name);
@@ -1564,7 +1670,9 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
             "IconAnimation", "IconGraph", "Message", "TrayIcon"};
         if (used.intersects(runtimeControls))
             result.source.prepend("#include \"controls_runtime.h\"\n");
-        if (used.intersects(regionElements()) || used.contains("ScreenShort"))
+        if (used.contains("RGN_Draw"))
+            result.source.prepend("#include \"region_draw.h\"\n");
+        else if (used.intersects(regionElements()) || used.contains("ScreenShort"))
             result.source.prepend("#include \"region_runtime.h\"\n");
         else if (used.intersects(windowElements()))
             result.source.prepend("#include \"window_runtime.h\"\n");
@@ -1578,15 +1686,70 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         if (used.intersects(PackagePorts::mail)) result.source.prepend("#include \"network_mail.h\"\n");
         if (used.intersects(PackagePorts::jabber)) result.source.prepend("#include \"network_jabber.h\"\n");
         if (used.contains("Proxy")) result.source.prepend("#include \"network_proxy.h\"\n");
-        if (used.intersects(PackagePorts::utilities)) result.source.prepend("#include \"package_utilities.h\"\n");
+        if (used.intersects(PackagePorts::utilities) || used.contains("StrList") || used.contains("Random"))
+            result.source.prepend("#include \"package_utilities.h\"\n");
+        if (used.intersects(PackagePorts::logical)) result.source.prepend("#include \"logical_ports.h\"\n");
+        if (used.intersects(PackagePorts::tools)) result.source.prepend("#include \"tool_ports.h\"\n");
+        if (used.contains("Gentee")) result.source.prepend("#include \"tool_gentee.h\"\n");
+        if (used.intersects(QSet<QByteArray>{"InlineCode", "VBScript", "VBJScript", "Gentee"}))
+            result.source.prepend("#include \"tool_script.h\"\n");
+        if (used.intersects(PackagePorts::crypto)) result.source.prepend("#include \"tool_crypto.h\"\n");
+        if (used.contains("Debug")) result.source.prepend("#include \"helper_debug.h\"\n");
+        if (used.contains("RSRepair")) result.source.prepend("#include \"tool_rs_repair.h\"\n");
+        if (used.intersects(QSet<QByteArray>{"Convertor", "ConvertorEx", "DateConvertor"}))
+            result.source.prepend("#include \"tool_conversion.h\"\n");
+        if (used.intersects(PackagePorts::arrays)) result.source.prepend("#include \"array_ports.h\"\n");
+        if (used.contains("MathParse") || used.contains("FastMathParse"))
+            result.source.prepend("#include \"legacy_formula.h\"\n");
+        if (used.intersects(PackagePorts::strings) || used.intersects(PackagePorts::logical) ||
+            used.intersects(PackagePorts::tools) ||
+            used.intersects(PackagePorts::fileTools) ||
+            used.intersects(PackagePorts::fileStreams) || used.intersects(PackagePorts::storage) ||
+            used.contains("DirectoryChanges"))
+            result.source.prepend("#include \"string_ports.h\"\n");
+        if (used.intersects(PackagePorts::fileTools) || used.contains("GlobalVar")) result.source.prepend("#include \"file_ports.h\"\n");
+        if (used.intersects(QSet<QByteArray>{"FileAttributes", "ShortCut", "Browse", "FilesContextMenu",
+                                           "FileSecurity", "ChangeFileSecurity", "FSOwner", "SIDConvertor", "SIDInfo"}))
+            result.source.prepend("#include \"file_shell.h\"\n");
+        if (used.intersects(PackagePorts::fileStreams) || used.intersects(PackagePorts::storage))
+            result.source.prepend("#include \"file_streams.h\"\n");
+        if (used.intersects(PackagePorts::storage)) result.source.prepend("#include \"file_storage.h\"\n");
+        if (used.intersects(QSet<QByteArray>{"ZLIB", "LZH", "LZMA"}))
+            result.source.prepend("#include \"file_compression.h\"\n");
+        if (used.contains("LZH")) result.source.prepend("#include \"file_lzh.h\"\n");
+        if (used.contains("LZMA")) result.source.prepend("#include \"file_lzma.h\"\n");
+        if (used.contains("Charset") || used.contains("StrList") || used.contains("SearchInFile") ||
+            used.contains("IntegerArray") || used.contains("RealArray") || used.intersects(PackagePorts::fileStreams) || used.intersects(PackagePorts::storage))
+            result.source.prepend("#include \"string_encoding.h\"\n");
         if (used.contains("DirectoryChanges")) result.source.prepend("#include \"directory_watch.h\"\n");
         if (used.contains("DataToFile")) result.source.prepend("#include \"typed_stream.h\"\n");
         if (used.intersects(PackagePorts::serial)) result.source.prepend("#include \"serial_ports.h\"\n");
         if (used.intersects(PackagePorts::specialDevices)) result.source.prepend("#include \"special_devices.h\"\n");
         if (used.intersects(PackagePorts::specialLibraries)) result.source.prepend("#include \"special_dll.h\"\n");
         if (used.intersects(PackagePorts::multimedia)) result.source.prepend("#include \"media_ports.h\"\n");
+        if (used.intersects(PackagePorts::audioProcessors)) result.source.prepend("#include \"media_audio.h\"\n");
+        if (used.contains("MP3_Info")) result.source.prepend("#include \"media_tags.h\"\n");
+        if (used.contains("PlayMIDI")) result.source.prepend("#include \"media_midi.h\"\n");
         if (used.intersects(PackagePorts::bass)) result.source.prepend("#include \"bass_ports.h\"\n");
         if (used.intersects(PackagePorts::sql)) result.source.prepend("#include \"sql_ports.h\"\n");
+        if (used.contains("ODBC")) result.source.prepend("#include \"sql_odbc.h\"\n");
+        if (used.intersects(PackagePorts::systemSync)) result.source.prepend("#include \"system_sync.h\"\n");
+        if (used.intersects(PackagePorts::systemInfo)) result.source.prepend("#include \"system_info.h\"\n");
+        if (used.intersects(PackagePorts::systemProcess)) result.source.prepend("#include \"system_process.h\"\n");
+        if (used.intersects(PackagePorts::systemBenchmark)) result.source.prepend("#include \"system_benchmark.h\"\n");
+        if (used.intersects(PackagePorts::systemMail))
+            result.source.prepend("#include \"system_mailslot.h\"\n");
+        if (used.intersects(PackagePorts::systemDesktop)) result.source.prepend("#include \"system_desktop.h\"\n");
+        if (used.intersects(PackagePorts::systemNative)) result.source.prepend("#include \"system_native.h\"\n");
+        if (used.contains("Registry")) result.source.prepend("#include \"package_utilities.h\"\n");
+        if (used.intersects(PackagePorts::systemInventory)) result.source.prepend("#include \"system_inventory.h\"\n");
+        if (used.intersects(PackagePorts::systemDde)) result.source.prepend("#include \"system_dde.h\"\n");
+        if (used.contains("Printer")) result.source.prepend("#include \"system_printer.h\"\n");
+        if (used.contains("ServiceTools")) result.source.prepend("#include \"system_services.h\"\n");
+        if (used.contains("WebCam")) result.source.prepend("#include \"system_camera.h\"\n");
+        if (used.contains("TWAIN")) result.source.prepend("#include \"system_scanner.h\"\n");
+        if (used.contains("DeviceInfo")) result.source.prepend("#include \"system_devices.h\"\n");
+        if (used.contains("Zipper")) result.source.prepend("#include \"system_zip.h\"\n");
         if (used.intersects(graphicsElements())) {
             result.source.prepend("#include \"graphics_raster.h\"\n");
             const QSet<QByteArray> media{"BitmapArray", "Icon", "Jpeg", "PNG", "Gif", "ColorDialog", "ColorShade", "Font",

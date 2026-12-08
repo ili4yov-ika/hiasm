@@ -100,6 +100,39 @@ begin
   end;
 end;
 
+procedure WriteDebugPoints(const FileName: UnicodeString; Scheme: TBScheme; DestinationHandles: boolean);
+var
+  Stream: TFileStream;
+  E: TBElement;
+  P, Handle, Source, Target: TBPoint;
+  Row: UTF8String;
+begin
+  Stream := TFileStream.Create(string(AnsiPath(FileName)), fmCreate);
+  try
+    for E in Scheme.Elements do
+      for P in E.Points do
+        if Assigned(P.Link) and Assigned(P.RLink) and ((P.PointType = 2) or (P.PointType = 4)) then begin
+          { Delphi sends the origin handle, FlatAsm sends the resolved destination. }
+          Handle := P;
+          Source := P;
+          Target := P.Link;
+          if DestinationHandles then begin
+            Handle := P.RLink;
+            if Assigned(Handle.Link) then begin
+              Source := Handle.Link;
+              Target := Handle;
+            end;
+          end;
+          Row := UTF8Encode(UnicodeString(IntToStr(PtrUInt(Handle))) + #9 +
+            UnicodeString(IntToStr(Source.Owner.EID)) + #9 + UnicodeString(Source.Name) + #9 +
+            UnicodeString(IntToStr(Target.Owner.EID)) + #9 + UnicodeString(Target.Name) + #10);
+          Stream.WriteBuffer(Row[1], Length(Row));
+        end;
+  finally
+    Stream.Free;
+  end;
+end;
+
 procedure Generate;
 var
   CgtTable: TCodeGenTools;
@@ -111,7 +144,7 @@ var
   MakePrj: TBuildMakePrjRec;
   ProjectFile: RawByteString;
   FreeResult: pointer;
-  Code: integer;
+  Code, DebugPort: integer;
 begin
   Work := Arg('work');
   if (Work <> '') and (Work[Length(Work)] <> '\') and (Work[Length(Work)] <> '/') then Work := Work + '\';
@@ -124,7 +157,12 @@ begin
     if (CodeDir <> '') and (CodeDir[Length(CodeDir)] <> #92) and (CodeDir[Length(CodeDir)] <> #47) then
       CodeDir := CodeDir + #92;
   end;
-  InitTools(CgtTable, Scheme, AnsiPath(CodeDir), Work);
+  DebugPort := 0;
+  if HasArg('debug-port') then begin
+    DebugPort := StrToInt(Arg('debug-port'));
+    if (DebugPort < 1) or (DebugPort > 65535) then raise Exception.Create('invalid debug port');
+  end;
+  InitTools(CgtTable, Scheme, AnsiPath(CodeDir), Work, DebugPort);
   CodeGen := LoadDll(Arg('codegen'));
   Code := TbuildPrepareProc(Proc(CodeGen, 'buildPrepareProc'))(nil);
   if Code <> CG_SUCCESS then raise Exception.CreateFmt('buildPrepareProc failed: %d', [Code]);
@@ -149,6 +187,7 @@ begin
   MakePrj.prjFilename := PAnsiChar(ProjectFile);
   Code := TbuildMakePrj(Proc(Maker, 'buildMakePrj'))(@MakePrj);
   if Code <> CG_SUCCESS then raise Exception.CreateFmt('buildMakePrj failed: %d', [Code]);
+  if DebugPort <> 0 then WriteDebugPoints(Arg('debug-map'), Scheme, HasArg('debug-destination-handles'));
   if HasArg('rc') and not WriteResourceScript(Arg('rc'), Arg('default-icon')) then
     raise Exception.Create('resource script was not written');
 end;

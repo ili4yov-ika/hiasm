@@ -1,0 +1,27 @@
+include('qtPackageArgs')
+func TagsState()
+  return(PortState('HiasmMedia::Mp3Tags'))
+end
+func doStart
+  PortStart('HiasmMedia::Mp3Tags')
+end
+func doReadInfo(_data)
+  println('if (', TagsState(), '->read(', PortText('FileName', PortPayload(_data, '""')), ', ', get('Genre') == 1, ')) {')
+  println('const auto tagsV1', _id_, ' = ', TagsState(), '->v1;')
+  println('const auto tagsV2', _id_, ' = ', TagsState(), '->v2;')
+  println('if (!tagsV1', _id_, '.isEmpty()) {')
+  event(onReadInfo, 'tagsV1' && _id_)
+  println('}')
+  println('if (!tagsV2', _id_, '.isEmpty()) {')
+  event(onReadInfoV2, 'tagsV2' && _id_)
+  println('}')
+  println('} else {')
+  event(onError, 'QStringLiteral("No ID3 metadata")')
+  println('}')
+end
+func Tags()
+  return(TagsState() && '->v1')
+end
+func TagsV2()
+  return(TagsState() && '->v2')
+end

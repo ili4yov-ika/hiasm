@@ -1,0 +1,7 @@
+include('qtStorageArgs')
+
+func doMerge(_data, _arg2, _arg3)
+  println('if (auto *storage = ', Storage(), '; storage && storage->merge(', StringText(d('MergeSrcStgPath'), cstr(get('MergeSrcStgPath'))), ', ', StringText(d('MergeDstStgPath'), cstr(get('MergeDstStgPath'))), ', ', StringNumber(d('IsCurrentStgMerge'), 0), ')) {')
+  event(onEndMerge)
+  println('}')
+end

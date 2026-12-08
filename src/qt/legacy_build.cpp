@@ -87,6 +87,60 @@ void copyCode(const QDir &source, const QDir &destination) {
     }
 }
 
+QString legacyFile(const QDir &directory, const QString &name) {
+    const auto path = directory.filePath(name);
+#ifndef Q_OS_WIN
+    if (!QFileInfo(path).isFile()) {
+        for (const auto &file : directory.entryInfoList(QDir::Files))
+            if (file.fileName().compare(name, Qt::CaseInsensitive) == 0) return file.absoluteFilePath();
+    }
+#endif
+    return path;
+}
+
+QString stageFlatAssembler(const QFileInfo &launcher, const QDir &work) {
+    const auto compilerDirectory = launcher.absoluteDir();
+    const auto assembler = legacyFile(compilerDirectory, "FASM.EXE");
+    if (!QFileInfo(assembler).isFile()) fail(QStringLiteral("Flat Assembler is missing: %1").arg(assembler));
+    if (packageDirectory(work.absolutePath(), "include").isEmpty()) {
+        const auto includes = packageDirectory(compilerDirectory.absolutePath(), "include");
+        if (includes.isEmpty()) fail(QStringLiteral("Flat Assembler include directory is missing: %1").arg(compilerDirectory.absolutePath()));
+        copyCode(QDir(includes), QDir(work.filePath("include")));
+    }
+
+    QFile manifest(legacyFile(work, "WindowsXP.res"));
+    if (manifest.exists()) {
+        QFile resources(work.filePath("allres.res"));
+        QFile combined(work.filePath("allresxp.res"));
+        if (!manifest.open(QIODevice::ReadOnly) || !resources.open(QIODevice::ReadOnly) || !combined.open(QIODevice::WriteOnly))
+            fail(QStringLiteral("Could not stage Flat Assembler resources"));
+        const auto bytes = manifest.readAll() + resources.readAll();
+        if (combined.write(bytes) != bytes.size() || !combined.flush())
+            fail(QStringLiteral("Could not stage Flat Assembler resources"));
+    }
+    return assembler;
+}
+
+void activateLegacyTracing(const QDir &work, bool flatAssembler) {
+    // Both stock runtimes enable tracing only after a Debug element is used.
+    // For an IDE debug build, arm the same runtime in the private source copy.
+    const auto path = work.filePath(flatAssembler ? "hiasm.inc" : "Debug.pas");
+    QFile input(path);
+    if (!input.open(QIODevice::ReadOnly)) fail(input.errorString());
+    auto source = QString::fromLatin1(input.readAll());
+    input.close();
+    const QRegularExpression switchDeclaration(flatAssembler ? QStringLiteral(R"(\b__trace_on[ \t]+db[ \t]+0\b)") :
+        QStringLiteral(R"(\b_Init\s*:\s*boolean\s*;)"), QRegularExpression::CaseInsensitiveOption);
+    const auto declaration = switchDeclaration.match(source);
+    if (!declaration.hasMatch()) fail(QStringLiteral("Standard trace flag not found in %1").arg(path));
+    source.replace(declaration.capturedStart(), declaration.capturedLength(),
+        flatAssembler ? QStringLiteral("__trace_on db 1") : QStringLiteral("_Init: boolean = true;"));
+    QSaveFile updated(path);
+    const auto bytes = source.toLatin1();
+    if (!updated.open(QIODevice::WriteOnly) || updated.write(bytes) != bytes.size() || !updated.commit())
+        fail(updated.errorString());
+}
+
 void publish(const QString &from, const QString &to) {
     QFile source(from);
     QSaveFile target(to);
@@ -103,6 +157,21 @@ void publish(const QString &from, const QString &to) {
 QString legacyWineProgram() {
     const auto configured = qEnvironmentVariable("HIASM_WINE", QStringLiteral("wine"));
     return QStandardPaths::findExecutable(configured);
+}
+
+QString legacyCodegenBridge() {
+    const QDir app(QCoreApplication::applicationDirPath());
+    QString path = app.filePath("hiasm4_cgbridge.exe");
+#ifdef HIASM_BUILD_BRIDGE
+    if (!QFileInfo(path).isFile()) path = QStringLiteral(HIASM_BUILD_BRIDGE);
+#endif
+    const QFileInfo bridge(qEnvironmentVariable("HIASM4_CGBRIDGE", path));
+    return bridge.isFile() ? bridge.absoluteFilePath() : QString{};
+}
+
+bool legacyDebugEntry(const QString &pack, const QString &entry) {
+    if (pack == "fasm") return entry == "MainForm";
+    return pack == "delphi" && (entry == "MainForm" || entry == "SimpleForm" || entry == "Console");
 }
 
 QString schemePackage(const QString &source) {
@@ -210,31 +279,32 @@ LegacyProject legacyProject(const QString &package, const SchemeDiagram &diagram
 }
 
 void buildLegacyScheme(const LegacyProject &project, const SchemeDiagram &diagram,
-                       const QString &name, const QString &output) {
+                       const QString &name, const QString &output, bool debug) {
 #ifndef Q_OS_WIN
     if (legacyWineProgram().isEmpty())
         fail(QStringLiteral("The x86 HiAsm 4 CodeGen bridge requires Wine with 32-bit Windows support. Set HIASM_WINE if Wine is outside PATH."));
 #endif
     if (project.maker.contains(u'\\') || QFileInfo(project.maker).fileName() != project.maker)
         fail(QStringLiteral("Invalid HiAsm 4 project maker name"));
-    const QDir app(QCoreApplication::applicationDirPath());
-    QString bridgePath = app.filePath("hiasm4_cgbridge.exe");
-#ifdef HIASM_BUILD_BRIDGE
-    if (!QFileInfo(bridgePath).isFile()) bridgePath = QStringLiteral(HIASM_BUILD_BRIDGE);
-#endif
-    const QFileInfo bridgeFile(qEnvironmentVariable("HIASM4_CGBRIDGE", bridgePath));
-    if (!bridgeFile.isFile()) fail(QStringLiteral("The x86 HiAsm 4 CodeGen bridge is missing. Build with -DHIASM_BUILD_CGBRIDGE=ON or set HIASM4_CGBRIDGE."));
+    const auto bridgeFile = legacyCodegenBridge();
+    if (bridgeFile.isEmpty()) fail(QStringLiteral("The x86 HiAsm 4 CodeGen bridge is missing. Build with -DHIASM_BUILD_CGBRIDGE=ON or set HIASM4_CGBRIDGE."));
+    const auto debugPort = qEnvironmentVariable("HIASM4_DEBUG_PORT").toUShort();
+    const auto debugMap = qEnvironmentVariable("HIASM4_DEBUG_MAP");
+    if (debug && (!debugPort || debugMap.isEmpty() || isInLegacyInstallation(debugMap)))
+        fail(QStringLiteral("Start the HiAsm 4 debugger from the IDE to set up its loopback connection."));
     QTemporaryDir temp(QDir::temp().filePath("hiasm-legacy-XXXXXX"));
     if (!temp.isValid()) fail(temp.errorString());
     const QDir work(temp.path()), root(project.root), pack(project.directory);
     const auto sourceName = "HiAsm." + project.sourceExtension;
     const auto artifactName = "HiAsm." + project.suffix;
+    const bool flatAssembler = pack.dirName().compare("fasm", Qt::CaseInsensitive) == 0;
     const auto bridge = work.filePath("host/hiasm4_cgbridge.exe");
     const auto staged = "result/" + artifactName;
     try {
         if (!work.mkpath("host/Elements/Delphi") || !work.mkpath("result")) fail(QStringLiteral("Cannot create legacy build directories"));
         copyCode(QDir(pack.filePath("code")), work);
-        copy(bridgeFile.absoluteFilePath(), bridge);
+        if (debug) activateLegacyTracing(work, flatAssembler);
+        copy(bridgeFile, bridge);
         const auto ftcg = pack.filePath("FTCG_CodeGen.dll");
         if (QFileInfo::exists(ftcg)) copy(ftcg, work.filePath("host/Elements/Delphi/FTCG_CodeGen.dll"));
         const auto workWin = windowsPath(work.absolutePath()), rootWin = windowsPath(root.absolutePath());
@@ -252,6 +322,11 @@ void buildLegacyScheme(const LegacyProject &project, const SchemeDiagram &diagra
 
         QStringList generation{"--codegen", rootPath(packRelative + "/CodeGen.dll"), "--make", maker,
             "--scheme", workPath("scheme.json"), "--work", workWin, "--project", source};
+        const auto points = QStringLiteral("debug-points.tsv");
+        if (debug) {
+            generation += {"--debug-port", QString::number(debugPort), "--debug-map", workPath(points)};
+            if (flatAssembler) generation.append("--debug-destination-handles");
+        }
         if (!project.sourceOnly) generation += {"--rc", workPath("allres.rc"), "--default-icon", rootPath("Int/main.ico")};
         invoke(bridge, generation, work.path());
         if (project.sourceOnly) {
@@ -266,18 +341,22 @@ void buildLegacyScheme(const LegacyProject &project, const SchemeDiagram &diagra
         compiler.replace("%curdir%", root.absolutePath() + '/');
         static const QRegularExpression windowsAbsolute(QStringLiteral(R"(^(?:[A-Za-z]:/|//))"));
         if (windowsAbsolute.match(compiler).hasMatch()) compiler = windowsPath(compiler, true);
-        compiler = QDir::cleanPath(root.absoluteFilePath(compiler));
+        const QFileInfo specified(QDir::cleanPath(root.absoluteFilePath(compiler)));
+        compiler = legacyFile(specified.absoluteDir(), specified.fileName());
         if (!QFileInfo(compiler).isFile()) fail(QStringLiteral("HiAsm 4 compiler is missing: %1").arg(compiler));
         const auto substitute = [&](QString templateArgument) {
             return templateArgument.replace("%fname%", source).replace("%opath%", workPath({}))
                 .replace("%upath%", workWin).replace("%curdir%", rootPath({})).replace("%oname%", artifactName);
         };
         QString compilerCwd = work.path();
-        if (QFileInfo(compiler).fileName().compare("dcc32.exe", Qt::CaseInsensitive) == 0) {
+        const QFileInfo original(compiler);
+        if (original.fileName().compare("fasm.cmd", Qt::CaseInsensitive) == 0) {
+            // The bundled wrapper assumes fasm.exe is on PATH and waits for keyboard input.
+            compiler = stageFlatAssembler(original, work);
+        } else if (original.fileName().compare("dcc32.exe", Qt::CaseInsensitive) == 0) {
             // Delphi resolves its RTL and RLINK32 relative to the compiler directory.
             // Stage that directory so even compiler side files stay outside the installation.
             compilerCwd = work.filePath("compiler");
-            const QFileInfo original(compiler);
             copyCode(original.absoluteDir(), QDir(compilerCwd));
             compiler = QDir(compilerCwd).filePath(original.fileName());
         }
@@ -300,6 +379,7 @@ void buildLegacyScheme(const LegacyProject &project, const SchemeDiagram &diagra
         }
         if (!QFileInfo(artifact).isFile()) fail(QStringLiteral("The HiAsm 4 compiler did not produce %1").arg(artifact));
         invoke(bridge, {"--complete", "--make", maker, "--project", source, "--app", workPath(staged)}, work.path());
+        if (debug) publish(work.filePath(points), debugMap);
         publish(QFileInfo(work.filePath(staged)).isFile() ? work.filePath(staged) : artifact, output);
     } catch (const std::exception &) {
         QTextStream(stderr) << "HiAsm 4 workspace kept for inspection: " << work.path() << Qt::endl;

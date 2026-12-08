@@ -1,0 +1,21 @@
+include('qtMediaPlayback')
+func doStart
+  StartPlayer()
+  BindCompletion()
+  println(PlayerState(), '->attachMixer(HiasmMedia::Digital);')
+end
+func doPlay(_data)
+  println('{ const auto midiFile = ', PortText('FileName', PortPayload(_data, cstr(get('FileName')))), ';')
+  println('const auto midiAudio = HiasmMedia::midiWave(midiFile);')
+  println(PlayerState(), '->midiDuration = midiAudio.isEmpty() ? 0 : (midiAudio.size() - 44) * 1000 / 44100;')
+  println('if (midiAudio.isEmpty()) { ', PlayerState(), '->close(); ', PlayerState(), '->inputFailure(QStringLiteral("Unsupported or invalid MIDI file")); }')
+  println('else ', PlayerState(), '->play(QString(), midiAudio, 1); }')
+end
+func doStop(_data)
+  println('if (', PlayerState(), '->stop()) {')
+  event(onStop)
+  println('}')
+end
+func Length()
+  return(PlayerState() && '->midiDuration')
+end

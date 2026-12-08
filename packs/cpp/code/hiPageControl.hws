@@ -1,3 +1,5 @@
+include('qtChildPoly')
+
 func PageWidget()
   return('qt_widget<QTabWidget>(form, "PageControl' && _id_ && '")')
 end
@@ -46,15 +48,15 @@ func doStart
   println('    const QSignalBlocker blocker(this);')
   println('    setCurrentIndex(index);')
   println('  }')
-  println('  void dispatch(const QString &name, const QString &payload) {')
+  println('  void dispatch(const QString &name, const QVariant &payload) {')
   println('    if (!selected) return;')
-  println('    const auto callback = selected->property((QByteArray("polyIn:") + name.toUtf8()).constData()).value<std::function<void(QString)>>();')
+  println('    const auto callback = selected->property((QByteArray("polyIn:") + name.toUtf8()).constData()).value<std::function<void(QVariant)>>();')
   println('    if (callback) callback(payload);')
   println('  }')
-  println('  QString read(const QString &name) const {')
+  println('  QVariant read(const QString &name) const {')
   println('    if (!selected) return {};')
-  println('    const auto callback = selected->property((QByteArray("polyIn:") + name.toUtf8()).constData()).value<std::function<QString()>>();')
-  println('    return callback ? callback() : QString();')
+  println('    const auto callback = selected->property((QByteArray("polyIn:") + name.toUtf8()).constData()).value<std::function<QVariant()>>();')
+  println('    return callback ? callback() : QVariant();')
   println('  }')
   println('  void selectName(const QString &name) {')
   // Delphi selects the last matching instance without switching the visible tab.
@@ -97,13 +99,13 @@ func doStart
   println('    case 4: pages->selectName(value); break;')
   println('  }')
   println('})));')
-  println('pages->setProperty("pageDispatch", QVariant::fromValue(std::function<void(QString, QString)>([pages](const QString &port, const QString &value) { pages->dispatch(port, value); })));')
-  println('pages->setProperty("pageRead", QVariant::fromValue(std::function<QString(QString)>([pages](const QString &port) { return pages->read(port); })));')
+  println('pages->setProperty("pageDispatch", QVariant::fromValue(std::function<void(QString, QVariant)>([pages](const QString &port, const QVariant &value) { pages->dispatch(port, value); })));')
+  println('pages->setProperty("pageRead", QVariant::fromValue(std::function<QVariant(QString)>([pages](const QString &port) { return pages->read(port); })));')
   println('pages->setProperty("pageIconsChanged", QVariant::fromValue(std::function<void()>([pages] { pages->refreshIcons(); })));')
   for(i = 0; i < this.numevents; i++)
     port = this.pt_event(i).name
     if(linked(port))
-      println('pages->setProperty("polyEvent:" ', cstr(lower(port)), ', QVariant::fromValue(std::function<void(QWidget *, QString)>([&form](QWidget *, const QString &payload) {')
+      println('pages->setProperty("polyEvent:" ', cstr(lower(port)), ', QVariant::fromValue(std::function<void(QWidget *, QVariant)>([&form](QWidget *, const QVariant &payload) {')
       event(port, code('payload'))
       println('})));')
     end
@@ -111,7 +113,7 @@ func doStart
   for(i = 0; i < this.numdatas; i++)
     port = this.pt_data(i).name
     if(linked(port))
-      println('pages->setProperty("polyData:" ', cstr(lower(port)), ', QVariant::fromValue(std::function<QString(QWidget *)>([&form](QWidget *) { return qt_text(', d(port), '); })));')
+      println('pages->setProperty("polyData:" ', cstr(lower(port)), ', QVariant::fromValue(std::function<QVariant(QWidget *)>([&form](QWidget *) { return ', PolyArgument(d(port)), '; })));')
     end
   end
   for(i = 1; i <= get('qtPageClassCount'); i++)
@@ -155,20 +157,17 @@ end
 func pageDispatch(pointIndex, payload)
   fvar(port, value)
   port = lower(this.pt_work(pointIndex).name)
-  value = 'QString()'
-  if(len(payload) > 0)
-    value = 'qt_text(' && payload && ')'
-  end
+  value = PolyArgument(payload)
   println('if (auto *pages = ', PageWidget(), ') {')
-  println('  const auto call = pages->property("pageDispatch").value<std::function<void(QString, QString)>>();')
+  println('  const auto call = pages->property("pageDispatch").value<std::function<void(QString, QVariant)>>();')
   println('  if (call) call(qt_text(', cstr(port), '), ', value, ');')
   println('}')
 end
 
 func pageRead(pointIndex)
   return('([&] { auto *pages = ' && PageWidget() &&
-    '; if (!pages) return QString(); const auto call = pages->property("pageRead").value<std::function<QString(QString)>>();' &&
-    ' return call ? call(qt_text(' && cstr(lower(this.pt_var(pointIndex).name)) && ')) : QString(); }())')
+    '; if (!pages) return QVariant(); const auto call = pages->property("pageRead").value<std::function<QVariant(QString)>>();' &&
+    ' return call ? call(qt_text(' && cstr(lower(this.pt_var(pointIndex).name)) && ')) : QVariant(); }())')
 end
 
 func PageWork(operation, value)

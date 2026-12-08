@@ -1,0 +1,20 @@
+include('qtCryptoTools')
+
+func Result()
+  return(CryptoSlot(0))
+end
+
+func doEnCrypt(_data)
+  fvar(args, i, dataArg, keyArg)
+  args = 'cryptoArgs' && _id_
+  println('{ QVariantList ', args, ';')
+  for(i = 0; i < mt_count(); i++)
+    ToolAppend(args, mt_arg(i))
+  end
+  dataArg = 'cryptoData' && _id_
+  println('const auto ', dataArg, ' = ', ToolRead('Data', args, 'QVariant()'), ';')
+  keyArg = 'cryptoKey' && _id_
+  println('const auto ', keyArg, ' = ', CryptoConfigured('Key', args), ';')
+  CryptoResult('HiasmTools::legacyCipher(HiasmPackage::bytes(' && dataArg && '), HiasmPackage::bytes(' && keyArg && '), ' && get('Mode') && ', ' && get('HashMode') && ', false)', 'onEnCrypt', 1, 0, 0)
+  println('}')
+end

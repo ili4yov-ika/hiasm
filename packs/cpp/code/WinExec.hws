@@ -1,0 +1,56 @@
+include('qtPackageArgs')
+func ObjectState()
+  return(PortState('HiasmSystem::Exec'))
+end
+func doStart
+  PortStart('HiasmSystem::Exec')
+  println(ObjectState(), '->result = [&form](const QString &result) {')
+  event(onConsoleResult, 'result')
+  println('};')
+  println(ObjectState(), '->error = [&form](const QString &message) {')
+  event(onConsoleError, 'message')
+  println('};')
+  println(ObjectState(), '->finished = [&form](int status) {')
+  event(onConsoleTerminate, 'status')
+  println('};')
+end
+func Launch(value, method)
+  fvar(extra)
+  extra = ''
+  if(method == 'open')
+    extra = PortText('Action', cstr(get('Action'))) && ', '
+  end
+  println(ObjectState(), '->', method, '(', PortText('FileName', PortPayload(value, cstr(get('FileName')))), ', ',
+    PortText('Params', cstr(get('Param'))), ', ', PortText('WorkingDir', cstr(get('WorkingDir'))), ', ',
+    extra, get('Mode'), ', ', get('RunEvent') == 1, ');')
+end
+func doExec(_data)
+  Launch(_data, 'run')
+  event(onExec, ObjectState() && '->code')
+end
+func doShellExec(_data)
+  Launch(_data, 'open')
+  event(onExec, ObjectState() && '->code')
+end
+func doRunCpl(_data)
+  println('#ifdef Q_OS_WIN')
+  println(ObjectState(), '->run(QStringLiteral("control.exe"), ', PortText('FileName', PortPayload(_data, cstr(get('FileName')))),
+    ', QString(), ', get('Mode'), ', ', get('RunEvent') == 1, ');')
+  println('#endif')
+  event(onExec, ObjectState() && '->code')
+end
+func doConsoleExec(_data)
+  Launch(_data, 'console')
+end
+func doConsoleInput(_data)
+  println(ObjectState(), '->process.write(', PortText('', PortPayload(_data, '""')), '.toLocal8Bit());')
+end
+func doConsoleTerminate(_data)
+  println(ObjectState(), '->process.terminate();')
+end
+func ExitCode()
+  return(ObjectState() && '->code')
+end
+func ProcessID()
+  return(ObjectState() && '->pid')
+end

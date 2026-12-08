@@ -1,3 +1,4 @@
+#include "legacy_build.h"
 #include "main_window.h"
 #include "package_paths.h"
 #include "scheme_editor.h"
@@ -5,6 +6,7 @@
 #include <QApplication>
 #include <QClipboard>
 #include <QComboBox>
+#include <QContextMenuEvent>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QFile>
@@ -19,6 +21,7 @@
 #include <QLineEdit>
 #include <QMimeData>
 #include <QInputDialog>
+#include <QScrollArea>
 #include <QListWidget>
 #include <QPushButton>
 #include <QPointer>
@@ -31,7 +34,9 @@
 #include <QSqlQuery>
 #include <QStandardPaths>
 #include <QTemporaryDir>
+#include <QTest>
 #include <QThread>
+#include <QToolBar>
 #include <QToolButton>
 #include <QTranslator>
 #include <QCheckBox>
@@ -51,6 +56,50 @@ bool currentEditorUsesTemplate(QTabWidget *tabs, const QString &path) {
 int fail(const char *message) {
     std::fprintf(stderr, "%s\n", message);
     return 1;
+}
+
+const char *testErrorSelection(QTreeWidget &errors) {
+    errors.clear();
+    for (int row = 0; row < 4; ++row)
+        new QTreeWidgetItem(&errors, {"Demo.sha", QString::number(row + 10), QString("Error %1").arg(row)});
+    QApplication::processEvents();
+    auto *viewport = errors.viewport();
+    auto *window = errors.window();
+    const auto position = [&](int row) { return errors.visualRect(errors.model()->index(row, 0)).center(); };
+    const auto click = [&](int row, Qt::MouseButton button, Qt::KeyboardModifiers modifiers = Qt::NoModifier) {
+        errors.scrollToItem(errors.topLevelItem(row));
+        QTest::mouseClick(window->windowHandle(), button, modifiers, viewport->mapTo(window, position(row)));
+    };
+    click(2, Qt::LeftButton);
+    click(0, Qt::LeftButton, Qt::ShiftModifier);
+    if (errors.selectedItems().size() != 3 || errors.topLevelItem(3)->isSelected())
+        return "Shift-click must select a range of errors";
+    click(3, Qt::LeftButton, Qt::ControlModifier);
+    click(1, Qt::LeftButton, Qt::ControlModifier);
+    if (errors.selectedItems().size() != 3 || errors.topLevelItem(1)->isSelected())
+        return "Ctrl-click must add and remove errors";
+
+    const auto openMenu = [&] {
+        click(2, Qt::RightButton);
+        if (auto *popup = qobject_cast<QMenu *>(QApplication::activePopupWidget())) return popup;
+        const auto point = position(2);
+        QContextMenuEvent event(QContextMenuEvent::Mouse, point, viewport->mapToGlobal(point));
+        QApplication::sendEvent(viewport, &event);
+        return qobject_cast<QMenu *>(QApplication::activePopupWidget());
+    };
+    auto *menu = openMenu();
+    if (!menu || menu->actions().size() != 2 || errors.selectedItems().size() != 3)
+        return "The error context menu must preserve the selection";
+    menu->actions().first()->trigger();
+    menu->close();
+    if (QApplication::clipboard()->text() != "Demo.sha\t10\tError 0\nDemo.sha\t12\tError 2\nDemo.sha\t13\tError 3")
+        return "Copy must include the selected error rows in display order";
+    menu = openMenu();
+    if (!menu) return "The error context menu must reopen";
+    menu->actions().last()->trigger();
+    menu->close();
+    if (errors.selectedItems().size() != 4) return "Select all must select every error row";
+    return nullptr;
 }
 
 const char *testEditCommands(HiasmQtMainWindow &window, QTabWidget *tabs, const QTemporaryDir &temp) {
@@ -237,6 +286,20 @@ int testToolsMenu(const QTemporaryDir &temp, const QString &snapshotFolder) {
     }) || !window.findChild<QMenu *>("fileMenu")->actions().contains(action("actionSchemeStatistics")))
         return fail("Command layout must update the live menu");
 
+    auto *toolbar = window.findChild<QToolBar *>("mainToolbar");
+    const auto splitMenu = [&](const char *id) -> QMenu * {
+        auto *command = action(id);
+        auto *button = qobject_cast<QToolButton *>(toolbar->widgetForAction(command));
+        if (!button || button->popupMode() != QToolButton::MenuButtonPopup || button->defaultAction() != command)
+            return nullptr;
+        return button->menu();
+    };
+    auto *debugMenu = splitMenu("actionDebug");
+    auto *compilerMenu = splitMenu("actionBuild");
+    if (!debugMenu || debugMenu->actions() != QList<QAction *>{action("actionAnimatedDebug")} ||
+        !compilerMenu || action("actionDebug")->menu() || action("actionBuild")->menu())
+        return fail("Toolbar split buttons must preserve their main commands");
+
     if (!run("actionCompilers", "compilerSettings", [&](QDialog &dialog) {
         QTimer::singleShot(0, &dialog, [] {
             if (auto *name = qobject_cast<QInputDialog *>(QApplication::activeModalWidget())) {
@@ -258,6 +321,20 @@ int testToolsMenu(const QTemporaryDir &temp, const QString &snapshotFolder) {
         matches.first()->setCheckState(Qt::Checked);
         return true;
     }) || selectedNativeCompiler("cpp").arguments != "-DHIASM_PROFILE_TEST=1") return fail("Compiler profile and package selection");
+
+    const auto showCompilers = [&] {
+        compilerMenu->popup(toolbar->mapToGlobal(QPoint(0, toolbar->height())));
+        const auto actions = compilerMenu->actions();
+        compilerMenu->hide();
+        return actions;
+    };
+    auto compilers = showCompilers();
+    if (compilers.size() != 2 || compilers.last()->text() != "Fixture profile" ||
+        !compilers.last()->isChecked() || !compilers.last()->font().bold() || compilers.first()->isChecked())
+        return fail("The compiler menu must mark the current C++ profile");
+    compilers.first()->trigger();
+    if (selectedNativeCompiler("cpp").id != "native" || !showCompilers().first()->isChecked())
+        return fail("The compiler menu must persist a new C++ profile");
 
     QFile definition(temp.filePath("Fixture.ini"));
     const QByteArray ini = "\xef\xbb\xbf[About]\r\nAuthor=Before\r\n[Property]\r\n@Value=Example|2|one|a,b\r\n"
@@ -298,6 +375,157 @@ int testToolsMenu(const QTemporaryDir &temp, const QString &snapshotFolder) {
     });
     action("actionScreenshot")->trigger();
     if (QImage(png).isNull()) return fail("Screenshot must create a readable PNG");
+
+    const auto installation = temp.filePath("legacy");
+    const auto elements = installation + "/Elements";
+    if (!QDir().mkpath(elements + "/Delphi/conf") || !QDir().mkpath(installation + "/Int") ||
+        !QFile::copy(QApplication::applicationDirPath() + "/packs/cpp/elements.db", elements + "/Delphi/Elements.db"))
+        return fail("Create test HiAsm 4 package");
+    {
+        auto catalog = QSqlDatabase::addDatabase("QSQLITE", "compiler-menu-fixture");
+        catalog.setDatabaseName(installation + "/Int/hiasm.db");
+        if (!catalog.open()) return fail(qPrintable(catalog.lastError().text()));
+        QSqlQuery query(catalog);
+        const QStringList statements{
+            "CREATE TABLE packs(id, codename)", "INSERT INTO packs VALUES(1, 'Delphi')",
+            "CREATE TABLE compilers(id, name, ext, path, cmd)",
+            "INSERT INTO compilers VALUES(1, 'Delphi', 'dpr', 'dcc32.exe', ''), (2, 'FPC', 'pas', 'fpc.exe', '')",
+            "CREATE TABLE pack_compilers(pack_id, cmp_id, active)", "INSERT INTO pack_compilers VALUES(1, 1, 1), (1, 2, 0)",
+            "CREATE TABLE projects(pack_id, entry, ext, make)", "INSERT INTO projects VALUES(1, 'MainForm', 'exe', 'make.exe')",
+        };
+        for (const auto &sql : statements) if (!query.exec(sql)) return fail(qPrintable(query.lastError().text()));
+    }
+    QSqlDatabase::removeDatabase("compiler-menu-fixture");
+    qputenv("HIASM4_ROOTS", installation.toUtf8());
+    QFile legacyScheme(temp.filePath("Legacy.sha"));
+    const QByteArray legacySource = "Make(delphi)\nAdd(MainForm,1,0,0)\n{\n}";
+    if (!legacyScheme.open(QIODevice::WriteOnly) || legacyScheme.write(legacySource) != legacySource.size())
+        return fail("Create test Delphi project");
+    legacyScheme.close();
+    if (!window.openScheme(legacyScheme.fileName())) return fail("Open test Delphi project");
+    compilers = showCompilers();
+    if (compilers.size() != 2 || compilers.first()->text() != "Delphi" || compilers.last()->text() != "FPC" ||
+        !compilers.first()->isChecked() || compilers.last()->isChecked())
+        return fail("The compiler menu must list the compilers for the active Delphi project");
+    compilers.last()->trigger();
+    const auto project = legacyProject("delphi", readSchemeDiagram(QString::fromUtf8(legacySource)));
+    if (project.compiler != "fpc.exe" || project.sourceExtension != "pas" || compilerSelection("cpp") != "native" ||
+        !showCompilers().last()->isChecked()) return fail("Select FPC for Delphi without changing the C++ profile");
+    return 0;
+}
+
+int testQuickPanels(const QTemporaryDir &temp) {
+    HiasmQtMainWindow window;
+    window.show();
+    QApplication::processEvents();
+
+    const auto action = [&](const char *name) { return window.findChild<QAction *>(name); };
+    auto *tabs = window.findChild<QTabWidget *>("tabs");
+    auto *editor = qobject_cast<SchemeEditor *>(tabs->currentWidget());
+    auto *view = window.findChild<QMenu *>("viewMenu");
+    auto *panels = window.findChild<QMenu *>("quickPanelsMenu");
+    auto *add = action("actionAddQuickPanel");
+    auto *showAll = action("actionShowAllQuickPanels");
+    auto *hideAll = action("actionHideAllQuickPanels");
+    if (!view || !panels || !add || !showAll || !hideAll ||
+        view->actions().last(4) != QList<QAction *>{add, panels->menuAction(), showAll, hideAll})
+        return fail("View menu must end with the four panel commands");
+    if (!add->isEnabled() || panels->isEnabled() || showAll->isEnabled() || hideAll->isEnabled())
+        return fail("Initially, only adding a panel must be enabled");
+
+    const auto create = [&](const QString &name) {
+        QTimer::singleShot(0, &window, [name] {
+            if (auto *input = qobject_cast<QInputDialog *>(QApplication::activeModalWidget())) {
+                input->setTextValue(name);
+                input->accept();
+            }
+        });
+        add->trigger();
+        QApplication::processEvents();
+        return window.findChild<QToolBar *>(QStringLiteral("quickPanel_") + name);
+    };
+    auto *first = create("Favorites");
+    auto *second = create("Other");
+    if (!first || !second || first->isHidden() || second->isHidden() || panels->actions().size() != 2)
+        return fail("Creating panels must open them and list them in View");
+    panels->actions().first()->trigger();
+    if (!first->isHidden() || second->isHidden() || !showAll->isEnabled() || !hideAll->isEnabled())
+        return fail("Show panel must toggle only the selected panel");
+    showAll->trigger();
+    if (first->isHidden() || second->isHidden() || showAll->isEnabled())
+        return fail("Show all panels must show both panels");
+
+    QListWidget *grid = nullptr;
+    QListWidgetItem *button = nullptr;
+    auto *palette = window.findChild<QScrollArea *>("palette");
+    for (auto *list : palette->findChildren<QListWidget *>()) {
+        const auto matches = list->findItems("Button", Qt::MatchExactly);
+        if (!matches.isEmpty() && list->isVisible()) {
+            grid = list;
+            button = matches.first();
+            break;
+        }
+    }
+    if (!button) return fail("Cannot find C++ Button in the palette");
+    grid->scrollToItem(button);
+    const auto itemPos = grid->visualItemRect(button).center();
+    QTimer::singleShot(0, &window, [&] {
+        auto *menu = qobject_cast<QMenu *>(QApplication::activePopupWidget());
+        if (!menu) return;
+        auto *destination = menu->actions().last()->menu();
+        if (!destination) {
+            menu->close();
+            return;
+        }
+        menu->setActiveAction(destination->menuAction());
+        QTest::keyClick(menu, Qt::Key_Right);
+        for (auto *choice : destination->actions()) {
+            if (choice->data() != "Favorites") continue;
+            destination->setActiveAction(choice);
+            QTest::keyClick(destination, Qt::Key_Return);
+            return;
+        }
+        menu->close();
+    });
+    emit grid->customContextMenuRequested(itemPos);
+    if (first->actions().size() != 1 || first->actions().first()->data() != "Button")
+        return fail("The Elements context menu must populate the chosen panel");
+
+    auto *canvas = editor->findChild<QGraphicsView *>("canvas");
+    if (!canvas) return fail("Scheme canvas is missing");
+    first->actions().first()->trigger();
+    QTest::mouseClick(canvas->viewport(), Qt::LeftButton, Qt::NoModifier, QPoint(240, 150));
+    if (!editor->source().contains("Add(Button,"))
+        return fail("A panel button must arm insertion on the canvas");
+
+    hideAll->trigger();
+    if (!first->isHidden() || !second->isHidden() || hideAll->isEnabled())
+        return fail("Hide all panels must hide both panels");
+
+    QFile other(temp.filePath("CorePanel.sha"));
+    if (!other.open(QIODevice::WriteOnly)) return fail("Cannot create Core test project");
+    other.write("Make(_base)\nAdd(hcTplForm,1,10,10)\n{\n}\n");
+    other.close();
+    if (!window.openScheme(other.fileName()) || !panels->actions().isEmpty())
+        return fail("Switching package must hide the previous package's panels");
+    auto *coreEditor = tabs->currentWidget();
+    auto *core = create("Favorites");
+    if (!core || core->isHidden() || core->actions().first()->data().isValid())
+        return fail("Core must have an independent panel with the same name");
+
+    tabs->setCurrentWidget(editor);
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+    first = window.findChild<QToolBar *>("quickPanel_Favorites");
+    if (!first || !first->isHidden() || first->actions().first()->data() != "Button" || panels->actions().size() != 2)
+        return fail("Returning to C++ must restore its elements and visibility");
+    tabs->setCurrentWidget(coreEditor);
+    if (panels->actions().size() != 1 || !panels->actions().first()->isChecked())
+        return fail("Core panel visibility must remain independent");
+
+    HiasmQtMainWindow reopened;
+    auto *restored = reopened.findChild<QToolBar *>("quickPanel_Favorites");
+    if (!restored || !restored->isHidden() || restored->actions().first()->data() != "Button")
+        return fail("Panel contents and visibility must survive reopening HiAsm");
     return 0;
 }
 }
@@ -310,6 +538,7 @@ int main(int argc, char **argv) {
     if (!temp.isValid()) return fail("Temporary directory unavailable");
     QSettings::setDefaultFormat(QSettings::IniFormat);
     QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, temp.path());
+    if (app.arguments().contains("--quick-panels")) return testQuickPanels(temp);
     QTranslator translator;
     if (tools) {
         if (argc >= 3 && translator.load(app.applicationDirPath() + "/src/qt/hiasm_ru.qm")) app.installTranslator(&translator);
@@ -523,6 +752,7 @@ int main(int argc, char **argv) {
     currentErrors->itemActivated(currentErrors->topLevelItem(0), 0);
     auto *source = tabs->currentWidget()->findChild<QPlainTextEdit *>("sourceEditor");
     if (!source || !source->isVisible()) return fail("Activating a diagnostic must open the scheme source");
+    if (const auto *error = testErrorSelection(*currentErrors)) return fail(error);
     auto *repo = window.findChild<QTreeWidget *>("repositoryTree");
     if (!repo || repo->findItems("malformed.sha", Qt::MatchExactly | Qt::MatchRecursive).size() != 1)
         return fail("The repository tree must follow the current project");

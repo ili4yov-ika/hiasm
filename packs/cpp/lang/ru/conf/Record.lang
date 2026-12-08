@@ -13,3 +13,4 @@ The event occurs if there is an error starting a write operation with the specif
 Returns 1 if the process has already been started using the doRecord command and was not closed using doClose, and 0 if the process is not running=Вернёт 1, если уже начат процесс по команде doRecord и не был закрыт по doClose, и 0 - если процесс не запущен
 Returns 1 if the process has already started and the recording itself is in progress (no pause), and 0 if the process is not running or recording is in pause mode=Вернёт 1, если уже начат процесс и идет сама запись (нет паузы), и 0 - если проесс не запущено или запись в режиме паузы
 Specifies the file name for recording=Задаёт имя файла для записи
+Uses the connected PCM stream or WAV instead of an audio input=Записывает подключённый поток PCM или WAV в файл

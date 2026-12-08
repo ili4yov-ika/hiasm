@@ -1,0 +1,5 @@
+include('qtToolScript')
+
+func doStart()
+  ScriptStart(get('Language'))
+end

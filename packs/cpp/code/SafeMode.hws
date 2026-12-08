@@ -1,0 +1,7 @@
+include('qtPackageArgs')
+func doSafeMode(_data)
+  println('{ const auto payload', _id_, ' = qt_mst_value(', PortPayload(_data, 'QVariant()'), ');')
+  println('HiasmSystem::safe(qt_text(', cstr(get('Name')), '), ', get('Mode') == 0, ', ', get('WaitMode') == 1, ', [&form, &payload', _id_, '] {')
+  event(onSafeMode, 'payload' && _id_)
+  println('}); }')
+end

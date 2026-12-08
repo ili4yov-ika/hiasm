@@ -1,5 +1,7 @@
 #pragma once
 
+#include "graphics_path.h"
+
 #include "widget_theme_colors.h"
 #include <QBuffer>
 #include <QFileInfo>
@@ -31,7 +33,8 @@ template<class T, class F> QVariant argument(const T &data, int index, const F &
     const auto result = item.metaType() == QMetaType::fromType<QVariantList>() ? item.toList().value(index)
                                                                               : index == 0 ? item : QVariant{};
     if (!result.isValid() || result.isNull() || result.metaType().id() == QMetaType::QImage ||
-        result.metaType().id() == QMetaType::QPixmap) return value(fallback);
+        result.metaType().id() == QMetaType::QPixmap || result.metaType() == QMetaType::fromType<PathTarget>())
+        return value(fallback);
     return result;
 }
 
@@ -516,6 +519,10 @@ inline SurfaceTransforms *transforms(QWidget &form) {
 
 inline void applyTransform(QPainter &painter, QWidget &form, const QImage &image, Transform specific = {}, QRect bounds = {}) {
     painter.setWorldTransform(specific.at(bounds.isValid() ? bounds : image.rect()) * transforms(form)->values.value(&image));
+}
+
+inline void applyTransform(QPainter &painter, QWidget &, const PathDevice &path, Transform specific = {}, QRect bounds = {}) {
+    painter.setWorldTransform(specific.at(bounds.isValid() ? bounds : QRect(QPoint(), path.size())));
 }
 
 struct Raster : QObject {

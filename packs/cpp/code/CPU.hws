@@ -1,0 +1,24 @@
+func CpuField(key)
+  return('HiasmSystem::cpu().value("' && key && '")')
+end
+func ExtendedCpuName()
+  return(CpuField('name') && '.toString()')
+end
+func Frequency()
+  return(CpuField('frequency') && '.toInt()')
+end
+func ExtendedL2Cache()
+  return(CpuField('l2') && '.toInt()')
+end
+func Vendor()
+  return(CpuField('vendor') && '.toString()')
+end
+func ExtendedL1DCache()
+  return(CpuField('l1d') && '.toInt()')
+end
+func ExtendedL1ICache()
+  return(CpuField('l1i') && '.toInt()')
+end
+func CPUCount()
+  return('HiasmSystem::cpuCount()')
+end

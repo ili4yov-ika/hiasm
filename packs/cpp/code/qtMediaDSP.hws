@@ -1,0 +1,10 @@
+include('qtPackageArgs')
+func AudioData(name, fallback)
+  return('HiasmPackage::bytes(' && PortInput(name, PortPayload(fallback, 'QByteArray()')) && ')')
+end
+func FilterAudio(value, operation, level)
+  println('{ const auto input = HiasmMedia::readSamples(', AudioData('Stream', value), ');')
+  println('if (input.valid) { const auto output', _id_, ' = HiasmMedia::transform(input, ', operation, ', ', level, ').stream();')
+  event(onResult, 'output' && _id_)
+  println('} }')
+end

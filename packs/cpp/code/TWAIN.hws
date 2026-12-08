@@ -1,0 +1,24 @@
+include('qtPackageArgs')
+func ObjectState()
+  return(PortState('HiasmSystem::Scanner'))
+end
+func doStart
+  PortStart('HiasmSystem::Scanner')
+end
+func doSelectSource(_data)
+  println(ObjectState(), '->choose();')
+end
+func doScan(_data)
+  println('if (', ObjectState(), '->capture(', PortNumber('ShowUI', get('ShowUI') == 'True'), ')) {')
+  event(onScan, ObjectState() && '->image')
+  println('}')
+end
+func Bitmap()
+  return(ObjectState() && '->image')
+end
+func Width()
+  return(ObjectState() && '->image.width()')
+end
+func Height()
+  return(ObjectState() && '->image.height()')
+end

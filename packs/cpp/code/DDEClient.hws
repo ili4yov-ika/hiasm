@@ -1,0 +1,72 @@
+include('qtPackageArgs')
+func ObjectState()
+  return(PortState('HiasmSystem::DdeClient'))
+end
+func doStart
+  PortStart('HiasmSystem::DdeClient')
+  println(ObjectState(), '->service = qt_text(', cstr(get('ServiceName')), ');')
+  println(ObjectState(), '->topic = qt_text(', cstr(get('TopicName')), ');')
+  println(ObjectState(), '->application = qt_text(', cstr(get('ServerApp')), ');')
+  println(ObjectState(), '->items = qt_text(', cstr(get('Items')), ').split(QChar(10), Qt::SkipEmptyParts);')
+  println(ObjectState(), '->autoUpdate = ', get('AutoUpdate') != 0, ';')
+  println(ObjectState(), '->timeout = ', get('Timeout'), ';')
+  println(ObjectState(), '->received = [&form](const QString &ddeValue', _id_, ') {')
+  event(onGetItem, 'ddeValue' && _id_)
+  println('};')
+  println(ObjectState(), '->disconnected = [&form] {')
+  event(onCloseLink)
+  println('};')
+end
+func doOpenLink(_data)
+  println('if (', ObjectState(), '->open()) {')
+  event(onOpenLink)
+  println('} else {')
+  event(onError, 'QStringLiteral("DDE connection failed")')
+  println('}')
+end
+func doCloseLink(_data)
+  println(ObjectState(), '->close();')
+  event(onCloseLink)
+end
+func doGetItem(_data)
+  println('if (!', ObjectState(), '->request(', PortText('Name', PortPayload(_data, '""')), ')) {')
+  event(onError, 'QStringLiteral("DDE request failed")')
+  println('}')
+end
+func doPutItem(_data)
+  println('{ const auto ddeResult', _id_, ' = ', ObjectState(), '->put(', PortText('Name', PortPayload(mt_arg(0), '""')), ', ',
+    PortText('Value', PortPayload(mt_arg(1), '""')), ');')
+  event(onPutItem, 'int(ddeResult' && _id_ && ')')
+  println('}')
+end
+func doExecute(_data)
+  println('{ const auto ddeResult', _id_, ' = ', ObjectState(), '->execute(', PortText('', PortPayload(_data, '""')), ');')
+  event(onExecute, 'int(ddeResult' && _id_ && ')')
+  println('}')
+end
+func doServiceName(_data)
+  println(ObjectState(), '->close();')
+  println(ObjectState(), '->service = ', PortText('', PortPayload(_data, '""')), ';')
+end
+func doTopicName(_data)
+  println(ObjectState(), '->close();')
+  println(ObjectState(), '->topic = ', PortText('', PortPayload(_data, '""')), ';')
+end
+func doServerApp(_data)
+  println(ObjectState(), '->application = ', PortText('', PortPayload(_data, '""')), ';')
+end
+func doItems(_data)
+  println(ObjectState(), '->items = ', PortText('', PortPayload(_data, '""')), '.split(QChar(10), Qt::SkipEmptyParts);')
+end
+func doTimeout(_data)
+  println(ObjectState(), '->timeout = ', PortNumber('', PortPayload(_data, get('Timeout'))), ';')
+end
+func doAutoUpdate(_data)
+  println(ObjectState(), '->autoUpdate = ', PortNumber('', PortPayload(_data, get('AutoUpdate'))), ' != 0;')
+end
+func ItemIndex()
+  return(ObjectState() && '->items.indexOf(' && ObjectState() && '->item)')
+end
+func ItemName()
+  return(ObjectState() && '->item')
+end

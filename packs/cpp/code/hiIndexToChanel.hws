@@ -1,19 +1,23 @@
+include('qtToolArgs')
+
 func doEvent(_data)
   fvar(i)
   if(is_qt_project())
-    fvar(index, payload)
-    index = _data
-    if(linked('Index'))
-      index = d('Index')
+    fvar(args, index, payload)
+    args = 'channelInputs' && _id_
+    index = 'channelIndex' && _id_
+    payload = 'channelValue' && _id_
+    println('{ QVariantList ', args, ';')
+    for(i = 0; i < mt_count(); i++)
+      ToolAppend(args, mt_arg(i))
     end
-    payload = get('Data')
-    if(linked('Data'))
-      payload = d('Data')
+    println('const int ', index, ' = ', ToolRead('Index', args, 0), '.toInt();')
+    if(isndef(Data) and not linked('Data'))
+      println('const auto ', payload, ' = ', ToolScalar('', get('Data')), ';')
+    else
+      println('const auto ', payload, ' = ', ToolRead('Data', args, 'QVariant()'), ';')
     end
-    if(isnull(index))
-      return()
-    end
-    println('switch (qt_text(', index, ').toInt()) {')
+    println('switch (', index, ') {')
     for(i = 1; i <= get('Count'); i++)
       if(linked('onEvent' && i))
         println('case ', i - 1, ': {')
@@ -21,7 +25,7 @@ func doEvent(_data)
         println('break; }')
       end
     end
-    println('}')
+    println('} }')
     return()
   end
   i = 0
@@ -31,4 +35,12 @@ func doEvent(_data)
     end
     i = i + 1
   end
+end
+
+func Count()
+  return(get('Count'))
+end
+
+func EndIdx()
+  return(get('Count') - 1)
 end

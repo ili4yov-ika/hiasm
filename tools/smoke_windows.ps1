@@ -15,13 +15,21 @@ try {
     $env:QT_PLUGIN_PATH = $null
     $env:QT_QPA_PLATFORM_PLUGIN_PATH = $null
     $env:QT_QPA_PLATFORM = 'offscreen'
-    foreach ($file in 'int/hiasm.db','qt/platforms/qwindows.dll','qt/hiasm-core-qt.dll',
-             'packs/cpp/elements.db','packs/cpp/compiler/CodeGen.dll','packs/web/compiler/CodeGen.dll',
-             'packs/modules/compiler/CodeGen.dll') {
+    foreach ($file in 'qt/hiasm.exe','int/hiasm.db','qt/platforms/qwindows.dll','qt/platforms/qoffscreen.dll',
+             'qt/sqldrivers/qsqlite.dll','qt/hiasm-core-qt.dll','packs/_base/elements.db','packs/cpp/elements.db',
+             'packs/web/elements.db','packs/modules/elements.db','packs/cpp/new/QtForm.sha','packs/cpp/compiler/CodeGen.dll',
+             'packs/web/compiler/CodeGen.dll','packs/modules/compiler/CodeGen.dll') {
         if (!(Test-Path -LiteralPath (Join-Path $prefix $file) -PathType Leaf)) { throw "Missing: $file" }
     }
-    & "$prefix/qt/hiasm.exe" --check "$prefix/packs/cpp/new/QtForm.sha" | Out-Host
-    if ($LASTEXITCODE -ne 0) { throw "Installed IDE failed ($LASTEXITCODE)" }
+    $arguments = @('--check', ('"{0}"' -f (Join-Path $prefix 'packs/cpp/new/QtForm.sha')))
+    $program = Start-Process -FilePath (Join-Path $prefix 'qt/hiasm.exe') -ArgumentList $arguments -PassThru -WindowStyle Hidden
+    $null = $program.Handle
+    if (!$program.WaitForExit(30000)) {
+        $program.Kill()
+        $program.WaitForExit()
+        throw 'Installed IDE startup timed out'
+    }
+    if ($program.ExitCode -ne 0) { throw "Installed IDE failed ($($program.ExitCode))" }
 } finally {
     foreach ($entry in $previous.GetEnumerator()) {
         [Environment]::SetEnvironmentVariable($entry.Key, $entry.Value, 'Process')

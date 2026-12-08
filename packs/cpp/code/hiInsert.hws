@@ -1,3 +1,5 @@
+include('qtStringArgs')
+
 func Source(value)
   if(linked('Str'))
     return(d('Str'))
@@ -32,7 +34,15 @@ func Expr(value)
   end
 end
 
-func doInsert(_data)
+func doInsert(_data, _substring, _position)
+  if(is_qt_project())
+    println('{ const QString source = ', StringText(d('Str'), cstr(get('Str'))), '; if (!source.isEmpty()) {')
+    println('const auto result = HiasmStrings::insert(source, ', StringText(d('SubStr'), cstr(get('SubStr'))), ', ',
+      StringNumber(d('Position'), get('Position')), ', ', get('Direction') == 1, ');')
+    StringOutput(onInsert, 'result')
+    println('} }')
+    return()
+  end
   println('auto hiasm_ins', _id_, ' = ', Expr(_data), ';')
   event(onInsert, 'hiasm_ins' && _id_)
 end

@@ -1,0 +1,24 @@
+include('qtPackageArgs')
+func ObjectState()
+  return(PortState('HiasmSystem::CpuUsage'))
+end
+func doStart
+  PortStart('HiasmSystem::CpuUsage')
+  println(ObjectState(), '->core = ', get('NumberCPU'), ';')
+  println(ObjectState(), '->collect();')
+end
+func doNumberCPU(_data)
+  println(ObjectState(), '->core = int(', PortNumber('', PortPayload(_data, get('NumberCPU'))), ');')
+  println(ObjectState(), '->previous = {}; ', ObjectState(), '->collect();')
+end
+func doCollectCPUData(_data)
+  println('{ const auto percentage = ', ObjectState(), '->collect();')
+  event(onUsage, 'percentage')
+  println('}')
+end
+func doReleaseCPUData(_data)
+  println(ObjectState(), '->previous = {};')
+end
+func CPUCount()
+  return('HiasmSystem::cpuCount()')
+end

@@ -1,0 +1,60 @@
+include('regionArgs')
+
+
+func CollisionState()
+  return(RegionObject('Collision'))
+end
+
+func OtherRegion()
+  if(linked('Region1'))
+    return(Input('Region2', StreamArg(0, 0)))
+  end
+  return(Input('Region2', StreamArg(1, 0)))
+end
+
+func doStart
+  NewRegionObject('Collision')
+end
+
+func doCollision(_data)
+  println('{ auto *collision = ', CollisionState(), ';')
+  println('const auto first = ', RegionInput('Region1', _data), ';')
+  println('collision->intersection = first.intersected(HiasmRegions::region(', OtherRegion(), '));')
+  println('const int collided = !collision->intersection.isEmpty(); collision->count = collided;')
+  println('if (collided) {')
+  event(onTrue)
+  println('} else {')
+  event(onFalse, 'first')
+  println('}')
+  event(onCollision, 'collided')
+  println('}')
+end
+
+func doEnum(_data)
+  if(not linked('Array'))
+    return()
+  end
+  println('{ const auto first = ', RegionInput('Region1', _data), ';')
+  println('const auto matches = ', CollisionState(), '->match(first, qt_mst_value(', OtherRegion(), '), ', d('Array'), ', ', get('FindStop') == 'True', ');')
+  println('if (!matches.isEmpty()) {')
+  if(get('FindStop') == 'True')
+    event(onTrue, 'matches.first().toInt()')
+  else
+    event(onTrue, 'matches')
+  end
+  println('} else {')
+  event(onFalse, 'first')
+  println('} }')
+end
+
+func Result()
+  return(CollisionState() && '->intersection')
+end
+
+func Collision()
+  return('int(' && CollisionState() && '->count > 0)')
+end
+
+func Count()
+  return(CollisionState() && '->count')
+end

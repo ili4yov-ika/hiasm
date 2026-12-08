@@ -1,0 +1,12 @@
+func UserName()
+  return('HiasmSystem::userName()')
+end
+func CompName()
+  return('QSysInfo::machineHostName()')
+end
+func CPU()
+  return('HiasmSystem::cpuFormat(qt_text(' && cstr(get('Mask')) && '))')
+end
+func WinInfo()
+  return('HiasmSystem::osFormat(qt_text(' && cstr(get('WinInfoMask')) && '))')
+end

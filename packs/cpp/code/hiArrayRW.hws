@@ -30,14 +30,16 @@ func QtArrayAppend(value)
   end
 end
 
-func QtArrayIndex()
+func QtArrayIndex(array)
+  fvar(expression)
   if(linked('Index'))
-    println('const int index = qt_mst_value(', d('Index'), ').toInt();')
+    expression = 'qt_mst_value(' && d('Index') && ')'
   elseif(isndef(Index))
-    println('const int index = qt_mst_value(', get('Index'), ').toInt();')
+    expression = 'qt_mst_value(' && get('Index') && ')'
   else
-    println('const int index = arrayArgs.isEmpty() ? 0 : arrayArgs.takeFirst().toInt();')
+    expression = '(arrayArgs.isEmpty() ? QVariant(0) : arrayArgs.takeFirst())'
   end
+  println('const int index = qt_array_index(', array, ', ', expression, ');')
 end
 
 func QtArrayValue()
@@ -50,11 +52,16 @@ func doRead(_data)
   if(is_qt_project())
     println('{ QVariantList arrayArgs;')
     QtArrayAppend(mt_arg(0))
-    QtArrayIndex()
-    println('const auto value = qt_array_item(', ArrayExpr(), ', index);')
-    println('if (value.isValid()) {')
-    println('form.setProperty("hiasmArrayItem', _id_, '", value);')
-    event(onRead, 'value')
+    fvar(array)
+    array = 'readArray' && _id_
+    println('const auto &', array, ' = ', ArrayExpr(), ';')
+    QtArrayIndex(array)
+    fvar(item)
+    item = 'readArrayItem' && _id_
+    println('const auto ', item, ' = qt_array_item(', array, ', index);')
+    println('if (', item, '.isValid()) {')
+    println('form.setProperty("hiasmArrayItem', _id_, '", ', item, ');')
+    event(onRead, item)
     println('} }')
     return()
   end
@@ -73,14 +80,16 @@ end
 
 func doWrite(_data)
   if(is_qt_project())
-    fvar(i)
+    fvar(i, array)
+    array = 'writeArray' && _id_
     println('{ QVariantList arrayArgs;')
     for(i = 0; i < mt_count(); i++)
       QtArrayAppend(mt_arg(i))
     end
-    QtArrayIndex()
+    println('const auto &', array, ' = ', ArrayExpr(), ';')
+    QtArrayIndex(array)
     QtArrayValue()
-    println('qt_array_write(', ArrayExpr(), ', index, arrayArgs); }')
+    println('qt_array_write(', array, ', index, arrayArgs); }')
     return()
   end
   println('{')

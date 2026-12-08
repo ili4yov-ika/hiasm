@@ -1,3 +1,5 @@
+include('qtStringArgs')
+
 func Data(value)
   if(linked('Text'))
     return(d('Text'))
@@ -37,7 +39,19 @@ func Expr(value)
   end
 end
 
-func doCharset(_data)
+func doCharset(_data, _codePage1, _codePage2)
+  if(is_qt_project())
+    println('{ const auto converted = HiasmStrings::charset(qt_mst_value(', StringArg(d('Text'), '""'), '), ', get('Type'), ',')
+    if(get('Type') == 8)
+      println(StringNumber(d('CodePage1'), get('CodePage1')), ', ', StringNumber(d('CodePage2'), get('CodePage2')), ',')
+    else
+      println('0, 0,')
+    end
+    println(get('InTypeUnicode'), ', ', get('OutTypeUnicode'), ', ', get('URLMode') == 1, ');')
+    StringOutput(onCharset, 'converted')
+    println('}')
+    return()
+  end
   println('hiasm_str_state(', _id_, ') = ', Expr(_data), ';')
   event(onCharset, 'hiasm_str_state(' && _id_ && ')')
 end

@@ -1,0 +1,20 @@
+include('qtStringArgs')
+
+func ToolScalar(name, fallback)
+  return('qt_mst_value(' && PortPayload(PortInput(name, fallback), 'QVariant()') && ')')
+end
+
+func ToolTuple(name, fallback)
+  return('qt_mst_tuple(' && PortPayload(PortInput(name, fallback), 'QVariantList()') && ')')
+end
+
+func ToolAppend(args, value)
+  println('qt_mst_append(', args, ', ', PortPayload(value, 'QVariant()'), ');')
+end
+
+func ToolRead(name, args, fallback)
+  if(linked(name))
+    return(ToolScalar(name, 'QVariant()'))
+  end
+  return('HiasmTools::take(' && args && ', qt_mst_value(' && PortPayload(fallback, 'QVariant()') && '))')
+end

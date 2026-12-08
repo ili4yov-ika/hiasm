@@ -1,15 +1,22 @@
-include('qtPackageArgs')
-
-func State()
-  return(PortState('HiasmMedia::Player'))
-end
-
+include('qtMediaPlayback')
 func doStart
-  PortStart('HiasmMedia::Player')
+  StartPlayer()
+  if(linked(onPlaybackFinished))
+    println(PlayerState(), '->ended = [&form] {')
+    event(onPlaybackFinished)
+    println('};')
+  end
 end
-
 func doPlay(_data)
-  println(State(), '->play(', PortText('FileName', PortPayload(_data, cstr(get('FileName')))), ', ',
-    'HiasmAssets::embedded(qt_text(', cstr(get('Sound')), ')), ', get('PlayType'), ');')
+  if(linked('SoundStream'))
+    println('{ const auto samples = HiasmMedia::readSamples(HiasmPackage::bytes(', d('SoundStream'), '));')
+    println(PlayerState(), '->play(QString(), samples.valid && !samples.pcm.isEmpty() ? HiasmMedia::waveFile(samples.pcm, samples.format) : QByteArray(), ', get('PlayType'), '); }')
+  else
+    println(PlayerState(), '->play(', PortText('FileName', PortPayload(_data, cstr(get('FileName')))), ', ',
+      'HiasmAssets::embedded(qt_text(', cstr(get('Sound')), ')), ', get('PlayType'), ');')
+  end
   event(onEndPlay)
+end
+func doStop(_data)
+  println(PlayerState(), '->stop();')
 end

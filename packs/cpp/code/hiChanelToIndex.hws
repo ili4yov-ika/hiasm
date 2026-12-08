@@ -1,14 +1,24 @@
+include('qtToolArgs')
+
 func QtChannelData()
   return('qt_legacy_state(form, ' && _id_ && ', QVariant())')
 end
 
 func doWork(_index, _data)
   if(is_qt_project() and linked('Data'))
-    println(QtChannelData(), ' = qt_mst_value(', isnull(_data) ? 'QVariant()' : _data, ');')
+    println(QtChannelData(), ' = ', ToolTuple('', _data), ';')
   end
   event(onIndex, _index)
 end
 
 func Data()
-  return(QtChannelData())
+  return(QtChannelData() && '.toList()')
+end
+
+func Count()
+  return(get('Count'))
+end
+
+func EndIdx()
+  return(get('Count') - 1)
 end

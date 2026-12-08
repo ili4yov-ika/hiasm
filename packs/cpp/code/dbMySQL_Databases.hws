@@ -1,0 +1,10 @@
+include('qtSqlArgs')
+
+func doEnum(_data)
+  println('{ const auto ', QueryLocal(), ' = HiasmSql::query(', SqlHandle(_data), ', QStringLiteral("SHOW DATABASES"), HiasmSql::Rows);')
+  println('if (', QueryLocal(), '.error.isEmpty()) { for (const auto &', QueryRow(), ' : ', QueryLocal(), '.rows) {')
+  event(onEnum,QueryRow() && '.value(0)')
+  println('} } else {')
+  event(onError,QueryLocal() && '.error')
+  println('} }')
+end

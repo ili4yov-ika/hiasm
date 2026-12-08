@@ -28,7 +28,13 @@ void eraseData(id_sdk sdk) {
 			cgt->elSetData(e, NULL);
 		}
 		
-		if(cgt->elGetClassIndex(e) == CI_MultiElement) {
+		if(cgt->elGetSDKCount && cgt->elGetSDKByIndex) {
+			for(int i = 0; i < cgt->elGetSDKCount(e); ++i) {
+				id_sdk child = cgt->elGetSDKByIndex(e, i);
+				if(!child && i == 0 && cgt->elGetClassIndex(e) == CI_MultiElement) child = cgt->elGetSDK(e);
+				if(child) eraseData(child);
+			}
+		} else if(cgt->elGetClassIndex(e) == CI_MultiElement) {
 			eraseData(cgt->elGetSDK(e));
 		}
 	}

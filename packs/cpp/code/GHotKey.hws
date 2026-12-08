@@ -1,0 +1,45 @@
+include('qtPackageArgs')
+func ObjectState()
+  return(PortState('HiasmSystem::HotKey'))
+end
+func doStart
+  PortStart('HiasmSystem::HotKey')
+  println(ObjectState(), '->key = ', get('Key'), ';')
+  println(ObjectState(), '->alt = ', get('Alt') == 1, ';')
+  println(ObjectState(), '->control = ', get('Ctrl') == 1, ';')
+  println(ObjectState(), '->shift = ', get('Shift') == 1, ';')
+  println(ObjectState(), '->meta = ', get('Win') == 1, ';')
+  println(ObjectState(), '->activated = [&form] {')
+  event(onEventHotKey)
+  println('};')
+end
+func doStartHotKey(_data)
+  println('if (', ObjectState(), '->start(form)) {')
+  event(onStartHotKey)
+  println('} else {')
+  println('#ifdef Q_OS_WIN')
+  event(onError, 'int(GetLastError())')
+  println('#else')
+  event(onError, '1')
+  println('#endif')
+  println('}')
+end
+func doStopHotKey(_data)
+  println(ObjectState(), '->stop();')
+  event(onStopHotKey)
+end
+func doAlt(_data)
+  println(ObjectState(), '->alt = ', PortNumber('', PortPayload(_data, get('Alt'))), ' != 0;')
+end
+func doCtrl(_data)
+  println(ObjectState(), '->control = ', PortNumber('', PortPayload(_data, get('Ctrl'))), ' != 0;')
+end
+func doShift(_data)
+  println(ObjectState(), '->shift = ', PortNumber('', PortPayload(_data, get('Shift'))), ' != 0;')
+end
+func doWin(_data)
+  println(ObjectState(), '->meta = ', PortNumber('', PortPayload(_data, get('Win'))), ' != 0;')
+end
+func doKey(_data)
+  println(ObjectState(), '->key = ', PortNumber('', PortPayload(_data, get('Key'))), ';')
+end

@@ -1,0 +1,29 @@
+include('qtStringArgs')
+
+func InputArray()
+  return(PortInput('Array', 'HiasmQtArray{}'))
+end
+
+func ValueType()
+  return('HiasmArrays::Type(' && get('ArrayType') && ')')
+end
+
+func ArrayValues(type)
+  return('HiasmArrays::converted(qt_array_values(' && InputArray() && '), ' && type && ')')
+end
+
+func ArrayResultState()
+  return(PortState('HiasmArrays::ArrayResult'))
+end
+
+func ResultArray()
+  return(ArrayResultState() && '->view<HiasmQtArray>()')
+end
+
+func ArraySensitivity()
+  return('(' && StringSetting('CaseSensitive', get('CaseSensitive') == 'True') && '.toBool() ? Qt::CaseSensitive : Qt::CaseInsensitive)')
+end
+
+func ArrayAppendArg(input, arg)
+  println('qt_mst_append(', input, ', ', PortPayload(arg, 'QVariant()'), ');')
+end

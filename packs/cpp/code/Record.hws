@@ -1,0 +1,50 @@
+include('qtPackageArgs')
+func RecorderState()
+  return(PortState('HiasmMedia::Recorder'))
+end
+func doStart
+  PortStart('HiasmMedia::Recorder')
+  println(RecorderState(), '->bits = ', get('Bits'), ';')
+  println(RecorderState(), '->channels = ', 1 + (get('Stereo') == 'Stereo'), ';')
+  println(RecorderState(), '->rate = ', get('Speed'), ';')
+  println(RecorderState(), '->autoClose = ', get('AutoClose') == 'True', ';')
+  if(linked(onError))
+    println(RecorderState(), '->error = [&form](const QString &recordError', _id_, ') {')
+    event(onError, 'recordError' && _id_)
+    println('};')
+  end
+end
+func doRecord(_data)
+  if(linked('InputStream'))
+    println(RecorderState(), '->fromStream(HiasmPackage::bytes(', d('InputStream'), '));')
+  else
+    println(RecorderState(), '->start();')
+  end
+end
+func doSave(_data)
+  println(RecorderState(), '->save(', PortText('Filename', PortPayload(_data, cstr(get('Filename')))), ');')
+end
+func doClose(_data)
+  println(RecorderState(), '->close();')
+end
+func doPause(_data)
+  println(RecorderState(), '->pause();')
+end
+func doResume(_data)
+  println(RecorderState(), '->resume();')
+end
+func doBits(_data)
+  println(RecorderState(), '->bits = ', PortNumber('', PortPayload(_data, get('Bits'))), ';')
+end
+func doStereo(_data)
+  println(RecorderState(), '->channels = ', PortNumber('', PortPayload(_data, 2)), ';')
+end
+func doSpeed(_data)
+  println(RecorderState(), '->rate = ', PortNumber('', PortPayload(_data, get('Speed'))), ';')
+end
+func isOpen()
+  return('int(' && RecorderState() && '->isOpen())')
+end
+func isRun()
+  return('int(' && RecorderState() && '->isRun())')
+end

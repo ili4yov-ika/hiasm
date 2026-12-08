@@ -1,8 +1,43 @@
-func doExists(_data)
-  fvar(file, path)
-  file = 'pathInfo' && _id_
-  path = d('Source')
-  println('{ const QFileInfo ', file, '(qt_text(', isnull(path) ? '""' : path, '));')
-  event(onOK, '(' && file && '.isDir() ? 1 : ' && file && '.isFile() ? 2 : 0)')
+include('qtStringArgs')
+
+func doCopy(_data, _arg2)
+  println('if (HiasmFiles::fileOperation(', StringText(d('Source'), '""'), ', ', StringText(d('Dest'), '""'), ', 0, ',
+    get('AllowUnDo') == 1, ', ', get('FilesOnly') == 1, ', ', get('MultiDestFiles') == 1, ', ',
+    get('RenameOnCollision') == 1, ', ', get('NoConfirmMKDir') == 1, ', ', get('NoConfirmation') == 1, ')) {')
+  event(onOK)
   println('}')
+end
+
+func doMove(_data, _arg2)
+  println('if (HiasmFiles::fileOperation(', StringText(d('Source'), '""'), ', ', StringText(d('Dest'), '""'), ', 1, ',
+    get('AllowUnDo') == 1, ', ', get('FilesOnly') == 1, ', ', get('MultiDestFiles') == 1, ', ',
+    get('RenameOnCollision') == 1, ', ', get('NoConfirmMKDir') == 1, ', ', get('NoConfirmation') == 1, ')) {')
+  event(onOK)
+  println('}')
+end
+
+func doDelete(_data)
+  println('if (HiasmFiles::fileOperation(', StringText(d('Source'), '""'), ', ', 'QString()', ', 2, ',
+    get('AllowUnDo') == 1, ', ', get('FilesOnly') == 1, ', ', get('MultiDestFiles') == 1, ', ',
+    get('RenameOnCollision') == 1, ', ', get('NoConfirmMKDir') == 1, ', ', get('NoConfirmation') == 1, ')) {')
+  event(onOK)
+  println('}')
+end
+
+func doRename(_data, _arg2)
+  println('if (HiasmFiles::fileOperation(', StringText(d('Source'), '""'), ', ', StringText(d('Dest'), '""'), ', 3, ',
+    get('AllowUnDo') == 1, ', ', get('FilesOnly') == 1, ', ', get('MultiDestFiles') == 1, ', ',
+    get('RenameOnCollision') == 1, ', ', get('NoConfirmMKDir') == 1, ', ', get('NoConfirmation') == 1, ')) {')
+  event(onOK)
+  println('}')
+end
+
+func doExists(_data)
+  println('{ const QFileInfo original(', StringText(d('Source'), '""'), ');')
+  StringOutput(onOK, 'int(original.isDir()) + 2 * int(original.isFile())')
+  println('}')
+end
+
+func doGetSize(_data)
+  StringOutput(onOK, 'HiasmFiles::directorySize(' && StringText(d('Source'), '""') && ')')
 end

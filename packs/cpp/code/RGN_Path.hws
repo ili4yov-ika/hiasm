@@ -1,0 +1,20 @@
+include('regionArgs')
+
+
+func doCreateRegion(_data)
+  fvar(path)
+  path = 'regionPath' && _id_
+  println('{ auto ', path, ' = std::make_shared<HiasmGraphics::PathDevice>();')
+  event(onStartCreate, path)
+  StoreRegion(path && '->finish()')
+  event(onFinishCreate, RegionResult())
+  println('}')
+end
+
+func doClear(_data)
+  StoreRegion('QRegion()')
+end
+
+func Result()
+  return(RegionResult())
+end

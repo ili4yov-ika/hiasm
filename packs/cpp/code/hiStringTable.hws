@@ -255,3 +255,7 @@ end
 func PerPage()
   return('([](HiasmStringTable *table) { return table->viewport()->height() / qMax(1, table->verticalHeader()->defaultSectionSize()); }(' && Table() && '))')
 end
+
+func StringTable()
+  return(Table())
+end

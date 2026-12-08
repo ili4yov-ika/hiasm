@@ -4,3 +4,6 @@ True - allow access to array elements by their names and indexes, False - access
 SND_SYNC - return control to the program only after playing the sound file. SND_ASYNC - return control to the program immediately after the sound file starts playing. SND_LOOP - play a sound file cyclically=SND_SYNC - вернуть управление в программу только после проигрывания файла звука. SND_ASYNC - вернуть управление в программу сразу же после начала проигрывания файла звука. SND_LOOP - циклически проигрывать файл звука
 Plays sound from an array with an index from the stream (see UseName property)=Проигрывает звук из массива с индексом из потока (см. св-во UseName)
 Contains the number of array elements=Содержит кол-во элементов массива
+Stops sound playback=Останавливает звук
+Occurs when the sound finishes naturally=Срабатывает по окончании воспроизведения звука
+Returns the playback error=Сообщает об ошибке воспроизведения

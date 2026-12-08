@@ -1,35 +1,83 @@
-func QtSearchCount()
-  return('qt_counter_state(form, ' && _id_ && ', 0)')
+include('qtStringArgs')
+
+func State()
+  return(PortState('HiasmFiles::Search'))
+end
+
+func doStart
+  PortStart('HiasmFiles::Search')
+end
+
+func doSearch(_data, _arg2)
+  println('{ auto *state = ', State(), '; state->count = 0; state->stopped = false; state->file = QFileInfo();')
+  println('const QString path = ', StringText(d('Dir'), cstr(get('Dir'))), '; const QString mask = ', StringText(d('Ext'), cstr(get('Ext'))), ';')
+  println('if (!path.isEmpty()) {')
+  println('QDirIterator entries(path, QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden, ',
+    (get('SubDir') == 0) ? 'QDirIterator::Subdirectories' : 'QDirIterator::NoIteratorFlags', ');')
+  println('while (!state->stopped && entries.hasNext()) { entries.next(); state->file = entries.fileInfo();')
+  if(get('Include') == 0)
+    println('if (state->file.isDir()) continue;')
+  elseif(get('Include') == 1)
+    println('if (!state->file.isDir()) continue;')
+  end
+  println('if (mask.isEmpty() || mask == QStringLiteral("*.*") || HiasmStrings::maskMatch(state->file.fileName(), mask, false)) {')
+  println('++state->count;')
+  if(get('FullName') == 'True')
+    StringOutput(onSearch, 'state->file.absoluteFilePath()')
+  else
+    StringOutput(onSearch, 'state->file.fileName()')
+  end
+  println('} else {')
+  if(get('FullOtherName') == 'True')
+    StringOutput(onOtherFiles, 'state->file.absoluteFilePath()')
+  else
+    StringOutput(onOtherFiles, 'state->file.fileName()')
+  end
+  println('} } }')
+  StringOutput(onEndSearch, 'state->count')
+  println('}')
+end
+
+func doStop(_data)
+  println(State(), '->stopped = true;')
 end
 
 func Count()
-  return(QtSearchCount())
+  return(State() && '->count')
 end
 
-func doSearch(_data)
-  fvar(dir, iter, file, filter, flags)
-  dir = d('Dir')
-  iter = 'search' && _id_
-  file = 'searchFile' && _id_
-  filter = 'QDir::Files'
-  if(get('Include') == 1)
-    filter = 'QDir::Dirs'
-  elseif(get('Include') == 2)
-    filter = 'QDir::AllEntries'
-  end
-  flags = 'QDirIterator::NoIteratorFlags'
-  if(get('SubDir') == 0)
-    flags = 'QDirIterator::Subdirectories'
-  end
-  println('{ ', QtSearchCount(), ' = 0;')
-  println('QDirIterator ', iter, '(qt_text(', isnull(dir) ? '""' : dir, '), QStringList{qt_text(', cstr(d('Ext')), ')}, QDir::NoDotAndDotDot | ', filter, ', ', flags, ');')
-  println('while (', iter, '.hasNext()) { const QFileInfo ', file, '(', iter, '.next()); ++', QtSearchCount(), ';')
-  if(get('FullName') == 'True')
-    event(onSearch, file && '.filePath()')
-  else
-    event(onSearch, file && '.fileName()')
-  end
-  println('}')
-  event(onEndSearch, QtSearchCount())
-  println('}')
+func Size()
+  return(State() && '->file.size()')
+end
+
+func Attr()
+  return('HiasmFiles::nativeAttributes(' && State() && '->file' && ')')
+end
+
+func ShortName()
+  return('QFileInfo(HiasmFiles::shortPath(' && State() && '->file.absoluteFilePath())).fileName()')
+end
+
+func DateCreate()
+  return('HiasmFiles::formatTime(HiasmFiles::fileTime(' && State() && '->file, 0, ' && (get('TimeType') == 1) && '), ' && cstr(get('Format')) && ')')
+end
+
+func DateCreateReal()
+  return('HiasmFiles::dateNumber(HiasmFiles::fileTime(' && State() && '->file, 0, ' && (get('TimeType') == 1) && '))')
+end
+
+func DateAccess()
+  return('HiasmFiles::formatTime(HiasmFiles::fileTime(' && State() && '->file, 1, ' && (get('TimeType') == 1) && '), ' && cstr(get('Format')) && ')')
+end
+
+func DateAccessReal()
+  return('HiasmFiles::dateNumber(HiasmFiles::fileTime(' && State() && '->file, 1, ' && (get('TimeType') == 1) && '))')
+end
+
+func DateModify()
+  return('HiasmFiles::formatTime(HiasmFiles::fileTime(' && State() && '->file, 2, ' && (get('TimeType') == 1) && '), ' && cstr(get('Format')) && ')')
+end
+
+func DateModifyReal()
+  return('HiasmFiles::dateNumber(HiasmFiles::fileTime(' && State() && '->file, 2, ' && (get('TimeType') == 1) && '))')
 end

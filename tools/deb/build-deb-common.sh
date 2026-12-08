@@ -3,16 +3,21 @@ set -eu
 
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/../.." && pwd)
-PNAME=$(mktemp -d "$ROOT/.hiasm-common.XXXXXX")
+[ "$#" -le 1 ] || { echo "Usage: $0 [output.deb]" >&2; exit 2; }
+OUTPUT=${1:-"$ROOT/hiasm-common.deb"}
+mkdir -p "$(dirname -- "$OUTPUT")"
+PNAME=$(mktemp -d "$(dirname -- "$OUTPUT")/.hiasm-common.XXXXXX")
 RES="$ROOT/resources"
-DEST="$PNAME/usr/share"
+DEST="$PNAME/root/usr/share"
 
 cleanup() {
     rm -rf "$PNAME"
 }
-trap cleanup EXIT INT TERM
+trap cleanup EXIT
+trap 'exit 1' INT TERM
 
-cp -R "$SCRIPT_DIR/hiasm-common-control/." "$PNAME/"
+mkdir -p "$PNAME/root"
+cp -R "$SCRIPT_DIR/hiasm-common-control/." "$PNAME/root/"
 
 mkdir -p "$DEST/hiasm/int" "$DEST/applications" "$DEST/pixmaps"
 python3 "$ROOT/tools/build_database.py" "$DEST/hiasm/int/hiasm.db" "$RES/hiasm.db" "$ROOT/packs/cpp/cpp_package.sql"
@@ -26,7 +31,9 @@ VERSION3=$(awk '$1 == "#define" && $2 == "HIASM_VERSION_BUILD" {print $3}' "$ROO
 VERSION4=$(awk '$1 == "#define" && $2 == "HIASM_VERSION_TWEAK" {print $3}' "$ROOT/src/share.h")
 VERSION="$VERSION1.$VERSION2.$VERSION3.$VERSION4"
 
-sed -i "s/%version%$/$VERSION/" "$PNAME/DEBIAN/control"
+sed -i "s/%version%$/$VERSION/" "$PNAME/root/DEBIAN/control"
 
-(cd "$PNAME" && md5deep -r usr > DEBIAN/md5sums)
-fakeroot dpkg-deb --build "$PNAME" "$ROOT/hiasm-common.deb"
+(cd "$PNAME/root" && find usr -type f -print0 | LC_ALL=C sort -z | xargs -0 md5sum > DEBIAN/md5sums)
+dpkg-deb --root-owner-group --build "$PNAME/root" "$PNAME/package.deb"
+mv -T -- "$PNAME/package.deb" "$OUTPUT"
+printf 'Package: %s\n' "$OUTPUT"

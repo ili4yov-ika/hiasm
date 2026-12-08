@@ -5,3 +5,7 @@ Contains audio data=Содержит звуковые данные
 Plays sound=Проигрывает звук
 The event occurs every time the Windows "Play Sound" function is called.=Событие происходит всякий раз после вызова функции Windows "Проиграть звук"
 Sets the name of the file being played=Задаёт имя проигрываемого файла
+Stops sound playback=Останавливает звук
+Occurs when the sound finishes naturally=Срабатывает по окончании воспроизведения звука
+Returns the playback error=Сообщает об ошибке воспроизведения
+Plays the connected PCM stream or WAV=Воспроизводит подключённый поток PCM или WAV

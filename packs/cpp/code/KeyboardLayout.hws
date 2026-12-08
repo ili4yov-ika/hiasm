@@ -1,0 +1,31 @@
+include('qtPackageArgs')
+func doEnglishKbd(_data)
+  println('HiasmSystem::loadKeyboardLayout(QStringLiteral("00000409"));')
+end
+func doRussianKbd(_data)
+  println('HiasmSystem::loadKeyboardLayout(QStringLiteral("00000419"));')
+end
+func doUkrainianKbd(_data)
+  println('HiasmSystem::loadKeyboardLayout(QStringLiteral("00000422"));')
+end
+func doBelorussionKbd(_data)
+  println('HiasmSystem::loadKeyboardLayout(QStringLiteral("00000423"));')
+end
+func doPolishKbd(_data)
+  println('HiasmSystem::loadKeyboardLayout(QStringLiteral("00000415"));')
+end
+func doEstoniaKbd(_data)
+  println('HiasmSystem::loadKeyboardLayout(QStringLiteral("00000425"));')
+end
+func doLitovskiKbd(_data)
+  println('HiasmSystem::loadKeyboardLayout(QStringLiteral("00000427"));')
+end
+func doLatyshskijKbd(_data)
+  println('HiasmSystem::loadKeyboardLayout(QStringLiteral("00000426"));')
+end
+func CurrentKbd()
+  return('HiasmSystem::keyboardLayoutName()')
+end
+func WindowKbd()
+  return('HiasmSystem::keyboardLayout(' && PortNumber('Handle', 0) && ')')
+end

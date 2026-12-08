@@ -1,0 +1,19 @@
+include('qtCryptoTools')
+
+func ContainerName()
+  return(CryptoSlot(0))
+end
+
+func doEnumKeyContainers(_data)
+  fvar(reply, name)
+  reply = 'containersResult' && _id_
+  name = 'containerName' && _id_
+  println('{ const auto ', reply, ' = HiasmTools::keyContainers();')
+  println('if (', reply, '.error != 0) {')
+  event(onError, reply && '.error')
+  println('} else {')
+  println('for (const auto &', name, ' : ', reply, '.values) {')
+  println(ContainerName(), ' = ', name, ';')
+  event(onEnumKeyContainers, name)
+  println('} } }')
+end

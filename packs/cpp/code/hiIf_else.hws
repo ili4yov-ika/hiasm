@@ -1,11 +1,6 @@
+include('qtLogicalArgs')
+
 func Expr()
-  if(is_qt_project())
-    fvar(left, right)
-    left = d('Op1')
-    right = d('Op2')
-    return('qt_legacy_compare(qt_mst_value(' && (isnull(left) ? 'QVariant()' : left) && '), qt_mst_value(' &&
-      (isnull(right) ? 'QVariant()' : right) && '), ' && get('Type') && ')')
-  end
   fvar(op)
   switch(Type)
     case 0: op = ' == '
@@ -21,8 +16,25 @@ end
 
 func doCompare(_data)
   if(is_qt_project())
-    println('if (', Expr(), ') {')
-  elseif(isdef(Type) and isnset(Op2) and isdef(Op2))
+    fvar(input, cursor, left, right, i)
+    input = 'comparisonData' && _id_
+    cursor = 'comparisonCursor' && _id_
+    left = 'comparisonLeft' && _id_
+    right = 'comparisonRight' && _id_
+    println('{ QVariantList ', input, '; qsizetype ', cursor, ' = 0;')
+    for(i = 0; i < mt_count(); i++)
+      LogicAppend(input, mt_arg(i))
+    end
+    println('const auto ', left, ' = ', LogicRead('Op1', input, cursor, get('Op1')), ';')
+    println('const auto ', right, ' = ', LogicRead('Op2', input, cursor, get('Op2')), ';')
+    println('if (qt_legacy_compare(', left, ', ', right, ', ', get('Type'), ')) {')
+    event(onTrue, input)
+    println('} else {')
+    event(onFalse, input)
+    println('} }')
+    return()
+  end
+  if(isdef(Type) and isnset(Op2) and isdef(Op2))
     println('if(', Op1, ') {')
   else
     println('if(', Expr(), ') {')

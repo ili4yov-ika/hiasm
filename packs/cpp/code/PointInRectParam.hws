@@ -1,0 +1,36 @@
+include('qtToolArgs')
+
+func IdxParam()
+  return('qt_counter_state(form, ' && _id_ && ', -1)')
+end
+
+func TextParam()
+  return(ToolScalar('Parameters', cstr(get('Parameters'))) && '.toString()')
+end
+
+func doCheck(_data)
+  fvar(args, x, y, source, i, found)
+  args = 'rectangleArgs' && _id_
+  x = 'rectangleX' && _id_
+  y = 'rectangleY' && _id_
+  source = 'rectangleList' && _id_
+  found = 'rectangleMatch' && _id_
+  println('{ QVariantList ', args, ';')
+  for(i = 0; i < mt_count(); i++)
+    ToolAppend(args, mt_arg(i))
+  end
+  println('const int ', x, ' = ', ToolRead('X', args, 0), '.toInt();')
+  println('const int ', y, ' = ', ToolRead('Y', args, 0), '.toInt();')
+  if(linked('Parameters') or len(get('Parameters')) > 0)
+    println('const auto ', source, ' = ', TextParam(), ';')
+  else
+    println('const auto ', source, ' = HiasmTools::take(', args, ').toString();')
+  end
+  println('const int ', found, ' = HiasmTools::rectangleIndex(QPoint(', x, ', ', y, '), ', source, ', qt_text(', cstr(get('Delimiter')), '), ', get('Point2AsOffset') == 'True', ');')
+  println('if (', found, ' >= 0) {')
+  println(IdxParam(), ' = ', found, ';')
+  event(onTrue, found)
+  println('} else {')
+  event(onFalse)
+  println('} }')
+end

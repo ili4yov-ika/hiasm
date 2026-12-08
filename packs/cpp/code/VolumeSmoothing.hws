@@ -1,0 +1,4 @@
+include('qtMediaDSP')
+func doSmoothing(_data)
+  FilterAudio(_data, 2, get('Level'))
+end

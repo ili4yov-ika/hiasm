@@ -1,0 +1,7 @@
+include('qtStorageArgs')
+
+func doPack(_data, _arg2)
+  println('if (auto *storage = ', Storage(), '; storage && storage->pack(', StringText(d('PackStgPath'), cstr(get('PackStgPath'))), ', ', StringNumber(d('IsCurrentStgPack'), 0), ')) {')
+  event(onEndPack)
+  println('}')
+end

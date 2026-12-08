@@ -1,0 +1,45 @@
+include('qtPackageArgs')
+func ObjectState()
+  return(PortState('HiasmSystem::Inventory'))
+end
+func doStart
+  PortStart('HiasmSystem::Inventory')
+end
+func FieldValue(field)
+  return(ObjectState() && '->get(QStringLiteral("' && field && '"))')
+end
+func InventoryType()
+  switch(this.name)
+    case 'ProcInfo': return('HiasmSystem::InventoryKind::Processor')
+    case 'AdapterInfo': return('HiasmSystem::InventoryKind::Adapter')
+    case 'DiskInfo': return('HiasmSystem::InventoryKind::Disk')
+    case 'ProcessInfo': return('HiasmSystem::InventoryKind::Process')
+    case 'MotherBoardInfo': return('HiasmSystem::InventoryKind::Board')
+    default: return('HiasmSystem::InventoryKind::Memory')
+  end
+end
+func QuerySource(value)
+  return('HiasmSystem::inventory(' && InventoryType() && ', ' && PortText('Computer', cstr(get('Computer'))) && ', ' &&
+    PortText('Query', cstr(get('Query'))) && ')')
+end
+func ReadItem(value, input)
+  println('if (HiasmSystem::findItem(', QuerySource(value), ', ', InventoryType(), ', ',
+    PortText(input, PortPayload(value, '""')), ', ', ObjectState(), '->fields)) {')
+  event(onInfo)
+  println('} else {')
+  event(onErr)
+  println('}')
+end
+func doArrayId(_data)
+  println('{ const auto inventory', _id_, ' = ', QuerySource(_data), ';')
+  println(ObjectState(), '->ids.clear();')
+  println('for (const auto &row : inventory', _id_, ') {')
+  println('const auto id = HiasmSystem::field(row, HiasmSystem::idField(', InventoryType(), ')).toString();')
+  println('if (!id.isEmpty()) ', ObjectState(), '->ids.append(id); }')
+  println('if (inventory', _id_, '.isEmpty()) {')
+  event(onErr)
+  println('} }')
+end
+func IdArray()
+  return(ObjectState() && '->ids')
+end

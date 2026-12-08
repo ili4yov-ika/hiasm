@@ -1,0 +1,75 @@
+include('qtStringArgs')
+func State()
+  return(PortState('HiasmFiles::Compression'))
+end
+func doStart
+  PortStart('HiasmFiles::Compression')
+end
+func Progress(interval)
+  if(linked('onProgress'))
+    println('auto progress = HiasmFiles::reportAtIntervals(', interval, ', [&](qint64 completed) {')
+    println('if (completed == state->original) return; state->position = completed;')
+    StringOutput(onProgress, 'completed')
+    println('});')
+  else
+    println('const std::function<void(qint64)> progress;')
+  end
+end
+
+func doCompress(_data, _arg2, _arg3, _arg4)
+  println('{ auto *state = ', State(), '; state->position = state->original = state->destination = 0;')
+  println('const auto value = qt_mst_value(', StringArg(d('Stream'), 'QVariant()'), ');')
+  println('const bool valid = value.isValid(); const auto input = HiasmFiles::allBytes(value);')
+  println('const int dictionary = ', StringNumber(d('DictionarySize'), get('DictionarySize')), '; const int fastBytes = ', StringNumber(d('NumFastBytes'), get('NumFastBytes')), ';')
+  println('if (valid) {')
+  println('state->original = input.size();')
+  StringOutput(onProgressMax, 'state->original')
+  Progress(StringNumber(d('ProgressInterval'), get('ProgressInterval')))
+  println('const auto bytes = HiasmFiles::lzmaCompress(input, dictionary, fastBytes, ', get('MatchFinder'), ', ',
+    get('Lc'), ', ', get('Lp'), ', ', get('Pb'), ', ', get('EndMarker') == 'True', ', progress);')
+  println('if (bytes) {')
+  println('state->destination = bytes->size(); state->position = input.size();')
+
+  StringOutput(onProgress, 'state->position')
+  StringOutput(onStream, 'HiasmFiles::buffer(*bytes)')
+  println('} else {')
+  StringOutput(onError, '0')
+  println('}')
+  println('}')
+  println('}')
+end
+func doDeCompress(_data, _arg2)
+  println('{ auto *state = ', State(), '; state->position = state->original = state->destination = 0;')
+  println('const auto value = qt_mst_value(', StringArg(d('Stream'), 'QVariant()'), ');')
+  println('const bool valid = value.isValid(); const auto input = HiasmFiles::allBytes(value);')
+
+  println('if (valid) {')
+
+  println('const auto expected = input.size() >= 13 ? qFromLittleEndian<quint64>(input.constData() + 5) : quint64(-1);')
+  println('if (expected != quint64(-1) && expected <= INT_MAX) { state->original = expected;')
+  StringOutput(onProgressMax, 'state->original')
+  println('}')
+  Progress(StringNumber(d('ProgressInterval'), get('ProgressInterval')))
+  println('const auto bytes = HiasmFiles::lzmaDecompress(input, progress);')
+  println('if (bytes) {')
+  println('state->destination = bytes->size(); state->position = bytes->size();')
+  println('state->original = state->position; if (expected == quint64(-1)) {')
+  StringOutput(onProgressMax, 'state->original')
+  println('}')
+  StringOutput(onProgress, 'state->position')
+  StringOutput(onStream, 'HiasmFiles::buffer(*bytes)')
+  println('} else {')
+  StringOutput(onError, 'input.size() < 13 ? 1 : 2')
+  println('}')
+  println('}')
+  println('}')
+end
+func DestSize()
+  return(State() && '->destination')
+end
+func Position()
+  return(State() && '->position')
+end
+func OriginalSize()
+  return(State() && '->original')
+end

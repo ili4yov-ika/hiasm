@@ -1,0 +1,37 @@
+include('qtPackageArgs')
+func SaverSet(field, value)
+  println('HiasmSystem::configureSaver(', field, ', ', value, ', ', get('SetChange') == 1, ');')
+end
+func doStartSCR(_data)
+  println('HiasmSystem::startSaver(qint64(form.winId()));')
+end
+func doInterval(_data)
+  SaverSet(0, PortNumber('Interval', PortPayload(_data, get('Interval'))))
+end
+func doFileSCR(_data)
+  SaverSet(1, PortText('FileSCR', PortPayload(_data, cstr(get('FileSCR')))))
+end
+func doDisableSCR(_data)
+  SaverSet(2, 0)
+end
+func doEnableSCR(_data)
+  SaverSet(2, 1)
+end
+func doDisablePass(_data)
+  SaverSet(3, 0)
+end
+func doEnablePass(_data)
+  SaverSet(3, 1)
+end
+func varInterval()
+  return('HiasmSystem::saverValue(0).toUInt()')
+end
+func varFileSCR()
+  return('HiasmSystem::saverValue(1).toString()')
+end
+func EnableSCR()
+  return('HiasmSystem::saverValue(2).toInt()')
+end
+func EnablePass()
+  return('HiasmSystem::saverValue(3).toInt()')
+end

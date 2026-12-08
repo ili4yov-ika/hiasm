@@ -1,0 +1,20 @@
+include('regionArgs')
+
+
+func doCreateRgn(_data)
+  fvar(value)
+  value = _data
+  if(len(get('Script')) > 0)
+    value = cstr(get('Script'))
+  end
+  StoreRegion('HiasmRegions::script(' && TextArg('Script', ValueOr(value, cstr(get('Script')))) && ')')
+  event(onCreateRgn, RegionResult())
+end
+
+func doClear(_data)
+  StoreRegion('QRegion()')
+end
+
+func Result()
+  return(RegionResult())
+end

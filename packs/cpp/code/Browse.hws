@@ -1,0 +1,16 @@
+include('qtStringArgs')
+
+func doBrowse(_data)
+  println('{ const auto selection = HiasmFiles::browse(form, ', get('BrowseObj'), ', ', cstr(get('Title')), ', ',
+    StringSetting('DefaultFolder', cstr(get('DefaultFolder'))), '.toString(), ', get('Edit') == 0, ', ',
+    get('NewStyle') == 0, ', ', get('NewDirButton') == 0, ');')
+  println('if (selection.isEmpty()) {')
+  event(onCancel)
+  println('} else {')
+  StringOutput(onBrowse, 'selection')
+  println('} }')
+end
+
+func doDefaultFolder(_data)
+  StringSet('DefaultFolder', _data)
+end

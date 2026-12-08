@@ -1,0 +1,14 @@
+include('qtStringArgs')
+
+func doUnPack(_data)
+  println('{ const auto input = HiasmFiles::stream(qt_mst_value(', StringArg(d('Stream'), 'QVariant()'), '));')
+  println('const auto unpacked = HiasmFiles::unpackValues(input, HiasmFiles::fieldNames(qt_text(', cstr(get('DataCount')), ')));')
+  println(StringResult('QVariantMap()'), ' = unpacked.value_or(QVariantMap());')
+  println('if (unpacked) {')
+  StringOutput(onUnPack, 'input')
+  println('} }')
+end
+
+func DataCount(_point)
+  return(StringResult('QVariantMap()') && '.toMap().value(qt_text(' && cstr(_point) && '))')
+end

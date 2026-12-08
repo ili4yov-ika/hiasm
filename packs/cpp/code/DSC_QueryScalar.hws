@@ -1,16 +1,17 @@
-include('qtPackageArgs')
+include('qtSqlArgs')
 
 func ValueState()
   return('qt_legacy_state(form, ' && _id_ && ', QVariant())')
 end
 
 func doQuery(_data)
-  println('{ const auto query = HiasmSql::query(HiasmSql::database(', 'form.findChild<QObject *>(QStringLiteral(' && cstr(get('qtSqlTarget')) && '))' , '), ',
-    PortText('SQL', PortPayload(_data, cstr(get('SQL')))), ', HiasmSql::Scalar);')
-  println('if (!query.error.isEmpty()) {')
-  event(onError, 'query.error')
+  println('{ const auto ', QueryLocal(), ' = HiasmSql::query(', SqlManager(), ', ',
+    SqlText('SQL',_data,cstr(get('SQL'))), ', HiasmSql::Scalar);')
+  println('if (!', QueryLocal(), '.error.isEmpty()) {')
+  println(ValueState(), ' = QVariant();')
+  event(onError, QueryLocal() && '.error')
   println('} else {')
-  println(ValueState(), ' = query.rows.isEmpty() ? QVariant() : query.rows.first().value(0);')
+  println(ValueState(), ' = ', QueryLocal(), '.rows.isEmpty() ? QVariant() : ', QueryLocal(), '.rows.first().value(0);')
   event(onQuery, ValueState())
   println('} }')
 end

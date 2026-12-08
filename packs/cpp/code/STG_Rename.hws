@@ -1,0 +1,7 @@
+include('qtStorageArgs')
+
+func doRename(_data, _arg2)
+  println('if (auto *storage = ', Storage(), '; storage && storage->transfer(', StringText(d('InPath'), '""'), ', ', StringText(d('NewName'), '""'), ', 2', ')) {')
+  event(onRename)
+  println('}')
+end

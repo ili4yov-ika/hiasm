@@ -1,0 +1,50 @@
+include('qtPackageArgs')
+func ServiceState()
+  return('qt_legacy_state(form, ' && _id_ && ', 0)')
+end
+func ControlService(action, value)
+  println('{ const auto serviceResult', _id_, ' = HiasmSystem::serviceOperation(',
+    PortText('Name', PortPayload(value, cstr(get('Name')))), ', HiasmSystem::ServiceAction::', action, ');')
+  event(onStatus, 'serviceResult' && _id_)
+  println('}')
+end
+func doStartWork(_data)
+  ControlService('Start', _data)
+end
+func doStop(_data)
+  ControlService('Stop', _data)
+end
+func doPause(_data)
+  ControlService('Pause', _data)
+end
+func doContinue(_data)
+  ControlService('Continue', _data)
+end
+func doShutdown(_data)
+  ControlService('Shutdown', _data)
+end
+func InstallService(value, install)
+  println('if (HiasmSystem::serviceInstaller(', PortText('FileName', PortPayload(value, cstr(get('FileName')))), ', ', install, ')) {')
+  event(onExecService)
+  println('} else {')
+  event(onExecError)
+  println('}')
+end
+func doInstall(_data)
+  InstallService(_data, 1)
+end
+func doUninstall(_data)
+  InstallService(_data, 0)
+end
+func doEnumServices(_data)
+  println('for (const auto &service : HiasmSystem::services(', get('ServiceType'), ', ', get('ServiceState'), ')) {')
+  event(onEnumServices, 'service')
+  println('}')
+end
+func doGetStatus(_data)
+  println(ServiceState(), ' = HiasmSystem::serviceStatus(', PortText('Name', PortPayload(_data, cstr(get('Name')))), ');')
+  event(onGetStatus, ServiceState() && '.toInt()')
+end
+func StatusService()
+  return(ServiceState() && '.toInt()')
+end

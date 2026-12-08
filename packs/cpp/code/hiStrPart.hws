@@ -1,3 +1,5 @@
+include('qtStringArgs')
+
 func Source(value)
   if(linked('Str'))
     return(d('Str'))
@@ -13,6 +15,25 @@ func Pair(value)
 end
 
 func doSplit(_data)
+  if(is_qt_project())
+    println('{ const QString text = ', StringText(d('Str'), '""'), '; const QString separator = ', cstr(get('Char')), ';')
+    println('const auto split = separator.isEmpty() ? qsizetype(-1) : text.indexOf(separator);')
+    println('const QString left = split < 0 ? QString() : text.left(split);')
+    println('const QString right = split < 0 ? text : text.mid(split + separator.size());')
+    println('form.setProperty("string', _id_, 'Left", left); form.setProperty("string', _id_, 'Right", right);')
+    println('if (split < 0) {')
+    StringOutput(onNotFound, 'right')
+    println('} else {')
+    if(get('DirectEvent') == 'True')
+      StringOutput(onSplit, 'right')
+      StringOutput(onPart, 'left')
+    else
+      StringOutput(onPart, 'left')
+      StringOutput(onSplit, 'right')
+    end
+    println('} }')
+    return()
+  end
   println('{')
   block.inclvl()
   println('const std::pair<std::string, std::string> hiasm_part', _id_, ' = ', Pair(_data), ';')
@@ -35,9 +56,15 @@ func doSplit(_data)
 end
 
 func Left()
+  if(is_qt_project())
+    return(StringSetting('Left', 'QString()') && '.toString()')
+  end
   return('hiasm_str_state(' && _id_ && ' * 10 + 1)')
 end
 
 func Right()
+  if(is_qt_project())
+    return(StringSetting('Right', 'QString()') && '.toString()')
+  end
   return('hiasm_str_state(' && _id_ && ' * 10 + 2)')
 end

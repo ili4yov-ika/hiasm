@@ -1,0 +1,7 @@
+include('qtStorageArgs')
+
+func doCopyTo(_data, _arg2)
+  println('if (auto *storage = ', Storage(), '; storage && storage->transfer(', StringText(d('InPath'), '""'), ', ', StringText(d('InCopyToPath'), '""'), ', 0', ')) {')
+  event(onCopyTo)
+  println('}')
+end

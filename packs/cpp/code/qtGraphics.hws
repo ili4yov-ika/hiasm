@@ -48,6 +48,19 @@ func Destination(name, data)
   return('static_cast<QImage *>(nullptr)')
 end
 
+func ShapeDestination(data)
+  if(get('DrawSource') == 2)
+    if(linked('Bitmap'))
+      return('HiasmGraphics::pathTarget(' && d('Bitmap') && ')')
+    end
+    if(len(data) > 0)
+      return('HiasmGraphics::pathTarget(' && data && ')')
+    end
+    return('HiasmGraphics::PathTarget()')
+  end
+  return(Destination('Bitmap', data))
+end
+
 func StreamArg(name, data)
   return('HiasmGraphics::bytes(' && Input(name, data, 0, 'QByteArray()') && ')')
 end
@@ -85,5 +98,13 @@ func GraphicsEvent(point, expression)
     localName = 'graphicsPayload' && _id_ && code(point)
     println('auto &&', localName, ' = ', expression, ';')
     event(point, localName)
+  end
+end
+
+func ShapeEvent(point)
+  if(get('DrawSource') == 2)
+    GraphicsEvent(point, 'surface')
+  else
+    GraphicsEvent(point, '*surface')
   end
 end

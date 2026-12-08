@@ -1,0 +1,9 @@
+include('qtStringArgs')
+
+func doConvert(_data)
+  if(get('Mode') == 0)
+    StringOutput(onConvert, 'HiasmFiles::sidText(qt_mst_value(' && StringArg(d('Data'), 'QVariant()') && ').value<HiasmFiles::AccountId>())')
+  else
+    StringOutput(onConvert, 'HiasmFiles::parseSid(' && StringText(d('Data'), '""') && ')')
+  end
+end

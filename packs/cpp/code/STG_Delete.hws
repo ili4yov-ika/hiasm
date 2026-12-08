@@ -1,0 +1,7 @@
+include('qtStorageArgs')
+
+func doDelete(_data)
+  println('if (auto *storage = ', Storage(), '; storage && storage->remove(', StringText(d('InPath'), '""'), ')) {')
+  event(onDelete)
+  println('}')
+end

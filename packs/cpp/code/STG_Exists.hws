@@ -1,0 +1,11 @@
+include('qtStorageArgs')
+
+func Type()
+  return(StringResult(-1) && '.toInt()')
+end
+func doExists(_data)
+  println('{ auto *storage = ', Storage(), ';')
+  println(StringResult(-1), ' = storage ? storage->type(', StringText(d('InPath'), '""'), ') : -1;')
+  StringOutput(onExists, Type())
+  println('}')
+end

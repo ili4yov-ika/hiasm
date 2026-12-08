@@ -11,3 +11,6 @@ Contains the position of the current file playback location (in milliseconds)=С
 Contains the length of the file being played (in milliseconds)=Содержит длину проигрываемого файла (в миллисекундах)
 Specifies the name of the file being played=Определяет имя проигрываемого файла
 ID of the window or control to display the video image=Идентификатор окна или элемента управления для вывода видео изображения
+Resumes paused playback=Продолжает воспроизведение
+Returns the loaded duration in milliseconds=Возвращает длительность файла в миллисекундах
+Returns the playback error=Сообщает об ошибке воспроизведения

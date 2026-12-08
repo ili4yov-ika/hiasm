@@ -1,3 +1,5 @@
+include('qtStringArgs')
+
 func Source(value)
   if(len(value) > 0)
     return(value)
@@ -7,6 +9,15 @@ func Source(value)
 end
 
 func doCompare(_data)
+  if(is_qt_project())
+    println('{ const QString text = ', StringText(d('Str'), '""'), ';')
+    println('if (HiasmStrings::maskMatch(text, ', StringSetting('Mask', cstr(get('Mask'))), '.toString(), ', get('CaseSensitive') == 0, ')) {')
+    StringOutput(onTrue, 'text')
+    println('} else {')
+    StringOutput(onFalse, 'text')
+    println('} }')
+    return()
+  end
   fvar(sensitive)
   sensitive = 1
   switch(get('CaseSensitive'))
@@ -21,4 +32,11 @@ func doCompare(_data)
   event(onFalse)
   block.declvl()
   println('}')
+end
+
+
+func doMask(_data)
+  if(is_qt_project())
+    StringSet('Mask', _data)
+  end
 end

@@ -1,3 +1,5 @@
+include('qtStringArgs')
+
 func Source(value)
   if(linked('Str'))
     return(d('Str'))
@@ -9,11 +11,19 @@ func Source(value)
 end
 
 func doLength(_data)
+  if(is_qt_project())
+    println(StringResult(0), ' = HiasmStrings::characters(', StringText(d('Str'), '""'), ');')
+    StringOutput(onLength, StringResult(0) && '.toLongLong()')
+    return()
+  end
   println('auto hiasm_len', _id_, ' = static_cast<int>(std::string(', Source(_data), ').size());')
   event(onLength, 'hiasm_len' && _id_)
 end
 
 func Result()
+  if(is_qt_project())
+    return(StringResult(0) && '.toLongLong()')
+  end
   if(linked('doLength'))
     return('hiasm_len' && _id_)
   else

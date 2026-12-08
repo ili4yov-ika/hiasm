@@ -1,0 +1,32 @@
+include('qtStringArgs')
+
+func State()
+  return(PortState('HiasmFiles::TempStream'))
+end
+
+func doStart
+  PortStart('HiasmFiles::TempStream')
+end
+
+func doCreate(_data)
+  println('if (', State(), '->create(qt_mst_value(', StringArg(d('Stream'), ('HiasmAssets::embedded(qt_text(' && cstr(get('qtStreamSeed')) && '))')), '), ', cstr(get('Prefix')), ', ',
+    StringSetting('Extention', cstr(get('Extention'))), '.toString())) {')
+  StringOutput(onCreate, State() && '->path()')
+  println('}')
+end
+
+func doDelete(_data)
+  println(State(), '->file.reset();')
+end
+
+func doExtention(_data)
+  StringSet('Extention', _data)
+end
+
+func TempFName()
+  return(State() && '->path()')
+end
+
+func TempFolder()
+  return('QDir::tempPath()')
+end

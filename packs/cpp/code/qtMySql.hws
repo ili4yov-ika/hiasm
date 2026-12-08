@@ -1,0 +1,56 @@
+include('qtSqlArgs')
+
+func doStart
+  PortStart('HiasmSql::Database')
+end
+
+func doOpen(_data)
+  fvar(hostKey, userKey)
+  hostKey = 'Server'
+  userKey = 'Username'
+  if(this.name == 'dbMySQL')
+    hostKey = 'Host'
+    userKey = 'Login'
+  end
+  println('if (', SqlDatabase(), '->openMySql(', PortText(hostKey,PortPayload(_data,cstr(get(hostKey)))), ', ',
+    PortNumber('Port',get('Port')), ', ', PortText('DBName',cstr(get('DBName'))), ', ',
+    PortText(userKey,cstr(get(userKey))), ', ', PortText('Password',cstr(get('Password'))), ', ',
+    PortText('ODBCConnection',cstr(get('ODBCConnection'))), ')) {')
+  if(this.name == 'dbMySQL')
+    if(get('Charset') != 0)
+      println('if (!', SqlDatabase(), '->setCharset(', get('Charset'), ')) {')
+      event(onError,SqlDatabase() && '->error')
+      println('}')
+    end
+    event('onOpen')
+  else
+    event(onOpen)
+  end
+  println('} else {')
+  event(onError,SqlDatabase() && '->error')
+  println('}')
+end
+
+func doSelectDB(_data)
+  println('if (!', SqlDatabase(), '->selectDatabase(', PortText('DBName',PortPayload(_data,cstr(get('DBName')))), ')) {')
+  event(onError,SqlDatabase() && '->error')
+  println('}')
+end
+
+func doCharset(_data)
+  println('if (!', SqlDatabase(), '->setCharset(', PortNumber('',PortPayload(_data,get('Charset'))), ')) {')
+  event(onError,SqlDatabase() && '->error')
+  println('}')
+end
+
+func doClose(_data)
+  println(SqlDatabase(), '->close();')
+end
+
+func dbHandle()
+  return(SqlDatabase())
+end
+
+func Charset()
+  return(SqlDatabase() && '->charset()')
+end

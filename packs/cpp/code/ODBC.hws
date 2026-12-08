@@ -1,0 +1,122 @@
+include('qtSqlArgs')
+
+func OdbcState()
+  return(PortState('HiasmSql::OdbcState'))
+end
+
+func doStart
+  PortStart('HiasmSql::OdbcState')
+end
+
+func OdbcError()
+  if(get('Error') == 0 and not linked(onError))
+    println('QMessageBox::warning(&form, QStringLiteral("ODBC"), odbcError);')
+  else
+    event('onError','odbcError')
+  end
+end
+
+func OpenOdbc(connection)
+  println('{ auto &db = ', OdbcState(), '->db;')
+  println('if (db.open(', connection, ', QStringLiteral("QODBC"), {}, ',
+    PortText('UserID',cstr(get('User_ID'))), ', ', PortText('Password',cstr(get('Password'))), ')) {')
+  event('onConnect')
+  println('} else { const auto odbcError = db.error;')
+  OdbcError()
+  println('} }')
+end
+
+func doConnectDSN(_data)
+  OpenOdbc(PortText('DSN_Name',PortPayload(_data,cstr(get('DSN_Name')))))
+end
+
+func doConnectDrv(_data)
+  OpenOdbc('HiasmSql::odbcConnectString(' && PortText('ConnectionDrv',PortPayload(_data,cstr(get('ConnectionDrv'))))
+    && ', ' && PortText('Driver',cstr(get('Driver'))) && ', ' && PortText('FileDB',cstr(get('FileDB')))
+    && ', ' && (get('ReadOnly') == 0) && ', ' && (get('Exclusive') == 0) && ')')
+end
+
+func doDisconnect(_data)
+  println(OdbcState(), '->db.close();')
+end
+
+func doQuery(_data)
+  println('{ auto *state = ', OdbcState(), ';')
+  println('const auto ', QueryLocal(), ' = state->db.run(', PortText('',PortPayload(_data,'QString()')), ', HiasmSql::Rows);')
+  println('state->columns = int(', QueryLocal(), '.columns.size()); state->fieldName.clear(); state->fieldType = 0; state->fieldSize = 0;')
+  println('if (!', QueryLocal(), '.error.isEmpty()) { const auto odbcError = ', QueryLocal(), '.error;')
+  OdbcError()
+  println('} else {')
+  println('for (int column = 0; column < ', QueryLocal(), '.columns.size(); ++column) {')
+  println('  state->fieldName = ', QueryLocal(), '.columns.at(column).toString(); state->fieldType = ', QueryLocal(), '.columnTypes.value(column);')
+  event('onColumnsInfo','state->fieldName')
+  println('}')
+  println('for (const auto &', QueryRow(), ' : ', QueryLocal(), '.rows) for (int column = 0; column < ', QueryLocal(), '.columns.size(); ++column) {')
+  println('  state->fieldName = ', QueryLocal(), '.columns.at(column).toString(); state->fieldType = ', QueryLocal(), '.columnTypes.value(column);')
+  println('  const auto value = ', QueryRow(), '.value(column); const auto binary = HiasmSql::binaryField(value, state->fieldType);')
+  println('  state->fieldSize = binary.size();')
+  event(onStreamString,'HiasmSql::stream((value.isNull() ? QStringLiteral("NULL") : state->fieldType == -4 ? QStringLiteral("<Binary>") : value.toString()).toUtf8())')
+  println('  if (!binary.isEmpty()) {')
+  event(onStreamBinary,'HiasmSql::stream(binary)')
+  println('  }')
+  println('} } }')
+end
+
+func ExecuteOdbc(statement, bindings)
+  println('{ const auto ', QueryLocal(), ' = ', OdbcState(), '->db.run(', statement, ', HiasmSql::Execute', bindings, ');')
+  println('if (', QueryLocal(), '.error.isEmpty()) {')
+  event(onRowCount,QueryLocal() && '.affected')
+  println('} else { const auto odbcError = ', QueryLocal(), '.error;')
+  OdbcError()
+  println('} }')
+end
+
+func doExec(_data)
+  ExecuteOdbc(PortText('',PortPayload(_data,'QString()')),'')
+end
+
+func doBinary(_data)
+  println('{ const auto binding = qt_mst_value(', PortInput('BinaryStream',PortPayload(mt_arg(1),'QVariant()')), ');')
+  println('if (!binding.isValid() || binding.isNull()) { const auto odbcError = QStringLiteral("No binary input was supplied");')
+  OdbcError()
+  println('} else {')
+  ExecuteOdbc(PortText('',PortPayload(mt_arg(0),'QString()')),', {QVariant(HiasmPackage::bytes(binding))}')
+  println('} }')
+end
+
+func doList(_data)
+  println('{ const auto browse = ', PortText('BrowseType',PortPayload(_data,'QString()')), ';')
+  println('const auto catalog = HiasmSql::listOdbc(browse.isEmpty() ? ', get('BrowseType') == 0,
+    ' : browse.compare(QStringLiteral("DataSources"), Qt::CaseInsensitive) != 0 && browse != QStringLiteral("1"));')
+  println('if (catalog.error.isEmpty()) { for (const auto &entry : catalog.entries) {')
+  event(onStreamString,'HiasmSql::stream(entry.first.toUtf8())')
+  event(onStreamBinary,'HiasmSql::stream(entry.second.toUtf8())')
+  println('} } else { const auto odbcError = catalog.error;')
+  OdbcError()
+  println('} }')
+end
+
+func doSetup(_data)
+  println('{ const auto odbcError = HiasmSql::createOdbcDsn(',
+    PortText('Driver',cstr(get('Driver'))), ', ', PortText('DSN_Name',cstr(get('DSN_Name'))), ', ',
+    PortText('FileDB',PortPayload(_data,cstr(get('FileDB')))), ', ',
+    get('ReadOnly') == 0, ', ', get('Exclusive') == 0, '); if (!odbcError.isEmpty()) {')
+  OdbcError()
+  println('} }')
+end
+
+func FieldName()
+  return(OdbcState() && '->fieldName')
+end
+
+func FieldType()
+  return(OdbcState() && '->fieldType')
+end
+
+func FieldSize()
+  return(OdbcState() && '->fieldSize')
+end
+
+func ColumnsCount()
+  return(OdbcState() && '->columns')
+end

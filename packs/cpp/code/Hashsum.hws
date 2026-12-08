@@ -1,0 +1,9 @@
+include('qtToolArgs')
+
+func doHashsum(_data)
+  StringOutput(onResult, 'HiasmTools::checksum(' && ToolScalar('Data', _data) && ', ' && get('HashType') && ')')
+end
+
+func doFileHashsum(_data)
+  StringOutput(onResult, 'HiasmTools::fileChecksum(' && ToolScalar('Data', _data) && '.toString(), ' && get('HashType') && ')')
+end

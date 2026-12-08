@@ -1,9 +1,9 @@
 include('qtGraphics')
 
 func doDraw(_data)
-  println('{ if (auto *surface = ', Destination('Bitmap', _data), '; surface && !surface->isNull()) {')
+  println('{ if (auto surface = ', ShapeDestination(_data), '; surface && !surface->isNull()) {')
   println('const QPoint at(', Integer('X', _data, 0), ', ', Integer('Y', _data, 1), ');')
-  println('QPainter painter(surface);')
+  println('QPainter painter(HiasmGraphics::paintDevice(surface));')
   println('HiasmGraphics::applyTransform(painter, form, *surface, ', TransformArg('Transform'), ', QRect(at, QSize(1, 1)));')
 
   println('QColor ink(Qt::black); const auto font = HiasmGraphics::font(', Setting('Font', cstr(get('Font'))), '.toString(), &ink);')
@@ -12,7 +12,7 @@ func doDraw(_data)
   println('const QString text = ', Text('Text', _data, 2), ';')
   println('painter.drawText(QRect(QPoint(), surface->size()), Qt::AlignLeft | Qt::AlignTop, text);')
   println('painter.end();')
-  GraphicsEvent(onDraw, '*surface')
+  ShapeEvent(onDraw)
   println('} }')
 end
 

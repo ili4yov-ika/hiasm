@@ -1,0 +1,32 @@
+include('qtPackageArgs')
+func DiskVolume(value)
+  return('HiasmSystem::volumePath(' && PortText('Disk', PortPayload(value, cstr(get('Disk')))) && ')')
+end
+func doLabel(_data)
+  println('HiasmSystem::diskLabel(', DiskVolume(''), ', ', PortText('', PortPayload(_data, '""')), ');')
+end
+func doEject(_data)
+  println('HiasmSystem::eject(', DiskVolume(_data), ');')
+end
+func doEnum(_data)
+  println('for (const auto &volume : QStorageInfo::mountedVolumes()) { if (!volume.isReady()) continue;')
+  event(onEnum, 'HiasmSystem::diskTuple(volume)')
+  println('}')
+end
+func DiskDivisor()
+  if(get('Size') == 2)
+    return(1073741824)
+  elseif(get('Size') == 1)
+    return(1048576)
+  end
+  return(1024)
+end
+func Size()
+  return('(qMax(qint64(0), QStorageInfo(' && DiskVolume('') && ').bytesTotal()) / ' && DiskDivisor() && ')')
+end
+func FreeSize()
+  return('(qMax(qint64(0), QStorageInfo(' && DiskVolume('') && ').bytesFree()) / ' && DiskDivisor() && ')')
+end
+func LoadSize()
+  return('(' && Size() && ' - ' && FreeSize() && ')')
+end

@@ -95,11 +95,14 @@ static QStringList legacyInstallationRoots() {
     QStringList roots;
     QDir configDir;
     for (const auto &root : nativePackRoots()) {
-        QFile config(QDir(root).filePath("_hiasm4/paths.ini"));
-        if (!config.open(QIODevice::ReadOnly)) continue;
-        configDir = QFileInfo(config).absoluteDir();
-        roots = decodePackageText(config.readAll()).split(u'\n');
-        break;
+        for (const auto *name : {"hiasm4/paths.ini", "_hiasm4/paths.ini"}) {
+            QFile config(QDir(root).filePath(name));
+            if (!config.open(QIODevice::ReadOnly)) continue;
+            configDir = QFileInfo(config).absoluteDir();
+            roots = decodePackageText(config.readAll()).split(u'\n');
+            break;
+        }
+        if (!roots.isEmpty()) break;
     }
     if (qEnvironmentVariableIsSet("HIASM4_ROOTS"))
         roots = qEnvironmentVariable("HIASM4_ROOTS").split(u';');

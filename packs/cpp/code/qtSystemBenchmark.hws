@@ -1,0 +1,13 @@
+include('qtPackageArgs')
+func ObjectState()
+  return(PortState('HiasmSystem::Benchmark'))
+end
+func doStart
+  PortStart('HiasmSystem::Benchmark')
+  println(ObjectState(), '->completed = [&form](qint64 result) {')
+  event(onBenchmark, 'result')
+  println('};')
+end
+func State()
+  return('int(' && ObjectState() && '->busy())')
+end

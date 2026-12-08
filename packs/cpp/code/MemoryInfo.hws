@@ -1,0 +1,40 @@
+include('qtSystemInventory')
+func doInfo(_data)
+  ReadItem(_data, 'Id')
+end
+func BankLabel()
+  return(FieldValue('BankLabel') && '.toString()' )
+end
+func Name()
+  return(FieldValue('Name') && '.toString()' )
+end
+func Capacity()
+  return(FieldValue('Capacity') && '.toLongLong()' )
+end
+func DataWidth()
+  return(FieldValue('DataWidth') && '.toInt()' )
+end
+func FormFactor()
+  return(FieldValue('FormFactor') && '.toInt()' )
+end
+func Manufacturer()
+  return(FieldValue('Manufacturer') && '.toString()' )
+end
+func MemoryType()
+  return(FieldValue('MemoryType') && '.toInt()' )
+end
+func Model()
+  return(FieldValue('Model') && '.toString()' )
+end
+func Speed()
+  return(FieldValue('Speed') && '.toInt()' )
+end
+func Tag()
+  return(FieldValue('Tag') && '.toString()' )
+end
+func SerialNumber()
+  return(FieldValue('SerialNumber') && '.toString()' )
+end
+func Version()
+  return(FieldValue('Version') && '.toString()' )
+end

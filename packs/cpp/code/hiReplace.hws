@@ -1,3 +1,5 @@
+include('qtStringArgs')
+
 func Source(value)
   if(linked('Str'))
     return(d('Str'))
@@ -28,15 +30,45 @@ func Expr(value)
   return('[](std::string s, const std::string &from, const std::string &to) { if(from.empty()) return s; std::size_t p = 0; while((p = s.find(from, p)) != std::string::npos) { s.replace(p, from.size(), to); p += to.size(); } return s; }(' && Source(value) && ', std::string(' && SubSource() && '), std::string(' && DestSource() && '))')
 end
 
-func doReplace(_data)
+func doReplace(_data, _needle, _replacement)
+  if(is_qt_project())
+    println('{ QString text = ', StringText(d('Str'), '""'), ';')
+    println('const QString from = ', StringText(d('Sub_str'), cstr(get('SubStr'))), ';')
+    println('const QString to = ', StringText(d('Dest'), cstr(get('DestStr'))), ';')
+    println(StringResult('QString()'), ' = text;')
+    println('form.setProperty("string', _id_, 'Pos", 0);')
+    println('for (qsizetype at = 0; !from.isEmpty() && (at = text.indexOf(from, at)) >= 0;) {')
+    if(linked('Skip') or linked('CurentPos') or linked('CurentStr'))
+      println('form.setProperty("string', _id_, 'Pos", HiasmStrings::characters(QStringView(text).first(at)) + 1);')
+    end
+    if(linked('Skip'))
+      println('if (', PortNumber('Skip', 0), ' != 0) { at += from.size(); continue; }')
+    end
+    println('text.replace(at, from.size(), to); at += to.size();')
+    println(StringResult('QString()'), ' = text; }')
+    StringOutput(onReplace, 'text')
+    println('}')
+    return()
+  end
   println('auto hiasm_rep', _id_, ' = ', Expr(_data), ';')
   event(onReplace, 'hiasm_rep' && _id_)
 end
 
 func Result()
+  if(is_qt_project())
+    return(StringResult('QString()') && '.toString()')
+  end
   if(linked('doReplace'))
     return('hiasm_rep' && _id_)
   else
     return(Expr(''))
   end
+end
+
+func CurentStr()
+  return(StringResult('QString()') && '.toString()')
+end
+
+func CurentPos()
+  return(StringSetting('Pos', 0) && '.toLongLong()')
 end

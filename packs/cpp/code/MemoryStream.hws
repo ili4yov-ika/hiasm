@@ -1,4 +1,4 @@
-include('qtPackageArgs')
+include('qtStringArgs')
 
 func State()
   return(PortState('HiasmPackage::Storage'))
@@ -6,12 +6,14 @@ end
 
 func doStart
   PortStart('HiasmPackage::Storage')
-  println(State(), '->assign(HiasmPackage::bytes(', cstr(get('Stream')), '));')
+  println(State(), '->assign(HiasmAssets::embedded(qt_text(', cstr(get('qtStreamSeed')), ')));')
 end
 
 func doCopy(_data)
-  println(State(), '->assign(HiasmPackage::bytes(', PortInput('SrcStream', PortPayload(_data, 'QByteArray()')), '));')
-  event(onCopy, State() && '->device')
+  println('{ const auto value = qt_mst_value(', StringArg(d('SrcStream'), 'QVariant()'), ');')
+  println('if (value.isValid()) { ', State(), '->assign(HiasmFiles::allBytes(value));')
+  StringOutput(onCopy, State() && '->device')
+  println('} }')
 end
 
 func doClear(_data)

@@ -1,0 +1,37 @@
+include('qtSystemInventory')
+func doInfo(_data)
+  ReadItem(_data, 'Id')
+end
+func ProcessID()
+  return(FieldValue('ProcessId') && '.toLongLong()' )
+end
+func ParentProcessId()
+  return(FieldValue('ParentProcessId') && '.toLongLong()' )
+end
+func Name()
+  return(FieldValue('Name') && '.toString()' )
+end
+func ExecutablePath()
+  return(FieldValue('ExecutablePath') && '.toString()' )
+end
+func CommandLine()
+  return(FieldValue('CommandLine') && '.toString()' )
+end
+func PageFileUsage()
+  return(FieldValue('PageFileUsage') && '.toLongLong()' )
+end
+func WorkingSetSize()
+  return(FieldValue('WorkingSetSize') && '.toLongLong()' )
+end
+func Priority()
+  return(FieldValue('Priority') && '.toInt()' )
+end
+func ThreadCount()
+  return(FieldValue('ThreadCount') && '.toInt()' )
+end
+func OSName()
+  return(FieldValue('OSName') && '.toString()' )
+end
+func WindowsVersion()
+  return(FieldValue('WindowsVersion') && '.toString()' )
+end

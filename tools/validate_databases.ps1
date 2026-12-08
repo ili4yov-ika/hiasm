@@ -6,58 +6,59 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-if ([string]::IsNullOrWhiteSpace($Root)) {
-    $scriptPath = $PSCommandPath
-    if ([string]::IsNullOrWhiteSpace($scriptPath)) { $scriptPath = $MyInvocation.MyCommand.Path }
-    $scriptDir = Split-Path -Parent $scriptPath
-    $Root = (Resolve-Path (Join-Path $scriptDir '..')).Path
-}
+if (!$Root) { $Root = Join-Path $PSScriptRoot '..' }
+$Root = (Resolve-Path -LiteralPath $Root).Path
 
 $pythonArgs = @()
-if ($Python -eq 'py') { $pythonArgs += '-3' }
-$pythonArgs += Join-Path $PSScriptRoot 'sqlite_query.py'
+if ([IO.Path]::GetFileNameWithoutExtension($Python) -eq 'py') { $pythonArgs += '-3' }
 function Invoke-Sqlite([string]$Database, [string]$Sql, [switch]$Writable) {
     $ErrorActionPreference = 'Continue'
     $mode = if ($Writable) { 'rw' } else { 'ro' }
-    $output = & $Python @pythonArgs $Database $Sql $mode 2>&1
+    $output = & $Python @pythonArgs "$PSScriptRoot/sqlite_query.py" $Database $Sql $mode 2>&1
     if ($LASTEXITCODE -ne 0) {
         throw "SQLite command failed for ${Database}: $($output -join [Environment]::NewLine)"
     }
     return @($output | ForEach-Object { $_.ToString().Trim() } | Where-Object { $_ })
 }
 
-$databases = @(
-    (Join-Path $Root 'resources/hiasm.db'),
-    (Join-Path $Root 'packs/web/elements.db'),
-    (Join-Path $Root 'packs/cpp/elements.db')
-)
-$required = @{
-    'resources/hiasm.db' = @('localization','commands','menus','menu_commands','packs','projects','params','compilers','pack_compilers')
-    'packs/web/elements.db' = @('groups','elements')
-    'packs/cpp/elements.db' = @('groups','elements')
-}
-
-foreach ($database in $databases) {
-    if (-not (Test-Path -LiteralPath $database)) { throw "Database not found: $database" }
-    $rootPrefix = $Root.TrimEnd('\','/')
-    $relative = $database.Substring($rootPrefix.Length).TrimStart('\','/').Replace('\','/')
+function Assert-Catalog([string]$Database, [string]$Name, [string[]]$Required) {
     $integrity = Invoke-Sqlite $database 'PRAGMA integrity_check;'
-    if (($integrity -join '') -ne 'ok') { throw "Integrity check failed for ${relative}: $($integrity -join ' ')" }
+    if (($integrity -join '') -ne 'ok') { throw "Integrity check failed for ${Name}: $($integrity -join ' ')" }
     $tables = @(Invoke-Sqlite $database "SELECT name FROM sqlite_master WHERE type='table';")
-    foreach ($table in $required[$relative]) {
-        if ($tables -notcontains $table) { throw "Required table $table is missing from $relative" }
+    foreach ($table in $Required) {
+        if ($tables -notcontains $table) { throw "Required table $table is missing from $Name" }
     }
-    Write-Output "OK ${relative}: integrity and required tables"
 }
 
-if (-not $SkipNegative) {
-    $temp = Join-Path ([IO.Path]::GetTempPath()) ('hiasm5-db-negative-' + [guid]::NewGuid().ToString('N') + '.db')
+$catalogs = @(
+    @{Name = 'int/hiasm.db'; Sources = @('resources/hiasm.db','packs/cpp/cpp_package.sql');
+      Tables = @('localization','commands','menus','menu_commands','packs','projects','params','compilers','pack_compilers')}
+)
+foreach ($pack in '_base','cpp','web','modules') {
+    $catalogs += @{Name = "packs/$pack/elements.db"; Sources = @("packs/$pack/elements.sql"); Tables = @('groups','elements')}
+}
+foreach ($catalog in $catalogs) {
+    $temp = [IO.Path]::GetTempFileName()
     try {
-        Copy-Item -LiteralPath (Join-Path $Root 'packs/web/elements.db') -Destination $temp
-        Invoke-Sqlite $temp "DROP TABLE elements;" -Writable | Out-Null
-        $tables = @(Invoke-Sqlite $temp "SELECT name FROM sqlite_master WHERE type='table' AND name='elements';")
-        if ($tables.Count -ne 0) { throw 'Negative fixture still contains elements table' }
-        Write-Output 'OK negative fixture: missing elements table detected'
+        $sources = @($catalog.Sources | ForEach-Object { Join-Path $Root $_ })
+        & $Python @pythonArgs "$PSScriptRoot/build_database.py" $temp @sources
+        if ($LASTEXITCODE -ne 0) { throw "Could not stage $($catalog.Name)" }
+        Assert-Catalog $temp $catalog.Name $catalog.Tables
+        if ($catalog.Name -eq 'int/hiasm.db' -and
+            (Invoke-Sqlite $temp "SELECT count(*) FROM packs WHERE codename='cpp';") -ne '1') {
+            throw 'The staged database must register the C++ package exactly once'
+        }
+        Write-Output "OK $($catalog.Name): integrity and required tables"
+        if (!$SkipNegative -and $catalog.Name -eq 'packs/_base/elements.db') {
+            Invoke-Sqlite $temp 'DROP TABLE elements;' -Writable | Out-Null
+            try {
+                Assert-Catalog $temp 'negative fixture' $catalog.Tables
+                throw 'Validation accepted the negative fixture'
+            } catch {
+                if ($_.Exception.Message -ne 'Required table elements is missing from negative fixture') { throw }
+            }
+            Write-Output 'OK negative fixture: missing elements table detected'
+        }
     }
     finally {
         Remove-Item -LiteralPath $temp -Force -ErrorAction SilentlyContinue

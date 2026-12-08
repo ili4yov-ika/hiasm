@@ -1,0 +1,26 @@
+include('qtMediaPlayback')
+func doStart
+  if(is_qt_project())
+    StartPlayer()
+    println(PlayerState(), '->ended = [&form] {')
+    event(onBeep)
+    println('};')
+  end
+end
+func doBeep(_data)
+  fvar(freq,duration)
+  freq = PortNumber('Freq', get('Freq'))
+  duration = PortNumber('Duration', get('Duration'))
+  if(is_qt_project())
+    println(PlayerState(), '->play(QString(), HiasmMedia::tone(', freq, ', ', duration, '), 1);')
+  else
+    println('#if defined(_WIN32)')
+    println('Beep(static_cast<DWORD>(', d('Freq'), '), static_cast<DWORD>(', d('Duration'), '));')
+    println('#else')
+    println('std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<int>(', d('Duration'), ')));')
+    println('std::fputc(7, stdout);')
+    println('std::fflush(stdout);')
+    println('#endif')
+    event(onBeep)
+  end
+end

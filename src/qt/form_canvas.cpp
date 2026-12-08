@@ -5,6 +5,7 @@
 #include "element_config.h"
 #include "property_image_editor.h"
 #include "studio_tools.h"
+#include "../../packs/cpp/qt/custom_widgets.h"
 #include "../../packs/cpp/qt/widget_theme_colors.h"
 #include "../../packs/cpp/qt/visual_shape.h"
 
@@ -102,15 +103,19 @@ Values formProperties(const SchemeElement &element, const ElementConfig &config,
             }
         }
     }
+    for (const auto &[preview, property] : config.editProperties) {
+        const auto key = QString::fromUtf8(property);
+        if (values.contains(key)) values.insert(QString::fromUtf8(preview), values.value(key));
+    }
     return values;
 }
 
 QString previewKind(const QString &name, const ElementConfig &config) {
-    if (name == "StringTable" || name == "StringTableMT") return name;
+    if (name == "StringTable" || name == "StringTableMT" || name == "DataGrid") return name;
     if (name == "AlphaImage" || name == "ImgBtn" || name == "Flash") return name;
     if (name == "LED" || name == "FontBox" || name == "BitBtn" || name == "DatePicker" || name == "Image") return name;
     if (name == "ColorBox" || name == "DriveBox" || name == "CtrlPalette" || name == "VisualShape" ||
-        name == "RichEdit" || name == "TreeViewEx" || name == "TrackBarRush") return name;
+        name == "RichEdit" || name == "TreeViewEx") return name;
     if (!config.editClass.isEmpty()) return QString::fromUtf8(config.editClass);
     return config.className.startsWith("HCWE_") ? QString::fromUtf8(config.className.mid(5)) : name;
 }
@@ -171,12 +176,16 @@ QRect geometryFor(const Values &v) {
             qBound(1, v.value("Width").toInt(), 16384), qBound(1, v.value("Height").toInt(), 16384)};
 }
 
-int hostIndex(const SchemeLayer &layer, const QString &hostName) {
+int hostIndex(const SchemeLayer &layer, const QString &hostName, const QString &root, const QString &pack) {
     for (int i = 0; i < layer.elements.size(); ++i) {
         const auto &e = layer.elements.at(i);
         if (!hostName.isEmpty() && e.name == hostName) return i;
         if (hostName.isEmpty() && (e.name == "MainForm" || e.name == "hcTplForm" ||
             e.name == "hcTplDialog" || e.name == "Form" || e.name == "Dialog")) return i;
+        if (hostName.isEmpty()) {
+            const auto cls = elementConfig(root, pack, e.name).editClass;
+            if (cls == "Form" || cls == "Dialog") return i;
+        }
     }
     return -1;
 }
@@ -190,6 +199,174 @@ QList<QIcon> previewIcons(const QString &value) {
     if (const auto entries = decodeSchemeArray(value))
         for (const auto &entry : *entries) icons.append(previewIcon(entry.value));
     return icons;
+}
+
+QWidget *previewCppControl(const SchemeElement &element, const ElementConfig &config, const Values &v, QWidget *parent) {
+    const auto number = [&](const QString &name) { return v.value(name).toInt(); };
+    const auto flag = [&](const QString &name) { return v.value(name) == "0"; };
+    const auto &palette = parent->palette();
+    const auto colorText = [&](const QString &name) {
+        const auto value = v.value(name);
+        const auto resolved = HiasmColors::resolve(value, palette);
+        return resolved.isValid() ? resolved.name(resolved.alpha() == 255 ? QColor::HexRgb : QColor::HexArgb) : value;
+    };
+    const auto color = [&](const QString &name, const QColor &fallback) {
+        return qt_led_color(colorText(name), fallback);
+    };
+    const auto skinFields = [&](const QString &suffix) {
+        return QStringList{colorText("ColorFrom" + suffix), colorText("ColorTo" + suffix),
+            colorText("ColorText" + suffix), colorText("BorderColor" + suffix), colorText("ColorShadow" + suffix),
+            v.value("GradientStyle" + suffix), v.value("BorderWidth" + suffix), v.value("ShadowOffset" + suffix)};
+    };
+
+    const auto &kind = element.name;
+    const auto caption = displayString(v.value("Caption"));
+    const bool vertical = number("Kind") == 1;
+    if (kind == "ButtonRush" || kind == "PanelRush") {
+        auto *button = new HiasmRushButton(caption, parent);
+        button->roundWidth = number("RoundWidth");
+        button->roundHeight = number("RoundHeight");
+        button->spacing = number("Spacing");
+        button->opacity = number("AlphaBlendValue");
+        button->dots = number("DotsCount");
+        button->verticalDots = number("DotsOrient") == 1;
+        button->glyphAlpha = flag("Alpha");
+        button->singleGlyph = flag("OnlyGlyphDef");
+        button->glyphX = number("GlyphHAlign");
+        button->glyphY = number("GlyphVAlign");
+        button->textX = number("HAlign");
+        button->textY = number("VAlign");
+        button->setSkin(0, skinFields({}));
+        button->setSkin(3, skinFields("Dis"));
+        if (kind == "PanelRush") {
+            button->useHoverAndPressSkins = false;
+            if (button->textX != 0) button->textX = 3 - button->textX;
+        } else {
+            button->setSkin(1, skinFields("Over"));
+            button->setSkin(2, skinFields("Down"));
+        }
+        if (const auto entries = decodeSchemeArray(v.value("Glyphs")))
+            for (const auto &entry : *entries) button->glyphs.append(decodePropertyImage(entry.value));
+        return button;
+    }
+    if (kind == "CheckBoxRush" || kind == "RadioButtonRush") {
+        const auto configureChoice = [&](auto *choice, bool checked) {
+            choice->setChecked(checked);
+            choice->transparent = flag("Transparent");
+            choice->checkMetric = number("CheckMetric");
+            choice->checkColor = color("ColorCheck", Qt::blue);
+            choice->textX = 0;
+            choice->setSkin(0, skinFields({}));
+            choice->setSkin(1, skinFields("Over"));
+            choice->setSkin(2, skinFields("Down"));
+            choice->setSkin(3, skinFields("Dis"));
+            return choice;
+        };
+        if (kind == "CheckBoxRush") return configureChoice(new HiasmRushCheckBox(caption, parent), flag("Checked"));
+        return configureChoice(new HiasmRushRadio(caption, parent), flag("Selected"));
+    }
+    if (kind == "ProgressBarRush") {
+        auto *bar = new HiasmRushProgress(parent);
+        bar->maximum = qMax(0, number("Max"));
+        bar->vertical = vertical;
+        bar->frame = flag("Frame");
+        bar->transparent = flag("Transparent");
+        bar->drawProgress = flag("DrawProgress");
+        bar->roundWidth = number("RoundWidth");
+        bar->roundHeight = number("RoundHeight");
+        bar->caption = caption;
+        bar->background = color("Color", palette.color(QPalette::Window));
+        const auto skin = [&](const QString &suffix, const QColor &end, const QColor &shadow) {
+            return HiasmRushSkin{color("ColorFrom" + suffix, Qt::white), color("ColorTo" + suffix, end),
+                color("ColorText" + suffix, Qt::black), color("BorderColor" + suffix, Qt::gray),
+                color("ColorShadow" + suffix, shadow), number("GradientStyle" + suffix),
+                number("BorderWidth" + suffix), number("ShadowOffset" + suffix)};
+        };
+        bar->normal = skin({}, Qt::blue, Qt::white);
+        bar->disabled = skin("Dis", Qt::gray, Qt::gray);
+        return bar;
+    }
+    if (kind == "TrackBarRush") {
+        auto *track = new HiasmRushSlider(vertical ? Qt::Vertical : Qt::Horizontal, parent);
+        track->setRange(number("Min"), number("Max"));
+        track->setValue(number("Position"));
+        track->setTickInterval(qMax(1, number("Frequency")));
+        const QSlider::TickPosition ticks[]{QSlider::TicksBelow, QSlider::TicksAbove, QSlider::TicksBothSides};
+        track->setTickPosition(ticks[qBound(0, number("TickMarks"), 2)]);
+        for (const auto *name : {"SlideColorFrom", "SlideColorTo", "ActSlideColorFrom", "ActSlideColorTo",
+                "ThumbColorFrom", "ThumbColorTo", "TickColor", "BorderColor", "SlideColorFromDis", "SlideColorToDis",
+                "ThumbColorFromDis", "ThumbColorToDis", "TickColorDis", "BorderColorDis",
+                "ThumbColorFromOver", "ThumbColorToOver", "ThumbColorFromDown", "ThumbColorToDown"})
+            track->colors.append(colorText(QString::fromLatin1(name)));
+        track->activeSlide = std::any_of(config.properties.cbegin(), config.properties.cend(), [&](const auto &property) {
+            if (property.name != "ActSlideColorFrom" && property.name != "ActSlideColorTo") return false;
+            const auto name = QString::fromUtf8(property.name);
+            const auto value = element.value(name);
+            return (!value.isEmpty() && value != QString::fromUtf8(property.initial)) ||
+                   !element.value(name + QString::fromLatin1(HiasmColors::darkSuffix)).isEmpty();
+        });
+        track->slideGradient = number("SlideGradientStyle");
+        track->thumbGradient = number("ThumbGradientStyle");
+        track->hoverGradient = number("ThumbGradientStyleOver");
+        track->pressGradient = number("ThumbGradientStyleDown");
+        track->disabledSlideGradient = number("SlideGradientStyleDis");
+        track->disabledThumbGradient = number("ThumbGradientStyleDis");
+        track->border = number("BorderWidth");
+        track->hoverBorder = number("BorderWidthOver");
+        track->pressBorder = number("BorderWidthDown");
+        track->disabledBorder = number("BorderWidthDis");
+        track->tickWidth = number("TickBorderWidth");
+        track->slideRound = number("SlideRoundWidth");
+        track->thumbRound = number("ThumbRoundWidth");
+        track->thumbLength = number("ThumbLength");
+        track->thumbWidth = number("ThumbWidth");
+        track->applyTheme();
+        return track;
+    }
+    if (kind == "LedLadder") {
+        auto *ladder = new HiasmLedLadder(parent);
+        ladder->vertical = vertical;
+        ladder->gradient = flag("Gradient");
+        ladder->count = number("Count");
+        ladder->spacing = number("Spacing");
+        ladder->maximum = number("Max");
+        ladder->minMid = number("MinMid");
+        ladder->midMax = number("MidMax");
+        ladder->background = color("FonColor", ladder->background);
+        const QString suffixes[]{"Min", "Mid", "Max"};
+        for (int i = 0; i < 3; ++i) {
+            ladder->active[i] = color("SegColor" + suffixes[i], ladder->active[i]);
+            ladder->inactive[i] = color("NoSegColor" + suffixes[i], ladder->inactive[i]);
+        }
+        return ladder;
+    }
+    if (kind == "LedNumber") {
+        auto *display = new HiasmLedNumber(parent);
+        display->text = displayString(v.value("Text"));
+        display->alignment = number("Alignment");
+        display->showLines = flag("ShowLines");
+        display->colorHover = flag("ColorHover");
+        display->background = color("FonColor", display->background);
+        display->foreground = color("SegColor", display->foreground);
+        display->inactive = color("NoSegColor", display->inactive);
+        display->hoverBackground = color("FonHover", display->hoverBackground);
+        display->hoverForeground = color("SegHover", display->hoverForeground);
+        display->hoverInactive = color("NoSegHover", display->hoverInactive);
+        return display;
+    }
+    if (kind == "GProgressBar") {
+        auto *bar = new HiasmGradientProgress(parent);
+        bar->setMaximum(number("Max"));
+        bar->vertical = vertical;
+        bar->invertGradient = flag("InvKindGrad");
+        auto background = bar->palette();
+        background.setColor(QPalette::Window, color("Color", background.color(QPalette::Window)));
+        bar->setPalette(background);
+        bar->light = color("LightProgress", Qt::cyan);
+        bar->dark = color("DarkProgress", Qt::blue);
+        return bar;
+    }
+    return nullptr;
 }
 
 QWidget *previewControl(const QString &kind, const Values &v, QWidget *parent) {
@@ -279,7 +456,12 @@ QWidget *previewControl(const QString &kind, const Values &v, QWidget *parent) {
         auto *button = new QPushButton(caption, parent);
         if (kind == "BitBtn") {
             button->setIcon(previewIcon(v.value("Bitmap")));
-            button->setFlat(v.value("Flat", "0") == "0");
+            const bool flat = v.value("Flat", "0") == "0";
+            button->setFlat(flat);
+            if (flat && v.value("Frame") == "0") {
+                if (const auto frame = HiasmColors::resolve(v.value("FrameColor"), button->palette()); frame.isValid())
+                    button->setStyleSheet(QStringLiteral("QPushButton { border: 1px solid %1; }").arg(frame.name()));
+            }
         }
         return button;
     }
@@ -363,7 +545,7 @@ QWidget *previewControl(const QString &kind, const Values &v, QWidget *parent) {
         else if (!initial.isEmpty()) combo->setCurrentText(initial);
         return combo;
     }
-    if (kind == "StringTable" || kind == "StringTableMT") {
+    if (kind == "StringTable" || kind == "StringTableMT" || kind == "DataGrid") {
         auto *table = new QTableWidget(parent);
         table->verticalHeader()->hide();
         table->horizontalHeader()->setMinimumSectionSize(0);
@@ -426,7 +608,7 @@ QWidget *previewControl(const QString &kind, const Values &v, QWidget *parent) {
         bar->setValue(v.value("Position").toInt());
         return bar;
     }
-    if (kind == "ScrollBar" || kind == "TrackBar" || kind == "TrackBarRush") {
+    if (kind == "ScrollBar" || kind == "TrackBar") {
         const auto orientation = v.value("Kind").toInt() == 1 ? Qt::Vertical : Qt::Horizontal;
         QAbstractSlider *slider = kind == "ScrollBar" ? static_cast<QAbstractSlider *>(new QScrollBar(orientation, parent))
                                                      : static_cast<QAbstractSlider *>(new QSlider(orientation, parent));
@@ -735,7 +917,7 @@ bool FormCanvas::setLayer(const SchemeDiagram &diagram, int layer, const QString
     const auto &elements = diagram.layers.at(layer).elements;
     activeControls_.fill(-1, elements.size());
     const auto root = editorPackRoot(pack);
-    formIndex_ = root.isEmpty() ? -1 : hostIndex(diagram.layers.at(layer), hostName);
+    formIndex_ = root.isEmpty() ? -1 : hostIndex(diagram.layers.at(layer), hostName, root, pack);
     selected_ = -1;
     frame_->setVisible(formIndex_ >= 0);
     selection_->hide();
@@ -766,8 +948,13 @@ bool FormCanvas::setLayer(const SchemeDiagram &diagram, int layer, const QString
         }
     }
     const auto values = formProperties(host, cfg, pack == "cpp" && dark);
-    const bool window = cfg.editClass == "Form" || host.name == "MainForm" || host.name == "hcTplDialog" || host.name == "hcTplForm";
-    const int border = window ? values.value("BorderStyle", "2").toInt() : 0;
+    const bool window = cfg.editClass == "Form" || cfg.editClass == "Dialog" || host.name == "MainForm" ||
+        host.name == "hcTplDialog" || host.name == "hcTplForm";
+    int border = window ? values.value("BorderStyle", "2").toInt() : 0;
+    if (window && pack == "cnet" && values.contains("FormBorderStyle")) {
+        constexpr int borderStyles[]{0, 1, 1, 3, 2, 4, 5};
+        border = borderStyles[qBound(0, border, 6)];
+    }
     const bool titled = border >= 1 && border <= 5;
     const bool tool = border == 4 || border == 5;
     const bool resizable = values.value("Resizable", "0") == "0" &&
@@ -817,8 +1004,11 @@ bool FormCanvas::setLayer(const SchemeDiagram &diagram, int layer, const QString
     surface_->update();
     applyFormFont(surface_, values, true);
     if (previewKind(host.name, cfg) == "Panel") {
-        auto *preview = new PanelPreview(values, surface_);
+        auto *preview = pack == "cpp" ? previewCppControl(host, cfg, values, surface_) : nullptr;
+        if (!preview) preview = new PanelPreview(values, surface_);
         preview->setObjectName(QStringLiteral("panelSurface"));
+        preview->setStyle(previewStyle_);
+        preview->setEnabled(values.value("Enabled", "0").toInt() == 0);
         preview->show();
     }
     const auto requested = geometryFor(values);
@@ -844,7 +1034,7 @@ bool FormCanvas::setLayer(const SchemeDiagram &diagram, int layer, const QString
             if (e.child >= 0 && !pageControl) {
                 if (cfg.sub.isEmpty()) continue;
                 propLayer = e.child;
-                propIndex = hostIndex(diagram.layers.at(propLayer), QString::fromUtf8(cfg.sub));
+                propIndex = hostIndex(diagram.layers.at(propLayer), QString::fromUtf8(cfg.sub), root, pack);
                 if (propIndex < 0) continue;
                 cfg = configFor(diagram.layers.at(propLayer).elements.at(propIndex));
             }
@@ -857,12 +1047,14 @@ bool FormCanvas::setLayer(const SchemeDiagram &diagram, int layer, const QString
             const auto kind = pageControl ? e.name : previewKind(target.name, cfg);
             if (kind == "Form" || kind == "Dialog" || target.name == "MainForm" ||
                 (cfg.editClass.isEmpty() && !cfg.className.startsWith("HCWE_"))) continue;
-            auto *widget = previewControl(kind, properties, current.parent);
+            auto *widget = pack == "cpp" ? previewCppControl(resolved, cfg, properties, current.parent) : nullptr;
+            if (!widget) widget = previewControl(kind, properties, current.parent);
             if (!widget) continue;
             widget->setStyle(previewStyle_);
             for (auto *child : widget->findChildren<QWidget *>()) child->setStyle(previewStyle_);
             widget->setObjectName(QStringLiteral("control_%1").arg(e.id));
-            if (pack == "cpp" && (!resolved.value("Color").isEmpty() ||
+            if (pack == "cpp" && target.name != "ProgressBarRush" &&
+                (!resolved.value("Color").isEmpty() ||
                 !resolved.value("Color" + QString::fromLatin1(HiasmColors::darkSuffix)).isEmpty()))
                 HiasmColors::applyBackground(widget, properties.value("Color"));
             applyFormFont(widget, properties);

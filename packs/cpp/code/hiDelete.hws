@@ -1,3 +1,5 @@
+include('qtStringArgs')
+
 func Source(value)
   if(linked('Str'))
     return(d('Str'))
@@ -24,7 +26,15 @@ func Expr(value)
   end
 end
 
-func doDelete(_data)
+func doDelete(_data, _position, _count)
+  if(is_qt_project())
+    println('{ const QString source = ', StringText(d('Str'), '""'), '; if (!source.isEmpty()) {')
+    println('const auto result = HiasmStrings::slice(source, ', StringNumber(d('Position'), get('Position')), ', ',
+      StringNumber(d('Count'), get('Count')), ', ', get('Direction') == 1, ', 1);')
+    StringOutput(onDelete, 'result')
+    println('} }')
+    return()
+  end
   println('auto hiasm_del', _id_, ' = ', Expr(_data), ';')
   event(onDelete, 'hiasm_del' && _id_)
 end

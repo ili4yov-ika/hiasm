@@ -1,0 +1,70 @@
+include('qtToolArgs')
+
+func DateState()
+  return(PortState('HiasmTools::DateConversion'))
+end
+
+func doStart
+  PortStart('HiasmTools::DateConversion')
+end
+
+func doConvert(_data)
+  fvar(args, i, mode, digits, source)
+  args = 'dateInputs' && _id_
+  digits = 'dateFields' && _id_
+  source = 'dateSource' && _id_
+  mode = get('Mode')
+  println('{ QVariantList ', args, ';')
+  for(i = 0; i < mt_count(); i++)
+    ToolAppend(args, mt_arg(i))
+  end
+  println('QVariantList ', digits, '; QVariant ', source, ';')
+  if(mode == 1 or mode == 3 or mode == 5 or mode == 13)
+    println(digits, ' = {', ToolRead('DYear', args, 0), ', ', ToolRead('DMonth', args, 0), ', ', ToolRead('DDay', args, 0), ', ', ToolRead('DHour', args, 0), ', ', ToolRead('DMinute', args, 0), ', ', ToolRead('DSecond', args, 0), ', ', ToolRead('DMilliseconds', args, 0), '};')
+  else
+    println(source, ' = ', ToolRead('Data', args, 0), ';')
+  end
+  println('if (', DateState(), '->convert(', mode, ', ', source, ', ', digits, ', qt_text(', cstr(get('Format')), '))) {')
+  StringOutput(onResult, DateState() && '->result')
+  println('} }')
+end
+
+func Result()
+  return(DateState() && '->result')
+end
+
+func LeapYear()
+  return('int(QDate::isLeapYear(' && DateState() && '->value.date().year()))')
+end
+
+func DayOfWeek()
+  return('(' && DateState() && '->value.date().dayOfWeek() % 7 + 1)')
+end
+
+func Year()
+  return(DateState() && '->value.date().year()')
+end
+
+func Month()
+  return(DateState() && '->value.date().month()')
+end
+
+func Day()
+  return(DateState() && '->value.date().day()')
+end
+
+func Hour()
+  return(DateState() && '->value.time().hour()')
+end
+
+func Minute()
+  return(DateState() && '->value.time().minute()')
+end
+
+func Second()
+  return(DateState() && '->value.time().second()')
+end
+
+func Milliseconds()
+  return(DateState() && '->value.time().msec()')
+end

@@ -1,0 +1,28 @@
+include('qtSqlArgs')
+
+func doExec(_data)
+  fvar(sql)
+  sql = PortText('QueryText','QString()')
+  if(linked('dbHandle'))
+    sql = SqlText('QueryText',_data,'QString()')
+  end
+  println('{ const auto ', QueryLocal(), ' = HiasmSql::mysqlExec(', SqlHandle(_data), ', ', sql,
+    ', [&form](const QString &parameterName, int parameterIndex) -> QVariant {')
+  if(get('UseName') == 'True')
+    event(onGetBlob,'parameterName')
+  else
+    event(onGetBlob,'parameterIndex')
+  end
+  if(linked('BlobData'))
+    println('auto value = qt_mst_value(', d('BlobData'), ');')
+    println('return value.isValid() && !value.isNull() ? QVariant(HiasmPackage::bytes(value)) : QVariant();')
+  else
+    println('return {};')
+  end
+  println('});')
+  println('if (', QueryLocal(), '.error.isEmpty()) {')
+  event(onResult,QueryLocal() && '.affected')
+  println('} else {')
+  event(onError,QueryLocal() && '.error')
+  println('} }')
+end

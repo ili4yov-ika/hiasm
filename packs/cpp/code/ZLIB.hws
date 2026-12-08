@@ -1,0 +1,17 @@
+include('qtStringArgs')
+
+func doCompress(_data)
+  println('{ const auto value = qt_mst_value(', StringArg(d('Stream'), 'QVariant()'), '); if (value.isValid()) {')
+  println('const auto raw = HiasmFiles::allBytes(value);')
+  StringOutput(onStream, 'HiasmFiles::buffer(HiasmFiles::zlibCompress(raw))')
+  println('} }')
+end
+
+func doDeCompress(_data)
+  println('{ const auto value = qt_mst_value(', StringArg(d('Stream'), 'QVariant()'), '); if (value.isValid()) {')
+  println('const auto raw = HiasmFiles::allBytes(value);')
+  println('if (const auto bytes = HiasmFiles::zlibDecompress(raw)) {')
+  StringOutput(onStream, 'HiasmFiles::buffer(*bytes)')
+  println('}')
+  println('} }')
+end

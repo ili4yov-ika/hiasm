@@ -1,3 +1,5 @@
+include('qtStringArgs')
+
 func Value(name)
   if(linked(name))
     return(d(name))
@@ -10,15 +12,31 @@ func Expr()
   return('std::string(' && Value('Str1') && ') + std::string(' && cstr(Value('Delimiter')) && ') + std::string(' && Value('Str2') && ')')
 end
 
-func doStrCatDlm(_data)
+func doStrCatDlm(_data, _right, _separator)
+  if(is_qt_project())
+    fvar(left, right, delimiter)
+    left = StringText(d('Str1'), cstr(get('Str1')))
+    right = StringText(d('Str2'), cstr(get('Str2')))
+    delimiter = StringText(d('Delimiter'), cstr(get('Delimiter')))
+    println(StringResult('QString()'), ' = ', left, ' + ', delimiter, ' + ', right, ';')
+    StringOutput(onStrCatDlm, StringResult('QString()') && '.toString()')
+    return()
+  end
   println('hiasm_str_state(', _id_, ') = ', Expr(), ';')
   event(onStrCatDlm, 'hiasm_str_state(' && _id_ && ')')
 end
 
 func doClear(_data)
+  if(is_qt_project())
+    println(StringResult('QString()'), ' = QString();')
+    return()
+  end
   println('hiasm_str_state(', _id_, ') = std::string();')
 end
 
 func Result()
+  if(is_qt_project())
+    return(StringResult('QString()') && '.toString()')
+  end
   return('hiasm_str_state(' && _id_ && ')')
 end

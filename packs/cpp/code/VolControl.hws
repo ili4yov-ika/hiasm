@@ -1,0 +1,24 @@
+include('qtPackageArgs')
+func VolState()
+  return(PortState('HiasmMedia::VolumeControl'))
+end
+func doStart
+  PortStart('HiasmMedia::VolumeControl')
+  println(VolState(), '->slot = HiasmMedia::channelSlot(QStringLiteral("', get('Device'), '"));')
+end
+func doDevice(_data)
+  println(VolState(), '->slot = HiasmMedia::channelSlot(', PortText('', PortPayload(_data, '""')), ');')
+end
+func doVolume(_data)
+  println('{ const int volume = qBound(qint64(0), ', PortNumber('', PortPayload(_data, 0)), ', qint64(65535));')
+  println('HiasmMedia::mixer().stereo(', VolState(), '->slot, volume, volume); }')
+end
+func doMute(_data)
+  println('HiasmMedia::mixer().mute(', VolState(), '->slot, ', PortNumber('', PortPayload(_data, 0)), ' != 0);')
+end
+func Volume()
+  return('HiasmMedia::mixer().channelArray<HiasmQtArray>(false)')
+end
+func Mute()
+  return('HiasmMedia::mixer().channelArray<HiasmQtArray>(true)')
+end

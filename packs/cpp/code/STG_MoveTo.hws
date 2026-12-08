@@ -1,0 +1,7 @@
+include('qtStorageArgs')
+
+func doMoveTo(_data, _arg2)
+  println('if (auto *storage = ', Storage(), '; storage && storage->transfer(', StringText(d('InPath'), '""'), ', ', StringText(d('InMoveToPath'), '""'), ', 1', ')) {')
+  event(onMoveTo)
+  println('}')
+end

@@ -176,9 +176,12 @@ QJsonObject legacySnapshot(const LegacyProject &project, const SchemeDiagram &di
     QList<Element> elements;
     QList<int> owners(diagram.layers.size(), -1), offsets;
     QHash<int, int> ids;
-    bool entrySet = false;
     for (int layer = 0; layer < diagram.layers.size(); ++layer) {
         offsets.append(int(elements.size()));
+        const auto owner = owners.at(layer);
+        const auto host = layer == 0 ? project.entry :
+            owner >= 0 ? QString::fromUtf8(elements.at(owner).config.sub) : QString{};
+        bool parentSet = false;
         for (const auto &element : diagram.layers.at(layer).elements) {
             if (!configs.contains(element.name))
                 configs.insert(element.name, legacyElementConfig(package.absolutePath(), package.fileName(), element.name));
@@ -188,11 +191,11 @@ QJsonObject legacySnapshot(const LegacyProject &project, const SchemeDiagram &di
             ids.insert(element.id, int(elements.size()));
             if (element.child >= 0) owners[element.child] = int(elements.size());
 
-            const bool entry = !entrySet && layer == 0 && element.name.compare(project.entry, Qt::CaseInsensitive) == 0;
-            entrySet |= entry;
+            const bool parent = !parentSet && !host.isEmpty() && element.name.compare(host, Qt::CaseInsensitive) == 0;
+            parentSet |= parent;
             const bool editorOnly = config.className == "ITElement" || config.className == "HubEx" || config.className == "GetDataEx";
             // HiAsm 4 flag values (CGTShare.pas), not the native Qt/RTCG flags.
-            const int flags = (entry ? 0x202 : 0) | (config.editClass.isEmpty() ? 0 : 8) |
+            const int flags = (parent ? 0x200 : 0) | (parent && layer == 0 ? 2 : 0) | (config.editClass.isEmpty() ? 0 : 8) |
                 (element.child >= 0 ? 0x40 : 0) | (editorOnly ? 0x400 : 0);
             const int classIndex = classes.value(config.className, element.child >= 0 ? CI_MultiElement : 0);
             QJsonArray props;

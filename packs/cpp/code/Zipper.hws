@@ -1,0 +1,81 @@
+include('qtPackageArgs')
+func ObjectState()
+  return(PortState('HiasmSystem::Zip'))
+end
+func doStart
+  PortStart('HiasmSystem::Zip')
+  println(ObjectState(), '->method = ', get('Method'), ';')
+  println(ObjectState(), '->update = ', get('UpdateMode'), ';')
+  println(ObjectState(), '->span = ', get('SpanSize'), ';')
+  println(ObjectState(), '->bytes = ', get('Progress') == 1, ';')
+  println(ObjectState(), '->test = ', get('TestOnly') == 0, ';')
+  println(ObjectState(), '->folders = ', get('UseFolders') == 0, ';')
+  println(ObjectState(), '->overwrite = ', get('OverwriteExisting') == 0, ';')
+  println(ObjectState(), '->skipOlder = ', get('SkipOlder') == 0, ';')
+  println(ObjectState(), '->resetAttr = ', get('ResetAttr') == 0, ';')
+  println(ObjectState(), '->checkAttr = ', get('CheckAttr') == 0, ';')
+  println(ObjectState(), '->comment = qt_text(', cstr(get('Comment')), ');')
+  println(ObjectState(), '->password = qt_text(', cstr(get('Password')), ');')
+  println(ObjectState(), '->progress = [&form](qint64 zipProgress', _id_, ') {')
+  event(onProgress, 'zipProgress' && _id_)
+  println('};')
+end
+func Report(operation)
+  println('{ const auto zipStatus', _id_, ' = ', operation, ';')
+  event(onError, 'zipStatus' && _id_)
+  println('}')
+end
+func ArchiveStart(value, operation)
+  Report('(' && ObjectState() && '->start(' && PortText('ZipFileName', PortPayload(value, cstr(get('ZipFileName')))) &&
+    ') ? ' && ObjectState() && '->run(QStringLiteral("' && operation && '")) : 1)')
+end
+func doCreate(_data)
+  ArchiveStart(_data, 'create')
+end
+func doOpen(_data)
+  ArchiveStart(_data, 'list')
+end
+func doList(_data)
+  Report(ObjectState() && '->run(QStringLiteral("list"))')
+end
+func doTest(_data)
+  Report(ObjectState() && '->run(QStringLiteral("test"))')
+end
+func doOrder(_data)
+  Report('int(!' && ObjectState() && '->order(' && PortText('', PortPayload(_data, '""')) && '))')
+end
+func doOrderMulti(_data)
+  Report('int(!' && ObjectState() && '->orderAll(' && PortText('BasePath', cstr(get('BasePath'))) && ', ' &&
+    PortText('FileMask', PortPayload(_data, cstr(get('FileMask')))) && ', ' && (get('IncludeSubfolders') == 0) && '))')
+end
+func doCompress(_data)
+  Report(ObjectState() && '->run(QStringLiteral("compress"))')
+end
+func doExtractOne(_data)
+  Report(ObjectState() && '->run(QStringLiteral("one"), ' && PortText('BasePath', cstr(get('BasePath'))) && ', ' &&
+    PortNumber('Index', PortPayload(_data, 0)) && ')')
+end
+func doExtractAll(_data)
+  Report(ObjectState() && '->run(QStringLiteral("all"), ' && PortText('BasePath', PortPayload(_data, cstr(get('BasePath')))) && ')')
+end
+func doDelete(_data)
+  Report(ObjectState() && '->run(QStringLiteral("delete"), QString(), ' && PortNumber('Index', PortPayload(_data, 0)) && ')')
+end
+func doCancel(_data)
+  println(ObjectState(), '->cancel();')
+end
+func doClose(_data)
+  println(ObjectState(), '->close();')
+end
+func doPassword(_data)
+  println(ObjectState(), '->password = ', PortText('', PortPayload(_data, '""')), ';')
+end
+func Count()
+  return(ObjectState() && '->names.size()')
+end
+func List()
+  return(ObjectState() && '->names')
+end
+func LastError()
+  return(ObjectState() && '->lastError')
+end

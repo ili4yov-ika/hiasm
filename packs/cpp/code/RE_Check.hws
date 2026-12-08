@@ -1,14 +1,14 @@
-include('qtPackageArgs')
+include('qtStringArgs')
 
-func doCheck(_data)
-  println('{ auto pattern = ', PortText('Expression', cstr(get('Expression'))), ';')
+func doCheck(_data, _pattern)
+  println('{ const QString checked = ', StringText(d('Str'), '""'), ';')
+  println('auto pattern = ', StringText(d('Expression'), cstr(get('Expression'))), ';')
   if(get('FullStrCheck') == 'True')
     println('pattern = QRegularExpression::anchoredPattern(pattern);')
   end
-  println('if (QRegularExpression(pattern, QRegularExpression::UseUnicodePropertiesOption).match(',
-    PortText('Str', PortPayload(_data, '""')), ').hasMatch()) {')
-  event(onMatch)
+  println('if (QRegularExpression(pattern, QRegularExpression::UseUnicodePropertiesOption).match(checked).hasMatch()) {')
+  StringOutput(onMatch, PortPayload(_data, 'checked'))
   println('} else {')
-  event(onDismatch)
+  StringOutput(onDismatch, PortPayload(_data, 'checked'))
   println('} }')
 end

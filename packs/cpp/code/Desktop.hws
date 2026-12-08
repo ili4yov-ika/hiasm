@@ -1,0 +1,23 @@
+include('qtPackageArgs')
+func WallStyle()
+  return('qt_legacy_state(form, ~' && _id_ && ', ' && get('Style') && ')')
+end
+func WallFile()
+  return('qt_legacy_state(form, ' && _id_ && ', QString())')
+end
+func doStyle(_data)
+  println(WallStyle(), ' = ', PortNumber('', PortPayload(_data, get('Style'))), ';')
+end
+func doFromFile(_data)
+  println('{ const auto wallFile', _id_, ' = ', PortText('', PortPayload(_data, cstr(get('FileName')))), ';')
+  println('if (HiasmSystem::wallpaper(wallFile', _id_, ', ', WallStyle() && '.toInt()', ')) ', WallFile(), ' = wallFile', _id_, '; }')
+end
+func doFromStream(_data)
+  println(WallFile(), ' = HiasmSystem::imageWallpaper(qt_mst_value(', PortPayload(_data, 'QImage()'), ').value<QImage>(), ', WallStyle() && '.toInt()', ');')
+end
+func Style()
+  return(WallStyle() && '.toInt()')
+end
+func FileName()
+  return(WallFile() && '.toString()')
+end

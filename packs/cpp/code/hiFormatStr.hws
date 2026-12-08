@@ -1,3 +1,9 @@
+include('qtStringArgs')
+
+func QtFormat(items)
+  return('qt_format_text(' && StringSetting('Mask', cstr(get('Mask'))) && '.toString(), {' && items && '})')
+end
+
 func Build()
   fvar(items, i)
   items = ''
@@ -6,9 +12,9 @@ func Build()
       if(i > 1)
         items = items && ', '
       end
-      items = items && 'qt_text(' && cstr(d('Str' && i)) && ')'
+      items = items && StringText(d('Str' && i), '""')
     end
-    return('qt_format_text(qt_text(' && cstr(get('Mask')) && '), {' && items && '})')
+    return(QtFormat(items))
   end
   i = 1
   while(i <= get('DataCount'))
@@ -26,9 +32,52 @@ func Build()
 end
 
 func doString(_data)
+  if(is_qt_project())
+    fvar(items, i, offset, part, value, input)
+    items = ''
+    offset = 0
+    input = 'formatInputs' && _id_
+    println('{ QVariantList ', input, ';')
+    for(i = 0; i < mt_count(); i++)
+      value = mt_arg(i)
+      if(isnull(value) == 0)
+        println('qt_mst_append(', input, ', ', value, ');')
+      else
+        println(input, '.append(QVariant());')
+      end
+    end
+    for(i = 1; i <= get('DataCount'); i++)
+      part = 'Str' && i
+      if(linked(part))
+        value = d(part)
+      else
+        value = input && '.value(' && offset && ')'
+        offset = offset + 1
+      end
+      if(i > 1)
+        items = items && ', '
+      end
+      items = items && StringText(value, '""')
+    end
+    println(StringResult('QString()'), ' = ', QtFormat(items), ';')
+    StringOutput(onFString, StringResult('QString()') && '.toString()')
+    println('}')
+    return()
+  end
   event(onFString, Build())
 end
 
 func FString()
+  if(is_qt_project())
+    if(linked('doString'))
+      return(StringResult('QString()') && '.toString()')
+    end
+  end
   return(Build())
+end
+
+func doMask(_data)
+  if(is_qt_project())
+    StringSet('Mask', _data)
+  end
 end

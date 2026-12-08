@@ -1,6 +1,43 @@
+include('qtLogicalArgs')
+
 func doFor(_data)
   if(is_qt_project())
-    QtFor()
+    fvar(input, cursor, step, index, finish, i, equal)
+    input = 'loopInputs' && _id_
+    cursor = 'loopCursor' && _id_
+    step = 'loopStep' && _id_
+    index = 'loopIndex' && _id_
+    finish = 'loopFinish' && _id_
+    equal = ''
+    if(get('IncludeEnd') == 'True')
+      equal = '='
+    end
+    println('{ QVariantList ', input, '; qsizetype ', cursor, ' = 0;')
+    if(get('InData') == 'True')
+      for(i = 0; i < mt_count(); i++)
+        LogicAppend(input, mt_arg(i))
+      end
+    end
+    println('qint64 ', index, ' = ', LogicRead('Start', input, cursor, get('Start')), '.toInt();')
+    println('const qint64 ', finish, ' = ', LogicRead('End', input, cursor, get('End')), '.toInt();')
+    println('const qint64 ', step, ' = ', StringSetting('Step', get('Step')), '.toInt();')
+    LogicSetStop(0)
+    println('for (; ', step, ' != 0 && (', step, ' > 0 ? ', index, ' <', equal, ' ', finish, ' : ', index, ' >', equal, ' ', finish, '); ', index, ' += ', step, ') {')
+    println(StringResult(0), ' = ', index, ';')
+    event(onEvent, index)
+    println('if (', LogicStop(), ') break;')
+    println('}')
+    println(StringResult(0), ' = ', index, ';')
+    if(get('onBreakEnable') == 'True')
+      println('if (', LogicStop(), ') {')
+      event(onBreak)
+      println('} else {')
+    end
+    event(onStop, index)
+    if(get('onBreakEnable') == 'True')
+      println('}')
+    end
+    println('}')
     return()
   end
   // Like the Delphi element: the direction follows the sign of Step, and IncludeEnd=False leaves the end out.
@@ -21,38 +58,23 @@ func doFor(_data)
   println('}')
 end
 
-func QtFor()
-  fvar(step, index, finish)
-  step = 'loopStep' && _id_
-  index = 'loopIndex' && _id_
-  finish = 'loopFinish' && _id_
-  println('{ const qint64 ', step, ' = ', get('Step'), ';')
-  println('qint64 ', index, ' = qt_text(', Start, ').toLongLong();')
-  println('qint64 ', finish, ' = qint64(qt_text(', End, ').toDouble());')
-  if(get('IncludeEnd') == 'False')
-    println(finish, ' += ', step, ' > 0 ? -1 : 1;')
-  end
-  println('form.setProperty("loopStop', _id_, '", false);')
-  println('for (; ', step, ' != 0 && (', step, ' > 0 ? ', index, ' <= ', finish, ' : ', index, ' >= ', finish, '); ', index, ' += ', step, ') {')
-  println('form.setProperty("loopIndex', _id_, '", ', index, ');')
-  event(onEvent, index)
-  println('if (form.property("loopStop', _id_, '").toBool()) break;')
-  println('}')
-  event(onStop, index)
-  println('}')
-end
-
 func doStop(_data)
   if(is_qt_project())
-    println('form.setProperty("loopStop', _id_, '", true);')
+    LogicSetStop(1)
     return()
   end
   println('break;')
 end
 
+func doStep(_data)
+  if(is_qt_project())
+    StringSet('Step', _data)
+  end
+end
+
 func Position()
   if(is_qt_project())
-    return('form.property("loopIndex' && _id_ && '").toLongLong()')
+    return(StringResult(0) && '.toLongLong()')
   end
   return('hiasm_i' && _id_)
 end

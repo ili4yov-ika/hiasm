@@ -1,66 +1,68 @@
 [CmdletBinding()]
-param([string]$Distribution = 'Debian', [switch]$InstallDependencies, [switch]$Gui, [switch]$VerifyGui)
+param([string]$Distribution = 'Debian', [switch]$InstallDependencies, [switch]$Gui, [switch]$VerifyGui,
+      [string]$QtDir = $env:HIASM_WSL_QT_DIR)
 $ErrorActionPreference = 'Stop'
 if($VerifyGui) { $Gui = $true }
 if(-not (Get-Command wsl.exe -ErrorAction SilentlyContinue)) {
     throw 'Install WSL and a Debian/Ubuntu distribution, then rerun this script.'
 }
+function Invoke-WslTool([string[]]$ToolArgs) {
+    & wsl.exe --distribution $Distribution --exec @ToolArgs
+    if ($LASTEXITCODE) { throw "WSL $($ToolArgs[0]) failed ($LASTEXITCODE) in $Distribution" }
+}
 if($InstallDependencies) {
-    $packages = @('g++','pkg-config','util-linux','procps')
-    if($Gui) { $packages += 'libgtk-4-dev' }
+    $packages = @('g++','cmake','ninja-build','python3','pkg-config','util-linux','procps')
     & wsl.exe --distribution $Distribution --user root --exec apt-get update
     if($LASTEXITCODE) { throw 'WSL apt index update failed' }
     & wsl.exe --distribution $Distribution --user root --exec apt-get install -y --no-install-recommends @packages
     if($LASTEXITCODE) { throw 'WSL development dependency installation failed' }
 }
-& wsl.exe --distribution $Distribution --exec g++ --version
-if($LASTEXITCODE) { throw 'The distribution needs g++; use -InstallDependencies on Debian/Ubuntu' }
-& wsl.exe --distribution $Distribution --exec setsid --version
-if($LASTEXITCODE) { throw 'setsid is required for managed process lifecycle' }
-& wsl.exe --distribution $Distribution --exec /bin/kill --version
-if($LASTEXITCODE) { throw '/bin/kill is required for managed stop' }
-if($Gui) {
-    & wsl.exe --distribution $Distribution --exec pkg-config --modversion gtk4
-    if($LASTEXITCODE) { throw 'GTK4 development files are missing; use Debian 12+/Ubuntu 22.04+' }
+Invoke-WslTool @('g++','--version')
+$cmakeVersion = @(Invoke-WslTool @('cmake','--version'))
+$cmakeVersion | Write-Output
+if ($cmakeVersion[0] -notmatch 'cmake version (\d+\.\d+\.\d+)' -or [version]$Matches[1] -lt [version]'3.22') {
+    throw "HiAsm requires CMake 3.22 or later in $Distribution"
 }
-if($VerifyGui) {
-    # Arguments and paths stay argv entries, never interpolated shell source.
-    $probe = Join-Path ([IO.Path]::GetTempPath()) ('hiasm-wsl-gui-' + [guid]::NewGuid().ToString('N'))
+Invoke-WslTool @('ninja','--version')
+Invoke-WslTool @('python3','--version')
+Invoke-WslTool @('setsid','--version')
+Invoke-WslTool @('/bin/kill','--version')
+if($Gui) {
+    if ($QtDir -and !$QtDir.StartsWith('/')) { throw 'QtDir must be an absolute path inside the WSL distribution' }
+    $tempRoot = (Resolve-Path -LiteralPath ([IO.Path]::GetTempPath())).Path
+    $probeName = 'hiasm-wsl-qt-' + [guid]::NewGuid().ToString('N')
+    $probe = Join-Path $tempRoot $probeName
     $null = New-Item -ItemType Directory -Path $probe
     try {
-        $source = @'
-#include <gtk/gtk.h>
-#include <iostream>
-int main() {
-  gtk_init();
-  auto window=gtk_window_new();
-  gtk_window_set_title(GTK_WINDOW(window), "HiAsm WSL GTK4 probe");
-  gtk_window_present(GTK_WINDOW(window));
-  const auto deadline=g_get_monotonic_time()+500000;
-  while(g_get_monotonic_time()<deadline) {
-    while(g_main_context_iteration(nullptr,false)) {}
-    g_usleep(1000);
-  }
-  gtk_window_destroy(GTK_WINDOW(window));
-  std::cout << "OK WSL GTK4 window lifecycle" << std::endl;
-}
+        $project = @'
+cmake_minimum_required(VERSION 3.22)
+project(HiAsmQtProbe LANGUAGES CXX)
+find_package(Qt6 6.9 REQUIRED COMPONENTS Widgets Network Sql LinguistTools)
+add_executable(probe probe.cpp)
+target_compile_features(probe PRIVATE cxx_std_17)
+target_compile_definitions(probe PRIVATE HIASM_TOOLCHAIN_PROBE)
+target_link_libraries(probe PRIVATE Qt6::Widgets)
 '@
-        [IO.File]::WriteAllText((Join-Path $probe 'probe.cpp'), $source, (New-Object Text.UTF8Encoding($false)))
-        $flags = & wsl.exe --distribution $Distribution --exec pkg-config --cflags --libs gtk4
-        if($LASTEXITCODE) { throw 'GTK4 pkg-config failed' }
-        [IO.File]::WriteAllText((Join-Path $probe 'gtk.flags'), ($flags -join [Environment]::NewLine), (New-Object Text.UTF8Encoding($false)))
-        & wsl.exe --distribution $Distribution --cd $probe --exec g++ -std=c++17 probe.cpp -o probe '@gtk.flags'
-        if($LASTEXITCODE) { throw 'WSL GTK4 probe compilation failed' }
-        & wsl.exe --distribution $Distribution --cd $probe --exec timeout 20 ./probe
-        if($LASTEXITCODE) { throw 'WSL GTK4 window failed; check DISPLAY/Wayland/WSLg and target runtime' }
-    } finally {
-        foreach($name in @('probe.cpp','gtk.flags','probe')) {
-            $path = Join-Path $probe $name
-            if(Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Force }
+        [IO.File]::WriteAllText((Join-Path $probe 'CMakeLists.txt'), $project, (New-Object Text.UTF8Encoding($false)))
+        Copy-Item -LiteralPath "$PSScriptRoot/../tests/cpp_qt_toolchain_probe.cpp" -Destination (Join-Path $probe 'probe.cpp')
+        $linuxProbe = (& wsl.exe --distribution $Distribution --exec wslpath -a ($probe.Replace('\','/')))
+        if ($LASTEXITCODE -or !$linuxProbe) { throw "WSL cannot access $probe" }
+        $linuxProbe = $linuxProbe.Trim()
+        $configureArgs = @('cmake','-S',$linuxProbe,'-B',"$linuxProbe/build",'-G','Ninja')
+        if ($QtDir) { $configureArgs += "-DCMAKE_PREFIX_PATH=$QtDir" }
+        Invoke-WslTool $configureArgs
+        if ($VerifyGui) {
+            Invoke-WslTool @('cmake','--build',"$linuxProbe/build")
+            Invoke-WslTool @('timeout','20',"$linuxProbe/build/probe")
+            Write-Output 'OK WSL Qt Widgets window lifecycle'
         }
-        Remove-Item -LiteralPath $probe -Force
+    } finally {
+        $scratch = Get-Item -LiteralPath $probe -ErrorAction SilentlyContinue
+        if ($scratch -and $scratch.Parent.FullName -eq $tempRoot -and $scratch.Name -eq $probeName -and
+            !($scratch.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            Remove-Item -LiteralPath $scratch.FullName -Recurse -Force
+        }
     }
 }
 Write-Output "WSL toolchain ready: $Distribution"
-Write-Output "Set HIASM_WSL_DISTRO=$Distribution before launching HiAsm; select TargetPlatform=Linux."
-Write-Output 'GTK4 windows additionally require a working display, for example WSLg.'
+Write-Output 'Build and run Linux Qt projects from a Qt installation inside WSL.'

@@ -1,3 +1,5 @@
+include('qtStringArgs')
+
 func Source(value)
   if(len(value) > 0)
     return(value)
@@ -17,5 +19,19 @@ func Expr(value)
 end
 
 func doModify(_data)
+  if(is_qt_project())
+    fvar(mode)
+    mode = 0
+    switch(get('Type'))
+      case "Upper": mode = 1
+      case "ProperCase": mode = 2
+      case "FirstChar": mode = 3
+      case "Inversion": mode = 4
+    end
+    println('{ const auto result = HiasmStrings::changeCase(', StringText(d('Str'), '""'), ', ', mode, ');')
+    StringOutput(onModify, 'result')
+    println('}')
+    return()
+  end
   event(onModify, Expr(Source(_data)))
 end

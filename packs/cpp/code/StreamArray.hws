@@ -1,0 +1,30 @@
+include('qtStringArgs')
+
+func State()
+  return(PortState('HiasmFiles::StreamArray'))
+end
+
+func doStart
+  PortStart('HiasmFiles::StreamArray')
+  println(State(), '->initialize(qt_text(', cstr(get('qtStreamSeed')), '));')
+end
+
+func doSave(_data)
+  println(State(), '->save(', StringText(d('FileName'), cstr(get('FileName'))), ', ', get('FileFormat') == 1, ');')
+end
+
+func doLoad(_data)
+  println(State(), '->load(', StringText(d('FileName'), cstr(get('FileName'))), ', ', get('FileFormat') == 1, ');')
+end
+
+func doClear(_data)
+  println(State(), '->entries.clear();')
+end
+
+func Count()
+  return(State() && '->entries.size()')
+end
+
+func Array()
+  return(State() && '->array<HiasmQtArray>(' && (get('UseName') == 'True') && ')')
+end

@@ -1,23 +1,28 @@
-include('qtPackageArgs')
+include('qtStringArgs')
 
 func State()
-  return(PortState('HiasmPackage::Position'))
+  return(PortState('HiasmStrings::Position'))
 end
 
 func doStart
-  PortStart('HiasmPackage::Position')
+  PortStart('HiasmStrings::Position')
 end
 
 func doReset(_data)
   println(State(), '->reset();')
 end
 
-func doSearch(_data)
-  println('{ const auto found = ', State(), '->search(', PortText('Str', PortPayload(_data, '""')), ', ',
-    PortText('Target', cstr(get('Target'))), ', ', PortNumber('StartPos', get('StartPos')), ', ', get('ShortSearch') == 0, ');')
-  println('if (found || ', get('ZeroPos') == 0, ') {')
-  event(onSearch, 'found')
-  println('} }')
+func doSearch(_data, _target, _start)
+  println('{ const auto found = ', State(), '->search(', StringText(d('Str'), '""'), ', ',
+    StringText(d('Target'), cstr(get('Target'))), ', ', StringNumber(d('StartPos'), get('StartPos')), ', ', get('ShortSearch') == 0, ');')
+  if(get('ZeroPos') != 0)
+    println('if (found) {')
+  end
+  StringOutput(onSearch, 'found')
+  if(get('ZeroPos') != 0)
+    println('}')
+  end
+  println('}')
 end
 
 func Position()

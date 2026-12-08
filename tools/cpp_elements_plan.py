@@ -18,6 +18,7 @@ Elements that exist only in the IDE are listed in IDE_ONLY below; the list follo
 MARKDOWN/DELPHI2CPP_ELEMENTS_RULES.md, section 2. Partial analogues are not listed here:
 they belong to the PARTIAL table of tools/audit_delphi_migration.py.
 """
+import argparse
 import sqlite3
 import sys
 from collections import OrderedDict
@@ -42,6 +43,9 @@ def load():
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=OUT)
+    args = parser.parse_args()
     db = load()
     groups = list(db.execute("SELECT id, name, info, pos FROM groups ORDER BY pos"))
     kept = {gid: db.execute("SELECT count(*) FROM elements WHERE tab=? AND name NOT LIKE '*%'", (gid,)).fetchone()[0]
@@ -82,8 +86,10 @@ def main():
         for name, info, group, icon in rows:
             text.append(f"| `{name}` | {cell(info)} | {cell(icon) or '—'} |")
         text.append("")
-    OUT.write_text("\n".join(text) + "\n", encoding="utf-8", newline="\n")
-    print(f"{OUT.relative_to(ROOT)}: {len(planned)} planned, {sum(kept.values())} implemented, {len(ide)} IDE-only")
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    with args.output.open("w", encoding="utf-8", newline="\n") as report:
+        report.write("\n".join(text) + "\n")
+    print(f"{args.output}: {len(planned)} planned, {sum(kept.values())} implemented, {len(ide)} IDE-only")
 
 
 if __name__ == "__main__":

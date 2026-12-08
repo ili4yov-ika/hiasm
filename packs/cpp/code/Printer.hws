@@ -1,0 +1,45 @@
+include('qtPackageArgs')
+func ObjectState()
+  return(PortState('HiasmSystem::Printer'))
+end
+func doStart
+  PortStart('HiasmSystem::Printer')
+  println(ObjectState(), '->title = qt_text(', cstr(get('Title')), ');')
+  println(ObjectState(), '->file = qt_text(', cstr(get('PrnFileName')), ');')
+  if(linked(onPrint))
+    println(ObjectState(), '->drawPage = [&form] {')
+    event(onPrint)
+    println('};')
+  end
+end
+func PrintText(value, choose)
+  fvar(rich, textValue)
+  rich = linked('RichEdit') and not linked('Text')
+  if(rich)
+    textValue = PortText('RichEdit', '""')
+  else
+    textValue = PortText('Text', PortPayload(value, '""'))
+  end
+  println(ObjectState(), '->print(form, ', textValue, ', ', rich, ', ', choose, ');')
+end
+func doPrint(_data)
+  PrintText(_data, 0)
+end
+func doPrintDlg(_data)
+  PrintText(_data, 1)
+end
+func doSettings(_data)
+  println(ObjectState(), '->configure(form);')
+end
+func doPrnFileName(_data)
+  println(ObjectState(), '->file = ', PortText('', PortPayload(_data, cstr(get('PrnFileName')))), ';')
+end
+func CurDPIX()
+  return(ObjectState() && '->device.logicalDpiX()')
+end
+func CurDPIY()
+  return(ObjectState() && '->device.logicalDpiY()')
+end
+func Context()
+  return(ObjectState() && '->context()')
+end

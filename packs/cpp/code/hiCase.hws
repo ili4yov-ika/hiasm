@@ -1,3 +1,15 @@
+include('qtToolArgs')
+
+func MatchedValue()
+  return(StringSetting('DataOnTrue', PortPayload(get('DataOnTrue'), 'QVariant()')))
+end
+
+func doDataOnTrue(_data)
+  if(is_qt_project())
+    StringSet('DataOnTrue', _data)
+  end
+end
+
 func doCase(_data)
   if(is_qt_project())
     fvar(value, match)
@@ -5,13 +17,9 @@ func doCase(_data)
     match = get('Value')
     println('{ const QVariant ', value, ' = qt_mst_value(', isnull(_data) ? 'QVariant()' : _data, ');')
     println('if (qt_legacy_compare(', value, ', qt_mst_value(', isnull(match) ? 'QVariant()' : match, '), 0)) {')
-    if(isndef(DataOnTrue))
-      event(onTrue, get('DataOnTrue'))
-    else
-      event(onTrue, value)
-    end
+    StringOutput(onTrue, '(' && MatchedValue() && '.isValid() ? ' && MatchedValue() && ' : ' && value && ')')
     println('} else {')
-    event(onNextCase, value)
+    event(onNextCase, _data)
     println('} }')
     return()
   end

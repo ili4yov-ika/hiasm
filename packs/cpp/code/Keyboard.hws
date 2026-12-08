@@ -1,0 +1,16 @@
+include('qtPackageArgs')
+func Toggle()
+  return('qt_legacy_state(form, ' && _id_ && ', 0)')
+end
+func doReadKey(_data)
+  println('{ const auto keyCode', _id_, ' = int(', PortNumber('Key', PortPayload(_data, get('Key'))), ');')
+  println(Toggle(), ' = HiasmSystem::keyToggle(keyCode', _id_, ');')
+  event(onReadKey, 'int(HiasmSystem::keyPressed(keyCode' && _id_ && '))')
+  println('}')
+end
+func Keys()
+  return('HiasmQtArray{ [] { return qsizetype(256); }, [](int key) -> QVariant { return int(HiasmSystem::keyPressed(key)); }, [](int key, const QVariantList &args) { HiasmSystem::keyboardState(key, args.value(0).toBool()); }, {} }')
+end
+func ToggleState()
+  return(Toggle() && '.toInt()')
+end

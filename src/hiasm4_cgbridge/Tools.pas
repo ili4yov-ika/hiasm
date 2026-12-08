@@ -12,7 +12,7 @@ uses Windows, SysUtils, Classes, zstream, Cgt, Model;
 // delimiter); CodeGen writes the generated units there. Resource files are
 // written to AWorkDir, the same directory as a UTF-16 path.
 procedure InitTools(var T: TCodeGenTools; AScheme: TBScheme; const ACodePath: RawByteString;
-  const AWorkDir: UnicodeString);
+  const AWorkDir: UnicodeString; ADebugPort: integer);
 // Writes one UTF-8 line to stdout; the IDE reads the same prefixes as cgt_on_debug.
 procedure Say(const Line: UnicodeString);
 // True when a resource could not be exported; CGT cannot abort CodeGen itself.
@@ -27,6 +27,7 @@ var
   Scheme: TBScheme;
   CodePath: RawByteString;
   WorkDir: UnicodeString;
+  DebugPort: integer;
   Failed: boolean;
   // Resource script lines and the names returned to CodeGen (kept alive here).
   RcLines, ResNames: array of RawByteString;
@@ -573,7 +574,7 @@ end;
 
 function isDebug(e: id_sdk): longbool; stdcall;
 begin
-  Result := false;
+  Result := DebugPort <> 0;
 end;
 
 // Legacy GetParam has no length argument; callers reserve 256 bytes.
@@ -597,8 +598,10 @@ begin
   case index of
     PARAM_CODE_PATH: Result := CopyParam(value, CodePath);
     PARAM_DEBUG_MODE: PInteger(value)^ := 1;
-    PARAM_DEBUG_SERVER_PORT: PInteger(value)^ := 100;
-    PARAM_DEBUG_CLIENT_PORT: PInteger(value)^ := 101;
+    PARAM_DEBUG_SERVER_PORT:
+      if DebugPort <> 0 then PInteger(value)^ := DebugPort else PInteger(value)^ := 100;
+    PARAM_DEBUG_CLIENT_PORT:
+      if DebugPort <> 0 then PInteger(value)^ := 0 else PInteger(value)^ := 101;
     PARAM_PROJECT_PATH: Result := CopyParam(value, Scheme.ProjectPath);
     PARAM_PROJECT_NAME: Result := CopyParam(value, Scheme.ProjectName);
     PARAM_USER_NAME, PARAM_USER_MAIL: PAnsiChar(value)^ := #0;
@@ -711,13 +714,14 @@ begin
   Result := nil;
 end;
 procedure InitTools(var T: TCodeGenTools; AScheme: TBScheme; const ACodePath: RawByteString;
-  const AWorkDir: UnicodeString);
+  const AWorkDir: UnicodeString; ADebugPort: integer);
 type TSlots = array[0..SizeOf(TCodeGenTools) div SizeOf(Pointer) - 1] of pointer;
 var I: integer;
 begin
   Scheme := AScheme;
   CodePath := ACodePath;
   WorkDir := AWorkDir;
+  DebugPort := ADebugPort;
   FillChar(T, SizeOf(T), 0);
   T.sdkGetCount := sdkGetCount; T.sdkGetElement := sdkGetElement;
   T.sdkGetElementName := sdkGetElementName;

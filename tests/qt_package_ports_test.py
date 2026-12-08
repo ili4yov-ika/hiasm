@@ -17,8 +17,7 @@ import wave
 
 PORTS = {
     "System": "Clipboard",
-    "Media": "MediaPlayer PlaySound",
-    "BASS": "BASS_Init BASS_Device BASS_Volume BASS_Version BASS_CPU BASS_StreamCreateFile "
+    "Media": "MediaPlayer PlaySound BASS_Init BASS_Device BASS_Volume BASS_Version BASS_CPU BASS_StreamCreateFile "
             "BASS_ChannelPlay BASS_ChannelPause BASS_ChannelStop BASS_ChannelPosition BASS_ChannelAttribute",
     "Internet": "Host HTTP_Get HTTPS_Get FTPS_Client NetInterfaces HTTP_PostBuilder URLBuilder",
     "DataBase": "SQLite_DB SQLite_Query SQLite_Exec SQLite_QueryScalar DS_SQLite DS_ODBC DS_MySQL DSC_Query DSC_Exec DSC_QueryScalar",

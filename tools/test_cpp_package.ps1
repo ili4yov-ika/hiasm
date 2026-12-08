@@ -1,21 +1,26 @@
 [CmdletBinding()]
-param([string]$Runtime = '', [string]$Python = 'python', [string]$Output = '')
+param([string]$Runtime = '', [string]$Python = 'python', [string]$Output = '', [switch]$LegacyGtk4)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 if(-not $Runtime) { throw 'Specify -Runtime pointing to the staged packs/cpp/compiler directory' }
 $Runtime = (Resolve-Path -LiteralPath $Runtime).Path
 if(-not $Output) { $Output = Join-Path $root ('build/qa/standalone-' + [guid]::NewGuid().ToString('N')) }
-$Output = [IO.Path]::GetFullPath($Output)
+$Output = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Output)
 if(Test-Path -LiteralPath $Output) { throw 'Output must not exist' }
+if (!$LegacyGtk4 -and !(Test-Path -LiteralPath (Join-Path $Runtime 'qt6/bin/windeployqt.exe') -PathType Leaf)) {
+    throw "Qt SDK is missing from compiler kit: $Runtime/qt6"
+}
+$pythonTool = (Get-Command $Python -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+$pythonArgs = @()
+if ([IO.Path]::GetFileNameWithoutExtension($pythonTool) -eq 'py') { $pythonArgs += '-3' }
 $fixture = Join-Path $root ('build/qa/package-source-' + [guid]::NewGuid().ToString('N'))
 $null = New-Item -ItemType Directory -Path $fixture
-if (Test-Path -LiteralPath (Join-Path $Runtime 'qt6/bin/windeployqt.exe')) {
+if (!$LegacyGtk4) {
     $saved = @{}
     foreach ($key in 'PATH','QT_QPA_PLATFORM','QT_PLUGIN_PATH','QT_QPA_PLATFORM_PLUGIN_PATH') {
         $saved[$key] = [Environment]::GetEnvironmentVariable($key)
     }
     try {
-        $pythonTool = (Get-Command $Python -ErrorAction Stop).Source
         $qt = Join-Path $Runtime 'qt6'
         $llvm = Join-Path $Runtime 'llvm-mingw/bin'
         $bin = Join-Path $Runtime 'tools/bin'
@@ -27,7 +32,7 @@ if (Test-Path -LiteralPath (Join-Path $Runtime 'qt6/bin/windeployqt.exe')) {
         if ($LASTEXITCODE) { throw 'Qt program configure failed' }
         & "$bin/cmake.exe" --build $fixture
         if ($LASTEXITCODE) { throw 'Qt program compilation failed' }
-        & $pythonTool "$PSScriptRoot/package_cpp_windows.py" --executable "$fixture/program.exe" --runtime $Runtime --output $Output
+        & $pythonTool @pythonArgs "$PSScriptRoot/package_cpp_windows.py" --executable "$fixture/program.exe" --runtime $Runtime --output $Output
         if ($LASTEXITCODE) { throw 'Packaging failed' }
         $manifest = Get-Content "$Output/distribution.json" -Raw -Encoding UTF8 | ConvertFrom-Json
         foreach ($file in $manifest.files) {
@@ -63,7 +68,7 @@ try {
     $exe = Join-Path $fixture 'package-probe.exe'
     & (Join-Path $bin 'g++.exe') "--sysroot=$Runtime" -std=c++17 (Join-Path $root 'tests/cpp_package_probe.cpp') -o $exe "@$response"
     if($LASTEXITCODE) { throw 'Package probe compilation failed' }
-    & $Python (Join-Path $PSScriptRoot 'package_cpp_windows.py') --executable $exe --runtime $Runtime --output $Output --objdump (Join-Path $bin 'objdump.exe')
+    & $pythonTool @pythonArgs (Join-Path $PSScriptRoot 'package_cpp_windows.py') --legacy-gtk4 --executable $exe --runtime $Runtime --output $Output --objdump (Join-Path $bin 'objdump.exe')
     if($LASTEXITCODE) { throw 'Packaging failed' }
     $unicodeName = -join ([char[]](0x041F,0x0440,0x0438,0x043C,0x0435,0x0440))
     $relocated = $Output + " moved $unicodeName's"
@@ -86,7 +91,7 @@ try {
     }
     $env:PATH = "$env:WINDIR/System32;$env:WINDIR"
     $out = Join-Path $fixture 'run.out'; $err = Join-Path $fixture 'run.err'
-    $proc = Start-Process -FilePath (Join-Path $Output $manifest.entry) -ArgumentList ('"' + $svg + '"') -WorkingDirectory $env:TEMP -RedirectStandardOutput $out -RedirectStandardError $err -PassThru
+    $proc = Start-Process -FilePath (Join-Path $Output $manifest.entry) -ArgumentList ('"' + $svg + '"') -WorkingDirectory $env:TEMP -RedirectStandardOutput $out -RedirectStandardError $err -PassThru -WindowStyle Hidden
     $processHandle = $proc.Handle
     Start-Sleep -Milliseconds 1200
     if($proc.HasExited) { throw "Probe exited before module check: $(Get-Content $out,$err | Out-String)" }

@@ -3,11 +3,18 @@
 #include <QDateTime>
 #include <QDirIterator>
 #include <QFileSystemWatcher>
+#include <QFile>
 #include <QHash>
 #include <QSet>
 #include <QTimer>
 #include <functional>
 #include <utility>
+
+#ifdef Q_OS_WIN
+#include <qt_windows.h>
+#else
+#include <sys/stat.h>
+#endif
 
 namespace HiasmFiles {
 
@@ -40,6 +47,7 @@ public:
     }
 
     void stop() {
+        ++generation_;
         update_.stop();
         root_.clear();
         entries_.clear();
@@ -48,7 +56,32 @@ public:
     }
 
 private:
-    using Entries = QHash<QString, QFileInfo>;
+    struct Entry {
+        QFileInfo info;
+        QByteArray identity;
+    };
+    using Entries = QHash<QString, Entry>;
+
+    static QByteArray fileIdentity(const QString &path) {
+#ifdef Q_OS_WIN
+        const auto native = QDir::toNativeSeparators(path);
+        const auto file = CreateFileW(reinterpret_cast<const wchar_t *>(native.utf16()), FILE_READ_ATTRIBUTES,
+            FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
+            OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT, nullptr);
+        if (file == INVALID_HANDLE_VALUE) return {};
+        BY_HANDLE_FILE_INFORMATION entry{};
+        const bool ok = GetFileInformationByHandle(file, &entry);
+        CloseHandle(file);
+        if (!ok) return {};
+        return QByteArray::number(quint64(entry.dwVolumeSerialNumber)) + ':'
+            + QByteArray::number((quint64(entry.nFileIndexHigh) << 32) | entry.nFileIndexLow);
+#else
+        struct stat entry{};
+        if (lstat(QFile::encodeName(path).constData(), &entry) != 0) return {};
+        return QByteArray::number(quint64(entry.st_dev)) + ':' + QByteArray::number(quint64(entry.st_ino));
+#endif
+    }
+
     Entries snapshot() {
         Entries entries;
         QStringList paths;
@@ -63,7 +96,7 @@ private:
             auto info = iterator.fileInfo();
             info.stat();
             const auto path = info.absoluteFilePath();
-            entries.insert(path, info);
+            entries.insert(path, {info, (flags_ & 3) ? fileIdentity(path) : QByteArray()});
             if (!info.isSymLink() && !watched.contains(path) &&
                 ((info.isDir() && recursive_) || (info.isFile() && (flags_ & ~(1u | 2u)))))
                 paths.append(path);
@@ -85,20 +118,37 @@ private:
         if (root_.isEmpty() || !changed) return;
         auto next = snapshot();
         auto old = std::exchange(entries_, next);
-        QList<QPair<QString, int>> changes;
-        for (auto item = old.cbegin(); item != old.cend(); ++item)
-            if (!next.contains(item.key()) && (flags_ & (item->isDir() ? 2 : 1))) changes.append({item.key(), 2});
+        struct Change { QString previous, current; int action; };
+        QList<Change> changes;
+        QHash<QByteArray, QStringList> removed, added;
+        for (auto item = old.cbegin(); item != old.cend(); ++item) {
+            if (!next.contains(item.key()) && (flags_ & (item->info.isDir() ? 2 : 1)))
+                removed[item->identity].append(item.key());
+        }
         for (auto item = next.cbegin(); item != next.cend(); ++item) {
             const auto before = old.constFind(item.key());
-            if (before == old.cend() && (flags_ & (item->isDir() ? 2 : 1))) changes.append({item.key(), 1});
-            else if (before != old.cend() && modified(*before, *item)) changes.append({item.key(), 3});
+            if (before == old.cend() && (flags_ & (item->info.isDir() ? 2 : 1)))
+                added[item->identity].append(item.key());
+            else if (before != old.cend() && modified(before->info, item->info))
+                changes.append({{}, item.key(), 3});
         }
-        const auto root = root_;
-        for (const auto &[path, operation] : changes) {
-            if (root != root_) break;
-            previousPath = operation == 2 ? path : QString();
-            currentPath = path;
-            changed(operation);
+        for (auto entry = removed.cbegin(); entry != removed.cend(); ++entry) {
+            const auto targets = added.constFind(entry.key());
+            if (!entry.key().isEmpty() && entry->size() == 1 && targets != added.cend() && targets->size() == 1) {
+                changes.append({entry->first(), targets->first(), 5});
+                added.erase(targets);
+            } else {
+                for (const auto &path : entry.value()) changes.append({path, path, 2});
+            }
+        }
+        for (const auto &paths : std::as_const(added))
+            for (const auto &path : paths) changes.append({{}, path, 1});
+        const auto generation = generation_;
+        for (const auto &[previous, current, action] : changes) {
+            if (generation != generation_) break;
+            previousPath = previous;
+            currentPath = current;
+            changed(action);
         }
     }
 
@@ -107,6 +157,7 @@ private:
     Entries entries_;
     QString root_;
     uint flags_ = 0;
+    quint64 generation_ = 0;
     bool recursive_ = false;
 };
 

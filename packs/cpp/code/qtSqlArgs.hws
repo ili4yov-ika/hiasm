@@ -1,0 +1,30 @@
+include('qtPackageArgs')
+
+func SqlDatabase()
+  return(PortState('HiasmSql::Database'))
+end
+
+func SqlHandle(payload)
+  return('HiasmSql::database(' && PortInput('dbHandle',PortPayload(payload,'QVariant()')) && ')')
+end
+
+func SqlText(port, value, fallback)
+  return(PortText(port, 'HiasmSql::textPayload(qt_mst_value(' && PortPayload(value,fallback)
+    && '), qt_text(' && fallback && '))'))
+end
+
+func SqlManager()
+  return('HiasmSql::database(form.findChild<QObject *>(QStringLiteral(' && cstr(get('qtSqlTarget')) && ')))')
+end
+
+func QueryState()
+  return(PortState('HiasmSql::QueryState'))
+end
+
+func QueryLocal()
+  return('sqlResult' && _id_)
+end
+
+func QueryRow()
+  return('sqlRow' && _id_)
+end

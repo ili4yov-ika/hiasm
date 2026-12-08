@@ -1,0 +1,71 @@
+include('qtToolArgs')
+
+func ScriptClass()
+  if(this.name == 'Gentee')
+    return('HiasmTools::ToolGentee')
+  end
+  return('HiasmTools::ToolScript')
+end
+
+func ScriptObject()
+  return('static_cast<' && ScriptClass() && ' *>(form.findChild<QObject *>(QStringLiteral("ToolScript' && _id_ && '"), Qt::FindDirectChildrenOnly))')
+end
+
+func ScriptStart(kind)
+  fvar(i, port, script)
+  println('{')
+  println('auto *script = new ', ScriptClass(), '(&form);')
+  println('script->setObjectName(QStringLiteral("ToolScript', _id_, '"));')
+  if(kind == 3)
+    println('script->errorMask = qt_text(', cstr(get('ErrorMask')), ');')
+    println('script->promptMask = qt_text(', cstr(get('PromtMask')), ');')
+  elseif(kind != 2)
+    println('script->javascript = ', kind, ';')
+    println('script->useName = ', (get('UseName') == 'True'), ';')
+  end
+  for(i = 0; i < this.numworks; i++)
+    println('script->works.append(qt_text(', cstr(this.pt_work(i).name), '));')
+  end
+  for(i = 0; i < this.numvars; i++)
+    println('script->variables.append(qt_text(', cstr(this.pt_var(i).name), '));')
+  end
+  for(i = 0; i < this.numevents; i++)
+    port = this.pt_event(i).name
+    println('script->events.append(qt_text(', cstr(port), '));')
+    if(linked(port))
+      println('script->outputs.insert(qt_text(', cstr(port), '), [&form](const QVariant &payload) {')
+      event(port, code('payload'))
+      println('});')
+    end
+  end
+  for(i = 0; i < this.numdatas; i++)
+    port = this.pt_data(i).name
+    println('script->inputs.append(qt_text(', cstr(port), '));')
+    if(linked(port))
+      println('script->readers.insert(qt_text(', cstr(port), '), [&form] {')
+      println('return ', ToolScalar(port, 'QVariant()'), ';')
+      println('});')
+    end
+  end
+  script = get('qtToolsCode')
+  if(kind == 2)
+    println('script->inlineHandler = [script](const QString &point, const QVariant &data, bool reading) -> QVariant {')
+    println('const auto readData = [script](const QVariant &id) { return script->getData(id); };')
+    println('const auto emitEvent = [script](const QVariant &id, const QVariant &value) { script->onEvent(id, value); };')
+    println(code(script))
+    println('return {};')
+    println('};')
+  else
+    println('script->load(qt_text(', cstr(script), '));')
+  end
+  println('}')
+end
+
+func WorkPoints(point, _data)
+  println('if (auto *script = ', ScriptObject(), ') script->invoke(qt_text(', cstr(point), '), ', ToolScalar('', _data), ', false);')
+end
+
+func VarPoints(point, _data)
+  return('([&] { auto *script = ' && ScriptObject() && '; return script ? script->invoke(qt_text(' &&
+    cstr(point) && '), ' && ToolScalar('', _data) && ', true) : QVariant(); }())')
+end

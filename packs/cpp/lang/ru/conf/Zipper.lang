@@ -33,3 +33,8 @@ Occurs after the execution of any element method and returns the operation compl
 Contains the number of files in the archive=Содержит количество файлов в архиве
 Contains a list of files obtained from the archive using the doList method=Содержит список файлов, полученных из архива методом doList
 Index of the file in the archive, starting from zero, for the operation of extracting from the archive=Индекс файла в архиве, начиная с нуля, для операции извлечения из архива
+
+ZIP and 7z archiver=Архиватор ZIP и 7z
+Size of each volume in bytes. Use -1 for a single file=Размер тома в байтах. Укажите -1 для одного файла
+Checks archive integrity and the supplied password=Проверяет целостность архива и указанный пароль
+Error details from the last archive operation=Описание ошибки последней операции с архивом

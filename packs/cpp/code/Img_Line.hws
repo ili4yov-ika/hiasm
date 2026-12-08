@@ -1,15 +1,15 @@
 include('qtGraphics')
 
 func doDraw(_data)
-  println('{ if (auto *surface = ', Destination('Bitmap', _data), '; surface && !surface->isNull()) {')
+  println('{ if (auto surface = ', ShapeDestination(_data), '; surface && !surface->isNull()) {')
   println('const auto p1 = ', PointArg('Point1', _data, 0), ', p2 = ', PointArg('Point2', _data, 1), ';')
   println('const auto area = HiasmGraphics::coordinates(p1, p2, ', get('Point2AsOffset') == 'True', ');')
-  println('QPainter painter(surface);')
+  println('QPainter painter(HiasmGraphics::paintDevice(surface));')
   println('HiasmGraphics::applyTransform(painter, form, *surface, ', TransformArg('Transform'), ', area);')
   println('painter.setPen(HiasmGraphics::pen(', ColorArg('Color', '', 0), ', ', Integer('Size', '', 0), ', HiasmGraphics::lineStyle(', EnumSetting('LineStyle'), ')));')
   println('painter.drawLine(p1, ', get('Point2AsOffset') == 'True', ' ? p1 + p2 : p2);')
   println('painter.end();')
-  GraphicsEvent(onDraw, '*surface')
+  ShapeEvent(onDraw)
   println('} }')
 end
 

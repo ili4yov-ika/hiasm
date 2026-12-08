@@ -39,6 +39,7 @@ struct SchemeElement {
     SchemeTextSpan linkOwnerLine{};
     QList<SchemeLinkHint> hints;
     QStringList translatedProperties;
+    QList<SchemeTextSpan> translationLines;
 
     int propertyIndex(const QString &name) const;
     QString value(const QString &name) const;
@@ -52,6 +53,7 @@ struct SchemeConnection {
     QList<QPointF> bends;
     SchemeTextSpan line{};
     SchemeTextSpan targetText{};
+    SchemeTextSpan bendText{};
 };
 
 struct SchemeLayer {

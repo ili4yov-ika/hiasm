@@ -54,6 +54,24 @@ func SetRegionOption(name, value)
   println('form.setProperty("region', _id_, name, '", ', WindowNumber(value), ');')
 end
 
+func SetRegionBool(name, value)
+  println('form.setProperty("region', _id_, name, '", qt_flag(qt_text(', ValueOr(value, 0), ')));')
+end
+
+func RegionOptionValue(name, fallback)
+  return('HiasmRegions::option(form, "region' && _id_ && name && '", ' && fallback && ')')
+end
+
 func RegionOption(name)
-  return('HiasmRegions::option(form, "region' && _id_ && name && '", ' && get(name) && ')')
+  return(RegionOptionValue(name, get(name)))
+end
+
+func RegionObject(kind)
+  return('static_cast<HiasmRegions::' && kind && ' *>(form.findChild<QObject *>(QStringLiteral("' &&
+    this.name && _id_ && '")))')
+end
+
+func NewRegionObject(kind)
+  println('{ auto *state = new HiasmRegions::', kind, '(widgetParent);')
+  println('state->setObjectName(QStringLiteral("', this.name, _id_, '")); }')
 end

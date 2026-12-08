@@ -1,0 +1,33 @@
+func MemorySnapshot()
+  return('qt_legacy_state(form, ' && _id_ && ', QVariant(HiasmSystem::memory()))')
+end
+func Refresh(_data)
+  println(MemorySnapshot(), ' = HiasmSystem::memory();')
+end
+func Scaled(key)
+  fvar(divisor)
+  switch(get('Scale'))
+    case 1: divisor = 1024
+    case 2: divisor = 1048576
+    default: divisor = 1
+  end
+  return('(' && MemorySnapshot() && '.toMap().value("' && key && '").toULongLong() / ' && divisor && ')')
+end
+func RAM()
+  return(Scaled('RAM'))
+end
+func RAM_free()
+  return(Scaled('RAM_free'))
+end
+func PageFile()
+  return(Scaled('PageFile'))
+end
+func PageFile_free()
+  return(Scaled('PageFile_free'))
+end
+func Virtual()
+  return(Scaled('Virtual'))
+end
+func Virtual_free()
+  return(Scaled('Virtual_free'))
+end

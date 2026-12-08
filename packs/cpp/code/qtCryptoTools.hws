@@ -1,0 +1,32 @@
+include('qtToolArgs')
+
+func CryptoSlot(index)
+  return('qt_legacy_state(form, -(' && _id_ && ' * 4 + ' && index && '), QVariant())')
+end
+
+func CryptoConfigured(name, args)
+  if(not linked(name) and len(get(name)) > 0)
+    return(ToolScalar('', cstr(get(name))))
+  end
+  return(ToolRead(name, args, 'QVariant()'))
+end
+
+func CryptoResult(expression, point, count, first, scalarResult)
+  fvar(reply, i)
+  reply = 'cryptoResult' && _id_
+  println('const auto ', reply, ' = ', expression, ';')
+  println('if (', reply, '.error != 0) {')
+  event(onError, reply && '.error')
+  println('} else {')
+  for(i = 0; i < count; i++)
+    println(CryptoSlot(first + i), ' = ', reply, '.values.value(', i, ');')
+  end
+  if(count == 1 or scalarResult)
+    event(point, reply && '.values.value(0)')
+  elseif(count > 1)
+    event(point, reply && '.values')
+  else
+    event(point)
+  end
+  println('}')
+end

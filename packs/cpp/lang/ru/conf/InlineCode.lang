@@ -3,4 +3,4 @@ Contains a list of method names=Содержит список имён мето�
 Contains a list of event names=Содержит список имён событий
 Contains a list of property names=Содержит список имён свойств
 Contains a list of data acquisition point names=Содержит список имён точек получения данных
-Contains code in Delphi language=Содержит код на языке Delphi
+C++ handler with point, data, reading, readData(id) and emitEvent(id, value). Return a QVariant for output values.=Обработчик C++ с аргументами point, data, reading и функциями readData(id) и emitEvent(id, value). Для чтения точки верните QVariant.

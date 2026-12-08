@@ -1,6 +1,5 @@
 #pragma once
 
-#include "legacy_formula.h"
 
 #include <QBuffer>
 #include <QClipboard>
@@ -31,122 +30,6 @@
 
 namespace HiasmPackage {
 
-struct Position : QObject {
-    using QObject::QObject;
-    QString source, needle;
-    qsizetype next = 0, found = 0;
-    void reset() { source.clear(); needle.clear(); next = found = 0; }
-    qsizetype search(const QString &text, const QString &target, qsizetype start, bool iterate) {
-        if (!iterate || source != text || needle != target || next == 0) next = start <= 1 ? 0 : start - 1;
-        source = text;
-        needle = target;
-        const auto index = target.isEmpty() ? -1 : source.indexOf(target, next);
-        found = index + 1;
-        next = found;
-        return found;
-    }
-};
-
-struct Regex : QObject {
-    using QObject::QObject;
-    QRegularExpression expression;
-    QRegularExpressionMatchIterator iterator;
-    QRegularExpressionMatch match;
-
-    void open(const QString &source, const QString &pattern, QRegularExpression::PatternOptions options) {
-        expression = QRegularExpression(pattern, options);
-        iterator = expression.globalMatch(source);
-        match = {};
-    }
-    bool next() {
-        if (!iterator.hasNext()) { match = {}; return false; }
-        match = iterator.next();
-        return true;
-    }
-    QVariantList captures(int index) const {
-        return {match.captured(index), qMax(qsizetype(0), match.capturedStart(index) + 1), match.capturedLength(index)};
-    }
-    template<class Array> Array array() {
-        QPointer<Regex> self(this);
-        return {
-            [self] { return self && self->match.hasMatch() ? qsizetype(self->match.lastCapturedIndex()) : qsizetype(0); },
-            [self](int index) -> QVariant { return self ? QVariant(self->captures(index + 1)) : QVariant(); },
-            {}, {}
-        };
-    }
-};
-
-inline QString regexReplace(const QString &source, const QString &pattern, const QString &replacement) {
-    const QRegularExpression expression(pattern, QRegularExpression::UseUnicodePropertiesOption);
-    if (!expression.isValid()) return source;
-    static const QRegularExpression reference(QStringLiteral(R"(\$(\d+|\$))"));
-    QString result;
-    qsizetype last = 0;
-    auto matches = expression.globalMatch(source);
-    while (matches.hasNext()) {
-        const auto match = matches.next();
-        result += QStringView(source).mid(last, match.capturedStart() - last);
-        qsizetype at = 0;
-        auto refs = reference.globalMatch(replacement);
-        while (refs.hasNext()) {
-            const auto part = refs.next();
-            result += QStringView(replacement).mid(at, part.capturedStart() - at);
-            const auto index = part.captured(1);
-            result += index == QStringLiteral("$") ? index : match.captured(index.toInt());
-            at = part.capturedEnd();
-        }
-        result += QStringView(replacement).mid(at);
-        last = match.capturedEnd();
-    }
-    return result + QStringView(source).mid(last);
-}
-
-inline QList<QVariantList> findBlocks(const QString &text, QString tags) {
-    QList<QVariantList> output;
-    static const QRegularExpression comments(QStringLiteral(R"(\{\*\*c.*?c\*\*\})"),
-                                             QRegularExpression::DotMatchesEverythingOption);
-    tags.remove(comments);
-    tags.remove(u'\r').remove(u'\n').remove(QStringLiteral("{**s}"));
-    const auto trim = [](QString tag) {
-        if (tag.startsWith(u'\\')) tag.removeFirst();
-        else while (!tag.isEmpty() && tag.front().isSpace()) tag.removeFirst();
-        if (tag.endsWith(u'\\')) tag.chop(1);
-        else while (!tag.isEmpty() && tag.back().isSpace()) tag.chop(1);
-        return tag;
-    };
-    for (const auto &block : tags.split(QStringLiteral("{**e}"), Qt::SkipEmptyParts)) {
-        QList<QStringView> scopes{QStringView(text)};
-        for (const auto &part : block.split(QStringLiteral("{**n}"))) {
-            const auto exclude = part.indexOf(QStringLiteral("{**x}"));
-            const auto split = exclude >= 0 ? exclude : part.indexOf(QStringLiteral("{**i}"));
-            const auto start = split < 0 ? QString() : trim(part.left(split));
-            const auto end = split < 0 ? QString() : trim(part.mid(split + 5));
-            QList<QStringView> found;
-            if (!start.isEmpty() && !end.isEmpty()) {
-                for (const auto &source : scopes) {
-                    for (qsizetype offset = 0;;) {
-                        const auto left = source.indexOf(start, offset);
-                        if (left < 0) break;
-                        const auto right = source.indexOf(end, left + start.size());
-                        if (right < 0) break;
-                        offset = right + end.size();
-                        const auto begin = exclude >= 0 ? left + start.size() : left;
-                        const auto finish = exclude >= 0 ? right : offset;
-                        found.append(source.mid(begin, finish - begin));
-                    }
-                }
-            }
-            scopes = std::move(found);
-            if (scopes.isEmpty()) break;
-        }
-        QVariantList matches;
-        matches.reserve(scopes.size());
-        for (const auto &scope : scopes) matches.append(scope.toString());
-        output.append(std::move(matches));
-    }
-    return output;
-}
-
 struct Matrix : QObject {
     using QObject::QObject;
     int rows = 0, columns = 0;
@@ -156,9 +39,11 @@ struct Matrix : QObject {
     void resize(int cols, int count) {
         if (cols < 0 || count < 0 || qint64(cols) * count > 4 * 1024 * 1024) return;
         QList<QVariant> updated(qsizetype(cols) * count, initial);
-        for (int y = 0; y < qMin(rows, count); ++y)
-            for (int x = 0; x < qMin(columns, cols); ++x)
-                updated[y * cols + x] = cells[y * columns + x];
+        const int copiedColumns = qMin(columns, cols);
+        if (copiedColumns > 0) {
+            for (int y = 0; y < qMin(rows, count); ++y)
+                std::copy_n(cells.cbegin() + y * columns, copiedColumns, updated.begin() + y * cols);
+        }
         columns = cols;
         rows = count;
         cells = std::move(updated);
@@ -187,7 +72,7 @@ struct Matrix : QObject {
 struct Random : QObject {
     using QObject::QObject;
     static inline quint32 words[]{0x12345678, 0x36243606, 0x52128862, 0x88675123};
-    QVariant result;
+    QVariant result = 0;
     double min = 0, max = 100;
     bool xorshift = false;
 
@@ -237,10 +122,10 @@ struct Random : QObject {
                 (upper - lower) + (lower / 2 + upper / 2);
         }
         if (mode == 1) return result = lower + (upper - lower) * uniform();
+        lower = std::nearbyint(lower);
+        upper = std::nearbyint(upper);
         if (lower < std::numeric_limits<qint32>::min() || upper > std::numeric_limits<qint32>::max()) return {};
-        return result = qint32(std::clamp(std::nearbyint(uniform() * (upper - lower + 1) + lower - 0.5),
-                                          double(std::numeric_limits<qint32>::min()),
-                                          double(std::numeric_limits<qint32>::max())));
+        return result = qint32(lower + std::floor(uniform() * (upper - lower + 1)));
     }
 
     QList<qint32> permutation(double lower, double upper) const {

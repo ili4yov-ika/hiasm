@@ -1,4 +1,4 @@
-include('qtPackageArgs')
+include('qtSqlArgs')
 
 func ValueState()
   return('qt_legacy_state(form, ' && _id_ && ', QVariant())')
@@ -6,16 +6,17 @@ end
 
 func doQuery(_data)
   fvar(statement)
-  statement = cstr(get('SQL'))
+  statement = PortText('SQL',cstr(get('SQL')))
   if(linked('dbHandle'))
-    statement = PortPayload(_data, statement)
+    statement = SqlText('SQL',_data,cstr(get('SQL')))
   end
-  println('{ const auto query = HiasmSql::query(HiasmSql::database(', PortInput('dbHandle', PortPayload(_data, 0)), '), ',
-    PortText('SQL', statement), ', HiasmSql::Scalar);')
-  println('if (!query.error.isEmpty()) {')
-  event(onError, 'query.error')
+  println('{ const auto ', QueryLocal(), ' = HiasmSql::query(', SqlHandle(_data), ', ',
+    statement, ', HiasmSql::Scalar);')
+  println('if (!', QueryLocal(), '.error.isEmpty()) {')
+  println(ValueState(), ' = QVariant();')
+  event(onError, QueryLocal() && '.error')
   println('} else {')
-  println(ValueState(), ' = query.rows.isEmpty() ? QVariant() : query.rows.first().value(0);')
+  println(ValueState(), ' = ', QueryLocal(), '.rows.isEmpty() ? QVariant() : ', QueryLocal(), '.rows.first().value(0);')
   event(onQuery, ValueState())
   println('} }')
 end

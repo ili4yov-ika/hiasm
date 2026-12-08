@@ -1,0 +1,37 @@
+include('qtPackageArgs')
+func ObjectState()
+  return(PortState('HiasmSystem::DesktopSwitch'))
+end
+func doStart
+  PortStart('HiasmSystem::DesktopSwitch')
+  println(ObjectState(), '->alt = ', get('Alt') == 1, ';')
+  println(ObjectState(), '->control = ', get('Ctrl') == 1, ';')
+  println(ObjectState(), '->shift = ', get('Shift') == 1, ';')
+  println(ObjectState(), '->meta = ', get('Win') == 1, ';')
+  println(ObjectState(), '->changed = [&form](int desktop', _id_, ') {')
+  event(onDSKSwitch, 'desktop' && _id_)
+  println('};')
+end
+func doStartDSKSwitch(_data)
+  println('{ const auto started', _id_, ' = ', ObjectState(), '->start(form, ', PortNumber('DSK', PortPayload(_data, get('DSK'))), ');')
+  event(onStartDSKSwitch, 'started' && _id_)
+  println('}')
+end
+func doStopDSKSwitch(_data)
+  println(ObjectState(), '->stop();')
+end
+func doDSKSwitch(_data)
+  println(ObjectState(), '->select(', PortNumber('DSK', PortPayload(_data, get('DSK'))), ');')
+end
+func doAlt(_data)
+  println(ObjectState(), '->alt = ', PortNumber('', PortPayload(_data, 0)), ' != 0;')
+end
+func doCtrl(_data)
+  println(ObjectState(), '->control = ', PortNumber('', PortPayload(_data, 0)), ' != 0;')
+end
+func doShift(_data)
+  println(ObjectState(), '->shift = ', PortNumber('', PortPayload(_data, 0)), ' != 0;')
+end
+func doWin(_data)
+  println(ObjectState(), '->meta = ', PortNumber('', PortPayload(_data, 0)), ' != 0;')
+end

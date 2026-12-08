@@ -1,0 +1,7 @@
+func Text()
+  return(cstr(get('Lines')))
+end
+
+func doText(_data)
+  event(onText, Text())
+end

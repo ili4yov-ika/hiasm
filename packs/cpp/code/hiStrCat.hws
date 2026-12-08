@@ -1,13 +1,13 @@
-func QtConcat()
-  fvar(left, right)
-  left = d('Str1')
-  right = d('Str2')
-  return('(qt_text(' && (isnull(left) ? '""' : left) && ') + qt_text(' && (isnull(right) ? '""' : right) && '))')
+include('qtStringArgs')
+
+func QtConcat(left, right)
+  return('(' && StringText(left, cstr(get('Str1'))) && ' + ' && StringText(right, cstr(get('Str2'))) && ')')
 end
 
-func doStrCat(_data)
+func doStrCat(_data, _right)
   if(is_qt_project())
-    event(onStrCat, QtConcat())
+    println(StringResult('QString()'), ' = ', QtConcat(d('Str1'), d('Str2')), ';')
+    StringOutput(onStrCat, StringResult('QString()') && '.toString()')
     return()
   end
   event(onStrCat, 'std::string(' && d('Str1') && ') + std::string(' && d('Str2') && ')')
@@ -15,7 +15,16 @@ end
 
 func Result()
   if(is_qt_project())
-    return(QtConcat())
+    if(linked('doStrCat') or linked('doClear'))
+      return(StringResult('QString()') && '.toString()')
+    end
+    return(QtConcat(d('Str1'), d('Str2')))
   end
   return('std::string(' && d('Str1') && ') + std::string(' && d('Str2') && ')')
+end
+
+func doClear(_data)
+  if(is_qt_project())
+    println(StringResult('QString()'), ' = QString();')
+  end
 end

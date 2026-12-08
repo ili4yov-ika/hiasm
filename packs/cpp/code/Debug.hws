@@ -1,0 +1,47 @@
+include('qtPackageArgs')
+
+func DebugPoint()
+  return('HiasmHelpers::DebugPoint::find(form, ' && _id_ && ')')
+end
+
+func doStart()
+  if(is_qt_project() and get('Enabled') == 'True')
+    println('new HiasmHelpers::DebugPoint(form, ', _id_, ', qt_text(', cstr(get('WEName')),
+      '), qt_text(', cstr(get('VDName')), '), qt_text(', cstr(get('UpName')), '), ',
+      get('EventDelay'), ', ', get('LogCount'), ', qt_text(', cstr(get('LogFormat')), '), ',
+      (get('Synchronize') == 'True'), ');')
+  end
+end
+
+func doEvent(_data)
+  fvar(i, payload)
+  if(is_qt_project() and mt_count() > 1)
+    payload = 'debugData' && _id_
+    println('{ QVariantList ', payload, ';')
+    for(i = 0; i < mt_count(); i++)
+      println('qt_mst_append(', payload, ', ', mt_arg(i), ');')
+    end
+    if(get('Enabled') == 'True')
+      println('if (auto *point = ', DebugPoint(), ') point->record(0, ', payload, ');')
+    end
+    event(onEvent, payload)
+    println('}')
+    return()
+  end
+  if(is_qt_project() and get('Enabled') == 'True')
+    println('if (auto *point = ', DebugPoint(), ') point->record(0, qt_mst_tuple(', PortPayload(_data, 'QVariant()'), '));')
+  end
+  event(onEvent, _data)
+end
+
+func Var(_data)
+  fvar(value)
+  value = d('Data', _data)
+  if(is_qt_project() and get('Enabled') == 'True')
+    return('([&] { auto *point = ' && DebugPoint() &&
+      '; if (point) point->record(2, qt_mst_tuple(' && PortPayload(_data, 'QVariant()') &&
+      ')); const auto response = ' && PortPayload(value, 'QVariant()') &&
+      '; if (point) point->record(1, qt_mst_tuple(response)); return response; }())')
+  end
+  return(value)
+end

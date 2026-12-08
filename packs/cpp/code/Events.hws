@@ -1,0 +1,23 @@
+include('qtPackageArgs')
+func ObjectState()
+  return(PortState('HiasmSystem::Event'))
+end
+func doStart
+  PortStart('HiasmSystem::Event')
+end
+func doCreate(_data)
+  println(ObjectState(), '->create(qt_text(', cstr(get('Name')), '), ', get('ManualReset') == 'True', ');')
+  event(onCreate, _data)
+end
+func doSet(_data)
+  println(ObjectState(), '->set();')
+end
+func doReset(_data)
+  println(ObjectState(), '->reset();')
+end
+func doDestroy(_data)
+  println(ObjectState(), '->close();')
+end
+func ObjHandle()
+  return(ObjectState() && '->handle()')
+end

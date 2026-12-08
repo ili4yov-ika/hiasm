@@ -17,6 +17,7 @@ func qtStart
   println('label->setToolTip(qt_text(', cstr(d('Hint')), '));')
   println('label->setText(qt_text(', cstr(d('Caption')), '));')
   println('label->setGeometry(', Left, ', ', Top, ', ', Width, ', ', Height, ');')
+  println('label->setVisible(', get('Visible') == 'True', ');')
   switch(get('Alignment'))
     case 'taRight': println('label->setAlignment(Qt::AlignRight | Qt::AlignVCenter);')
     case 'taCenter': println('label->setAlignment(Qt::AlignHCenter | Qt::AlignVCenter);')

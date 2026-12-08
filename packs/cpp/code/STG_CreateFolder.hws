@@ -1,0 +1,7 @@
+include('qtStorageArgs')
+
+func doCreateFolder(_data)
+  println('if (auto *storage = ', Storage(), '; storage && storage->mkdir(', StringText(d('InPath'), '""'), ')) {')
+  event(onCreateFolder)
+  println('}')
+end

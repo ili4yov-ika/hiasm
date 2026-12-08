@@ -13,6 +13,7 @@
 #include <QTemporaryDir>
 #include <QTextStream>
 #include <stdexcept>
+#include <utility>
 
 namespace {
 void fail(const QString &message) { throw std::runtime_error(message.toStdString()); }
@@ -42,6 +43,33 @@ void writeFile(const QString &path, const QByteArray &bytes) {
 }
 
 #ifdef Q_OS_WIN
+QByteArray versionResource(const GeneratedScheme &scheme) {
+    QStringList parts;
+    const auto fields = scheme.version.split(u'.');
+    for (int i = 0; i < 4; ++i) parts.append(QString::number(qBound(0, fields.value(i).toInt(), 65535)));
+    const auto fixed = parts.join(u',').toLatin1();
+    auto literal = [](const QString &text) {
+        QByteArray result = "L\"";
+        for (const auto ch : text) {
+            if (ch.isNull()) continue;
+            result += "\\x" + QByteArray::number(ch.unicode(), 16).rightJustified(4, '0');
+        }
+        return result + '"';
+    };
+    QByteArray resource = "1 VERSIONINFO\nFILEVERSION " + fixed + "\nPRODUCTVERSION " + fixed +
+        "\nFILEFLAGSMASK 0x3fL\nFILEOS 0x40004L\nFILETYPE " +
+        QByteArray::number(sharedArtifact(scheme.type) ? 2 : 1) +
+        "\nBEGIN\n BLOCK \"StringFileInfo\"\n BEGIN\n  BLOCK \"040904b0\"\n  BEGIN\n";
+    const std::pair<const char *, QString> values[] = {
+        {"FileVersion", scheme.version}, {"ProductVersion", scheme.version}, {"FileDescription", scheme.description},
+        {"InternalName", scheme.internalName}, {"Comments", scheme.contact}
+    };
+    for (const auto &[name, value] : values)
+        if (!value.isEmpty()) resource += "   VALUE \"" + QByteArray(name) + "\", " + literal(value) + '\n';
+    resource += "  END\n END\n BLOCK \"VarFileInfo\"\n BEGIN\n  VALUE \"Translation\", 0x0409, 1200\n END\nEND\n";
+    return resource;
+}
+
 void deployFile(const QString &source, const QString &destination) {
     QFile input(source);
     if (!input.open(QIODevice::ReadOnly)) fail(source + ": " + input.errorString());
@@ -88,13 +116,14 @@ int compile(const QString &scheme, const QString &output, bool generateOnly, boo
     text.replace(QStringLiteral("\r\n"), QStringLiteral("\n")).replace(u'\r', u'\n');
     const auto package = schemePackage(text);
     if (!package.isEmpty() && package != "cpp" && package != "_base" && package != "web" && package != "modules") {
-        if (debug) fail(QStringLiteral("The HiAsm 4 compiler bridge does not support scheme debugging."));
         const auto diagram = readSchemeDiagram(text);
         if (diagram.errorLine) fail(QStringLiteral("Invalid scheme at line %1").arg(diagram.errorLine));
         const auto legacy = legacyProject(package, diagram);
         if (!legacy.directory.isEmpty()) {
             if (generateOnly) fail(QStringLiteral("HiAsm 4 produces a multi-file project. Use --build to compile it."));
-            buildLegacyScheme(legacy, diagram, QFileInfo(scheme).completeBaseName(), output);
+            if (debug && !legacyDebugEntry(package, legacy.entry))
+                fail(QStringLiteral("Scheme debugging is unavailable for this HiAsm 4 project type."));
+            buildLegacyScheme(legacy, diagram, QFileInfo(scheme).completeBaseName(), output, debug);
             QTextStream(stdout) << output << Qt::endl;
             return 0;
         }
@@ -157,33 +186,66 @@ int compile(const QString &scheme, const QString &output, bool generateOnly, boo
     if (generated.sdkControl) configure << "-DHIASM_SDK_CONTROL=ON";
     if (generated.activeX) configure << "-DHIASM_ACTIVEX=ON";
     if (generated.taskProgress) configure << "-DHIASM_TASK_PROGRESS=ON";
-    const bool network = generated.source.contains("#include \"network_ports.h\"");
+    const bool network = generated.source.contains("#include \"network_ports.h\"") ||
+        generated.source.contains("#include \"system_inventory.h\"") ||
+        generated.source.contains("#include \"system_devices.h\"") ||
+        generated.source.contains("#include \"system_mailslot.h\"");
     const bool sql = generated.source.contains("#include \"sql_ports.h\"");
     const bool serial = generated.source.contains("#include \"serial_ports.h\"");
-    const bool multimedia = generated.source.contains("#include \"media_ports.h\"");
+    const bool multimedia = generated.source.contains("#include \"media_ports.h\"") ||
+        generated.source.contains("#include \"system_camera.h\"");
+    const bool printer = generated.source.contains("#include \"system_printer.h\"");
     if (network) configure << "-DHIASM_NETWORK=ON";
     if (sql) configure << "-DHIASM_SQL=ON";
+    if (generated.source.contains("#include \"tool_script.h\"")) configure << "-DHIASM_TOOL_SCRIPT=ON";
+    const bool gentee = generated.source.contains("#include \"tool_gentee.h\"");
+    if (gentee) configure << "-DHIASM_GENTEE=ON";
+    if (generated.source.contains("#include \"tool_crypto.h\"")) configure << "-DHIASM_TOOL_CRYPTO=ON";
+    if (generated.source.contains("#include \"string_encoding.h\"")) configure << "-DHIASM_ICONV=ON";
+    if (generated.source.contains("#include \"file_ports.h\"") || generated.source.contains("#include \"file_storage.h\""))
+        configure << "-DHIASM_FILE_PORTS=ON";
+    if (generated.source.contains("#include \"file_lzma.h\"")) configure << "-DHIASM_LZMA=ON";
     if (serial) configure << "-DHIASM_SERIALPORT=ON";
     if (multimedia) configure << "-DHIASM_MULTIMEDIA=ON";
+    if (printer) configure << "-DHIASM_PRINTSUPPORT=ON";
     auto flags = qEnvironmentVariable("HIASM_CXX_FLAGS");
     if (!flags.isEmpty()) configure << "-DCMAKE_CXX_FLAGS_INIT=" + flags.replace(u'\r', u' ').replace(u'\n', u' ');
     if (web)
         configure << "-DHIASM_WEBENGINE=ON" << "-DHIASM_RUFFLE_DIR=" + ruffle;
 #ifdef Q_OS_WIN
     if (web) configure << "-DHIASM_WEBVIEW2_CACHE=" + QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
+    if (!generated.version.isEmpty() || !generated.description.isEmpty() ||
+        !generated.internalName.isEmpty() || !generated.contact.isEmpty()) {
+        const auto resource = temp.filePath("version.rc");
+        writeFile(resource, versionResource(generated));
+        configure << "-DHIASM_VERSION_RESOURCE=" + resource;
+    }
 #endif
     execute(cmake, configure, env);
     execute(cmake, {"--build", build, "--config", config}, env);
     const auto executable = build + "/program" + artifactSuffix(generated.type);
 #ifdef Q_OS_WIN
-    if (web || network || sql || serial || multimedia) {
+    const auto destination = QFileInfo(output).absoluteDir();
+    if (!destination.mkpath("."))
+        fail(QStringLiteral("Cannot create build directory: %1").arg(destination.absolutePath()));
+    if (generated.gui) {
         const auto deploy = QDir(prefix).absoluteFilePath("bin/windeployqt.exe");
-        const auto destination = QFileInfo(output).absoluteDir();
-        execute(deploy, {"--no-translations", "--dir", destination.absolutePath(), executable}, env);
-        if (web) deployFile(build + "/WebView2Loader.dll", destination.filePath("WebView2Loader.dll"));
-        for (const auto &runtime : {"libc++.dll", "libunwind.dll"}) {
-            const auto path = QDir(compilerBin).filePath(runtime);
-            if (QFileInfo(path).isFile()) deployFile(path, destination.filePath(runtime));
+        execute(deploy, {"--no-translations", "--include-plugins", "qoffscreen",
+                         "--dir", destination.absolutePath(), executable}, env);
+    }
+    if (web) deployFile(build + "/WebView2Loader.dll", destination.filePath("WebView2Loader.dll"));
+    if (gentee) deployFile(build + "/hiasm-gentee-host.exe", destination.filePath("hiasm-gentee-host.exe"));
+    // windeployqt can omit MinGW libraries. Console and service builds need them too.
+    const auto compilerPath = QStandardPaths::findExecutable(
+        compiler, env.value("PATH").split(QDir::listSeparator(), Qt::SkipEmptyParts));
+    const QDir runtimeBin(compilerPath.isEmpty() ? compilerBin : QFileInfo(compilerPath).absolutePath());
+    const QDir qtBin(QDir(prefix).filePath("bin"));
+    for (const auto *runtime : {"libc++.dll", "libunwind.dll", "libwinpthread-1.dll",
+                                "libstdc++-6.dll", "libgcc_s_seh-1.dll"}) {
+        const auto fromCompiler = runtimeBin.filePath(runtime);
+        const auto path = QFileInfo(fromCompiler).isFile() ? fromCompiler : qtBin.filePath(runtime);
+        if (QFileInfo(path).isFile()) {
+            deployFile(path, destination.filePath(runtime));
         }
     }
 #endif

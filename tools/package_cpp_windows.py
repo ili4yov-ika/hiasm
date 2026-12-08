@@ -37,29 +37,60 @@ def imports(path, objdump):
     return re.findall(r"DLL Name:\s*(\S+)", result.stdout)
 
 
+def validate_executable(executable):
+    with executable.open("rb") as source:
+        if source.read(2) != b"MZ":
+            raise ValueError("Input is not a Windows executable")
+        source.seek(0x3c)
+        offset = int.from_bytes(source.read(4), "little")
+        source.seek(offset)
+        if source.read(6) != b"PE\0\0\x64\x86":
+            raise ValueError("Input must be a Windows x86-64 PE executable")
+
+
 def package_qt(executable, runtime, output):
     executable = executable.resolve(strict=True)
     runtime = runtime.resolve(strict=True)
     output = output.resolve()
     if output.exists() or output.is_relative_to(runtime):
         raise ValueError("Choose a new output directory outside the compiler kit")
-    output.parent.mkdir(parents=True, exist_ok=True)
+    if os.name != "nt":
+        raise ValueError("Run Qt Windows packaging on Windows")
+    validate_executable(executable)
     qt_bin = runtime / "qt6/bin"
     compiler_bin = runtime / "llvm-mingw/bin"
+    objdump = compiler_bin / "llvm-objdump.exe"
+    if not objdump.is_file():
+        raise ValueError(f"LLVM-MinGW kit is missing {objdump}")
+    dependencies = imports(executable, objdump)
+    imported_names = {dll.casefold() for dll in dependencies}
+    uses_qt = any(dll.casefold().startswith("qt6") for dll in dependencies)
+    deploy = qt_bin / "windeployqt.exe"
+    if uses_qt and not deploy.is_file():
+        raise ValueError(f"Qt SDK is missing {deploy}")
+    output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output.parent) as temp:
         stage = Path(temp) / "app"
         stage.mkdir()
         entry = stage / executable.name
         shutil.copy2(executable, entry)
-        dependencies = imports(entry, compiler_bin / "llvm-objdump.exe")
-        if not dependencies:
-            raise ValueError("Expected a Windows executable with PE imports")
-        if any(dll.casefold().startswith("qt6") for dll in dependencies):
-            env = dict(os.environ, PATH=os.pathsep.join(map(str, [qt_bin, compiler_bin, os.environ["PATH"]])))
-            subprocess.run([qt_bin / "windeployqt.exe", "--no-translations", "--include-plugins",
+        if uses_qt:
+            path = os.pathsep.join(map(str, (qt_bin, compiler_bin, os.environ.get("PATH", ""))))
+            env = dict(os.environ, PATH=path)
+            subprocess.run([deploy, "--no-translations", "--include-plugins",
                             "qoffscreen", entry], env=env, check=True)
-        for dll in ("libc++.dll", "libunwind.dll"):
-            shutil.copy2(compiler_bin / dll, stage / dll)
+        for dll in ("libc++.dll", "libunwind.dll", "libwinpthread-1.dll"):
+            source = compiler_bin / dll
+            if source.is_file() and (uses_qt or dll in imported_names or
+                                     (dll == "libunwind.dll" and "libc++.dll" in imported_names)):
+                shutil.copy2(source, stage / dll)
+        for dll in dependencies:
+            if system_dll(dll) or (stage / dll).is_file():
+                continue
+            source = executable.parent / dll
+            if not source.is_file():
+                raise ValueError(f"Missing DLL {dll}, imported by {executable.name}")
+            shutil.copy2(source, stage / dll)
         write_manifest(stage, executable.name)
         stage.rename(output)
 
@@ -72,14 +103,7 @@ def package(executable, runtime, output, objdump, wine, prefix):
         raise ValueError("Output directory must not exist; choose a new directory")
     if output.is_relative_to(runtime):
         raise ValueError("Output must be outside the input runtime directory")
-    with executable.open("rb") as source:
-        if source.read(2) != b"MZ":
-            raise ValueError("Input is not a Windows executable")
-        source.seek(0x3c)
-        offset = int.from_bytes(source.read(4), "little")
-        source.seek(offset)
-        if source.read(6) != b"PE\0\0\x64\x86":
-            raise ValueError("Input must be a Windows x86-64 PE executable")
+    validate_executable(executable)
     output.mkdir(parents=True)
     dlls = {}
     for directory in (runtime, runtime / "bin"):
@@ -154,7 +178,11 @@ def write_manifest(output, entry, dll_count=None):
     files = []
     for path in sorted(output.rglob("*")):
         if path.is_file():
-            files.append({"path": path.relative_to(output).as_posix(), "sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
+            checksum = hashlib.sha256()
+            with path.open("rb") as stream:
+                for block in iter(lambda: stream.read(1024 * 1024), b""):
+                    checksum.update(block)
+            files.append({"path": path.relative_to(output).as_posix(), "sha256": checksum.hexdigest()})
     if dll_count is None:
         dll_count = sum(f["path"].lower().endswith(".dll") for f in files)
     (output / "distribution.json").write_text(json.dumps({"format": 1, "entry": entry,
@@ -170,12 +198,13 @@ def main():
     parser.add_argument("--objdump", default="objdump")
     parser.add_argument("--wine", default="wine")
     parser.add_argument("--wine-prefix", type=Path)
+    parser.add_argument("--legacy-gtk4", action="store_true", help="Package a historical GTK4 application")
     args = parser.parse_args()
     try:
-        if (args.runtime / "qt6/bin/windeployqt.exe").is_file():
-            package_qt(args.executable, args.runtime, args.output)
-        else:
+        if args.legacy_gtk4:
             package(args.executable, args.runtime, args.output, args.objdump, args.wine, args.wine_prefix)
+        else:
+            package_qt(args.executable, args.runtime, args.output)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(1, f"Packaging failed: {error}\n")
 

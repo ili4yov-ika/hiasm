@@ -1,0 +1,25 @@
+include('qtSystemInventory')
+func doInfo(_data)
+  ReadItem(_data, '')
+end
+func Name()
+  return(FieldValue('Name') && '.toString()' )
+end
+func Manufacturer()
+  return(FieldValue('Manufacturer') && '.toString()' )
+end
+func Model()
+  return(FieldValue('Model') && '.toString()' )
+end
+func Product()
+  return(FieldValue('Product') && '.toString()' )
+end
+func Tag()
+  return(FieldValue('Tag') && '.toString()' )
+end
+func SerialNumber()
+  return(FieldValue('SerialNumber') && '.toString()' )
+end
+func Version()
+  return(FieldValue('Version') && '.toString()' )
+end

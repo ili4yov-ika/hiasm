@@ -1,0 +1,25 @@
+include('qtSqlArgs')
+
+func doStart
+  PortStart('HiasmSql::Database')
+end
+
+func doOpen(_data)
+  println('if (', SqlDatabase(), '->openOle(', PortText('Driver',PortPayload(_data,cstr(get('Driver')))), ')) {')
+  if(this.name == 'OLEdb')
+    event(onConnect,SqlDatabase())
+  else
+    event(onCreate)
+  end
+  println('} else {')
+  event('onError',SqlDatabase() && '->error')
+  println('}')
+end
+
+func doClose(_data)
+  println(SqlDatabase(), '->close();')
+end
+
+func dbHandle()
+  return(SqlDatabase())
+end

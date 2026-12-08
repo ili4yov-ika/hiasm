@@ -1,0 +1,41 @@
+include('qtPackageArgs')
+func PointerMove(relative)
+  fvar(point)
+  point = 'QPoint(int(' && PortNumber('X', PortPayload(mt_arg(0), 0)) && '), int(' && PortNumber('Y', PortPayload(mt_arg(1), 0)) && '))'
+  if(relative)
+    point = 'QCursor::pos() + ' && point
+  end
+  println('QCursor::setPos(', point, ');')
+end
+func doMove(_data)
+  PointerMove(1)
+end
+func doPosition(_data)
+  PointerMove(0)
+end
+func doWheel(_data)
+  println('HiasmSystem::sendMouse(1, 0, ', PortNumber('WheelDelta', PortPayload(_data, get('WheelDelta'))), ');')
+end
+func doVisible(_data)
+  println('{ const auto number = HiasmSystem::pointerVisible(qt_mst_value(', PortPayload(_data, 1), ').toBool());')
+  event(onVisible, 'number')
+  println('}')
+end
+func doClick(_data)
+  println('HiasmSystem::sendMouse(', PortNumber('Button', PortPayload(_data, get('Button'))), ', 0);')
+end
+func doMouseDown(_data)
+  println('HiasmSystem::sendMouse(', PortNumber('Button', PortPayload(_data, get('Button'))), ', 1);')
+end
+func doMouseUp(_data)
+  println('HiasmSystem::sendMouse(', PortNumber('Button', PortPayload(_data, get('Button'))), ', 2);')
+end
+func MouseX()
+  return('QCursor::pos().x()')
+end
+func MouseY()
+  return('QCursor::pos().y()')
+end
+func Handle()
+  return('([] { auto *target = QApplication::widgetAt(QCursor::pos()); return target ? qint64(target->winId()) : qint64(0); }())')
+end

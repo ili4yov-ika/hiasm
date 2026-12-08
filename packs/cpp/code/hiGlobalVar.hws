@@ -1,12 +1,44 @@
+include('qtStringArgs')
+
 func Name()
   return(cstr(get('Name')))
 end
 
+func NameSetting()
+  return(StringSetting('Name', cstr(get('Name'))) && '.toString().toCaseFolded()')
+end
+
+func doStart()
+  if(is_qt_project())
+    if(isndef(Data))
+      println('if (const auto name = ', NameSetting(), '; !name.isEmpty()) HiasmFiles::globals().insert(name, qt_mst_value(', PortPayload(get('Data'), 'QVariant()'), '));')
+    end
+  end
+end
+
 func doValue(_data)
+  if(is_qt_project())
+    fvar(value)
+    value = 'globalValue' && _id_
+    println('{ const auto ', value, ' = qt_mst_value(', PortPayload(_data, 'QVariant()'), ');')
+    println('if (const auto name = ', NameSetting(), '; !name.isEmpty()) HiasmFiles::globals().insert(name, ', value, ');')
+    event(onValue, value)
+    println('}')
+    return()
+  end
   println('hiasm_global_var(', Name(), ') = ', _data, ';')
   event(onValue, 'hiasm_global_var(' && Name() && ')')
 end
 
 func Var()
+  if(is_qt_project())
+    return('HiasmFiles::globals().value(' && NameSetting() && ')')
+  end
   return('(hiasm_global_var(' && Name() && ').empty() ? std::string(' && cstr(get('Data')) && ') : hiasm_global_var(' && Name() && '))')
+end
+
+func doName(_data)
+  if(is_qt_project())
+    StringSet('Name', _data)
+  end
 end

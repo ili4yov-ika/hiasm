@@ -1,3 +1,5 @@
+include('qtStringArgs')
+
 func Arg(name, fallback)
   if(linked(name))
     return(d(name))
@@ -14,7 +16,12 @@ func Dest()
   return(Arg('NewFileName', get('NewFileName')))
 end
 
-func doCopy(_data)
+func doCopy(_data, _arg2)
+  if(is_qt_project())
+    println('HiasmFiles::fileOperation(', StringText(d('FileName'), cstr(get('FileName'))), ', ', StringText(d('NewFileName'), cstr(get('NewFileName'))), ', 0, ', 0, ', false, false, false, false, true);')
+    event(onEnd)
+    return()
+  end
   println('{')
   block.inclvl()
   println('std::error_code hiasm_ec', _id_, ';')
@@ -24,7 +31,12 @@ func doCopy(_data)
   println('}')
 end
 
-func doMove(_data)
+func doMove(_data, _arg2)
+  if(is_qt_project())
+    println('HiasmFiles::fileOperation(', StringText(d('FileName'), cstr(get('FileName'))), ', ', StringText(d('NewFileName'), cstr(get('NewFileName'))), ', 1, ', 0, ', false, false, false, false, true);')
+    event(onEnd)
+    return()
+  end
   println('{')
   block.inclvl()
   println('std::error_code hiasm_ec', _id_, ';')
@@ -42,6 +54,11 @@ func doMove(_data)
 end
 
 func doDelete(_data)
+  if(is_qt_project())
+    println('HiasmFiles::fileOperation(', StringText(d('FileName'), cstr(get('FileName'))), ', ', 'QString()', ', 2, ', get('DelToRecycle') == 0, ', false, false, false, false, true);')
+    event(onEnd)
+    return()
+  end
   println('{')
   block.inclvl()
   println('std::error_code hiasm_ec', _id_, ';')
@@ -52,5 +69,9 @@ func doDelete(_data)
 end
 
 func doFileExists(_data)
+  if(is_qt_project())
+    StringOutput(onEnd, 'int(QFileInfo(' && StringText(d('FileName'), cstr(get('FileName'))) && ').isFile())')
+    return()
+  end
   event(onEnd, 'std::filesystem::exists(std::filesystem::path(std::string(' && Source() && '))) ? 1 : 0')
 end

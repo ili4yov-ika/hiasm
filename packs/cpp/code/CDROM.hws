@@ -1,0 +1,37 @@
+include('qtPackageArgs')
+func ObjectState()
+  return(PortState('HiasmSystem::OpticalDrive'))
+end
+func doStart
+  PortStart('HiasmSystem::OpticalDrive')
+end
+func DrivePath(value)
+  return('HiasmSystem::OpticalDrive::select(' && PortText('Disk', PortPayload(value, cstr(get('Disk')))) && ')')
+end
+func doOpen(_data)
+  println(ObjectState(), '->request(', DrivePath(_data), ', QStringLiteral("door open"));')
+end
+func doClose(_data)
+  println(ObjectState(), '->request(', DrivePath(_data), ', QStringLiteral("door closed"));')
+end
+func doAudioCDPlay(_data)
+  println(ObjectState(), '->command(', DrivePath(_data), ', QStringLiteral("play"));')
+end
+func doAudioCDStop(_data)
+  println(ObjectState(), '->command(', DrivePath(_data), ', QStringLiteral("stop"));')
+end
+func doLock(_data)
+  println(ObjectState(), '->lock(', DrivePath(_data), ', true);')
+end
+func doUnlock(_data)
+  println(ObjectState(), '->lock(', DrivePath(_data), ', false);')
+end
+func isCDInside()
+  return('int(' && ObjectState() && '->present(' && DrivePath('') && '))')
+end
+func Label()
+  return('QStorageInfo(' && DrivePath('') && ').name()')
+end
+func getDisk()
+  return('(' && DrivePath('') && ').left(1)')
+end

@@ -1,3 +1,5 @@
+include('qtStringArgs')
+
 func Arg(name, fallback)
   if(linked(name))
     return(d(name))
@@ -22,7 +24,29 @@ func Sensitive()
   end
 end
 
-func doSearch(_data)
+func doSearch(_data, _text)
+  if(is_qt_project())
+    println('{ auto *state = ', PortState('HiasmStrings::Enumeration'), ';')
+    println('state->stopped = false; state->index = -1; state->part.clear();')
+    println('QFile file(', StringText(d('FileName'), cstr(get('FileName'))), ');')
+    println('const QString needle = ', StringText(d('Text'), cstr(get('Text'))), ';')
+    println('if (file.open(QIODevice::ReadOnly)) {')
+    println('const auto lines = HiasmStrings::lines(HiasmStrings::readText(file.readAll())); file.close();')
+    println('for (const auto &line : lines) { if (state->stopped) break;')
+    println('state->part = line; ++state->index;')
+    if(get('Sensitive') == 'True')
+      println('if (line.contains(needle, Qt::CaseSensitive)) {')
+    else
+      println('if (line.contains(needle, Qt::CaseInsensitive)) {')
+    end
+    StringOutput(onSearch, 'line')
+    println('} else {')
+    StringOutput(onNotSearch, 'line')
+    println('} }')
+    event(onEnd)
+    println('} }')
+    return()
+  end
   println('{')
   block.inclvl()
   println('std::ifstream hiasm_sfile', _id_, '(std::string(', File(), '));')
@@ -61,13 +85,30 @@ func doSearch(_data)
 end
 
 func doStop(_data)
+  if(is_qt_project())
+    println(PortState('HiasmStrings::Enumeration'), '->stopped = true;')
+    return()
+  end
   println('break;')
 end
 
 func String()
+  if(is_qt_project())
+    return(PortState('HiasmStrings::Enumeration') && '->part')
+  end
   return('hiasm_str_state(' && _id_ && ' * 10 + 1)')
 end
 
 func NumStr()
+  if(is_qt_project())
+    return(PortState('HiasmStrings::Enumeration') && '->index')
+  end
   return('hiasm_int_state(' && _id_ && ' * 10 + 2, 0)')
+end
+
+func doStart
+  if(is_qt_project())
+    PortStart('HiasmStrings::Enumeration')
+    println(PortState('HiasmStrings::Enumeration'), '->index = -1;')
+  end
 end

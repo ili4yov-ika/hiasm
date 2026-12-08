@@ -1,37 +1,108 @@
-include('qtPackageArgs')
+include('qtLogicalArgs')
 
-func ErrorPosition()
-  return('qt_legacy_state(form, -' && _id_ && ', -1)')
+func State()
+  return(PortState('HiasmLogic::FormulaState'))
 end
 
-func PosErr()
-  return(ErrorPosition() && '.toInt()')
-end
-
-func Result()
-  return('qt_legacy_state(form, ' && _id_ && ', ' && get('Default') && ')')
+func doStart
+  fvar(external)
+  external = 0
+  if(this.name == 'MathParse')
+    external = get('ExtNames')
+  end
+  PortStart('HiasmLogic::FormulaState')
+  println(State(), '->initialize(qt_text(', cstr(get('MathStr')), '), ', get('DataCount'), ', ', external, ', ', get('Default'), ', ', get('AngleMode') != 0, ', ', get('ResultType') == 0, ');')
 end
 
 func doClear(_data)
-  println(Result(), ' = ', get('Default'), '; ', ErrorPosition(), ' = -1;')
+  println(State(), '->reset();')
+end
+
+func doDefault(_data)
+  println(State(), '->initialValue = qt_mst_value(', PortPayload(_data, 0), ').toDouble();')
+  doClear(_data)
+end
+
+func doAngleMode(_data)
+  println(State(), '->degrees = ', StringNumber(_data, 0), ' != 0;')
+end
+
+func FormulaDebug()
+  if(linked('onDebugStrings'))
+    fvar(line)
+    line = 'formulaLine' && _id_
+    println('for (const auto &', line, ' : ', State(), '->takeListing()) {')
+    event(onDebugStrings, line)
+    println('}')
+  end
+end
+
+func doMathStr(_data)
+  println(State(), '->compile(qt_text(', PortPayload(_data, 'QString()'), '), ', this.name == 'FastMathParse', ');')
+  if(this.name == 'FastMathParse')
+    println('if (', State(), '->error.type >= 0) {')
+    StringOutput(onError, State() && '->error.type')
+    println('} else {')
+    FormulaDebug()
+    println('}')
+  end
+end
+
+func FormulaBindings()
+  fvar(bindings, name, i, input, scalar, args)
+  bindings = ''
+  args = 'formulaArgs' && _id_
+  for(i = 1; i <= get('DataCount'); i++)
+    name = 'X' && i
+    if(i > 1)
+      bindings = bindings && ', '
+    end
+    if(linked(name))
+      scalar = PortPayload(d(name), 'QVariant()')
+      input = PortPayload(d(name, args), 'QVariant()')
+      bindings = bindings && '{[&] { return qt_mst_value(' && scalar && '); }, [&](const QVariantList &' && args && ') { return qt_mst_value(' && input && '); }, [&](const QVariantList &' && args && ') { return qt_formula_subscript(QVariant::fromValue(' && scalar && '), ' && args && '); }}'
+    else
+      bindings = bindings && '{}'
+    end
+  end
+  return(bindings)
 end
 
 func doCalc(_data)
-  fvar(values, i, value, parser)
-  values = 'formulaValues' && _id_
-  parser = 'formula' && _id_
-  println('{ QVariantList ', values, '{', Result(), '};')
-  for(i = 1; i <= get('DataCount'); i++)
-    value = d('X' && i)
-    println(values, '.append(qt_mst_value(', isnull(value) ? '0' : value, '));')
+  fvar(input, i, result, error)
+  input = 'formulaInput' && _id_
+  result = 'formulaResult' && _id_
+  error = 'formulaError' && _id_
+  println('{ QVariantList ', input, ';')
+  for(i = 0; i < mt_count(); i++)
+    LogicAppend(input, mt_arg(i))
   end
-  println('const auto expression = ', PortText('MathStr', cstr(get('MathStr'))), ';')
-  println('HiasmLegacyFormula ', parser, '(expression, ', values, ', ', get('AngleMode') == 1, ');')
-  println(Result(), ' = ', parser, '.evaluate(', get('ResultType') == 0, ');')
-  println(ErrorPosition(), ' = ', parser, '.errorPosition();')
-  println('if (', Result(), '.isValid()) {')
-  event(onResult, Result())
+  println('const auto ', result, ' = ', State(), '->evaluate({', FormulaBindings(), '}, ', input, ');')
+  println('const int ', error, ' = ', State(), '->error.type;')
+  FormulaDebug()
+  println('if (', result, '.isValid()) {')
+  event(onResult, result)
   println('} else {')
-  event(onError, '(' && parser && '.syntaxError ? 0 : 1)')
+  event(onError, error)
   println('} }')
+end
+
+func Result()
+  return(State() && '->result')
+end
+
+func reCalc(_data)
+  return(State() && '->evaluate({' && FormulaBindings() && '}, qt_mst_tuple(' && PortPayload(_data, 'QVariantList()') && '))')
+end
+
+func PosErr()
+  return(State() && '->error.position')
+end
+
+func LenErr()
+  return(State() && '->error.length')
+end
+
+func Proc()
+  return(State() && '->procedure()')
 end

@@ -42,3 +42,5 @@ Bit mask of valid processors for the process=Битовая маска допу�
 Process boost resolution value (0 - disable boost, 1 - enable boost)=Значение разрешения форсажа процесса (0 - запретить форсаж, 1 - разрешить форсаж)
 Search process name=Имя искомого процесса
 ID of the searched process=Идентификатор искомого процесса
+Identifier of the running application=Идентификатор запущенного приложения
+Outputs the resident memory of the selected process in bytes=Объём резидентной памяти выбранного процесса в байтах

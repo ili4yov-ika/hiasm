@@ -1,0 +1,47 @@
+include('qtSqlArgs')
+
+func doStart
+  println('{ auto *db = new HiasmSql::Database(widgetParent); db->setObjectName(QStringLiteral("MSSQL', _id_, 'Db")); }')
+  PortStart('HiasmSql::QueryState')
+end
+
+func MssqlDb()
+  return('static_cast<HiasmSql::Database *>(form.findChild<QObject *>(QStringLiteral("MSSQL' && _id_ && 'Db")))')
+end
+
+func doOpen(_data)
+  println(QueryState(), '->result = {};')
+  println('if (', MssqlDb(), '->openMssql(', PortText('FileName',PortPayload(_data,cstr(get('FileName')))), ', ',
+    PortText('ConnectionString',cstr(get('ConnectionString'))), ')) {')
+  event('onOpen')
+  println('} else {')
+  event('onError',MssqlDb() && '->error')
+  println('}')
+end
+
+func doClose(_data)
+  println(MssqlDb(), '->close(); ', QueryState(), '->result = {};')
+end
+
+func doQuery(_data)
+  println('{ auto *state = ', QueryState(), ';')
+  println('state->result = ', MssqlDb(), '->run(', PortText('SQL',PortPayload(_data,cstr(get('SQL')))), ', HiasmSql::Rows);')
+  println('if (state->result.error.isEmpty()) {')
+  event('onQuery')
+  println('} else {')
+  event('onError','state->result.error')
+  println('} }')
+end
+
+func doExecute(_data)
+  println('{ const auto ', QueryLocal(), ' = ', MssqlDb(), '->run(', PortText('SQL',PortPayload(_data,cstr(get('SQL')))), ', HiasmSql::Execute);')
+  println('if (', QueryLocal(), '.error.isEmpty()) {')
+  event('onExec',QueryLocal() && '.affected')
+  println('} else {')
+  event('onError',QueryLocal() && '.error')
+  println('} }')
+end
+
+func Query()
+  return(QueryState() && '->result')
+end

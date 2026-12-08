@@ -1,14 +1,14 @@
-include('qtPackageArgs')
+include('qtSqlArgs')
 
 func doQuery(_data)
-  println('{ const auto query = HiasmSql::query(HiasmSql::database(', 'form.findChild<QObject *>(QStringLiteral(' && cstr(get('qtSqlTarget')) && '))' , '), ',
-    PortText('SQL', PortPayload(_data, cstr(get('SQL')))), ', HiasmSql::Rows);')
-  println('if (!query.error.isEmpty()) {')
-  event(onError, 'query.error')
+  println('{ const auto ', QueryLocal(), ' = HiasmSql::query(', SqlManager(), ', ',
+    SqlText('SQL',_data,cstr(get('SQL'))), ', HiasmSql::Rows);')
+  println('if (!', QueryLocal(), '.error.isEmpty()) {')
+  event(onError, QueryLocal() && '.error')
   println('} else {')
-  event(onColumns, 'query.columns')
-  println('for (const auto &row : query.rows) {')
-  event(onQuery, 'row')
+  event(onColumns, QueryLocal() && '.columns')
+  println('for (const auto &', QueryRow(), ' : ', QueryLocal(), '.rows) {')
+  event(onQuery, QueryRow())
   println('}')
   println('} }')
 end

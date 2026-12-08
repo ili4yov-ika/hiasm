@@ -7,6 +7,7 @@
     <message><source>Settings</source><translation>Настройка</translation></message>
     <message><source>Command editor</source><translation>Редактор команд</translation></message>
     <message><source>Compilers</source><translation>Компиляторы</translation></message>
+    <message><source>No compilers available</source><translation>Нет доступных компиляторов</translation></message>
     <message><source>Packages</source><translation>Пакеты</translation></message>
     <message><source>Element editor</source><translation>Редактор элемента</translation></message>
     <message><source>Statistics</source><translation>Статистика</translation></message>
@@ -34,6 +35,18 @@
     <message><source>Raw value</source><translation>Исходное значение</translation></message>
     <message><source>This project builds an artifact for an external host.</source><translation>Этот проект собирается для запуска во внешней программе.</translation></message>
     <message><source>Theme</source><translation>Тема</translation></message>
+    <message><source>Add panel</source><translation>Добавить панель</translation></message>
+    <message><source>Show panel</source><translation>Показать панель</translation></message>
+    <message><source>Show all panels</source><translation>Показать все панели</translation></message>
+    <message><source>Hide all panels</source><translation>Скрыть все панели</translation></message>
+    <message><source>Panel name</source><translation>Имя панели</translation></message>
+    <message><source>A panel with this name already exists.</source><translation>Панель с таким именем уже существует.</translation></message>
+    <message><source>Add to panel</source><translation>Добавить в панель</translation></message>
+    <message><source>New panel…</source><translation>Новая панель…</translation></message>
+    <message><source>Use the Elements context menu to add items to this panel.</source><translation>Добавьте элементы через контекстное меню палитры.</translation></message>
+    <message><source>Hide panel</source><translation>Скрыть панель</translation></message>
+    <message><source>Remove panel</source><translation>Удалить панель</translation></message>
+    <message><source>Remove from panel</source><translation>Удалить из панели</translation></message>
     <message><source>Dark</source><translation>Тёмная</translation></message>
     <message><source>Light</source><translation>Светлая</translation></message>
     <message><source>Follow system</source><translation>Системная</translation></message>
@@ -41,6 +54,8 @@
     <message><source>Element catalog not found for %1.</source><translation>Каталог элементов пакета %1 не найден.</translation></message>
     <message><source>Could not create the build directory.</source><translation>Не удалось создать каталог сборки.</translation></message>
     <message><source>Could not create the temporary project directory.</source><translation>Не удалось создать временную папку проекта.</translation></message>
+    <message><source>Could not start the HiAsm 4 debugger connection.</source><translation>Не удалось открыть соединение отладчика HiAsm 4.</translation></message>
+    <message><source>Could not read the HiAsm 4 debugger point map.</source><translation>Не удалось прочитать список точек отладчика HiAsm 4.</translation></message>
     <message><source>Could not write the temporary scheme.</source><translation>Не удалось записать временную копию схемы.</translation></message>
     <message><source>Process exited with code %1.</source><translation>Процесс завершился с кодом %1.</translation></message>
     <message><source>Stop</source><translation>Стоп</translation></message>
@@ -172,6 +187,8 @@
     <message><source>Debug</source><translation>Отладка</translation></message>
     <message><source>Terminal</source><translation>Терминал</translation></message>
     <message><source>Property</source><translation>Свойство</translation></message>
+    <message><source>Translate at startup</source><translation>Переводить при запуске</translation></message>
+    <message><source>Translated at startup</source><translation>Переводится при запуске</translation></message>
     <message><source>Value</source><translation>Значение</translation></message>
     <message><source>Name</source><translation>Имя</translation></message>
     <message><source>Description</source><translation>Описание</translation></message>
@@ -347,6 +364,13 @@ Artwork: Nic</source><translation>Руководитель проекта — Di
     <message><source>Selected: %1</source><translation>Выбрано: %1</translation></message>
     <message><source>Main scheme</source><translation>Главная схема</translation></message>
     <message><source>No nested schemes</source><translation>Нет вложенных схем</translation></message>
+    <message><source>Base scheme</source><translation>Базовая схема</translation></message>
+    <message><source>Add scheme class…</source><translation>Добавить класс схемы…</translation></message>
+    <message><source>Class name</source><translation>Имя класса</translation></message>
+    <message><source>A scheme class with this name already exists.</source><translation>Класс схемы с таким именем уже существует.</translation></message>
+    <message><source>VisualStrings</source><translation>Вставка текста</translation></message>
+    <message><source>Text</source><translation>Текст</translation></message>
+    <message><source>Toggle check</source><translation>Переключить флажок</translation></message>
     <message><source>Element</source><translation>Элемент</translation></message>
     <message><source>ID</source><translation>ID</translation></message>
     <message><source>Scheme syntax error near line %1. Edit the source to restore the diagram.</source><translation>Ошибка синтаксиса схемы около строки %1. Исправьте исходник, чтобы отобразить схему.</translation></message>
@@ -503,6 +527,9 @@ Double-click to open the nested scheme</source><translation>%1 (%2)
     <message><source>FTP catalog</source><translation>Каталог FTP</translation></message>
     <message><source>Refresh</source><translation>Обновить</translation></message>
     <message><source>Open on website</source><translation>Открыть на сайте</translation></message>
+    <message><source>File</source><translation>Файл</translation></message>
+    <message><source>Size</source><translation>Размер</translation></message>
+    <message><source>Modified</source><translation>Изменён</translation></message>
     <message><source>Save file</source><translation>Сохранить файл</translation></message>
     <message><source>Close</source><translation>Закрыть</translation></message>
     <message><source>The curl executable was not found.</source><translation>Не найден исполняемый файл curl.</translation></message>

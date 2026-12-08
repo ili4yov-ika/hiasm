@@ -1,0 +1,43 @@
+include('qtSqlArgs')
+
+func doStart
+  PortStart('HiasmSql::QueryState')
+end
+
+func doQuery(_data)
+  fvar(sql)
+  sql = PortText('QueryText','QString()')
+  if(linked('dbHandle'))
+    sql = SqlText('QueryText',_data,'QString()')
+  end
+  println('{ auto *queryState = ', QueryState(), ';')
+  println('queryState->result = HiasmSql::query(', SqlHandle(_data), ', ', sql, ', HiasmSql::Rows);')
+  println('if (queryState->result.error.isEmpty()) {')
+  event(onResult)
+  println('} else {')
+  event(onError,'queryState->result.error')
+  println('} }')
+end
+
+func Rows()
+  return('HiasmQtMatrix{[&form] { return int(' && QueryState() && '->result.columns.size()); }, '
+    && '[&form] { return int(' && QueryState() && '->result.rows.size()); }, '
+    && '[&form](int x,int y) { return ' && QueryState() && '->result.rows.value(y).value(x); }}')
+end
+
+func Fields()
+  return(QueryState() && '->result.columns')
+end
+
+func RCount()
+  return(QueryState() && '->result.rows.size()')
+end
+
+func FCount()
+  return(QueryState() && '->result.columns.size()')
+end
+
+func Blob()
+  return('HiasmSql::stream(' && QueryState() && '->result.rows.value(0).value('
+    && PortNumber('BlobIndex',get('BlobIndex')) && ').toByteArray())')
+end

@@ -1,0 +1,52 @@
+include('qtSystemInventory')
+func doInfo(_data)
+  ReadItem(_data, 'Id')
+end
+func DeviceID()
+  return(FieldValue('DeviceID') && '.toString()' )
+end
+func Name()
+  return(FieldValue('Name') && '.toString()' )
+end
+func Description()
+  return(FieldValue('Description') && '.toString()' )
+end
+func Manufacturer()
+  return(FieldValue('Manufacturer') && '.toString()' )
+end
+func SocketDesignation()
+  return(FieldValue('SocketDesignation') && '.toString()' )
+end
+func ProcessorId()
+  return(FieldValue('ProcessorId') && '.toString()' )
+end
+func MaxClockSpeed()
+  return(FieldValue('MaxClockSpeed') && '.toInt()' )
+end
+func ExtClock()
+  return(FieldValue('ExtClock') && '.toInt()' )
+end
+func Version()
+  return(FieldValue('Version') && '.toString()' )
+end
+func L2CacheSize()
+  return(FieldValue('L2CacheSize') && '.toInt()' )
+end
+func L2CacheSpeed()
+  return(FieldValue('L2CacheSpeed') && '.toInt()' )
+end
+func Architecture()
+  return(FieldValue('Architecture') && '.toInt()' )
+end
+func Availability()
+  return(FieldValue('Availability') && '.toInt()' )
+end
+func CurrentVoltage()
+  return(FieldValue('CurrentVoltage') && '.toInt()' )
+end
+func Status()
+  return(FieldValue('Status') && '.toString()' )
+end
+func LoadPercentage()
+  return(FieldValue('LoadPercentage') && '.toInt()' )
+end

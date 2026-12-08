@@ -1,0 +1,7 @@
+include('qtPackageArgs')
+func doEnumDays(_data)
+  println('for (const auto &day : HiasmSystem::monthDays(', PortNumber('Year', PortPayload(mt_arg(0), get('Year'))), ', ',
+    PortNumber('Month', PortPayload(mt_arg(1), get('Month'))), ', qt_text(', cstr(get('Holidays')), '), ', get('EmptyDays') == 'True', ')) {')
+  event(onDay, 'day')
+  println('}')
+end

@@ -1,0 +1,12 @@
+include('qtStorageArgs')
+
+func doAddFileTo(_data, _arg2, _arg3)
+  println('{ if (auto *storage = ', Storage(), ') {')
+  println('const QString path = ', StringText(d('InPath'), '""'), ';')
+  println('const auto source = qt_mst_value(', StringArg(d('SrcStream'), 'QVariant()'), ');')
+  println('const bool replace = storage->type(path) != 1 || ', StringNumber(d('IsFileExists'), 0), ' == 0;')
+  println('if (source.isValid()) { const auto bytes = HiasmFiles::allBytes(source);')
+  println('if (storage->store(path, bytes, replace)) {')
+  StringOutput(onAddFileTo, 'bytes.size()')
+  println('} } else { storage->fail(19); } } }')
+end

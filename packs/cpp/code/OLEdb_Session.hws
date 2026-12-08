@@ -1,0 +1,23 @@
+include('qtSqlArgs')
+
+func OleSession()
+  return(PortState('HiasmSql::Session'))
+end
+
+func doStart
+  PortStart('HiasmSql::Session')
+end
+
+func doCreate(_data)
+  println('{ auto *source = ', SqlHandle(_data), ';')
+  println(OleSession(), '->assign(source);')
+  println('if (source && source->isOpen()) {')
+  event(onCreate,OleSession())
+  println('} else {')
+  event('onError','QStringLiteral("OLE DB data source is closed")')
+  println('} }')
+end
+
+func dbSession()
+  return(OleSession())
+end

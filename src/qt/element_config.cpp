@@ -10,6 +10,7 @@
 #include <QRegularExpression>
 #include <QSet>
 #include <QStringDecoder>
+#include <algorithm>
 
 namespace {
 template<typename T>
@@ -29,7 +30,9 @@ void load(ElementConfig &config, const QDir &packs, const QString &pack, const Q
     if (visited.contains(name.toLower()) || !config.error.isEmpty()) return;
     visited.insert(name.toLower());
     const auto directory = packageDirectory(packs.path(), pack);
-    QFile file(directory + "/conf/" + name + ".ini");
+    const auto fileStem = pack == "cpp" && name.compare(QStringLiteral("MemFifo"), Qt::CaseInsensitive) == 0
+        ? QStringLiteral("MemFifo") : name;
+    QFile file(directory + "/conf/" + fileStem + ".ini");
     if (!file.exists() && pack == "cpp" && !legacy) {
         const auto custom = directory + "/user-elements/" + name + ".ini";
         if (QFileInfo::exists(custom)) {
@@ -58,7 +61,16 @@ void load(ElementConfig &config, const QDir &packs, const QString &pack, const Q
         if (section == "[type]" && key.toLower() == "class") ownClass = value.trimmed();
         else if (section == "[type]" && key.toLower() == "info" && visited.size() == 1)
             config.description = QString::fromUtf8(value.trimmed());
-        else if (section == "[edit]" && key.toLower() == "class") config.editClass = value.trimmed();
+        else if (section == "[edit]") {
+            if (key.compare("Class", Qt::CaseInsensitive) == 0) config.editClass = value.trimmed();
+            else {
+                auto it = std::find_if(config.editProperties.begin(), config.editProperties.end(), [&](const auto &mapping) {
+                    return mapping.first.compare(key, Qt::CaseInsensitive) == 0;
+                });
+                if (it == config.editProperties.end()) config.editProperties.append({key, value.trimmed()});
+                else it->second = value.trimmed();
+            }
+        }
         else if (section == "[type]" && key.toLower() == "sub") config.sub = value.trimmed();
         else if (section == "[type]" && key.toLower() == "interfaces") ownInterfaces = value.trimmed();
         else if (section == "[type]" && key.toLower() == "inherit") {
@@ -241,7 +253,7 @@ QList<ConfigPort> elementPorts(const ElementConfig &config, const QList<QPair<QS
     const bool format = config.className == "HCFormatStr";
     const bool namedFrame = config.className == "EditMultiEx" || config.className == "EditPoliMulti";
     const bool namedPoints = (config.className == "UseHiDLL" && !config.sub.isEmpty()) ||
-                             config.className == "DPLElement";
+                             config.className == "DPLElement" || config.className == "InlineCode";
     if (hub || format || namedFrame || namedPoints || config.className == "EditMulti" || config.className == "HCEditMulti") {
         if (namedFrame) ports.clear(); // Runtime instance commands belong to Dynamic mode.
         const auto names = hub || format || namedPoints ? config.sub.split(',') :
@@ -288,7 +300,9 @@ QList<ConfigPort> elementPorts(const ElementConfig &config, const QList<QPair<QS
 QList<ConfigPort> schemeElementPorts(const QString &packs, const QString &pack, const SchemeDiagram &diagram,
                                      const SchemeElement &element) {
     if (element.child >= 0) {
-        const int layer = element.name == "PageControl" ? element.childLayers.value(0, element.child) : element.child;
+        const auto owner = elementConfig(packs, pack, element.name);
+        const bool usesBase = element.name == "PageControl" || owner.className == "PoliMultiElement";
+        const int layer = usesBase ? element.childLayers.value(0, element.child) : element.child;
         for (const auto &frame : diagram.layers.at(layer).elements) {
             const auto config = elementConfig(packs, pack, frame.name);
             if (!config.isSdkFrame()) continue;

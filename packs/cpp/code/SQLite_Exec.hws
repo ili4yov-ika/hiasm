@@ -1,14 +1,14 @@
-include('qtPackageArgs')
+include('qtSqlArgs')
 
 func doExec(_data)
   fvar(statement)
-  statement = cstr(get('SQL'))
+  statement = PortText('SQL',cstr(get('SQL')))
   if(linked('dbHandle'))
-    statement = PortPayload(_data, statement)
+    statement = SqlText('SQL',_data,cstr(get('SQL')))
   end
-  println('{ const auto query = HiasmSql::query(HiasmSql::database(', PortInput('dbHandle', PortPayload(_data, 0)), '), ',
-    PortText('SQL', statement), ', HiasmSql::Execute);')
-  println('if (!query.error.isEmpty()) {')
-  event(onError, 'query.error')
+  println('{ const auto ', QueryLocal(), ' = HiasmSql::query(', SqlHandle(_data), ', ',
+    statement, ', HiasmSql::Execute);')
+  println('if (!', QueryLocal(), '.error.isEmpty()) {')
+  event(onError, QueryLocal() && '.error')
   println('} }')
 end

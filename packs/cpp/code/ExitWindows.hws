@@ -1,0 +1,21 @@
+func doReboot(_data)
+  println('HiasmSystem::power(HiasmSystem::Reboot, ', get('QuickForce') == 'True', ');')
+end
+func doShutdown(_data)
+  println('HiasmSystem::power(HiasmSystem::Shutdown, ', get('QuickForce') == 'True', ');')
+end
+func doSuspend(_data)
+  println('HiasmSystem::power(HiasmSystem::Suspend, ', get('QuickForce') == 'True', ');')
+end
+func doLogOff(_data)
+  println('HiasmSystem::power(HiasmSystem::LogOff, ', get('QuickForce') == 'True', ');')
+end
+func doHibernate(_data)
+  println('HiasmSystem::power(HiasmSystem::Hibernate, ', get('QuickForce') == 'True', ');')
+end
+func doLockStation(_data)
+  println('HiasmSystem::power(HiasmSystem::Lock, ', get('QuickForce') == 'True', ');')
+end
+func doPowerOff(_data)
+  println('HiasmSystem::power(HiasmSystem::PowerOff, ', get('QuickForce') == 'True', ');')
+end

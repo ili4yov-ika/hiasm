@@ -1,5 +1,5 @@
 include('qtChildPoly')
 
 func doStart
-  PolyStart('ChildPanelPoly', 0)
+  PolyStart('ChildPanelPoly', 0, 0)
 end

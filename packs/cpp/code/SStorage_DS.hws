@@ -1,0 +1,22 @@
+include('qtStringArgs')
+
+func State()
+  return(PortState('HiasmFiles::StructuredStorage'))
+end
+
+func doStart
+  PortStart('HiasmFiles::StructuredStorage')
+  println(State(), '->error = [&form](int storageError) {')
+  StringOutput(onError, 'storageError')
+  println('};')
+end
+
+func doOpenStorage(_data)
+  println('if (', State(), '->open(', StringText(d('StgFilePath'), cstr(get('StgFilePath'))), ')) {')
+  StringOutput(onOpenStorage, State() && '->filename')
+  println('}')
+end
+
+func doCloseStorage(_data)
+  println(State(), '->close();')
+end

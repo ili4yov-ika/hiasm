@@ -1,6 +1,6 @@
-// Math: the 44 Delphi operations. The result is kept between calls (as the Delphi
-// element does), an error sets the result to Default and emits onError, and
-// AngleMode converts trigonometric arguments and results (0 radians, 1 degrees).
+include('qtLogicalArgs')
+
+// The standalone console templates use the existing standard C++ helpers.
 func MathX()
   return('hiasm_x' && _id_)
 end
@@ -14,9 +14,6 @@ func MathA()
 end
 
 func MathStorage()
-  if(is_qt_project())
-    return('qt_math_state(form, ' && _id_ && ', static_cast<double>(' && get('Default') && '))')
-  end
   return('hiasm_math_state(' && _id_ && ', static_cast<double>(' && get('Default') && '))')
 end
 
@@ -110,16 +107,44 @@ func MathVal()
   end
 end
 
+func MathDefault()
+  return(StringSetting('Default', get('Default')) && '.toDouble()')
+end
+
+func MathQtResult()
+  return(StringResult('HiasmLogic::mathResult(' && get('Default') && ', ' && (get('ResultType') == 0) && ')'))
+end
+
 func doOperation(_data)
+  if(is_qt_project())
+    fvar(input, cursor, i, left, right, operation)
+    input = 'mathInputs' && _id_
+    cursor = 'mathCursor' && _id_
+    left = 'mathLeft' && _id_
+    right = 'mathRight' && _id_
+    operation = get('OpType')
+    println('{ QVariantList ', input, '; qsizetype ', cursor, ' = 0;')
+    for(i = 0; i < mt_count(); i++)
+      LogicAppend(input, mt_arg(i))
+    end
+    println('const double ', left, ' = ', LogicRead('Op1', input, cursor, get('Op1')), '.toDouble();')
+    if(operation <= 11 or operation == 18 or operation == 27 or (operation >= 35 and operation <= 39))
+      println('const double ', right, ' = ', LogicRead('Op2', input, cursor, get('Op2')), '.toDouble();')
+    else
+      println('const double ', right, ' = 1;')
+    end
+    println(MathQtResult(), ' = HiasmLogic::mathResult(HiasmLogic::calculate(HiasmLogic::Operation(', get('OpType'), '), ', left, ', ', right, ', ', StringSetting('AngleMode', get('AngleMode')), '.toInt() != 0), ', get('ResultType') == 0, ');')
+    println('if (', MathQtResult(), '.isValid()) {')
+    StringOutput(onResult, MathQtResult())
+    println('} else {')
+    event(onError)
+    println('} }')
+    return()
+  end
   println('{')
   block.inclvl()
-  if(is_qt_project())
-    println('const double hiasm_x', _id_, ' = qt_text(', d('Op1'), ').toDouble();')
-    println('const double hiasm_y', _id_, ' = qt_text(', d('Op2'), ').toDouble();')
-  else
-    println('const double hiasm_x', _id_, ' = static_cast<double>(', d('Op1'), ');')
-    println('const double hiasm_y', _id_, ' = static_cast<double>(', d('Op2'), ');')
-  end
+  println('const double hiasm_x', _id_, ' = static_cast<double>(', d('Op1'), ');')
+  println('const double hiasm_y', _id_, ' = static_cast<double>(', d('Op2'), ');')
   if(get('AngleMode') == 1)
     println('const double hiasm_a', _id_, ' = 3.14159265358979323846 / 180.0;')
   else
@@ -149,7 +174,24 @@ func doOperation(_data)
   println('}')
 end
 
+func doDefault(_data)
+  if(is_qt_project())
+    StringSet('Default', _data)
+    doClear(_data)
+  end
+end
+
+func doAngleMode(_data)
+  if(is_qt_project())
+    StringSet('AngleMode', _data)
+  end
+end
+
 func doClear(_data)
+  if(is_qt_project())
+    println(MathQtResult(), ' = HiasmLogic::mathResult(', MathDefault(), ', ', get('ResultType') == 0, ');')
+    return()
+  end
   println('{')
   block.inclvl()
   println('auto &hiasm_m', _id_, ' = ', MathStorage(), ';')
@@ -160,5 +202,8 @@ func doClear(_data)
 end
 
 func Result()
+  if(is_qt_project())
+    return(MathQtResult())
+  end
   return(MathStorage() && '.value')
 end

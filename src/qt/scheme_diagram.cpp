@@ -103,6 +103,7 @@ SchemeDiagram readSchemeDiagram(const QString &source) {
                     target, match.captured(1).trimmed(), match.captured(3).trimmed(), {}};
                 connection.line = {start, qMin(lineStart, source.size()) - start};
                 connection.targetText = {position + match.capturedStart(2), match.capturedLength(2)};
+                connection.bendText = {position + match.capturedStart(4), match.capturedLength(4)};
                 auto bends = bend.globalMatch(match.captured(4));
                 while (bends.hasNext()) {
                     const auto point = bends.next();
@@ -125,7 +126,9 @@ SchemeDiagram readSchemeDiagram(const QString &source) {
                 layer.elements.last().explicitPorts.append(directive.mid(6, directive.size() - 7).trimmed());
                 layer.elements.last().explicitPortLines.append({start, qMin(lineStart, source.size()) - start});
             } else if (directive.startsWith("MakeTrans(") && directive.endsWith(')')) {
-                layer.elements.last().translatedProperties.append(directive.mid(10, directive.size() - 11).trimmed());
+                auto &element = layer.elements.last();
+                element.translatedProperties.append(directive.mid(10, directive.size() - 11).trimmed());
+                element.translationLines.append({start, qMin(lineStart, source.size()) - start});
             } else if (const auto match = hint.match(directive); match.hasMatch()) {
                 layer.elements.last().hints.append({{match.captured(1).toInt(), match.captured(2).toInt()},
                     {match.captured(3).toInt(), match.captured(4).toInt()}, match.captured(5).trimmed(),

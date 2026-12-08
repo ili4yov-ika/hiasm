@@ -6,3 +6,4 @@ The event occurs every time after receiving ID3v2 tags from an MP3 file, outputt
 Contains an array of all ID3v1 tags from an MP3 file=Содержит массив всех тэгов ID3v1 из MP3 файла
 Contains an array of main ID3v2 tags from an MP3 file=Содержит массив основных тэгов ID3v2 из MP3 файла
 Specifies the MP3 file name=Определяет имя MP3 файла
+No readable ID3 metadata=Теги ID3 отсутствуют или не читаются

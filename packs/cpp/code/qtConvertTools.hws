@@ -1,0 +1,29 @@
+include('qtToolArgs')
+
+func StoredConversion()
+  return(StringResult('QVariant()'))
+end
+
+func doConvert(_data)
+  fvar(width, precision, extended, out)
+  width = 0
+  precision = 0
+  extended = 0
+  if(this.name == 'ConvertorEx')
+    extended = 1
+    width = get('Width')
+    precision = get('Decimals')
+  end
+  out = 'conversionResult' && _id_
+  println('{ const auto ', out, ' = HiasmTools::convertValue(', ToolScalar('Data', _data), ', ', get('Mode'), ', ', extended, ', {', get('Digits'), ', ', width, ', ', precision, ', ', get('DirectFill') == 'Reverse', ', qt_text(', cstr(get('SymbolFill')), '), qt_text(', cstr(get('Word_1')), '), qt_text(', cstr(get('Word_2')), '), qt_text(', cstr(get('Word_5')), ')});')
+  if(extended)
+    println(StoredConversion(), ' = ', out, ';')
+  end
+  println('if (', out, '.isValid()) {')
+  event(onResult, out)
+  println('} }')
+end
+
+func Var()
+  return(StoredConversion())
+end

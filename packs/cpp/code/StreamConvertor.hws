@@ -1,0 +1,21 @@
+include('qtStringArgs')
+
+func State()
+  return(PortState('HiasmFiles::StreamConversion'))
+end
+
+func doStart
+  PortStart('HiasmFiles::StreamConversion')
+end
+
+func doConvert(_data)
+  StringOutput(onResult, State() && '->convert(qt_mst_value(' && StringArg(d('Data'), 'QVariant()') && '), ' && get('Mode') && ', ' && cstr(get('Symbol')) && ')')
+end
+
+func Position()
+  return(State() && '->position')
+end
+
+func CheckSum()
+  return(State() && '->checksum')
+end

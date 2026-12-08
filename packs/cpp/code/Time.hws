@@ -1,0 +1,30 @@
+include('qtPackageArgs')
+func doTimeDate(_data)
+  println('HiasmSystem::setTime(', get('Time_Date') == 1, ', ',
+    PortNumber('newHours', PortPayload(mt_arg(0), 0)), ', ', PortNumber('newMinute', PortPayload(mt_arg(1), 0)), ', ',
+    PortNumber('newSecond', PortPayload(mt_arg(2), 0)), ');')
+end
+func DateTime()
+  return('HiasmSystem::dateTime()')
+end
+func FormatTime()
+  return('HiasmSystem::formatTime(qt_text(' && cstr(get('Format')) && '))')
+end
+func Hours()
+  if(get('Time_Date') == 1)
+    return('QDate::currentDate().year()')
+  end
+  return('QTime::currentTime().hour()')
+end
+func Minute()
+  if(get('Time_Date') == 1)
+    return('QDate::currentDate().month()')
+  end
+  return('QTime::currentTime().minute()')
+end
+func Second()
+  if(get('Time_Date') == 1)
+    return('QDate::currentDate().day()')
+  end
+  return('QTime::currentTime().second()')
+end

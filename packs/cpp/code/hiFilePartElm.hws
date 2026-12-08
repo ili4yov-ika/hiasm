@@ -1,3 +1,5 @@
+include('qtStringArgs')
+
 func Source(value)
   if(linked('FileName'))
     return(d('FileName'))
@@ -13,10 +15,20 @@ func Expr(value)
 end
 
 func doPart(_data)
+  if(is_qt_project())
+    println('{ const auto source = ', StringText(d('FileName'), '""'), '; if (!source.isEmpty()) {')
+    println(StringResult('QString()'), ' = HiasmFiles::filePart(source, ', get('Mode'), ');')
+    StringOutput(onPart, StringResult('QString()') && '.toString()')
+    println('} }')
+    return()
+  end
   println('hiasm_str_state(', _id_, ') = ', Expr(_data), ';')
   event(onPart, 'hiasm_str_state(' && _id_ && ')')
 end
 
 func Part()
+  if(is_qt_project())
+    return(StringResult('QString()') && '.toString()')
+  end
   return('hiasm_str_state(' && _id_ && ')')
 end

@@ -1,0 +1,17 @@
+include('regionArgs')
+
+
+func doCreateRgn(_data)
+  println('if (auto *controls = qt_widget<QWidget>(form, ', cstr(get('qtControlTarget')), ')) {')
+  StoreRegion('HiasmRegions::controls(controls, ' && (get('OnlyVisible') == 'True') && ', ' && (get('ApplyNow') == 'True') && ')')
+  event(onCreateRgn, RegionResult())
+  println('}')
+end
+
+func ResultIndex()
+  return('HiasmRegions::resultIndex(' && RegionResult() && ')')
+end
+
+func Result()
+  return(RegionResult())
+end

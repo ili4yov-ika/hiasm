@@ -1,0 +1,39 @@
+include('regionArgs')
+
+
+func TextValue(value)
+  if(len(get('Str')) > 0)
+    value = cstr(get('Str'))
+  end
+  return(TextArg('Str', ValueOr(value, cstr(get('Str')))))
+end
+
+func FontValue()
+  return('HiasmRegions::regionFont(form.property("region' && _id_ && 'Font"), qt_text(' && cstr(get('Font')) && '))')
+end
+
+func doCreateRegion(_data)
+  StoreRegion('HiasmRegions::text(' && TextValue(_data) && ', ' && FontValue() && ', QPoint(int(' &&
+    RegionInteger('X', 1) && '), int(' && RegionInteger('Y', 2) && ')), ' && (get('Stencil') == 'True') && ')')
+  event(onCreateRegion, RegionResult())
+end
+
+func doFont(_data)
+  println('form.setProperty("region', _id_, 'Font", qt_mst_value(', ValueOr(_data, 'QVariant()'), '));')
+end
+
+func TextWidth()
+  return('QFontMetrics(' && FontValue() && ').horizontalAdvance(' && TextValue('') && ')')
+end
+
+func TextHeight()
+  return('QFontMetrics(' && FontValue() && ').height()')
+end
+
+func doClear(_data)
+  StoreRegion('QRegion()')
+end
+
+func Result()
+  return(RegionResult())
+end

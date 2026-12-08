@@ -1,0 +1,72 @@
+include('regionArgs')
+
+
+func DrawRegion(data, invert)
+  fvar(target, mask)
+  target = Input('Bitmap', ValueOr(data, 0))
+  mask = StreamArg(1, 0)
+  if(invert or linked('Bitmap'))
+    mask = ValueOr(data, 0)
+  end
+  if(invert and not linked('Region'))
+    target = Input('Bitmap', StreamArg(1, 0))
+  end
+  println('{ const auto shape = ', RegionInput('Region', mask), ';')
+  println('HiasmRegions::Drawing paint; paint.source = ', RegionOption('DrawSource'), ';')
+  if(not invert)
+    println('paint.style = ', RegionOptionValue('Style', 'HiasmGraphics::brushStyle(QStringLiteral("' && get('Style') && '"))'), ';')
+    println('paint.offsetMode = ', RegionOption('UseOffsetFill'), ';')
+    println('paint.patterned = ', RegionOptionValue('PatternStyle', get('PatternStyle') == 'True'), ';')
+    println('paint.outline = ', RegionOptionValue('Outline', get('Outline') == 'True'), ';')
+    println('paint.transparent = ', RegionOptionValue('Transparent', get('Transparent') == 'True'), ';')
+    println('paint.color = HiasmGraphics::color(qt_mst_value(', Input('Color', cstr(get('Color'))), '));')
+    println('paint.background = HiasmGraphics::color(qt_mst_value(', Input('BgColor', cstr(get('BgColor'))), '));')
+    println('paint.lineColor = HiasmGraphics::color(qt_mst_value(', Input('LineColor', cstr(get('LineColor'))), '));')
+    println('paint.line = QSize(int(', RegionInteger('LineWidth', 2), '), int(', RegionInteger('LineHeight', 3), '));')
+    if(linked('Pattern'))
+      println('paint.pattern = HiasmGraphics::picture(', d('Pattern'), ');')
+    end
+    if(linked('OffsetFill'))
+      println('paint.fillOffset = HiasmRegions::unpack(', WindowNumber(d('OffsetFill')), ');')
+    end
+  end
+  println('if (HiasmRegions::draw(', target, ', shape, paint, ', invert, ')) {')
+  if(invert)
+    event(onInvert, 'shape')
+  else
+    event(onDraw, data)
+  end
+  println('} }')
+end
+
+func doDraw(_data)
+  DrawRegion(_data, 0)
+end
+
+func doInvert(_data)
+  DrawRegion(_data, 1)
+end
+
+func doDrawSource(_data)
+  SetRegionOption('DrawSource', _data)
+end
+
+func doUseOffsetFill(_data)
+  SetRegionOption('UseOffsetFill', _data)
+end
+
+func doStyle(_data)
+  println('form.setProperty("region', _id_, 'Style", HiasmGraphics::brushStyle(qt_mst_value(', ValueOr(_data, 0), ')));')
+end
+
+func doPatternStyle(_data)
+  SetRegionBool('PatternStyle', _data)
+end
+
+func doOutline(_data)
+  SetRegionBool('Outline', _data)
+end
+
+func doTransparent(_data)
+  SetRegionBool('Transparent', _data)
+end

@@ -106,6 +106,10 @@ QSettings studioSettings() { return QSettings(QSettings::defaultFormat(), QSetti
 
 QString compilerSelection(const QString &pack) { return studioSettings().value("build/packCompiler/" + pack).toString(); }
 
+void setCompilerSelection(const QString &pack, const QString &id) {
+    studioSettings().setValue("build/packCompiler/" + pack, id);
+}
+
 QList<CompilerProfile> nativeCompilerProfiles() {
     auto settings = studioSettings();
     QList<CompilerProfile> profiles{{"native", trTools("Qt toolchain"), "cpp", settings.value("build/compiler").toString(),
@@ -115,6 +119,16 @@ QList<CompilerProfile> nativeCompilerProfiles() {
         profiles.append({values.value("id").toString(), values.value("name").toString(), "cpp",
                          values.value("program").toString(), values.value("arguments").toString(), {}});
     }
+    return profiles;
+}
+
+QList<CompilerProfile> packageCompilerProfiles(const QString &pack) {
+    if (pack.isEmpty()) return {};
+    if (pack == "web" || pack == "modules") return {{{}, trTools("Native RTCG generator"), {}, {}, {}, {}, true}};
+    auto profiles = pack == "cpp" || pack == "_base" ? nativeCompilerProfiles() : legacyCompilerProfiles(pack);
+    const auto selected = compilerSelection(pack);
+    if (std::any_of(profiles.cbegin(), profiles.cend(), [&](const auto &profile) { return profile.id == selected; }))
+        for (auto &profile : profiles) profile.active = profile.id == selected;
     return profiles;
 }
 
@@ -566,8 +580,7 @@ bool editPackageCompilers(QWidget *parent, const QString &pack) {
     packages->setCurrentIndex(current < 0 ? packages->findData("cpp") : current);
     showProfiles();
     if (dialog.exec() != QDialog::Accepted) return false;
-    auto settings = studioSettings();
-    for (auto it = selected.cbegin(); it != selected.cend(); ++it) settings.setValue("build/packCompiler/" + it.key(), it.value());
+    for (auto it = selected.cbegin(); it != selected.cend(); ++it) setCompilerSelection(it.key(), it.value());
     return true;
 }
 

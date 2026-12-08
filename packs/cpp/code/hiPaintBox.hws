@@ -53,3 +53,7 @@ end
 func Height()
   return(PaintTarget() && '->height()')
 end
+
+func Handle()
+  return('qint64(' && PaintTarget() && '->winId())')
+end

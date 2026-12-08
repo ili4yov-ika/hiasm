@@ -1,0 +1,14 @@
+include('qtSystemThread')
+func doMutex(_data)
+  println(ObjectState(), '->locked = ', PortNumber('', PortPayload(_data, 0)), ' != 0;')
+end
+func doSuspend(_data)
+  println('if (', ObjectState(), '->pause()) {')
+  event(onSuspend)
+  println('}')
+end
+func doResume(_data)
+  println('if (', ObjectState(), '->resume()) {')
+  event(onResume)
+  println('}')
+end

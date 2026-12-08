@@ -1,0 +1,5 @@
+include('qtSystemBenchmark')
+func doStartBenchmark(_data)
+  println(ObjectState(), '->start([value = HiasmSystem::benchmarkArguments(', PortNumber('ThreadCount', PortPayload(_data, get('ThreadCount'))), ', ', get('Iterations'), ')] {')
+  println('return std::apply(HiasmSystem::cpuBenchmark, value); });')
+end

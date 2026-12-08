@@ -22,11 +22,14 @@
 #include <QMessageBox>
 #include <QListWidget>
 #include <QMouseEvent>
+#include <QPainter>
+#include <QTreeWidget>
 #include <QPushButton>
 #include <QRadioButton>
 #include <QTableWidget>
 #include <QTemporaryDir>
 #include <QTimer>
+#include <QToolTip>
 #include <QTextBlock>
 #include <QTextLayout>
 #include <QTranslator>
@@ -118,6 +121,121 @@ int checkDiagramSelection() {
     CHECK(selected({1}));
     click(canvas->mapFromScene(QPointF(230, 135)));
     CHECK(selected({}) && editor.source() == scheme);
+    return 0;
+}
+
+int checkCloseWireRouting() {
+    SchemeEditor editor(QStringLiteral(
+        "Make(cpp)\nAdd(MainForm,1,112,36)\n{\n}\nAdd(Edit,2,40,30)\n{\n}\n"
+        "Add(Label,3,226,79)\n{\n}\nAdd(Edit,4,220,30)\n{\n}\n"), {}, {});
+    editor.resize(620, 320);
+    editor.show();
+    QApplication::processEvents();
+    auto *canvas = editor.findChild<QGraphicsView *>("canvas");
+    CHECK(canvas);
+    auto *scene = canvas->scene();
+    const auto compact = [](const QGraphicsPathItem *item) {
+        const auto path = item->path();
+        return path.elementCount() > 1 &&
+               path.boundingRect() == QRectF(path.pointAtPercent(0), path.currentPosition()).normalized();
+    };
+
+    CHECK(editor.connectPorts(2, "onChange", 1, "doCaption"));
+    CHECK(wire(scene) && compact(wire(scene)));
+    const auto from = canvas->mapFromScene(element(scene, 1)->sceneBoundingRect().center());
+    const auto to = from + QPoint(20, 0);
+    auto *viewport = canvas->viewport();
+    mouse(viewport, QEvent::MouseButtonPress, from, Qt::LeftButton, Qt::LeftButton);
+    mouse(viewport, QEvent::MouseMove, to, Qt::NoButton, Qt::LeftButton);
+    mouse(viewport, QEvent::MouseButtonRelease, to, Qt::LeftButton, Qt::NoButton);
+    QApplication::processEvents();
+    CHECK(element(scene, 1)->pos() == QPointF(60, 30) && compact(wire(scene)));
+
+    CHECK(editor.connectPorts(3, "Text", 4, "Text"));
+    int checked = 0;
+    for (auto *item : scene->items()) {
+        if (auto *path = qgraphicsitem_cast<QGraphicsPathItem *>(item)) {
+            CHECK(compact(path));
+            ++checked;
+        }
+    }
+    CHECK(checked == 2);
+    return 0;
+}
+
+int checkWireRouteEditing() {
+    const QString scheme = QStringLiteral(
+        "Make(cpp)\nAdd(MainForm,1,55,142)\n{\n}\nAdd(Edit,2,235,40)\n{\n"
+        "  link(onChange,1:doCaption,[])\n}\n");
+    SchemeEditor editor(scheme, {}, {});
+    editor.resize(620, 340);
+    editor.show();
+    QApplication::processEvents();
+    auto *canvas = editor.findChild<QGraphicsView *>("canvas");
+    CHECK(canvas && wire(canvas->scene()));
+    auto *viewport = canvas->viewport();
+    const auto route = [&] {
+        QList<QPointF> vertices;
+        const auto path = wire(canvas->scene())->path();
+        for (int i = 0; i < path.elementCount(); ++i) vertices.append(path.elementAt(i));
+        return vertices;
+    };
+    const auto press = [&](QPoint at) {
+        mouse(viewport, QEvent::MouseButtonPress, at, Qt::LeftButton, Qt::LeftButton);
+    };
+    const auto move = [&](QPoint to) {
+        mouse(viewport, QEvent::MouseMove, to, Qt::NoButton, Qt::LeftButton);
+    };
+    const auto release = [&](QPoint at) {
+        mouse(viewport, QEvent::MouseButtonRelease, at, Qt::LeftButton, Qt::NoButton);
+    };
+
+    const auto original = route();
+    CHECK(original.size() == 6);
+    const auto corner = canvas->mapFromScene(original.at(2));
+    press(corner);
+    release(corner);
+    CHECK(editor.source() == scheme && !editor.document()->isUndoAvailable());
+
+    press(corner);
+    const auto cornerDest = corner + QPoint(13, -17);
+    move(cornerDest);
+    const auto moved = route();
+    const auto delta = canvas->mapToScene(cornerDest) - canvas->mapToScene(corner);
+    const auto movedCorner = original.at(2) + delta;
+    CHECK(editor.source() == scheme && moved.size() == original.size());
+    CHECK(moved.at(2) == movedCorner && moved.at(1) == QPointF(movedCorner.x(), original.at(1).y()));
+    CHECK(moved.at(3) == QPointF(original.at(3).x(), movedCorner.y()) && moved.at(4) == original.at(4));
+    CHECK(moved.first() == original.first() && moved.last() == original.last());
+    release(cornerDest);
+    const auto movedSource = editor.source();
+    CHECK(movedSource.contains("  link(onChange,1:doCaption,[") && movedSource != scheme && route() == moved);
+    CHECK(readSchemeDiagram(movedSource).layers.first().connections.first().bends == moved.sliced(1, 4));
+    editor.document()->undo();
+    CHECK(editor.source() == scheme && route() == original);
+    editor.document()->redo();
+    CHECK(editor.source() == movedSource && route() == moved);
+
+    const auto segment = canvas->mapFromScene((moved.at(2) + moved.at(3)) / 2) + QPoint(0, 3);
+    const auto segmentDest = segment + QPoint(0, 27);
+    press(segment);
+    move(segmentDest);
+    const auto inserted = route();
+    auto expected = moved;
+    expected.insert(3, QPointF(canvas->mapToScene(segment).x(), movedCorner.y() + 27));
+    CHECK(inserted == expected && editor.source() == movedSource);
+    QKeyEvent escape(QEvent::KeyPress, Qt::Key_Escape, Qt::NoModifier);
+    QApplication::sendEvent(viewport, &escape);
+    release(segmentDest);
+    CHECK(editor.source() == movedSource && route() == moved);
+
+    press(segment);
+    move(segmentDest);
+    release(segmentDest);
+    CHECK(route() == inserted);
+    CHECK(readSchemeDiagram(editor.source()).layers.first().connections.first().bends == inserted.sliced(1, 5));
+    editor.document()->undo();
+    CHECK(editor.source() == movedSource && route() == moved);
     return 0;
 }
 
@@ -391,7 +509,7 @@ int main(int argc, char **argv) {
     CHECK(settings.isValid());
     QSettings::setDefaultFormat(QSettings::IniFormat);
     QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, settings.path());
-    if (checkDiagramSelection()) return 1;
+    if (checkDiagramSelection() || checkCloseWireRouting() || checkWireRouteEditing()) return 1;
     {
         const auto script = QStringList{
             "Function CmdEvent(Command)", "If Command = \"build\" Then",
@@ -709,7 +827,12 @@ int main(int argc, char **argv) {
     childEditor->document()->undo();
     CHECK(childEditor->source() == connected);
     CHECK(port(1,"doCaption"));
-    drag(port(0,"onEvent1")->scenePos(), port(1,"doCaption")->scenePos());
+    const auto sourcePoint = view->mapFromScene(port(0,"onEvent1")->scenePos());
+    const auto targetPoint = view->mapFromScene(port(1,"doCaption")->scenePos());
+    mouse(view->viewport(), QEvent::MouseButtonPress, sourcePoint, Qt::LeftButton, Qt::LeftButton);
+    mouse(view->viewport(), QEvent::MouseMove, targetPoint, Qt::NoButton, Qt::LeftButton);
+    CHECK(QToolTip::isVisible() && QToolTip::text().startsWith("doCaption\n"));
+    mouse(view->viewport(), QEvent::MouseButtonRelease, targetPoint, Qt::LeftButton, Qt::NoButton);
     CHECK(childEditor->source().contains("link(onClick,4:doCaption,[])"));
     childEditor->document()->undo();
     CHECK(childEditor->source() == connected);
@@ -842,6 +965,95 @@ int main(int argc, char **argv) {
     CHECK(classes && classes->actions().last()->text() == "Page");
     classes->actions().last()->trigger();
     CHECK(pageSource->textCursor().position() == pageDiagram.layers[2].startOffset);
+
+    SchemeEditor polymorph(QStringLiteral("Make(cpp)\nAdd(MainForm,1,0,0)\n{\n Backend=1\n}\n"), {}, {});
+    CHECK(polymorph.insertElement(QStringLiteral("PolymorphMulti")));
+    auto *polymorphMenu = polymorph.findChild<QToolButton *>("childLevels")->menu();
+    polymorphMenu->aboutToShow();
+    auto *polymorphClasses = polymorphMenu->actions().first()->menu();
+    CHECK(polymorphClasses && polymorphClasses->actions().size() == 4);
+    QTimer::singleShot(0, &polymorph, [] {
+        if (auto *dialog = qobject_cast<QInputDialog *>(QApplication::activeModalWidget())) {
+            dialog->setTextValue(QStringLiteral("Second"));
+            dialog->accept();
+        }
+    });
+    polymorphClasses->actions().last()->trigger();
+    const auto polymorphDiagram = readSchemeDiagram(polymorph.source());
+    CHECK(!polymorphDiagram.errorLine && polymorphDiagram.layers.size() == 4);
+    const auto &polymorphElement = polymorphDiagram.layers.first().elements.last();
+    CHECK(polymorphElement.value("Childrens") == "#5:Class|6:Second|");
+    CHECK(polymorphDiagram.layers.last().elements.first().name == "EditPolyMulti");
+    polymorph.document()->undo();
+    CHECK(readSchemeDiagram(polymorph.source()).layers.size() == 3);
+
+    const auto ftpTemplate = encodeSchemeLines({QStringLiteral("Add(InfoTip,17,0,0)"), QStringLiteral("{"),
+        QStringLiteral(" Info='%name'"), QStringLiteral("}"), QStringLiteral("Add(LinkTip,18,0,17)"), QStringLiteral("{"),
+        QStringLiteral(" Link=\"Get locally=load://%fname\""), QStringLiteral("}")});
+    SchemeEditor helpers(QStringLiteral(
+        "Make(cpp)\nAdd(MainForm,1,0,0)\n{\n}\nAdd(Check,2,70,20)\n{\n}\n"
+        "Add(AccessFTP,3,150,20)\n{\n Template=%1\n}\n").arg(ftpTemplate), {}, {});
+    CHECK(!readSchemeDiagram(helpers.source()).errorLine);
+    helpers.resize(760, 420);
+    helpers.show();
+    QApplication::processEvents();
+    auto *helperCanvas = helpers.findChild<QGraphicsView *>("canvas");
+    CHECK(helpers.armPlacement(QStringLiteral("ViewSHA"), {}));
+    mouse(helperCanvas->viewport(), QEvent::MouseButtonPress, helperCanvas->mapFromScene(QPointF(70, 90)),
+          Qt::LeftButton, Qt::LeftButton);
+    auto helperDiagram = readSchemeDiagram(helpers.source());
+    const int viewIndex = int(helperDiagram.layers.first().elements.size()) - 1;
+    CHECK(helperDiagram.layers.size() == 2 && helperDiagram.layers.first().elements.last().child == 1);
+    auto previewAt = [&] {
+        auto *item = element(helperCanvas->scene(), viewIndex);
+        QImage preview(100, 100, QImage::Format_ARGB32_Premultiplied);
+        preview.fill(Qt::transparent);
+        QPainter painter(&preview);
+        helperCanvas->scene()->render(&painter, QRectF(preview.rect()), item->sceneBoundingRect());
+        painter.end();
+        return preview;
+    };
+    helperCanvas->scene()->clearSelection();
+    const auto emptyPreview = previewAt();
+    const auto helperClick = [&](int index) {
+        const auto *item = element(helperCanvas->scene(), index);
+        mouse(helperCanvas->viewport(), QEvent::MouseButtonDblClick, helperCanvas->mapFromScene(item->sceneBoundingRect().center()),
+              Qt::LeftButton, Qt::LeftButton);
+    };
+    helperClick(viewIndex);
+    CHECK(helpers.insertElement(QStringLiteral("DoData")));
+    helpers.goToParentComponent();
+    helperCanvas->scene()->clearSelection();
+    CHECK(previewAt() != emptyPreview);
+    helperClick(1);
+    CHECK(readSchemeDiagram(helpers.source()).layers.first().elements[1].value("Check") == "1");
+    helperClick(1);
+    CHECK(readSchemeDiagram(helpers.source()).layers.first().elements[1].value("Check") == "0");
+
+    bool ftpTemplateApplied = false;
+    QTimer::singleShot(0, &helpers, [&] {
+        if (auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget())) {
+            auto *entries = dialog->findChild<QTreeWidget *>(QStringLiteral("ftpEntries"));
+            const auto buttons = dialog->findChildren<QPushButton *>();
+            ftpTemplateApplied = entries && entries->columnCount() == 1 &&
+                std::any_of(buttons.cbegin(), buttons.cend(), [](const QPushButton *button) {
+                    return button->text() == "Get locally";
+                });
+            dialog->reject();
+        }
+    });
+    helperClick(2);
+    CHECK(ftpTemplateApplied);
+    helperCanvas->scene()->clearSelection();
+    element(helperCanvas->scene(), 0)->setSelected(true);
+    CHECK(helpers.selectedTranslationState(QStringLiteral("Caption")) == false);
+    CHECK(!helpers.selectedTranslationState(QStringLiteral("Width")));
+    CHECK(helpers.changeSelectedTranslation(QStringLiteral("Caption"), true));
+    CHECK(helpers.source().contains("MakeTrans(Caption)"));
+    CHECK(helpers.selectedTranslationState(QStringLiteral("Caption")) == true);
+    CHECK(helpers.changeSelectedTranslation(QStringLiteral("Caption"), false));
+    CHECK(!helpers.source().contains("MakeTrans(Caption)"));
+    helpers.close();
 
     QFile dataScheme(folder.filePath("typed-data.sha"));
     CHECK(dataScheme.open(QIODevice::WriteOnly));

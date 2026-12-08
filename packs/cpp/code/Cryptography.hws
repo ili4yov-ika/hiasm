@@ -1,0 +1,25 @@
+include('qtToolArgs')
+
+func Result()
+  return(StringResult('QByteArray()'))
+end
+
+func doCrypt(_data)
+  fvar(args, input, key, i)
+  args = 'xorInputs' && _id_
+  input = 'xorData' && _id_
+  key = 'xorKey' && _id_
+  println('{ QVariantList ', args, ';')
+  for(i = 0; i < mt_count(); i++)
+    ToolAppend(args, mt_arg(i))
+  end
+  println('const auto ', input, ' = HiasmPackage::bytes(', ToolRead('Data', args, 'QVariant()'), ');')
+  if(linked('Key') or len(get('Key')) == 0)
+    println('const auto ', key, ' = HiasmPackage::bytes(', ToolRead('Key', args, 'QVariant()'), ');')
+  else
+    println('const auto ', key, ' = HiasmPackage::bytes(', cstr(get('Key')), ');')
+  end
+  println(Result(), ' = HiasmTools::xorBytes(', input, ', ', key, ');')
+  StringOutput(onCrypt, Result())
+  println('}')
+end

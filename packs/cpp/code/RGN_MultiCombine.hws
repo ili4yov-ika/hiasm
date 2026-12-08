@@ -1,0 +1,41 @@
+include('regionArgs')
+
+
+func doCombine(_data)
+  fvar(i, value, pin, index)
+  index = 0
+  println('{ QRegion combined;')
+  println('const int combineMode = ', RegionOption('Mode'), ';')
+  for(i = 1; i <= get('Count') and i <= 65535; i++)
+    pin = 'Region' && i
+    value = 0
+    if(not linked(pin))
+      value = StreamArg(index, 0)
+      index = index + 1
+    end
+    if(i == 1)
+      println('combined = ', RegionInput(pin, value), ';')
+    else
+      println('combined = HiasmRegions::combine(combined, ', RegionInput(pin, value), ', combineMode);')
+    end
+  end
+  StoreRegion('combined')
+  event(onCombine, RegionResult())
+  println('}')
+end
+
+func doMode(_data)
+  SetRegionOption('Mode', _data)
+end
+
+func ResultIndex()
+  return('HiasmRegions::resultIndex(' && RegionResult() && ')')
+end
+
+func doClear(_data)
+  StoreRegion('QRegion()')
+end
+
+func Result()
+  return(RegionResult())
+end

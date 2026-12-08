@@ -1,0 +1,71 @@
+include('qtStringArgs')
+
+func State()
+  return(PortState('HiasmFiles::Mapping'))
+end
+
+func doStart
+  PortStart('HiasmFiles::Mapping')
+end
+
+func doOpen(_data, _arg2, _arg3, _arg4, _arg5)
+  println('if (', State(), '->open(', StringText(d('FileName'), cstr(get('FileName'))), ', ', StringText(d('CoreName'), cstr(get('CoreName'))), ', ',
+    'qt_mst_value(', StringArg(d('Offset'), 0), ').toLongLong(), qt_mst_value(', StringArg(d('Size'), 0), ').toLongLong(), ',
+    StringNumber(d('PageMem'), get('PageMem')), ', ', get('Mode') == 1, ')) {')
+  StringOutput(onOpen, State() && '->size()')
+  println('}')
+end
+
+func doRemapping(_data)
+  println('if (', State(), '->remap(qt_mst_value(', StringArg(d('Offset'), 0), ').toLongLong())) {')
+  StringOutput(onRemapping, State() && '->size()')
+  println('}')
+end
+
+func doClose(_data)
+  println(State(), '->close();')
+end
+
+func doPosition(_data)
+  println('if (auto device = ', State(), '->device) device->seek(qBound(qint64(0), qt_mst_value(', StringArg(d(''), 0), ').toLongLong(), device->size()));')
+end
+
+func Stream()
+  return(State() && '->stream()')
+end
+
+func Memory()
+  return(State() && '->memory()')
+end
+
+func SizeMMF()
+  return(State() && '->size()')
+end
+
+func PageMMF()
+  return(State() && '->pages')
+end
+
+func Position()
+  return(State() && '->position()')
+end
+
+func FileSize()
+  return(State() && '->fileSize')
+end
+
+func FileOffset()
+  return(State() && '->offset')
+end
+
+func Granularity()
+  return('HiasmFiles::allocationGranularity()')
+end
+
+func CountFileBlock()
+  return('(' && State() && '->fileSize / qMax(qint64(1), ' && State() && '->pages * HiasmFiles::allocationGranularity()))')
+end
+
+func CurOffsetBlock()
+  return('(' && State() && '->offset / qMax(qint64(1), ' && State() && '->pages * HiasmFiles::allocationGranularity()))')
+end

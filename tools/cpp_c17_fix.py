@@ -10,13 +10,14 @@ Usage: python3 cpp_c17_fix.py [--literal-suffix] [--nullptr] [--check] FILE...
 --check counts the changes without writing the files.
 Encoding and line endings (CRLF or LF) are kept.
 """
+import argparse
 import re
-import sys
 from pathlib import Path
 
 TOKEN = re.compile(r'''
-    (?P<line_comment>//[^\n]*)
+    (?P<line_comment>//(?:\\\r?\n|[^\n])*)
   | (?P<block_comment>/\*.*?\*/)
+  | (?P<raw_string>(?:u8|u|U|L)?R"(?P<delimiter>[^\s()\\]{0,16})\(.*?\)(?P=delimiter)")
   | (?P<string>(?:u8|u|U|L)?"(?:\\.|[^"\\\n])*")
   | (?P<char>(?:u8|u|U|L)?'(?:\\.|[^'\\\n])*')
   | (?P<ident>[A-Za-z_][A-Za-z_0-9]*)
@@ -35,8 +36,9 @@ def fix(text, literal_suffix, nullptr):
         if kind == 'ident' and nullptr and value == 'NULL':
             value = 'nullptr'
             changes += 1
-        if literal_suffix and kind == 'ident' and previous_kind in ('string', 'char') \
-                and match.start() == previous_end:
+        if (literal_suffix and kind == 'ident' and previous_kind in ('string', 'raw_string', 'char')
+                and match.start() == previous_end and not match.group(0).startswith('_')
+                and match.group(0) not in {'s', 'sv'}):
             out.append(' ')
             changes += 1
         out.append(value)
@@ -45,24 +47,24 @@ def fix(text, literal_suffix, nullptr):
     return ''.join(out), changes
 
 
-def main(argv):
-    literal_suffix = '--literal-suffix' in argv
-    nullptr = '--nullptr' in argv
-    check = '--check' in argv
-    files = [a for a in argv if not a.startswith('--')]
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('--literal-suffix', action='store_true')
+    parser.add_argument('--nullptr', action='store_true')
+    parser.add_argument('--check', action='store_true')
+    parser.add_argument('files', nargs='+', type=Path)
+    args = parser.parse_args()
     total = 0
-    for name in files:
-        path = Path(name)
+    for path in args.files:
         raw = path.read_bytes().decode('utf-8')
-        new, changes = fix(raw, literal_suffix, nullptr)
-        if changes and not check:
+        new, changes = fix(raw, args.literal_suffix, args.nullptr)
+        if changes and not args.check:
             path.write_bytes(new.encode('utf-8'))
         if changes:
             total += changes
-            print(f'{name}: {changes}')
-    print(f'total changes: {total}{" (check only)" if check else ""}')
-    return 0
+            print(f'{path}: {changes}')
+    print(f'total changes: {total}{" (check only)" if args.check else ""}')
 
 
 if __name__ == '__main__':
-    sys.exit(main(sys.argv[1:]))
+    main()

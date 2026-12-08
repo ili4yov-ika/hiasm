@@ -15,6 +15,10 @@ struct GeneratedScheme {
     bool activeX = false;
     bool taskProgress = false;
     SchemeWebWidgets webWidgets;
+    QString version;
+    QString description;
+    QString internalName;
+    QString contact;
 };
 
 // Throws std::runtime_error with a diagnostic when the project cannot be built.

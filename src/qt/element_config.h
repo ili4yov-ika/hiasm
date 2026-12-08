@@ -32,10 +32,12 @@ struct ConfigPort {
 struct ElementConfig {
     bool isSdkFrame() const { return className == "EditMulti" || className == "EditMultiEx" || className == "HCEditMulti" || className == "EditPoliMulti"; }
     bool createsSdkOnInsertion() const {
-        return className == "MultiElement" || className == "MultiElementEx" || className == "HCMultiElement";
+        return className == "MultiElement" || className == "MultiElementEx" || className == "HCMultiElement" ||
+               className == "PoliMultiElement";
     }
     QByteArray sub;
     QByteArray editClass;
+    QList<QPair<QByteArray, QByteArray>> editProperties;
     QByteArray className;
     QByteArray interfaces;
     QByteArray inherit;

@@ -1,0 +1,12 @@
+include('qtToolArgs')
+
+func CrcSetting(name)
+  if(linked(name))
+    return(ToolScalar(name, 'QVariant()') && '.toString()')
+  end
+  return('qt_text(' && cstr(get(name)) && ')')
+end
+
+func doCalcCRC(_data)
+  StringOutput(onResult, 'HiasmTools::crc(HiasmPackage::bytes(' && ToolScalar('Data', _data) && '), ' && get('Type') && ', ' && get('Metod') && ', ' && CrcSetting('Polynom') && ', ' && CrcSetting('Init') && ', ' && (get('Revert') == 'True') && ')')
+end

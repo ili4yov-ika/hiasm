@@ -1,0 +1,9 @@
+include('qtStringArgs')
+
+func doSetFileSecurity(_data, _arg2)
+  println('if (HiasmFiles::setSecurity(', StringText(d('FileName'), cstr(get('FileName'))), ', qt_mst_value(', StringArg(d('PSD'), 'QVariant()'), '))) {')
+  event(onSetFileSecurity)
+  println('} else {')
+  event(onError)
+  println('}')
+end

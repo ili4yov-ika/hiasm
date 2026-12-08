@@ -1,0 +1,69 @@
+include('regionArgs')
+
+
+func PictureState()
+  return(RegionObject('PictureRegion'))
+end
+
+func UpdateRegion()
+  println('{ auto *picture = ', PictureState(), ';')
+  println('if (!picture->bitmap.isNull()) {')
+  if(get('ModeTransparent') == 0)
+    StoreRegion('HiasmRegions::outline(picture->bitmap, picture->bitmap.pixelColor(0, 0))')
+  else
+    StoreRegion('HiasmRegions::outline(picture->bitmap, picture->transparent)')
+  end
+  event(onOutlinePicture, RegionResult())
+  println('} }')
+end
+
+func ReplacePicture(value)
+  println('{ auto source = HiasmGraphics::picture(', value, ');')
+  println('if (!source.isNull()) {')
+  println(PictureState(), '->bitmap = std::move(source);')
+  UpdateRegion()
+  println('} }')
+end
+
+func doStart
+  NewRegionObject('PictureRegion')
+  println(PictureState(), '->bitmap = qt_bitmap(qt_text(', cstr(get('Picture')), '));')
+  println(PictureState(), '->transparent = HiasmGraphics::color(qt_mst_value(', cstr(get('Transparent')), '), Qt::white);')
+end
+
+func doPicture(_data)
+  ReplacePicture(Input('SrcBitmap', ValueOr(_data, 'QImage()')))
+end
+
+func doOutlinePicture(_data)
+  if(linked('SrcBitmap'))
+    ReplacePicture(d('SrcBitmap'))
+  else
+    UpdateRegion()
+  end
+end
+
+func doTransparent(_data)
+  println(PictureState(), '->transparent = HiasmGraphics::color(qt_mst_value(', ValueOr(_data, 0), '), ', PictureState(), '->transparent);')
+  UpdateRegion()
+end
+
+func Bitmap()
+  return(PictureState() && '->bitmap')
+end
+
+func Width()
+  return(PictureState() && '->bitmap.width()')
+end
+
+func Height()
+  return(PictureState() && '->bitmap.height()')
+end
+
+func doClear(_data)
+  StoreRegion('QRegion()')
+end
+
+func Result()
+  return(RegionResult())
+end

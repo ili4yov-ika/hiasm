@@ -1,0 +1,19 @@
+include('qtMediaDSP')
+func BufferState()
+  return(PortState('HiasmMedia::SoundBuffer'))
+end
+func doStart
+  PortStart('HiasmMedia::SoundBuffer')
+  println(BufferState(), '->capacity = ', get('Size'), ';')
+end
+func doAdd(_data)
+  println('if (', BufferState(), '->add(', AudioData('SoundStream', _data), ')) {')
+  event(onAdd)
+  println('}')
+end
+func Stream()
+  return(BufferState() && '->stream()')
+end
+func FullState()
+  return(BufferState() && '->full()')
+end

@@ -1,4 +1,46 @@
+include('qtStringArgs')
+
 func doSearch(_data)
+  if(is_qt_project())
+    println('{ QString text = ', StringText(d('Text'), '""'), ';')
+    println('const QString startBlock = ', StringSetting('StartBlock', cstr(get('StartBlock'))), '.toString();')
+    println('const QString endBlock = ', StringSetting('EndBlock', cstr(get('EndBlock'))), '.toString();')
+    println('const QString replacement = ', StringSetting('ReplaceStr', cstr(get('ReplaceStr'))), '.toString();')
+    StringSet('Stopped', 0)
+    println('bool found = false;')
+    println('for (qsizetype offset = 0; !startBlock.isEmpty() && !endBlock.isEmpty();) {')
+    println('const auto start = text.indexOf(startBlock, offset); if (start < 0) break;')
+    println('const auto end = text.indexOf(endBlock, start + startBlock.size()); if (end < 0) break;')
+    println('offset = end + endBlock.size(); found = true;')
+    if(get('IncludeBlock') == 'True')
+      println('const auto begin = start, length = offset - start;')
+    else
+      println('const auto begin = start + startBlock.size(), length = end - begin;')
+    end
+    println('const QString match = text.mid(begin, length);')
+    StringOutput(onSearch, 'match')
+    println('if (', StringSetting('Stopped', 0), '.toBool()) break;')
+    if(get('Delete') == 'True')
+      fvar(replace)
+      replace = 1
+      if(get('UserReplace') == 'True')
+        replace = PortNumber('Replace', 0)
+      end
+      println('if (', replace, ') { text.replace(begin, length, replacement);')
+      if(get('IncludeBlock') == 'True')
+        println('offset = begin + replacement.size(); }')
+      else
+        println('offset = begin + replacement.size() + endBlock.size(); }')
+      end
+    end
+    println('}')
+    println('if (!found) {')
+    event(onNotFind)
+    println('}')
+    StringOutput(onEndSearch, 'text')
+    println('}')
+    return()
+  end
   fvar(repl, user)
   user = 0
   switch(d('UserReplace'))
@@ -63,5 +105,27 @@ func doSearch(_data)
 end
 
 func doStop(_data)
+  if(is_qt_project())
+    StringSet('Stopped', 1)
+    return()
+  end
   println('break;')
+end
+
+func doStartBlock(_data)
+  if(is_qt_project())
+    StringSet('StartBlock', _data)
+  end
+end
+
+func doEndBlock(_data)
+  if(is_qt_project())
+    StringSet('EndBlock', _data)
+  end
+end
+
+func doReplaceStr(_data)
+  if(is_qt_project())
+    StringSet('ReplaceStr', _data)
+  end
 end

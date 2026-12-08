@@ -1,0 +1,4 @@
+include('qtMediaDSP')
+func doSumm(_data)
+  FilterAudio(_data, get('Mode') == 'Blur', get('Level'))
+end

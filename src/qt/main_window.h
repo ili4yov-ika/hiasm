@@ -6,6 +6,7 @@
 #include <QProcess>
 #include <memory>
 #include <optional>
+#include "legacy_debug.h"
 #include "studio_tools.h"
 #include "ui_MainWindow.h"
 
@@ -17,6 +18,7 @@ class QComboBox;
 class QPushButton;
 class QTemporaryDir;
 class QToolButton;
+class QToolBar;
 class QTimer;
 
 class HiasmQtMainWindow final : public QMainWindow {
@@ -53,6 +55,7 @@ private:
     void createEditMenu();
     void createEditorMenu();
     void createToolsMenu();
+    void createToolbarMenus();
     QList<QPair<CommandTarget, QWidget *>> commandSurfaces() const;
     void initializeCommandLayouts();
     void applyCommandLayouts();
@@ -69,6 +72,15 @@ private:
     void createCustomElement();
     void createMenus();
     void createDocks();
+    void createQuickPanelMenu();
+    void loadQuickPanels(const QString &pack);
+    void saveQuickPanels() const;
+    void updateQuickPanelMenu();
+    void updateQuickPanelActions();
+    void addQuickPanel(const QStringList &elements = {});
+    void showPalettePanelMenu(const QPoint &position, const QStringList &elements = {});
+    void setQuickPanelsVisible(bool visible, const QString &name = {});
+    void armPaletteElement(const QString &name, const QIcon &icon);
     void addEditor(SchemeEditor *editor);
     void createFromTemplate(const QString &templatePath);
     SchemeEditor *currentEditor() const;
@@ -85,6 +97,7 @@ private:
     void setDebugPaused(bool paused);
     void resumeDebugging(bool step);
     bool recordTrace(const QByteArray &line, LaunchMode mode);
+    void addTrace(int source, const QString &sourcePort, int target, const QString &targetPort, bool paused, LaunchMode mode);
     void focusTrace(QTreeWidgetItem *item);
     void showBuildError(const QString &scheme, const QString &message, int line = 0);
     void updateProjectPanels();
@@ -99,16 +112,35 @@ private:
     QHash<SchemeEditor *, std::shared_ptr<QTemporaryDir>> draftWorkspaces_;
     QPointer<SchemeEditor> buildErrorEditor_;
     QPointer<SchemeEditor> debugEditor_;
+    std::unique_ptr<LegacyDebugSession> legacyDebug_;
     int debugRevision_ = -1;
     quint64 traceSequence_ = 0;
     bool debugPaused_ = false;
     bool closeAfterBuild_ = false;
     QString palettePack_;
+    struct QuickPanel {
+        QString name;
+        QStringList elements;
+        bool visible = true;
+        QToolBar *bar = nullptr;
+    };
+    QuickPanel *quickPanel(const QString &name);
+    void createQuickPanelBar(QuickPanel &panel);
+    void populateQuickPanelBar(QuickPanel &panel);
+    void showQuickPanelContextMenu(const QString &name, const QPoint &position);
+    QString quickPanelPack_;
+    QList<QuickPanel> quickPanels_;
+    QAction *addQuickPanelAction_ = nullptr;
+    QMenu *quickPanelsMenu_ = nullptr;
+    QAction *showQuickPanelsAction_ = nullptr;
+    QAction *hideQuickPanelsAction_ = nullptr;
     TerminalPanel *terminal_ = nullptr;
     RepositoryPanel *repository_ = nullptr;
     QLabel *buildPackage_ = nullptr;
     QComboBox *buildMode_ = nullptr;
     QTimer *autosave_ = nullptr;
+    QMenu *toolbarDebugMenu_ = nullptr;
+    QMenu *toolbarCompilerMenu_ = nullptr;
     CommandActions commandActions_;
     CommandLayouts commandDefaults_;
     CommandLayouts commandLayouts_;

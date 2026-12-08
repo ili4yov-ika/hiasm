@@ -1,0 +1,51 @@
+include('qtPackageArgs')
+func EmitKey(mode)
+  println('HiasmSystem::sendKey(', PortNumber('Handle', PortPayload(mt_arg(0), 0)), ', ',
+    PortNumber('Code', PortPayload(mt_arg(1), get('Code'))), ', ', mode, ', ',
+    PortNumber('Alt', get('Alt')), ' != 0, ', PortNumber('Ctrl', get('Ctrl')), ' != 0, ', PortNumber('Shift', get('Shift')), ' != 0);')
+end
+func doPress(_data)
+  EmitKey(0)
+end
+func doPressDown(_data)
+  EmitKey(1)
+end
+func doPressUp(_data)
+  EmitKey(2)
+end
+func isShift()
+  return('int(HiasmSystem::keyPressed(16))')
+end
+func isLShift()
+  return('int(HiasmSystem::keyPressed(160))')
+end
+func isRShift()
+  return('int(HiasmSystem::keyPressed(161))')
+end
+func isCtrl()
+  return('int(HiasmSystem::keyPressed(17))')
+end
+func isLCtrl()
+  return('int(HiasmSystem::keyPressed(162))')
+end
+func isRCtrl()
+  return('int(HiasmSystem::keyPressed(163))')
+end
+func isAlt()
+  return('int(HiasmSystem::keyPressed(18))')
+end
+func isLAlt()
+  return('int(HiasmSystem::keyPressed(164))')
+end
+func isRAlt()
+  return('int(HiasmSystem::keyPressed(165))')
+end
+func isLWinkey()
+  return('int(HiasmSystem::keyPressed(91))')
+end
+func isRWinkey()
+  return('int(HiasmSystem::keyPressed(92))')
+end
+func isWinkey()
+  return('int(HiasmSystem::keyPressed(91) || HiasmSystem::keyPressed(92))')
+end

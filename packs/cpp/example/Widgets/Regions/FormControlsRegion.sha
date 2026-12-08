@@ -54,6 +54,5 @@ Add(Label,2862340,196,252)
  Cursor=9
  Caption="MOVE"
  Alignment=2
- Point(onMouseDown)
- link(onMouseDown,11654142:doMove,[])
+ link(onClick,11654142:doMove,[])
 }

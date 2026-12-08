@@ -1,0 +1,12 @@
+include('qtPackageArgs')
+func DelayValue(value)
+  return('static_cast<unsigned long>(qMax(qint64(0), ' && PortNumber('', PortPayload(value, get('Delay'))) && '))')
+end
+func doSleep(_data)
+  println('QThread::msleep(', DelayValue(_data), ');')
+  event(onSleep, _data)
+end
+func doSleepMks(_data)
+  println('QThread::usleep(', DelayValue(_data), ');')
+  event(onSleep, _data)
+end

@@ -1,0 +1,56 @@
+include('qtStorageArgs')
+
+func Stopped()
+  return(StringResult(0))
+end
+
+func Finish(output)
+  if(get('onBreakEnable') == 'True')
+    println('if (', Stopped(), '.toBool()) {')
+    event(onBreak)
+    println('} else {')
+    event(output)
+    println('}')
+  else
+    event(output)
+  end
+end
+
+func doStop(_data)
+  println(Stopped(), ' = true;')
+end
+
+func doEnumAllElements(_data)
+  fvar(row)
+  row = 'storageRow' && _id_
+  println('{ auto *storage = ', Storage(), '; if (storage && !storage->filename.isEmpty()) {')
+  println(Stopped(), ' = false;')
+  println('const auto snapshot = storage->entries; QHash<QString, int> ids{{QString(), 1}}; int index = 1;')
+  println('const QString root = QString(QChar(92));')
+  event(onEnumAllElements, 0, 1, 0, 'root', 0, 'root')
+  println('for (auto record = snapshot.cbegin(); record != snapshot.cend() && !', Stopped(), '.toBool(); ++record) {')
+  println('const int parent = ids.value(HiasmFiles::storageParent(record.key())); ids.insert(record.key(), ++index);')
+  println('const QVariantList ', row, '{parent, index, record->folder ? 0 : 1, HiasmFiles::storageName(record.key()),')
+  println('record->bytes.size(), HiasmFiles::storageWirePath(record.key(), record->folder)};')
+  event(onEnumAllElements, row && '.at(0)', row && '.at(1)', row && '.at(2)', row && '.at(3)', row && '.at(4)', row && '.at(5)')
+  println('}')
+  Finish(onEndEnumAll)
+  println('} else if (storage) storage->fail(18); }')
+end
+
+func doInPathEnum(_data)
+  fvar(row)
+  row = 'storagePathRow' && _id_
+  println('{ auto *storage = ', Storage(), '; const auto path = HiasmFiles::storagePath(', StringText(d('InPath'), '""'), ');')
+  println('if (storage && !storage->filename.isEmpty() && path && HiasmFiles::storageFolder(storage->entries, *path)) {')
+  println(Stopped(), ' = false;')
+  println('const auto snapshot = storage->entries;')
+  println('for (auto record = snapshot.cbegin(); record != snapshot.cend() && !', Stopped(), '.toBool(); ++record) {')
+  println('if (!HiasmFiles::storageChild(record.key(), *path) || HiasmFiles::storageParent(record.key()) != *path) continue;')
+  println('const QVariantList ', row, '{record->folder ? 0 : 1, HiasmFiles::storageName(record.key()),')
+  println('record->bytes.size(), HiasmFiles::storageWirePath(*path, true)};')
+  event(onInPathEnum, row && '.at(0)', row && '.at(1)', row && '.at(2)', row && '.at(3)')
+  println('}')
+  Finish(onEndInPathEnum)
+  println('} else if (storage) storage->fail(18); }')
+end

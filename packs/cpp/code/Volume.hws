@@ -1,0 +1,22 @@
+include('qtPackageArgs')
+func VolState()
+  return(PortState('HiasmMedia::VolumeControl'))
+end
+func doStart
+  PortStart('HiasmMedia::VolumeControl')
+  println(VolState(), '->slot = ', get('Device'), ' == 1 ? HiasmMedia::Digital : HiasmMedia::WaveOut;')
+end
+func doDevide(_data)
+  println(VolState(), '->slot = ', PortNumber('', PortPayload(_data, 0)), ' == 1 ? HiasmMedia::Digital : HiasmMedia::WaveOut;')
+end
+func doVolume(_data)
+  println('HiasmMedia::mixer().stereo(', VolState(), '->slot, ', PortNumber('Left', PortPayload(mt_arg(0), 0)), ', ',
+    PortNumber('Right', PortPayload(mt_arg(1), 0)), ');')
+end
+func doGetVolume(_data)
+  println('{ const auto mediaLeft', _id_, ' = HiasmMedia::mixer().left(', VolState(), '->slot);')
+  println('const auto mediaRight', _id_, ' = HiasmMedia::mixer().right(', VolState(), '->slot);')
+  event(onLVolume, 'mediaLeft' && _id_)
+  event(onRVolume, 'mediaRight' && _id_)
+  println('}')
+end

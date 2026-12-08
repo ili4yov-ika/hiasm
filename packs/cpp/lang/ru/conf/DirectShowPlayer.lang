@@ -9,3 +9,7 @@ Contains the position of the current place where the file is played (in Real sec
 Contains the length of the file being played (in Real seconds)=Содержит длину проигрываемого файла (в секундах типа Real)
 Specifies the name of the file being played=Определяет имя проигрываемого файла
 ID of the window or control to display the video image=Идентификатор окна или элемента управления для вывода видео изображения
+Pauses playback=Приостанавливает воспроизведение
+Resumes paused playback=Продолжает воспроизведение
+Returns the loaded duration in milliseconds=Возвращает длительность файла в миллисекундах
+Returns the playback error=Сообщает об ошибке воспроизведения

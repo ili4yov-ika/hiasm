@@ -1,0 +1,21 @@
+include('qtPackageArgs')
+func DiffState()
+  return('qt_legacy_state(form, ' && _id_ && ', qint64(0))')
+end
+func doCalc(_data)
+  println(DiffState(), ' = HiasmSystem::dateDiff(qt_mst_value(', PortInput('DateTime1', PortPayload(mt_arg(0), 0)),
+    ').toDouble(), qt_mst_value(', PortInput('DateTime2', PortPayload(mt_arg(1), 0)), ').toDouble());')
+  event(onCalc, DiffState() && '.toLongLong()', Days(), Hours(), Minuts(), Seconds())
+end
+func Days()
+  return('(' && DiffState() && '.toLongLong() / 86400)')
+end
+func Hours()
+  return('(' && DiffState() && '.toLongLong() % 86400 / 3600)')
+end
+func Minuts()
+  return('(' && DiffState() && '.toLongLong() % 3600 / 60)')
+end
+func Seconds()
+  return('(' && DiffState() && '.toLongLong() % 60)')
+end

@@ -1,0 +1,55 @@
+func SetLock(key, value)
+  println('#ifdef Q_OS_WIN')
+  if(value == 2)
+    println('HiasmSystem::sendKey(0, ', key, ', 0, false, false, false);')
+  else
+    println('if (HiasmSystem::keyToggle(', key, ') != ', value, ') HiasmSystem::sendKey(0, ', key, ', 0, false, false, false);')
+  end
+  println('#endif')
+end
+func doReset(_data)
+  SetLock(144, 0)
+  SetLock(20, 0)
+  SetLock(145, 0)
+end
+func doOn(_data)
+  SetLock(144, 1)
+  SetLock(20, 1)
+  SetLock(145, 1)
+end
+func NumLock()
+  return('HiasmSystem::keyToggle(144)')
+end
+func doNumLock(_data)
+  SetLock(144, 2)
+end
+func doNumLockOn(_data)
+  SetLock(144, 1)
+end
+func doNumLockOff(_data)
+  SetLock(144, 0)
+end
+func CapsLock()
+  return('HiasmSystem::keyToggle(20)')
+end
+func doCapsLock(_data)
+  SetLock(20, 2)
+end
+func doCapsLockOn(_data)
+  SetLock(20, 1)
+end
+func doCapsLockOff(_data)
+  SetLock(20, 0)
+end
+func ScrollLock()
+  return('HiasmSystem::keyToggle(145)')
+end
+func doScrollLock(_data)
+  SetLock(145, 2)
+end
+func doScrollLockOn(_data)
+  SetLock(145, 1)
+end
+func doScrollLockOff(_data)
+  SetLock(145, 0)
+end

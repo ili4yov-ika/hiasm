@@ -1,0 +1,10 @@
+include('qtToolArgs')
+
+func doData(_data)
+  println(StringResult('QVariantList()'), ' = ', ToolTuple('Data', _data), ';')
+end
+
+func GetData(_data)
+  event(onEvent, _data)
+  return(StringResult('QVariantList()') && '.toList()')
+end

@@ -1,0 +1,52 @@
+include('qtPackageArgs')
+func ObjectState()
+  return(PortState('HiasmSystem::Camera'))
+end
+func doStart
+  PortStart('HiasmSystem::Camera')
+  println(ObjectState(), '->delay = ', get('RefreshRate'), '; ', ObjectState(), '->style = ', get('ViewStyle'), ';')
+  println(ObjectState(), '->connected = [&form](qint64 cameraHandle', _id_, ') {')
+  event(onConnect, 'cameraHandle' && _id_)
+  println('};')
+  println(ObjectState(), '->progress = [&form] {')
+  event(onProgress)
+  println('};')
+end
+func doConnect(_data)
+  println(ObjectState(), '->style = ', PortNumber('ViewStyle', get('ViewStyle')), ';')
+  println(ObjectState(), '->delay = ', PortNumber('RefreshRate', get('RefreshRate')), ';')
+  println(ObjectState(), '->start(form, ', PortNumber('WinHandle', PortPayload(_data, 0)), ');')
+end
+func doDisConnect(_data)
+  println(ObjectState(), '->close();')
+end
+func doEditCopy(_data)
+  println(ObjectState(), '->copy();')
+end
+func doSaveDIB(_data)
+  println(ObjectState(), '->save(', PortText('FileDIB', PortPayload(_data, cstr(get('FileDIB')))), ');')
+end
+func doStartSequence(_data)
+  println(ObjectState(), '->record(', PortText('FileVideo', PortPayload(_data, cstr(get('FileVideo')))), ');')
+end
+func doStopSequence(_data)
+  println(ObjectState(), '->stopRecording();')
+end
+func doVideoSource(_data)
+  println(ObjectState(), '->chooseDevice(form);')
+end
+func doVideoFormat(_data)
+  println(ObjectState(), '->chooseFormat(form);')
+end
+func doVideoCompression(_data)
+  println(ObjectState(), '->chooseQuality(form);')
+end
+func doRefreshRate(_data)
+  println(ObjectState(), '->delay = ', PortNumber('', PortPayload(_data, get('RefreshRate'))), ';')
+end
+func doViewStyle(_data)
+  println(ObjectState(), '->style = ', PortNumber('', PortPayload(_data, get('ViewStyle'))), ';')
+end
+func Handle()
+  return(ObjectState() && '->handle()')
+end

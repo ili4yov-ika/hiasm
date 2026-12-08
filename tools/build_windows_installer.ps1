@@ -6,7 +6,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path "$PSScriptRoot/..").Path
 if (!$MakeNsis) {
-    $MakeNsis = (Get-Command makensis.exe -ErrorAction SilentlyContinue).Source
+    $MakeNsis = (Get-Command makensis.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source
     if (!$MakeNsis) { $MakeNsis = "${env:ProgramFiles(x86)}/NSIS/makensis.exe" }
 }
 $MakeNsis = (Resolve-Path -LiteralPath $MakeNsis).Path
@@ -18,14 +18,29 @@ $stage = Join-Path $stageParent $stageName
 & "$PSScriptRoot/smoke_windows.ps1" -InstallDir $stage
 if (!$RuntimeOnly) {
     $paths = @{}
-    if ($env:HIASM_QT_DIR) { $paths.QtDir = $env:HIASM_QT_DIR }
-    if ($env:HIASM_QT_COMPILER_DIR) { $paths.LlvmDir = Split-Path -Parent $env:HIASM_QT_COMPILER_DIR }
-    if ($env:HIASM_CMAKE) { $paths.CMakeDir = Split-Path -Parent (Split-Path -Parent $env:HIASM_CMAKE) }
-    if ($env:HIASM_NINJA) { $paths.Ninja = $env:HIASM_NINJA }
+    if ($env:HIASM_QT_DIR) {
+        $paths.QtDir = (Resolve-Path -LiteralPath $env:HIASM_QT_DIR).Path
+        $sdkTools = [IO.Path]::GetFullPath((Join-Path $paths.QtDir '../../Tools'))
+        $paths.LlvmDir = Join-Path $sdkTools 'llvm-mingw1706_64'
+        $paths.CMakeDir = Join-Path $sdkTools 'CMake_64'
+        $paths.Ninja = Join-Path $sdkTools 'Ninja/ninja.exe'
+    }
+    if ($env:HIASM_QT_COMPILER_DIR) {
+        $paths.LlvmDir = Split-Path -Parent (Resolve-Path -LiteralPath $env:HIASM_QT_COMPILER_DIR).Path
+    }
+    if ($env:HIASM_CMAKE) {
+        $cmakeExe = (Get-Command $env:HIASM_CMAKE -CommandType Application | Select-Object -First 1).Source
+        $paths.CMakeDir = Split-Path -Parent (Split-Path -Parent $cmakeExe)
+    }
+    if ($env:HIASM_NINJA) {
+        $paths.Ninja = (Get-Command $env:HIASM_NINJA -CommandType Application | Select-Object -First 1).Source
+    }
     & "$PSScriptRoot/stage_cpp_toolchain.ps1" -Destination "$stage/packs/cpp/compiler" -OffscreenOnly @paths
 }
 $cache = Get-Content -LiteralPath "$root/build/Windows_LLVM-MinGW-x64-Release/CMakeCache.txt"
-$version = ($cache | Select-String '^CMAKE_PROJECT_VERSION:STATIC=(.+)$').Matches.Groups[1].Value
+$versionLine = $cache | Select-String '^CMAKE_PROJECT_VERSION:STATIC=(\d+\.\d+\.\d+\.\d+)$' | Select-Object -First 1
+if (!$versionLine) { throw 'Could not read the four-component project version from CMakeCache.txt' }
+$version = $versionLine.Matches.Groups[1].Value
 $outputName = if ($RuntimeOnly) { 'HiAsm_Setup_Qt_Runtime.exe' } else { 'HiAsm_Setup_Qt.exe' }
 $output = Join-Path "$root/build" $outputName
 $compiledInstaller = "$stage.exe"

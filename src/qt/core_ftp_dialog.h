@@ -11,6 +11,7 @@ struct CoreFtpSettings {
     QString site;
     QString user;
     QString password;
+    QString rowTemplate;
 };
 
 void openCoreFtp(QWidget *parent, const CoreFtpSettings &settings);

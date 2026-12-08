@@ -1,0 +1,5 @@
+include('qtPackageArgs')
+func doWait(_data)
+  println('HiasmSystem::wait(', PortNumber('ObjHandle', PortPayload(_data, 0)), ', ', get('Time'), ');')
+  event(onWait, _data)
+end

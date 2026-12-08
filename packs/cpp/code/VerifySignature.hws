@@ -1,0 +1,22 @@
+include('qtCryptoTools')
+
+func doVerifySignature(_data)
+  fvar(args, i, dataArg, publickeyArg, signatureArg)
+  args = 'cryptoArgs' && _id_
+  println('{ QVariantList ', args, ';')
+  for(i = 0; i < mt_count(); i++)
+    ToolAppend(args, mt_arg(i))
+  end
+  dataArg = 'cryptoData' && _id_
+  println('const auto ', dataArg, ' = ', ToolRead('Data', args, 'QVariant()'), ';')
+  publickeyArg = 'cryptoPublicKey' && _id_
+  println('const auto ', publickeyArg, ' = ', ToolRead('PublicKey', args, 'QVariant()'), ';')
+  signatureArg = 'cryptoSignature' && _id_
+  println('const auto ', signatureArg, ' = ', ToolRead('Signature', args, 'QVariant()'), ';')
+  CryptoResult('HiasmTools::verify(HiasmPackage::bytes(' && dataArg && '), HiasmPackage::bytes(' && publickeyArg && '), HiasmPackage::bytes(' && signatureArg && '), ' && StringSetting('HashMode', get('HashMode')) && '.toInt()' && ' != 0)', 'onResult', 0, 0, 1)
+  println('}')
+end
+
+func doHashMode(_data)
+  StringSet('HashMode', _data)
+end

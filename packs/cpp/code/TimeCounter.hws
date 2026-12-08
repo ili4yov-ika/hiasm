@@ -1,0 +1,18 @@
+include('qtStringArgs')
+
+func TimerState()
+  return(PortState('HiasmTools::Timer'))
+end
+
+func doStart
+  PortStart('HiasmTools::Timer')
+end
+
+func doStartWork(_data)
+  println(TimerState(), '->clock.start();')
+  event(onStart, _data)
+end
+
+func doStop(_data)
+  StringOutput(onStop, TimerState() && '->elapsed(' && (get('Precision') == 1) && ')')
+end

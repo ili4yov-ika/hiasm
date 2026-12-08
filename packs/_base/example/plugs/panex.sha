@@ -2,6 +2,8 @@ Make(cpp)
 Add(MainForm,1,56,56)
 {
  Caption="Проверка файла"
+ Width=637
+ Height=446
 }
 Add(Edit,2,56,150)
 {

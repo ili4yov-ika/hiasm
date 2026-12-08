@@ -18,9 +18,11 @@ struct CompilerProfile {
 };
 
 QList<CompilerProfile> nativeCompilerProfiles();
+QList<CompilerProfile> packageCompilerProfiles(const QString &pack);
 CompilerProfile selectedNativeCompiler(const QString &pack);
 void saveCompilerProfile(const CompilerProfile &profile);
 QString compilerSelection(const QString &pack);
+void setCompilerSelection(const QString &pack, const QString &id);
 
 using CommandLayouts = QHash<QString, QStringList>;
 struct CommandTarget { QString id, title; };

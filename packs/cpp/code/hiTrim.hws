@@ -1,3 +1,5 @@
+include('qtStringArgs')
+
 func Source(value)
   if(len(value) > 0)
     return(value)
@@ -15,6 +17,9 @@ func Chars()
 end
 
 func ModeIndex()
+  if(is_qt_project())
+    return(get('Mode'))
+  end
   switch(get('Mode'))
     case "TrimLeft": return(1)
     case "TrimRight": return(2)
@@ -37,7 +42,7 @@ end
 
 func doTrim(_data)
   if(is_qt_project())
-    println(QtResult(), ' = qt_mst_value(', Expr('qt_text(' && Source(_data) && ').toStdString()'), ');')
+    println(QtResult(), ' = HiasmStrings::trim(', StringText(d('Text'), cstr(get('Text'))), ', ', StringSetting('Char', cstr(get('Char'))), '.toString(), ', ModeIndex(), ');')
     event(onTrim, QtResult())
     return()
   end
@@ -53,5 +58,11 @@ func Result()
     return('hiasm_trim' && _id_)
   else
     return(Expr(cstr(get('Text'))))
+  end
+end
+
+func doChar(_data)
+  if(is_qt_project())
+    StringSet('Char', _data)
   end
 end

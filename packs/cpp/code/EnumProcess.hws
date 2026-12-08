@@ -1,0 +1,105 @@
+include('qtPackageArgs')
+func ObjectState()
+  return(PortState('HiasmSystem::ProcessList'))
+end
+func SelectedProcess()
+  return(ObjectState() && '->current.pid')
+end
+func doStart
+  PortStart('HiasmSystem::ProcessList')
+  if(linked(onCPUUsage))
+    println(ObjectState(), '->sample = [&form](int cpuUsage', _id_, ') {')
+    event(onCPUUsage, 'cpuUsage' && _id_)
+    println('};')
+  end
+end
+func doEnum(_data)
+  println('for (const auto &process : HiasmSystem::processes()) {')
+  println(ObjectState(), '->current = process;')
+  event(onProcess, 'process.name')
+  println('}')
+  event(onEndEnum)
+end
+func FindProcess(name, id)
+  println('if (', ObjectState(), '->find(', name, ', ', id, ')) {')
+  event(onFind)
+  println('} else {')
+  event(onNotFind)
+  println('}')
+end
+func doFindID(_data)
+  FindProcess('QString()', PortNumber('ID', PortPayload(_data, 0)))
+end
+func doFindName(_data)
+  FindProcess(PortText('Name', PortPayload(_data, cstr(get('Name')))), 0)
+end
+func doKill(_data)
+  println('HiasmSystem::stopProcess(', PortNumber('ID', PortPayload(_data, SelectedProcess())), ', true, ', get('TimeOut'), ');')
+end
+func doTerminateApp(_data)
+  println('{ const auto stopped = HiasmSystem::stopProcess(', PortNumber('ID', PortPayload(_data, SelectedProcess())), ', false, ', get('TimeOut'), ');')
+  event(onTerminateApp, 'int(stopped)')
+  println('}')
+end
+func ReportProcess(point, expression)
+  println('{ const auto processResult', _id_, ' = ', expression, ';')
+  event(point, 'processResult' && _id_)
+  println('}')
+end
+func doGetPriority(_data)
+  ReportProcess(onGetPriority, 'HiasmSystem::processPriority(' && SelectedProcess() && ')')
+end
+func doSetPriority(_data)
+  ReportProcess(onGetPriority, 'HiasmSystem::processPriority(' && SelectedProcess() && ', ' &&
+    PortNumber('PriorityClass', PortPayload(_data, 0)) && ')')
+end
+func doGetProc(_data)
+  ReportProcess(onGetProc, 'HiasmSystem::processAffinity(' && SelectedProcess() && ')')
+end
+func doSetProc(_data)
+  ReportProcess(onGetProc, 'HiasmSystem::processAffinity(' && SelectedProcess() && ', ' &&
+    PortNumber('AffinityMask', PortPayload(_data, 0)) && ')')
+end
+func doGetProcBoost(_data)
+  ReportProcess(onGetProcBoost, 'HiasmSystem::processBoost(' && SelectedProcess() && ')')
+end
+func doSetProcBoost(_data)
+  ReportProcess(onGetProcBoost, 'HiasmSystem::processBoost(' && SelectedProcess() && ', ' &&
+    PortNumber('PriorityBoost', PortPayload(_data, 0)) && ')')
+end
+func doGetMemoryInfo(_data)
+  ReportProcess(onGetMemoryInfo, 'HiasmSystem::processMemory(' && SelectedProcess() && ')')
+end
+func doGetProcessAccount(_data)
+  ReportProcess(onGetProcessAccount, 'HiasmSystem::processAccount(' && SelectedProcess() && ')')
+end
+func doGetCmdLine(_data)
+  ReportProcess(onGetCmdLine, 'HiasmSystem::processCommand(' && SelectedProcess() && ')')
+end
+func doStartCPUUsage(_data)
+  println(ObjectState(), '->startSampling(', SelectedProcess(), ', ', get('TimeScan'), ');')
+end
+func doStopCPUUsage(_data)
+  println(ObjectState(), '->timer.stop();')
+end
+func SelfID()
+  return('QCoreApplication::applicationPid()')
+end
+func CurrentID()
+  return(SelectedProcess())
+end
+func CurrParentID()
+  return(ObjectState() && '->current.parent')
+end
+func FullPath()
+  return('HiasmSystem::processPath(' && SelectedProcess() && ')')
+end
+func CPUCount()
+  return('HiasmSystem::cpuCount()')
+end
+func MajorVersion()
+  return('QOperatingSystemVersion::current().majorVersion()')
+end
+func MinorVersion()
+  return('QOperatingSystemVersion::current().minorVersion()')
+end

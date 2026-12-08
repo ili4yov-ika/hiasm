@@ -1,0 +1,20 @@
+include('qtCryptoTools')
+
+func SessionKey()
+  return(CryptoSlot(0))
+end
+
+func doImportSessionKey(_data)
+  fvar(args, i, keypairArg, exchangekeyArg)
+  args = 'cryptoArgs' && _id_
+  println('{ QVariantList ', args, ';')
+  for(i = 0; i < mt_count(); i++)
+    ToolAppend(args, mt_arg(i))
+  end
+  keypairArg = 'cryptoKeyPair' && _id_
+  println('const auto ', keypairArg, ' = ', ToolRead('KeyPair', args, 'QVariant()'), ';')
+  exchangekeyArg = 'cryptoExchangeKey' && _id_
+  println('const auto ', exchangekeyArg, ' = ', ToolRead('ExchangeKey', args, 'QVariant()'), ';')
+  CryptoResult('HiasmTools::importSession(HiasmPackage::bytes(' && keypairArg && '), HiasmPackage::bytes(' && exchangekeyArg && '))', 'onResult', 1, 0, 0)
+  println('}')
+end

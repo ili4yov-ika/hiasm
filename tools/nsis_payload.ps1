@@ -46,7 +46,7 @@ foreach ($file in ($payloadFiles | Sort-Object FullName)) {
     if ($parent) { $destination += '\' + (NsisLiteral $parent) }
     $lines.Add('  SetOutPath "' + $destination + '"')
     # File's source is a compile-time path; $ escaping applies only to its destination.
-    $lines.Add('  File "/oname=' + (NsisLiteral $file.Name) + '" "' + (NsisLiteral $file.FullName) + '"')
+    $lines.Add('  File "/oname=' + (NsisLiteral $file.Name) + '" "' + $file.FullName + '"')
 }
 $lines.Add('!macroend')
 

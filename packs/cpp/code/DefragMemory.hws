@@ -1,0 +1,27 @@
+include('qtPackageArgs')
+func ObjectState()
+  return(PortState('HiasmSystem::MemoryTrim'))
+end
+func doStart
+  PortStart('HiasmSystem::MemoryTrim')
+  println(ObjectState(), '->scale = HiasmSystem::systemScale(', get('Dimension'), ');')
+  println(ObjectState(), '->mode = [&form](int trimMode', _id_, ') {')
+  event(onDefragMemory, 'trimMode' && _id_)
+  println('};')
+  println(ObjectState(), '->progress = [&form](int trimProgress', _id_, ') {')
+  event(onProgress, 'trimProgress' && _id_)
+  println('};')
+end
+func doDefragMemory(_data)
+  println(ObjectState(), '->start(', PortNumber('MemoryLimit', PortPayload(_data, 0)), ');')
+end
+func doStop(_data)
+  println(ObjectState(), '->stop();')
+end
+func doDimension(_data)
+  println(ObjectState(), '->scale = HiasmSystem::systemScale(',
+    PortNumber('', PortPayload(_data, 0)), ');')
+end
+func MemoryInfo()
+  return('HiasmSystem::memoryTuple(' && ObjectState() && '->scale)')
+end

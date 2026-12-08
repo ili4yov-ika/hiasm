@@ -1,38 +1,38 @@
-func String(value)
-  if(linked('String'))
-    return(d('String'))
-  end
-  if(len(value) > 0)
-    return(value)
-  end
-  return('""')
+include('qtStringArgs')
+
+func State()
+  return(PortState('HiasmArrays::CharArray'))
 end
 
-func Init()
-  println('hiasm_str_state(', _id_, ') = std::string();')
+func doStart
+  PortStart('HiasmArrays::CharArray')
 end
 
 func doLoad(_data)
-  println('hiasm_str_state(', _id_, ') = std::string(', String(_data), ');')
+  println(State(), '->load(', PortText('String', PortPayload(_data, 'QString()')), ');')
   event(onLoad)
 end
 
+func CharacterText()
+  return(State() && '->characters.join(QString())')
+end
+
 func doGetStr(_data)
-  event(onGetStr, 'hiasm_str_state(' && _id_ && ')')
+  StringOutput(onGetStr, CharacterText())
 end
 
 func doClear(_data)
-  println('hiasm_str_state(', _id_, ') = std::string();')
+  println(State(), '->characters.clear();')
 end
 
 func Array()
-  return('[](const std::string &s) { return std::vector<char>(s.begin(), s.end()); }(hiasm_str_state(' && _id_ && '))')
+  return(State() && '->view<HiasmQtArray>()')
 end
 
 func Count()
-  return('static_cast<int>(hiasm_str_state(' && _id_ && ').size())')
+  return(State() && '->characters.size()')
 end
 
 func Str()
-  return('hiasm_str_state(' && _id_ && ')')
+  return(CharacterText())
 end

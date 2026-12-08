@@ -1,0 +1,49 @@
+include('qtPackageArgs')
+
+func NumericState()
+  return(PortState('HiasmArrays::NumericArray'))
+end
+
+func doStart
+  fvar(kind)
+  kind = 'Integer'
+  if(this.name == 'RealArray')
+    kind = 'Real'
+  end
+  PortStart('HiasmArrays::NumericArray')
+  println(NumericState(), '->initialize(qt_text(', cstr(get('qtArraySeed')), '), HiasmArrays::Type::', kind, ', ', get('UseName') == 'True', ');')
+end
+
+func Array()
+  return(NumericState() && '->view<HiasmQtArray>()')
+end
+
+func Count()
+  return(NumericState() && '->size()')
+end
+
+func doClear(_data)
+  println(NumericState(), '->clear();')
+end
+
+func doSort(_data)
+  println(NumericState(), '->sort();')
+end
+
+func ArrayFilename(input)
+  if(linked('FileName'))
+    return('qt_text(' && PortPayload(d('FileName'), 'QString()') && ')')
+  end
+  if(len(get('FileName')) > 0)
+    return('qt_text(' && cstr(get('FileName')) && ')')
+  end
+  return('qt_text(' && PortPayload(input, 'QString()') && ')')
+end
+
+func doLoad(_data)
+  println(NumericState(), '->load(', ArrayFilename(_data), ', ', get('FileFormat') == 1, ');')
+end
+
+func doSave(_data)
+  println(NumericState(), '->save(', ArrayFilename(_data), ', ', get('FileFormat') == 1, ');')
+end

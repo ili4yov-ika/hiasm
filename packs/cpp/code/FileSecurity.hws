@@ -1,0 +1,14 @@
+include('qtStringArgs')
+
+func doGetFileSecurity(_data)
+  println(StringResult('QVariant()'), ' = HiasmFiles::getSecurity(', StringText(d('FileName'), cstr(get('FileName'))), ');')
+  println('if (', StringResult('QVariant()'), '.isValid()) {')
+  StringOutput(onGetFileSecurity, StringResult('QVariant()'))
+  println('} else {')
+  event(onError)
+  println('}')
+end
+
+func PSD()
+  return(StringResult('QVariant()'))
+end

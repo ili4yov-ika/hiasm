@@ -84,6 +84,9 @@ public:
     bool connectPorts(int fromId, const QString &fromPoint, int toId, const QString &toPoint);
     bool changeSelectedProperty(int row, const QString &value);
     bool changeSelectedProperty(const QString &name, const QString &value);
+    QStringList selectedTranslations() const;
+    std::optional<bool> selectedTranslationState(const QString &name) const;
+    bool changeSelectedTranslation(const QString &name, bool enabled);
     bool selectedPointEnabled(const QString &name) const;
     bool changeSelectedPoint(const QString &name, bool enabled);
     SchemeEditState editState() const;
@@ -155,6 +158,7 @@ private:
     void updateNavigation();
     void updatePathHeight();
     void populateChildLevels();
+    void addPolymorphicClass(int elementIndex);
     void showCurrentLevel();
     void revealSourceLevel();
     void commitPositions();
@@ -173,12 +177,25 @@ private:
         int anchorKind;
         int connection;
         QPoint start;
+        const QGraphicsItem *tooltipPort = nullptr;
     };
     bool connectFrameEdge(QGraphicsRectItem *frame, const QPointF &at, const WireDrag &drag);
     bool connectPorts(int fromId, const QString &fromPoint, int toId, const QString &toPoint, int replaced);
     void beginWireDrag(QGraphicsItem *point, const QPoint &start);
     void finishWireDrag(const QPoint &position);
     void cancelWireDrag();
+    struct WireRouteDrag {
+        QList<QPointF> vertices;
+        QPointF press;
+        int connection;
+        qsizetype vertex;
+        std::optional<QPointF> insertion;
+    };
+    bool beginWireRouteDrag(const QPoint &position);
+    QList<QPointF> wireRouteAt(const QPoint &position) const;
+    void finishWireRouteDrag(const QPoint &position);
+    void cancelWireRouteDrag();
+    void commitWireBends(int connection, const QList<QPointF> &bends);
     void removeConnection(int index);
     void canvasMenu(const QPoint &point);
     void cancelDiagramTool();
@@ -192,6 +209,7 @@ private:
     Qt::Edges resizeEdges_;
     int resizeIndex_ = -1;
     std::optional<WireDrag> wireDrag_;
+    std::optional<WireRouteDrag> wireRouteDrag_;
     QList<QGraphicsPathItem *> wires_;
     QList<QAction *> contextCommands_;
     QGraphicsPathItem *tracedWire_ = nullptr;

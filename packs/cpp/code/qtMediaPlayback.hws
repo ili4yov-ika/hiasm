@@ -1,0 +1,40 @@
+include('qtPackageArgs')
+func PlayerState()
+  return(PortState('HiasmMedia::Player'))
+end
+func BindPlayer()
+  if(linked(onError))
+    println(PlayerState(), '->error = [&form](const QString &mediaError', _id_, ') {')
+    event(onError, 'mediaError' && _id_)
+    println('};')
+  end
+  if(linked(onReady))
+    println(PlayerState(), '->ready = [&form](qint64 mediaLength', _id_, ') {')
+    event(onReady, 'mediaLength' && _id_)
+    println('};')
+  end
+end
+func BindCompletion()
+  println(PlayerState(), '->ended = [&form] {')
+  event(onEndPlay)
+  println('};')
+end
+func StartPlayer()
+  PortStart('HiasmMedia::Player')
+  BindPlayer()
+end
+func PlayFile(value,scale)
+  println('{ auto *media = ', PlayerState(), ';')
+  println('const auto surface = ', PortNumber('Handle', 0), ';')
+  println('media->setVideo(surface ? QWidget::find(WId(surface)) : nullptr, ', scale, ');')
+  println('media->play(', PortText('FileName', PortPayload(value, cstr(get('Filename')))), ', QByteArray(), 1); }')
+end
+func doClose(_data)
+  println(PlayerState(), '->close();')
+end
+func doPause(_data)
+  println(PlayerState(), '->player.pause();')
+end
+func doResume(_data)
+  println(PlayerState(), '->player.play();')
+end

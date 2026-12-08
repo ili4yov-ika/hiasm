@@ -1,3 +1,5 @@
+include('qtStringArgs')
+
 func Char()
   return(cstr(get('Char')))
 end
@@ -7,6 +9,9 @@ func From()
 end
 
 func RemaindStr()
+  if(is_qt_project())
+    return(PortState('HiasmStrings::Split') && '->remaining')
+  end
   return('hiasm_str_state(' && _id_ && ' * 100)')
 end
 
@@ -19,6 +24,18 @@ func SplitParts(_data)
 end
 
 func doSplit(_data)
+  if(is_qt_project())
+    println('{ auto *state = ', PortState('HiasmStrings::Split'), ';')
+    println('const QString delimiter = HiasmStrings::firstCharacter(', StringSetting('Char', cstr(get('Char'))), '.toString());')
+    println('if (state->start(', StringText(d('Str'), '""'), ', delimiter, ', StringSetting('From', get('From')), '.toInt(), ', get('Direct') == 1, ')) {')
+    fvar(i)
+    for(i = 1; i <= get('Count'); i++)
+      println('const QString part', i, ' = HiasmStrings::takePart(state->remaining, delimiter, ', get('Direct') == 1, ');')
+      StringOutput('onPart' && i, 'part' && i)
+    end
+    println('} }')
+    return()
+  end
   println('{')
   block.inclvl()
   println('const auto hiasm_parts', _id_, ' = ', SplitParts(_data), ';')
@@ -48,4 +65,22 @@ func doSplit(_data)
   end
   block.declvl()
   println('}')
+end
+
+func doStart
+  if(is_qt_project())
+    PortStart('HiasmStrings::Split')
+  end
+end
+
+func doChar(_data)
+  if(is_qt_project())
+    StringSet('Char', _data)
+  end
+end
+
+func doFrom(_data)
+  if(is_qt_project())
+    StringSet('From', _data)
+  end
 end

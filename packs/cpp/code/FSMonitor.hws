@@ -1,0 +1,21 @@
+include('qtPackageArgs')
+func ObjectState()
+  return(PortState('HiasmSystem::VolumeMonitor'))
+end
+func doStart
+  if(linked(onDeviceArrival) or linked(onDeviceRemoveComplete))
+    PortStart('HiasmSystem::VolumeMonitor')
+    println(ObjectState(), '->arrived = [&form](const QString &drive) {')
+    event(onDeviceArrival, 'drive')
+    println('};')
+    println(ObjectState(), '->removed = [&form](const QString &drive) {')
+    event(onDeviceRemoveComplete, 'drive')
+    println('};')
+  end
+end
+func doDeviceRemove(_data)
+  println('{ const auto errorCode', _id_, ' = HiasmSystem::eject(', PortText('Drive', PortPayload(_data, cstr(get('Drive')))), ');')
+  println('if (errorCode', _id_, ') {')
+  event(onError, 'errorCode' && _id_)
+  println('} }')
+end

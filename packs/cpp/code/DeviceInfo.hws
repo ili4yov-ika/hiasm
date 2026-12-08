@@ -1,0 +1,58 @@
+include('qtPackageArgs')
+func ObjectState()
+  return(PortState('HiasmSystem::Devices'))
+end
+func doStart
+  PortStart('HiasmSystem::Devices')
+  println(ObjectState(), '->hidden = ', get('ShowHidden') == 'True', ';')
+  if(linked(onDevChange))
+    println(ObjectState(), '->changed = [&form] {')
+    event(onDevChange)
+    println('};')
+    println(ObjectState(), '->watch();')
+  end
+end
+func doShowHidden(_data)
+  println(ObjectState(), '->hidden = ', PortNumber('', PortPayload(_data, 0)), ' != 0;')
+end
+func doEnumDevice(_data)
+  println(ObjectState(), '->scan();')
+  println('for (const auto &device : std::as_const(', ObjectState(), '->rows)) {')
+  event(onEnumDevice, 'device')
+  println('if (', ObjectState(), '->stop) break;')
+  println('}')
+  if(get('onBreakEnable') == 'True')
+    println('if (', ObjectState(), '->stop) {')
+    event(onBreak)
+    println('} else {')
+  end
+  event(onEndEnum)
+  if(get('onBreakEnable') == 'True')
+    println('}')
+  end
+end
+func doDeviceInfo(_data)
+  println('for (const auto &record : ', ObjectState(), '->details(', PortNumber('DeviceIdx', PortPayload(_data, 0)),
+    ', ', get('NotEmptyInfo') == 'True', ')) {')
+  event(onDeviceInfo, 'record')
+  println('}')
+end
+func doStop(_data)
+  println(ObjectState(), '->stop = true;')
+end
+func doDeviceOnOff(_data)
+  println('{ const auto deviceState', _id_, ' = ', ObjectState(), '->setEnabled(',
+    PortNumber('DeviceIdx', PortPayload(mt_arg(0), -1)), ', ',
+    PortNumber('', PortPayload(mt_arg(1), 0)), ' == 1);')
+  event(onDeviceOnOff, 'deviceState' && _id_)
+  println('}')
+end
+func CountClasses()
+  return(ObjectState() && '->classes')
+end
+func CountDevices()
+  return(ObjectState() && '->devices.size()')
+end
+func IconArray()
+  return('HiasmSystem::Devices::icons()')
+end

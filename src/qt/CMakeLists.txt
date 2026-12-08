@@ -12,8 +12,8 @@ qt_wrap_ui(HIASM_MAIN_WINDOW_UI
     "${PROJECT_SOURCE_DIR}/ui/SchemeEditor.ui")
 add_library(hiasm-qt-window OBJECT appearance.h array_editor.cpp array_editor.h property_image_editor.cpp property_image_editor.h
     form_canvas.cpp form_canvas.h element_config.cpp main_window.cpp main_window.h scheme_editor.cpp scheme_editor.h scheme_edit.cpp
-    legacy_build.cpp legacy_snapshot.cpp external_form_editor.cpp studio_tools.cpp studio_tools.h element_editor.cpp
-    scheme_diagram.cpp scheme_diagram.h workspace_panels.cpp workspace_panels.h core_editor_script.cpp core_editor_script.h
+    legacy_build.cpp legacy_snapshot.cpp legacy_debug.cpp legacy_debug.h external_form_editor.cpp studio_tools.cpp studio_tools.h element_editor.cpp
+    scheme_diagram.cpp scheme_diagram.h workspace_panels.cpp workspace_panels.h quick_panels.cpp core_editor_script.cpp core_editor_script.h
     core_ftp_dialog.cpp core_ftp_dialog.h ${HIASM_MAIN_WINDOW_UI}
     "${PROJECT_SOURCE_DIR}/resources/qt_ide.qrc")
 set_target_properties(hiasm-qt-window PROPERTIES
@@ -106,11 +106,13 @@ if(BUILD_TESTING)
     add_test(NAME qt_main_window COMMAND hiasm --check)
     add_test(NAME qt_main_window_scheme COMMAND hiasm --check
         "${PROJECT_SOURCE_DIR}/packs/_base/example/tutorial/Index.sha")
+    find_package(Qt6 6.9 REQUIRED COMPONENTS Test)
     qt_add_executable(qt_main_dialogs_test "${PROJECT_SOURCE_DIR}/tests/qt_main_dialogs_test.cpp")
     target_include_directories(qt_main_dialogs_test PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
-    target_link_libraries(qt_main_dialogs_test PRIVATE hiasm-qt-window)
+    target_link_libraries(qt_main_dialogs_test PRIVATE hiasm-qt-window Qt6::Test)
     add_test(NAME qt_main_dialogs COMMAND qt_main_dialogs_test)
     add_test(NAME qt_tools_menu COMMAND qt_main_dialogs_test --tools)
+    add_test(NAME qt_quick_panels COMMAND qt_main_dialogs_test --quick-panels)
     qt_add_executable(qt_scheme_editor_test "${PROJECT_SOURCE_DIR}/tests/qt_scheme_editor_test.cpp")
     target_include_directories(qt_scheme_editor_test PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(qt_scheme_editor_test PRIVATE hiasm-qt-window)
@@ -126,7 +128,7 @@ if(BUILD_TESTING)
     target_include_directories(qt_external_form_test PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(qt_external_form_test PRIVATE hiasm-qt-window)
     add_test(NAME qt_external_form COMMAND qt_external_form_test "${PROJECT_SOURCE_DIR}/packs/cpp")
-    set(qt_tests qt_form_hierarchy qt_form_editor qt_main_window qt_main_window_scheme qt_main_dialogs qt_tools_menu qt_scheme_editor
+    set(qt_tests qt_form_hierarchy qt_form_editor qt_main_window qt_main_window_scheme qt_main_dialogs qt_tools_menu qt_quick_panels qt_scheme_editor
         qt_core_image qt_core_expander qt_core_sdkedit qt_core_layout qt_external_form)
     set_tests_properties(${qt_tests} PROPERTIES TIMEOUT 15
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen")

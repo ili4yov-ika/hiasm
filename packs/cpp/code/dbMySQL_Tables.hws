@@ -1,0 +1,35 @@
+include('qtSqlArgs')
+
+func doEnum(_data)
+  fvar(schema)
+  schema = PortText('DBName',cstr(get('DBName')))
+  if(linked('dbHandle'))
+    schema = SqlText('DBName',_data,cstr(get('DBName')))
+  end
+  println('{ const auto ', QueryLocal(), ' = HiasmSql::tableNames(', SqlHandle(_data), ', ', schema, ');')
+  println('if (', QueryLocal(), '.error.isEmpty()) { for (const auto &', QueryRow(), ' : ', QueryLocal(), '.rows) {')
+  event(onEnum,QueryRow() && '.value(0)')
+  println('} } else {')
+  event(onError,QueryLocal() && '.error')
+  println('} }')
+end
+
+func ChangeTable(payload, command)
+  fvar(table)
+  table = PortText('TableName','QString()')
+  if(linked('dbHandle'))
+    table = SqlText('TableName',payload,'QString()')
+  end
+  println('{ const auto ', QueryLocal(), ' = HiasmSql::changeTable(', SqlHandle(payload), ', ', table,
+    ', QStringLiteral("', command, '")); if (!', QueryLocal(), '.error.isEmpty()) {')
+  event(onError,QueryLocal() && '.error')
+  println('} }')
+end
+
+func doDrop(_data)
+  ChangeTable(_data,'DROP TABLE ')
+end
+
+func doEmpty(_data)
+  ChangeTable(_data,'DELETE FROM ')
+end

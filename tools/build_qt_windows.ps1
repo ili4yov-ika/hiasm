@@ -15,38 +15,65 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-if (!$QtDir) { $QtDir = 'C:/Qt/6.9.3/llvm-mingw_64' }
-if (!$CompilerDir) { $CompilerDir = 'C:/Qt/Tools/llvm-mingw1706_64/bin' }
-$sdkTools = [IO.Path]::GetFullPath((Join-Path $QtDir '../../Tools'))
-if (!$Ninja) { $Ninja = Join-Path $sdkTools 'Ninja/ninja.exe' }
-if (!$CMake) {
-    $CMake = Join-Path $sdkTools 'CMake_64/bin/cmake.exe'
-    if (!(Test-Path -LiteralPath $CMake -PathType Leaf)) {
-        $CMake = (Get-Command cmake.exe -CommandType Application -ErrorAction SilentlyContinue).Source
-        if (!$CMake) { throw 'CMake not found. Install CMake from the Qt SDK or set HIASM_CMAKE.' }
-    }
-}
 if (!$BuildDir) { $BuildDir = Join-Path $root "build/Windows_LLVM-MinGW-x64-$Configuration" }
 if ($RtcgOnly -and $InstallDir) { throw 'InstallDir requires a complete Qt build' }
 if ($RtcgOnly -and $RunIde) { throw 'Launching an application requires the Qt build' }
 if ($Check -and !$RunIde) { throw 'Check requires RunIde' }
-$BuildDir = [IO.Path]::GetFullPath($BuildDir)
-if (!$RtcgOnly) { $QtDir = (Resolve-Path -LiteralPath $QtDir).Path }
-$compilerCandidate = Join-Path $CompilerDir 'clang++.exe'
-if (!(Test-Path -LiteralPath $compilerCandidate -PathType Leaf)) { $compilerCandidate = Join-Path $CompilerDir 'g++.exe' }
-$compiler = (Resolve-Path -LiteralPath $compilerCandidate).Path
-$Ninja = (Resolve-Path -LiteralPath $Ninja).Path
-$CMake = (Resolve-Path -LiteralPath $CMake).Path
-$CTest = Join-Path (Split-Path -Parent $CMake) 'ctest.exe'
+$BuildDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($BuildDir)
+if ($InstallDir) { $InstallDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($InstallDir) }
+if (!$QtDir) { $QtDir = 'C:/Qt/6.9.3/llvm-mingw_64' }
+$QtDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($QtDir)
+$sdkTools = [IO.Path]::GetFullPath((Join-Path $QtDir '../../Tools'))
+$runTests = !$SkipTests -and !$RtcgOnly
+if (!$SkipBuild -or $runTests -or $InstallDir) {
+    if (!$CMake) {
+        $preferredCMake = Join-Path $sdkTools 'CMake_64/bin/cmake.exe'
+        if (Test-Path -LiteralPath $preferredCMake -PathType Leaf) { $CMake = $preferredCMake }
+        else { $CMake = 'cmake.exe' }
+    }
+    $CMake = (Get-Command $CMake -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+}
+if ($runTests) {
+    $CTest = Join-Path (Split-Path -Parent $CMake) 'ctest.exe'
+    if (!(Test-Path -LiteralPath $CTest -PathType Leaf)) { throw "CTest not found next to CMake: $CTest" }
+}
+if (!$SkipBuild) {
+    if (!$RtcgOnly -and !(Test-Path -LiteralPath (Join-Path $QtDir 'lib/cmake/Qt6/Qt6Config.cmake') -PathType Leaf)) {
+        throw "Qt SDK not found: $QtDir. Set HIASM_QT_DIR to the Qt installation prefix."
+    }
+    if (!$CompilerDir) { $CompilerDir = Join-Path $sdkTools 'llvm-mingw1706_64/bin' }
+    $compilerCandidate = Join-Path $CompilerDir 'clang++.exe'
+    if (!(Test-Path -LiteralPath $compilerCandidate -PathType Leaf)) { $compilerCandidate = Join-Path $CompilerDir 'g++.exe' }
+    $compiler = (Resolve-Path -LiteralPath $compilerCandidate).Path
+    if (!$Ninja) {
+        $preferredNinja = Join-Path $sdkTools 'Ninja/ninja.exe'
+        if (Test-Path -LiteralPath $preferredNinja -PathType Leaf) { $Ninja = $preferredNinja }
+        else { $Ninja = 'ninja.exe' }
+    }
+    $Ninja = (Get-Command $Ninja -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+} elseif (($runTests -or $InstallDir) -and !(Test-Path -LiteralPath (Join-Path $BuildDir 'CMakeCache.txt') -PathType Leaf)) {
+    throw "A configured build is required for -SkipBuild: $BuildDir"
+}
 $oldPath = $env:PATH
 $oldPlatform = $env:QT_QPA_PLATFORM
-function Invoke-Tool($Program, $ToolArgs) {
+function Invoke-Tool($Program, $ToolArgs, [switch]$Quiet) {
+    if ($Quiet) {
+        $ErrorActionPreference = 'Continue'
+        $output = & $Program @ToolArgs 2>&1
+        if ($LASTEXITCODE -ne 0) {
+            $details = ($output | Select-Object -Last 60) -join [Environment]::NewLine
+            throw "$Program failed (exit $LASTEXITCODE):`n$details"
+        }
+        return
+    }
     & $Program @ToolArgs
     if ($LASTEXITCODE -ne 0) { throw "$Program failed (exit $LASTEXITCODE)" }
 }
 try {
-    $env:PATH = "$(Split-Path -Parent $compiler);$oldPath"
-    if (!$RtcgOnly) { $env:PATH = "$(Join-Path $QtDir 'bin');$env:PATH" }
+    if (!$SkipBuild) { $env:PATH = "$(Split-Path -Parent $compiler);$oldPath" }
+    if (!$RtcgOnly -and (Test-Path -LiteralPath (Join-Path $QtDir 'bin') -PathType Container)) {
+        $env:PATH = "$(Join-Path $QtDir 'bin');$env:PATH"
+    }
     if (!$SkipBuild) {
         $configureArgs = @('-S', $root, '-B', $BuildDir, '-G', 'Ninja',
             "-DCMAKE_BUILD_TYPE=$Configuration", '-DCMAKE_EXPORT_COMPILE_COMMANDS=ON',
@@ -61,13 +88,16 @@ try {
         if ($RtcgOnly) { $buildArgs += @('--target', 'rtcg_codegen') }
         Invoke-Tool $CMake $buildArgs
     }
-    if (!$SkipTests -and !$RtcgOnly) { Invoke-Tool $CTest @('--test-dir', $BuildDir, '--output-on-failure', '--no-tests=error') }
+    if ($runTests) { Invoke-Tool $CTest @('--test-dir', $BuildDir, '--output-on-failure', '--no-tests=error') }
     if ($RtcgOnly) {
         $codegen = Join-Path $BuildDir 'packs/cpp/compiler/CodeGen.dll'
         if (!(Test-Path -LiteralPath $codegen -PathType Leaf)) { throw "Missing RTCG output: $codegen" }
         Write-Output "Built: $codegen"
     }
-    if ($InstallDir) { Invoke-Tool $CMake @('--install', $BuildDir, '--prefix', [IO.Path]::GetFullPath($InstallDir)) }
+    if ($InstallDir) {
+        Invoke-Tool $CMake @('--install', $BuildDir, '--prefix', $InstallDir) -Quiet
+        Write-Output "Installed Qt HiAsm: $InstallDir"
+    }
     $runArgs = @()
     if ($Check) {
         $env:QT_QPA_PLATFORM = 'offscreen'

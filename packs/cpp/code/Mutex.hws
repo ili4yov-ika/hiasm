@@ -1,0 +1,46 @@
+include('qtPackageArgs')
+func ObjectState()
+  return(PortState('HiasmSystem::Mutex'))
+end
+func doStart
+  PortStart('HiasmSystem::Mutex')
+end
+func ReleaseLock()
+  println('if (', ObjectState(), '->release()) {')
+  event(onReleased)
+  println('} else {')
+  event(onError, ObjectState() && '->error')
+  println('}')
+end
+func CreateLock(value, release)
+  println('switch (', ObjectState(), '->open(', PortText('Name', PortPayload(value, cstr(get('Name')))), ', true)) {')
+  println('case HiasmSystem::Mutex::Created: {')
+  event(onCreated)
+  if(release)
+    ReleaseLock()
+  end
+  println('break; } case HiasmSystem::Mutex::Exists: {')
+  event(onAlreadyExists)
+  println('break; } default: {')
+  event(onError, ObjectState() && '->error')
+  println('break; } }')
+end
+func doCreateMutex(_data)
+  CreateLock(_data, 0)
+end
+func doCreateAndRelease(_data)
+  CreateLock(_data, 1)
+end
+func doReleaseMutex(_data)
+  ReleaseLock()
+end
+func doOpenMutex(_data)
+  println('if (', ObjectState(), '->open(', PortText('Name', PortPayload(_data, cstr(get('Name')))), ', false) != HiasmSystem::Mutex::Error) {')
+  event(onOpened)
+  println('} else {')
+  event(onError, ObjectState() && '->error')
+  println('}')
+end
+func Handle()
+  return(ObjectState() && '->handle()')
+end

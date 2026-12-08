@@ -1,0 +1,10 @@
+include('qtStringArgs')
+
+func doGetInfo(_data)
+  println(StringResult('QString()'), ' = HiasmFiles::accountName(qt_mst_value(', StringArg(d('SID'), 'QVariant()'), ').value<HiasmFiles::AccountId>());')
+  StringOutput(onGetInfo, StringResult('QString()') && '.toString()')
+end
+
+func Result()
+  return(StringResult('QString()') && '.toString()')
+end

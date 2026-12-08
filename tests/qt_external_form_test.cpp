@@ -1,4 +1,5 @@
 #include "main_window.h"
+#include "package_paths.h"
 #include "scheme_editor.h"
 
 #include <QApplication>
@@ -78,7 +79,17 @@ int main(int argc, char **argv) {
     if (!QDir().mkpath(elements + "/Delphi/conf") ||
         !QFile::copy(QApplication::applicationDirPath() + "/packs/cpp/elements.db", elements + "/Delphi/Elements.db"))
         return fail("Create test HiAsm 4 package");
-    qputenv("HIASM4_ROOTS", installation.toUtf8());
+    const auto packs = temp.filePath("packs");
+    const auto configDir = packs + "/hiasm4";
+    if (!QDir().mkpath(configDir)) return fail("Create test paths.ini directory");
+    QFile paths(configDir + "/paths.ini");
+    if (!paths.open(QIODevice::WriteOnly) || paths.write("# Config-relative legacy root\n\"../../legacy\"\n") < 0)
+        return fail("Create test paths.ini");
+    paths.close();
+    qunsetenv("HIASM4_ROOTS");
+    qputenv("HIASM_PACKS_DIR", packs.toUtf8());
+    if (legacyPackDirectories().size() != 1 || legacyPackDirectories().first().fileName() != "Delphi")
+        return fail("Resolve the legacy installation from paths.ini");
     QFile scheme(temp.filePath("Form.sha"));
     const QByteArray source = "Make(delphi)\nAdd(MainForm,1,0,0)\n{\n}\nAdd(Button,2,70,0)\n{\n Width=65\n}\n";
     if (!scheme.open(QIODevice::WriteOnly) || scheme.write(source) != source.size())

@@ -8,10 +8,54 @@
 #include <QFileDialog>
 #include <QGraphicsItem>
 #include <QGraphicsScene>
+#include <QProcess>
 #include <QTemporaryDir>
 #include <QThread>
 #include <QTimer>
+#include <QToolBar>
+#include <QToolButton>
 #include <cstdio>
+
+#ifdef Q_OS_WIN
+#include <qt_windows.h>
+
+static bool checkDirectLaunch(const QString &artifact, const QString &workingDirectory, const QByteArray &expected,
+                              bool gui) {
+    if (gui) {
+        const QDir platforms(QFileInfo(artifact).absolutePath() + "/platforms");
+        if (platforms.entryList({"qwindows.dll", "qwindowsd.dll"}, QDir::Files).isEmpty()) {
+            std::fprintf(stderr, "Missing Windows platform plugin beside %s\n", qPrintable(artifact));
+            return false;
+        }
+    }
+
+    QProcess executable;
+    executable.setWorkingDirectory(workingDirectory);
+    auto env = QProcessEnvironment::systemEnvironment();
+    const QDir windows(qEnvironmentVariable("SystemRoot"));
+    env.insert("PATH", windows.filePath("System32") + QDir::listSeparator() + windows.absolutePath());
+    env.remove("QT_PLUGIN_PATH");
+    env.remove("QT_QPA_PLATFORM_PLUGIN_PATH");
+    env.insert("QT_QPA_PLATFORM", "offscreen");
+    executable.setProcessEnvironment(env);
+    executable.start(artifact, {});
+    if (!executable.waitForFinished(15000)) {
+        std::fprintf(stderr, "Direct launch of %s did not finish: %s\n",
+                     qPrintable(artifact), qPrintable(executable.errorString()));
+        executable.kill();
+        executable.waitForFinished();
+        return false;
+    }
+    const auto output = executable.readAllStandardOutput();
+    if (executable.exitStatus() == QProcess::NormalExit && executable.exitCode() == 0 &&
+        (expected.isEmpty() || output.contains(expected)))
+        return true;
+    std::fprintf(stderr, "Direct launch of %s failed (0x%08x):\n%s\n%s\n", qPrintable(artifact),
+                 static_cast<unsigned>(executable.exitCode()), output.constData(),
+                 executable.readAllStandardError().constData());
+    return false;
+}
+#endif
 
 int checkDebugging(HiasmQtMainWindow &window, const QString &scheme) {
     const auto action = [&window](const char *name) { return window.findChild<QAction *>(QString::fromLatin1(name)); };
@@ -47,8 +91,11 @@ int checkDebugging(HiasmQtMainWindow &window, const QString &scheme) {
     QStringList actions;
     for (auto *item : menu->actions()) actions.append(item->objectName());
     DEBUG_CHECK(actions == QStringList({"actionRun", "actionDebug", "actionAnimatedDebug", "actionTrace", "actionStop", "actionBuild"}));
+    auto *debugButton = qobject_cast<QToolButton *>(window.findChild<QToolBar *>("mainToolbar")->widgetForAction(debug));
+    DEBUG_CHECK(debugButton && debugButton->menu() &&
+        debugButton->menu()->actions() == QList<QAction *>{action("actionAnimatedDebug")});
     DEBUG_CHECK(debug->isEnabled() && !step->isEnabled() && !stop->isEnabled());
-    debug->trigger();
+    debugButton->click();
     DEBUG_CHECK(waitUntil([&] { return step->isEnabled() || debug->isEnabled(); }) && step->isEnabled());
     DEBUG_CHECK(stop->isEnabled() && resume->isEnabled() && trace->topLevelItemCount() == 1 && highlighted());
     DEBUG_CHECK(trace->topLevelItem(0)->text(1) == "1.onCreate" && trace->topLevelItem(0)->text(2) == "2.doEvent1");
@@ -68,7 +115,7 @@ int checkDebugging(HiasmQtMainWindow &window, const QString &scheme) {
     trace->itemActivated(trace->topLevelItem(0), 0);
     DEBUG_CHECK(highlighted());
 
-    action("actionAnimatedDebug")->trigger();
+    debugButton->menu()->actions().first()->trigger();
     DEBUG_CHECK(waitUntil([&] { return debug->isEnabled(); }) && trace->topLevelItemCount() == 4);
     DEBUG_CHECK(!step->isEnabled() && highlighted());
 
@@ -84,6 +131,10 @@ int checkDebugging(HiasmQtMainWindow &window, const QString &scheme) {
 }
 
 int main(int argc, char **argv) {
+#ifdef Q_OS_WIN
+    // Let the test report loader failures instead of waiting for a Windows error dialog.
+    SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX | SEM_NOOPENFILEERRORBOX);
+#endif
     QApplication::setAttribute(Qt::AA_DontUseNativeDialogs);
     QApplication app(argc, argv);
     if (argc != 3) return 1;
@@ -225,5 +276,9 @@ int main(int argc, char **argv) {
         std::fprintf(stderr, "%s\n%s\n", qPrintable(log->toPlainText()), qPrintable(output));
         return 5;
     }
+#ifdef Q_OS_WIN
+    if (!checkDirectLaunch(artifact, workspace.path(), gui ? QByteArray() : QByteArray(expected), gui || core))
+        return 16;
+#endif
     return 0;
 }

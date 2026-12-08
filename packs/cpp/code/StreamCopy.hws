@@ -1,8 +1,10 @@
-include('qtPackageArgs')
+include('qtStringArgs')
 
-func doCopy(_data)
-  println('{ const auto copied = HiasmPackage::copyStream(', PortInput('Dest', 'HiasmPackage::Stream()'), ', ',
-    PortInput('Source', PortPayload(_data, 'HiasmPackage::Stream()')), ', ', PortNumber('Count', get('Count')), ');')
-  event(onCopy, 'copied')
+func doCopy(_data, _source, _count)
+  println('{ const auto target = HiasmFiles::stream(qt_mst_value(', StringArg(d('Dest'), 'QVariant()'), '));')
+  println('const auto source = qt_mst_value(', StringArg(d('Source'), 'QVariant()'), ');')
+  println('const auto amount = ', StringNumber(d('Count'), get('Count')), ';')
+  println('const auto copied = HiasmFiles::copy(target, source, amount);')
+  StringOutput(onCopy, 'copied')
   println('}')
 end

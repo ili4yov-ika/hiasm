@@ -1,0 +1,28 @@
+include('qtToolArgs')
+
+func QueueState()
+  return(PortState('HiasmTools::Queue'))
+end
+
+func ResetQueue()
+  println(QueueState(), '->reset(', get('Count'), ', ', ToolScalar('', get('Default')), ');')
+end
+
+func doStart
+  PortStart('HiasmTools::Queue')
+  ResetQueue()
+end
+
+func doValue(_data)
+  println('if (!', QueueState(), '->values.isEmpty()) {')
+  StringOutput(onData, QueueState() && '->push(' && ToolScalar('Data', _data) && ')')
+  println('}')
+end
+
+func doClear(_data)
+  ResetQueue()
+end
+
+func Value(name)
+  return(QueueState() && '->at(' && name && ')')
+end

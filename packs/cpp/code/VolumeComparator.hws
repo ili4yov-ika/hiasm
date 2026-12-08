@@ -1,0 +1,22 @@
+include('qtMediaDSP')
+func LibraryState()
+  return(PortState('HiasmMedia::SoundLibrary'))
+end
+func doStart
+  PortStart('HiasmMedia::SoundLibrary')
+  println(LibraryState(), '->load(qt_text(', cstr(get('Volumes')), '));')
+end
+func doCompare(_data)
+  println('{ const auto match', _id_, ' = ', LibraryState(), '->match(HiasmMedia::readSamples(', AudioData('Stream', _data), '));')
+  println('if (!match', _id_, '.isEmpty()) {')
+  event(onOk, 'match' && _id_)
+  println('} else {')
+  event(onFailed)
+  println('} }')
+end
+func doAdd(_data)
+  println('if (!', LibraryState(), '->add(', PortText('Name', PortPayload(mt_arg(1), '""')), ', ',
+    AudioData('Stream', mt_arg(0)), ')) {')
+  event(onFailed)
+  println('}')
+end

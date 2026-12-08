@@ -1,10 +1,10 @@
 include('qtGraphics')
 
 func doDraw(_data)
-  println('{ if (auto *surface = ', Destination('Bitmap', _data), '; surface && !surface->isNull()) {')
+  println('{ if (auto surface = ', ShapeDestination(_data), '; surface && !surface->isNull()) {')
   println('const auto p1 = ', PointArg('Point1', _data, 0), ', p2 = ', PointArg('Point2', _data, 1), ';')
   println('const auto area = HiasmGraphics::coordinates(p1, p2, ', get('Point2AsOffset') == 'True', ');')
-  println('QPainter painter(surface);')
+  println('QPainter painter(HiasmGraphics::paintDevice(surface));')
   println('HiasmGraphics::applyTransform(painter, form, *surface, ', TransformArg('Transform'), ', area);')
   println('painter.setPen(HiasmGraphics::pen(', ColorArg('Color', '', 0), ', ', Integer('Size', '', 0), ', HiasmGraphics::lineStyle(', EnumSetting('LineStyle'), ')));')
   println('const auto tile = ', Source('Pattern', ''), ';')
@@ -15,7 +15,7 @@ func doDraw(_data)
   println('const auto arc = HiasmGraphics::angles(area, p3, ', get('Point4AsOffset') == 'True', ' ? p3 + p4 : p4, ', NumSetting('Direction'), ' != 0);')
   println('painter.drawChord(area, arc.first, arc.second); }')
   println('painter.end();')
-  GraphicsEvent(onDraw, '*surface')
+  ShapeEvent(onDraw)
   println('} }')
 end
 

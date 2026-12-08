@@ -1,3 +1,5 @@
+include('qtToolArgs')
+
 func Source(value)
   if(linked('Data'))
     return(d('Data'))
@@ -9,15 +11,15 @@ func Source(value)
 end
 
 func QtMonitoredValue()
-  return('qt_legacy_state(form, ' && _id_ && ', QVariant())')
+  return(StringResult(ToolScalar('', get('Data'))))
 end
 
 func doData(_data)
   if(is_qt_project())
     fvar(value)
     value = 'changedValue' && _id_
-    println('{ const auto ', value, ' = qt_mst_value(', Source(_data), ');')
-    println('if (', QtMonitoredValue(), ' != ', value, ') {')
+    println('{ const auto ', value, ' = ', ToolScalar('Data', _data), ';')
+    println('if (!HiasmTools::sameSample(', QtMonitoredValue(), ', ', value, ')) {')
     println(QtMonitoredValue(), ' = ', value, ';')
     event(onData, value)
     println('} else {')

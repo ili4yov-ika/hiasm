@@ -1,5 +1,5 @@
 #!/bin/sh
-# Debian/Ubuntu cross toolchain and isolated Wine prefix.
+# Historical Debian/Ubuntu Windows cross toolchain for cmake/gtk-reference.
 set -eu
 install=0
 prefix="${HIASM_WINE_PREFIX:-$HOME/.local/share/hiasm/wine-cpp64}"
@@ -7,19 +7,26 @@ toolchain="${HIASM_CPP_WINDOWS_TOOLCHAIN:-}"
 environment=
 verify_gui=0
 script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
-usage() { echo 'Usage: setup_cpp_linux.sh [--install-dependencies] [--prefix ABSOLUTE_PATH] [--windows-toolchain ABSOLUTE_PATH] [--environment ABSOLUTE_FILE] [--verify-gui]' >&2; exit 2; }
+usage() { echo 'Usage: setup_cpp_linux.sh [--install-dependencies] [--prefix ABSOLUTE_PATH] [--windows-toolchain ABSOLUTE_PATH] [--environment ABSOLUTE_FILE] [--verify-gui]'; }
 while [ "$#" -gt 0 ]; do
     case "$1" in
         --install-dependencies) install=1 ;;
-        --prefix) [ "$#" -gt 1 ] || usage; shift; prefix="$1" ;;
-        --windows-toolchain) [ "$#" -gt 1 ] || usage; shift; toolchain="$1" ;;
-        --environment) [ "$#" -gt 1 ] || usage; shift; environment="$1" ;;
+        --prefix) [ "$#" -gt 1 ] || { usage >&2; exit 2; }; shift; prefix="$1" ;;
+        --windows-toolchain) [ "$#" -gt 1 ] || { usage >&2; exit 2; }; shift; toolchain="$1" ;;
+        --environment) [ "$#" -gt 1 ] || { usage >&2; exit 2; }; shift; environment="$1" ;;
         --verify-gui) verify_gui=1 ;;
-        *) usage ;;
+        -h|--help) usage; exit 0 ;;
+        *) usage >&2; exit 2 ;;
     esac
     shift
 done
 case "$prefix" in /*) ;; *) echo 'Wine prefix must be an absolute path' >&2; exit 2 ;; esac
+case "$environment" in ''|/*) ;; *) echo 'Environment file must be absolute' >&2; exit 2 ;; esac
+case "$toolchain" in ''|/*) ;; *) echo 'Toolchain path must be absolute' >&2; exit 2 ;; esac
+if [ "$verify_gui" = 1 ] && [ -z "$toolchain" ]; then
+    echo '--verify-gui needs --windows-toolchain for the historical GTK4 build' >&2
+    exit 2
+fi
 if [ "$install" = 1 ]; then
     if [ "$(id -u)" != 0 ]; then echo 'Run dependency installation as root' >&2; exit 1; fi
     apt-get update
@@ -31,9 +38,7 @@ LC_ALL=C.UTF-8 WINEARCH=win64 WINEPREFIX="$prefix" wineboot -u
 if [ -z "$toolchain" ]; then
     command -v x86_64-w64-mingw32-g++ >/dev/null
     x86_64-w64-mingw32-g++ --version
-    [ "$verify_gui" = 0 ] || { echo '--verify-gui needs --windows-toolchain' >&2; exit 2; }
 else
-    case "$toolchain" in /*) ;; *) echo 'Toolchain path must be absolute' >&2; exit 2 ;; esac
     toolchain=$(CDPATH= cd -- "$toolchain" && pwd -P)
     export HIASM_CPP_WINDOWS_TOOLCHAIN="$toolchain" HIASM_WINE_PREFIX="$prefix"
     sh "$script_dir/cpp_wine_gxx.sh" --version
@@ -64,7 +69,6 @@ CPP
     fi
 fi
 if [ -n "$environment" ]; then
-    case "$environment" in /*) ;; *) echo 'Environment file must be absolute' >&2; exit 2 ;; esac
     # Emit shell literals, including spaces, Unicode, and embedded apostrophes.
     quote() { printf "'%s'" "$(printf %s "$1" | sed "s/'/'\\\\''/g")"; }
     (printf 'export HIASM_WINE_PREFIX='; quote "$prefix"; printf '\n'

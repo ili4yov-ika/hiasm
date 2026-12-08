@@ -1,0 +1,12 @@
+include('qtToolArgs')
+
+func doCheckMask(_data)
+  fvar(input)
+  input = 'keyMaskInput' && _id_
+  println('{ auto ', input, ' = ', ToolTuple('', _data), ';')
+  println('if (HiasmTools::keyMask(', ToolRead('Key', input, 0), '.toInt(), ', get('Key'), ', ', get('Shift'), ', ', get('Ctrl'), ', ', get('Alt'), ')) {')
+  event(onTrue, input)
+  println('} else {')
+  event(onFalse)
+  println('} }')
+end

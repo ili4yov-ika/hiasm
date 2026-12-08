@@ -1,24 +1,31 @@
+include('qtLogicalArgs')
+
 func doBetween(_data)
-  fvar(data, left, right, cond)
-  data = _data
-  if(len(data) == 0)
-    data = get('Data')
+  fvar(input, cursor, value, left, right, i, edges, leftMode, rightMode)
+  input = 'rangeInputs' && _id_
+  cursor = 'rangeCursor' && _id_
+  value = 'rangeValue' && _id_
+  left = 'rangeLeft' && _id_
+  right = 'rangeRight' && _id_
+  edges = get('InBorders')
+  leftMode = 4
+  rightMode = 3
+  if(edges == 1 or edges == 3)
+    leftMode = 2
   end
-  left = get('Left')
-  right = get('Right')
-  switch(get('InBorders'))
-    case 1: cond = data && ' > ' && left && ' && ' && data && ' <= ' && right
-    case 2: cond = data && ' >= ' && left && ' && ' && data && ' < ' && right
-    case 3: cond = data && ' > ' && left && ' && ' && data && ' < ' && right
-    default: cond = data && ' >= ' && left && ' && ' && data && ' <= ' && right
+  if(edges >= 2)
+    rightMode = 1
   end
-  println('if(', cond, ') {')
-  block.inclvl()
-  event(onTrue)
-  block.declvl()
+  println('{ QVariantList ', input, '; qsizetype ', cursor, ' = 0;')
+  for(i = 0; i < mt_count(); i++)
+    LogicAppend(input, mt_arg(i))
+  end
+  println('const auto ', value, ' = ', LogicRead('Data', input, cursor, get('Data')), ';')
+  println('const auto ', left, ' = ', LogicRead('Left', input, cursor, get('Left')), ';')
+  println('const auto ', right, ' = ', LogicRead('Right', input, cursor, get('Right')), ';')
+  println('if (qt_legacy_compare(', value, ', ', left, ', ', leftMode, ') && qt_legacy_compare(', value, ', ', right, ', ', rightMode, ')) {')
+  event(onTrue, value)
   println('} else {')
-  block.inclvl()
-  event(onFalse)
-  block.declvl()
-  println('}')
+  event(onFalse, value)
+  println('} }')
 end

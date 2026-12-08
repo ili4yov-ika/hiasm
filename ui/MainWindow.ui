@@ -103,7 +103,14 @@
    <attribute name="dockWidgetArea"><number>8</number></attribute>
    <widget class="QWidget" name="errorsDockContents">
     <layout class="QVBoxLayout" name="errorsLayout">
-     <item><widget class="QTreeWidget" name="errors"><property name="rootIsDecorated"><bool>false</bool></property></widget></item>
+     <item>
+      <widget class="QTreeWidget" name="errors">
+       <property name="rootIsDecorated"><bool>false</bool></property>
+       <property name="selectionMode"><enum>QAbstractItemView::ExtendedSelection</enum></property>
+       <property name="selectionBehavior"><enum>QAbstractItemView::SelectRows</enum></property>
+       <property name="contextMenuPolicy"><enum>Qt::CustomContextMenu</enum></property>
+      </widget>
+     </item>
     </layout>
    </widget>
   </widget>
@@ -168,7 +175,9 @@
    <addaction name="separator"/>
    <addaction name="actionFormEdit"/><addaction name="actionBindEdges"/><addaction name="actionBindCenter"/><addaction name="actionBindPadding"/>
    <addaction name="separator"/>
-   <addaction name="actionParentComponent"/><addaction name="actionEditComponent"/><addaction name="actionDelete"/>
+   <addaction name="actionParentComponent"/><addaction name="actionEditComponent"/>
+   <addaction name="separator"/>
+   <addaction name="actionDelete"/>
    <addaction name="separator"/>
    <addaction name="actionRun"/><addaction name="actionDebug"/><addaction name="actionTrace"/><addaction name="actionStop"/><addaction name="actionBuild"/>
    <addaction name="separator"/>

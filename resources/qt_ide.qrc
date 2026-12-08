@@ -27,6 +27,7 @@
   <file alias="actions/trace.png">../packs/_base/icon/trace.png</file>
   <file alias="actions/setup.png">../packs/_base/icon/setup.png</file>
   <file alias="actions/pack.png">../packs/_base/icon/pack.png</file>
+  <file alias="actions/qpan_add.png">../packs/_base/icon/qpan_add.png</file>
   <file alias="actions/stinfo.png">../packs/_base/icon/stinfo.png</file>
   <file alias="actions/capture.png">../packs/_base/icon/capture.png</file>
   <file alias="actions/cut.png">../packs/_base/icon/cut.png</file>

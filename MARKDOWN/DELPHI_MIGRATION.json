@@ -1,8 +1,8 @@
 {
   "format": 1,
   "summary": {
-    "partial": 249,
-    "not_ported": 546
+    "partial": 465,
+    "not_ported": 346
   },
   "elements": [
     {
@@ -277,9 +277,9 @@
           "source": "AdapterInfo"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "AdapterInfo",
+      "status": "partial",
+      "note": "Запросы CIM в Windows и сведения о локальной системе из доступных интерфейсов Linux и macOS. Удалённые запросы используют поставщик CIM Windows"
     },
     {
       "name": "AlphaBitmap",
@@ -1115,9 +1115,9 @@
           "source": "ArrayCountRepeats"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "ArrayCountRepeats",
+      "status": "partial",
+      "note": "Строки, целые и вещественные числа. Порядок первых вхождений, доступ к результату и пары MT со счётчиками"
     },
     {
       "name": "ArrayEnum",
@@ -1178,9 +1178,9 @@
           "source": "ArrayEnum"
         }
       },
-      "native": "hcArrayEnum",
+      "native": "ArrayEnum",
       "status": "partial",
-      "note": "Enumerates an array view with stop, Item and Index"
+      "note": "Чтение массивов из элементов и виджетов Qt, запись и добавление через изменяемые массивы, сохранение MT-данных и прерывание обхода"
     },
     {
       "name": "ArrayFilterRepeats",
@@ -1226,9 +1226,9 @@
           "source": "ArrayFilterRepeats"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "ArrayFilterRepeats",
+      "status": "partial",
+      "note": "Строки, целые и вещественные числа. Порядок первых вхождений, доступ к результату и пары MT со счётчиками"
     },
     {
       "name": "ArrayFind",
@@ -1294,9 +1294,9 @@
           "source": "ArrayFind"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "ArrayFind",
+      "status": "partial",
+      "note": "Сортировка и поиск строк, целых и вещественных чисел. Регистр и подстроки обрабатывает Unicode Qt"
     },
     {
       "name": "ArrayMathStat",
@@ -1332,9 +1332,9 @@
           "source": "ArrayMathStat"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "ArrayMathStat",
+      "status": "partial",
+      "note": "Восемь функций Delphi, включая выборочную дисперсию, асимметрию, эксцесс и интерполированный процентиль"
     },
     {
       "name": "ArrayRead",
@@ -1438,9 +1438,9 @@
           "source": "ArrayRW"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "ArrayRW",
+      "status": "partial",
+      "note": "Чтение массивов из элементов и виджетов Qt, запись и добавление через изменяемые массивы, сохранение MT-данных и прерывание обхода"
     },
     {
       "name": "ArraySize",
@@ -1518,9 +1518,9 @@
           "source": "ArraySort"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "ArraySort",
+      "status": "partial",
+      "note": "Сортировка и поиск строк, целых и вещественных чисел. Регистр и подстроки обрабатывает Unicode Qt"
     },
     {
       "name": "ArraySum",
@@ -1561,9 +1561,9 @@
           "source": "ArraySum"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "ArraySum",
+      "status": "partial",
+      "note": "Суммы чисел и соединение строк с изменяемым разделителем. Точка Sum хранит последнее вычисление"
     },
     {
       "name": "ArrayWrite",
@@ -3870,9 +3870,9 @@
           "source": "Beep"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Beep",
+      "status": "partial",
+      "note": "Графическая схема воспроизводит синтезированный тон указанной частоты и длительности через Qt Multimedia"
     },
     {
       "name": "BenchmarkCPU",
@@ -3913,9 +3913,9 @@
           "source": "BenchmarkCPU"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "BenchmarkCPU",
+      "status": "partial",
+      "note": "Асинхронные измерения процессора, памяти и диска с временным файлом. Результаты зависят от ОС и её кэша"
     },
     {
       "name": "BenchmarkHDD",
@@ -3961,9 +3961,9 @@
           "source": "BenchmarkHDD"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "BenchmarkHDD",
+      "status": "partial",
+      "note": "Асинхронные измерения процессора, памяти и диска с временным файлом. Результаты зависят от ОС и её кэша"
     },
     {
       "name": "BenchmarkRAM",
@@ -3999,9 +3999,9 @@
           "source": "BenchmarkRAM"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "BenchmarkRAM",
+      "status": "partial",
+      "note": "Асинхронные измерения процессора, памяти и диска с временным файлом. Результаты зависят от ОС и её кэша"
     },
     {
       "name": "Between",
@@ -4062,9 +4062,9 @@
           "source": "Between"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Between",
+      "status": "partial",
+      "note": "Сравнение чисел и строк, выбор границ и передача входных данных в события. Сравнение строк использует Unicode Qt"
     },
     {
       "name": "BitBtn",
@@ -4605,9 +4605,9 @@
           "source": "BitsToInt"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "BitsToInt",
+      "status": "partial",
+      "note": "Порядок обхода, данные для нулевых и единичных битов, остановка, 32-битный целый результат и вещественный результат для больших значений"
     },
     {
       "name": "BlockFind",
@@ -4683,9 +4683,9 @@
           "source": "BlockFind"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "BlockFind",
+      "status": "partial",
+      "note": "Поиск в текстовых файлах, блоки с заменой и цепочками разделителей, маски с символами *, ? и #"
     },
     {
       "name": "BoxDrawManager",
@@ -4883,9 +4883,9 @@
           "source": "Browse"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Browse",
+      "status": "partial",
+      "note": "В Windows используются ярлыки и меню Проводника, а также выбор компьютеров и принтеров. На Unix доступны символьные ссылки и действия Qt с файлами"
     },
     {
       "name": "Button",
@@ -6028,9 +6028,9 @@
           "source": "Case"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Case",
+      "status": "partial",
+      "note": "Маршрутизация, хранение и обработка данных Qt. KeyMask читает состояние модификаторов из Win32 или Qt; VisualStrings редактируется на схеме"
     },
     {
       "name": "CDROM",
@@ -6096,9 +6096,9 @@
           "source": "CDROM"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "CDROM",
+      "status": "partial",
+      "note": "Лоток и воспроизведение через Windows MCI, блокировка извлечения через Win32. Требуется проверка с физическим приводом"
     },
     {
       "name": "CeBatteryStatus",
@@ -7151,9 +7151,9 @@
           "source": "ChanelToIndex"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "ChanelToIndex",
+      "status": "partial",
+      "note": "Маршрутизация, хранение и обработка данных Qt. KeyMask читает состояние модификаторов из Win32 или Qt; VisualStrings редактируется на схеме"
     },
     {
       "name": "ChangeFileSecurity",
@@ -7194,9 +7194,9 @@
           "source": "ChangeFileSecurity"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "ChangeFileSecurity",
+      "status": "partial",
+      "note": "Владелец и DACL Windows. На Unix поддерживаются POSIX-права, UID и идентификаторы S-1-22-1"
     },
     {
       "name": "ChangeMon",
@@ -7232,9 +7232,9 @@
           "source": "ChangeMon"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "ChangeMon",
+      "status": "partial",
+      "note": "Маршрутизация, хранение и обработка данных Qt. KeyMask читает состояние модификаторов из Win32 или Qt; VisualStrings редактируется на схеме"
     },
     {
       "name": "CharArray",
@@ -7289,9 +7289,9 @@
           "source": "CharArray"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "CharArray",
+      "status": "partial",
+      "note": "Чтение и замена по индексу Unicode-символа, добавление текста целиком. В Delphi индекс относится к байту ANSI"
     },
     {
       "name": "Charset",
@@ -7357,9 +7357,9 @@
           "source": "Charset"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Charset",
+      "status": "partial",
+      "note": "OEM, Windows и KOI8-R, раскладка клавиатуры, UTF-8/16, Base64 и кодирование URL. Для произвольных кодовых страниц используется системный конвертер"
     },
     {
       "name": "CheckBox",
@@ -9928,9 +9928,9 @@
           "source": "ComputerInfo"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "ComputerInfo",
+      "status": "partial",
+      "note": "Системные счётчики и сведения об оборудовании. Набор доступных данных зависит от платформы"
     },
     {
       "name": "Console",
@@ -10132,9 +10132,9 @@
           "source": "Convertor"
         }
       },
-      "native": "hcConvertor",
+      "native": "Convertor",
       "status": "partial",
-      "note": "Eleven conversions of the Core combo (IntToStr...StrToReal); stream, Roman and ternary modes remain"
+      "note": "Преобразования чисел, текста, кодировок, цветов и дат. Форматирование использует Qt и поддерживает шаблоны даты Delphi"
     },
     {
       "name": "ConvertorEx",
@@ -10210,9 +10210,9 @@
           "source": "ConvertorEx"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "ConvertorEx",
+      "status": "partial",
+      "note": "Преобразования чисел, текста, кодировок, цветов и дат. Форматирование использует Qt и поддерживает шаблоны даты Delphi"
     },
     {
       "name": "Copy",
@@ -10263,9 +10263,9 @@
           "source": "Copy"
         }
       },
-      "native": "hcCopy",
+      "native": "Copy",
       "status": "partial",
-      "note": "UTF-8 aware, 1-based positions and RightToLeft as in Delphi"
+      "note": "Позиции и длины считаются в кодовых точках Unicode. Position поддерживает повторный поиск и сброс позиции"
     },
     {
       "name": "Counter",
@@ -10444,9 +10444,9 @@
           "source": "CounterEx"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "CounterEx",
+      "status": "partial",
+      "note": "Прямой и обратный счёт, динамические границы, шаг, направление, сброс и события перехода через границу"
     },
     {
       "name": "CPL",
@@ -10529,9 +10529,9 @@
           "source": "CPU"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "CPU",
+      "status": "partial",
+      "note": "Системные счётчики и сведения об оборудовании. Набор доступных данных зависит от платформы"
     },
     {
       "name": "CPUUsage",
@@ -10567,9 +10567,9 @@
           "source": "CPUUsage"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "CPUUsage",
+      "status": "partial",
+      "note": "Системные счётчики и сведения об оборудовании. Набор доступных данных зависит от платформы"
     },
     {
       "name": "CRC16_32",
@@ -10630,9 +10630,9 @@
           "source": "CRC16_32"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "CRC16_32",
+      "status": "partial",
+      "note": "Побайтовый XOR, хеширование данных и файлов, CRC и байтовая коррекция Рида — Соломона. Двоичный формат старого RSRepair не сверялся"
     },
     {
       "name": "CreateSignature",
@@ -10678,9 +10678,9 @@
           "source": "CreateSignature"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "CreateSignature",
+      "status": "partial",
+      "note": "Шифрование, ключевые контейнеры, экспорт и импорт сессионного ключа, подписи через Windows CryptoAPI. Требуется Windows"
     },
     {
       "name": "CrossLine",
@@ -10776,9 +10776,9 @@
           "source": "CrossLine"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "CrossLine",
+      "status": "partial",
+      "note": "Упакованные 16-битные координаты, прямоугольники Qt, проверка попадания и пересечения, включая общую границу"
     },
     {
       "name": "Cryptography",
@@ -10824,9 +10824,9 @@
           "source": "Cryptography"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Cryptography",
+      "status": "partial",
+      "note": "Побайтовый XOR, хеширование данных и файлов, CRC и байтовая коррекция Рида — Соломона. Двоичный формат старого RSRepair не сверялся"
     },
     {
       "name": "CtrlPalette",
@@ -11372,9 +11372,9 @@
           "source": "DataGrid"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "DataGrid",
+      "status": "partial",
+      "note": "Qt read-only table with native query results from MSSQL or SQLite_Query"
     },
     {
       "name": "DataToFile",
@@ -11427,7 +11427,7 @@
       },
       "native": "DataToFile",
       "status": "partial",
-      "note": "Qt byte streams with Delphi value formats for typed I/O."
+      "note": "Потоки Qt, типизированная запись и чтение, копирование и временные файлы с автоматической очисткой"
     },
     {
       "name": "DateConvertor",
@@ -11548,9 +11548,9 @@
           "source": "DateConvertor"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "DateConvertor",
+      "status": "partial",
+      "note": "Преобразования чисел, текста, кодировок, цветов и дат. Форматирование использует Qt и поддерживает шаблоны даты Delphi"
     },
     {
       "name": "DateDiff",
@@ -11600,9 +11600,9 @@
           "source": "DateDiff"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "DateDiff",
+      "status": "partial",
+      "note": "Форматирование местного времени, совместимое числовое представление дат, календарь и разбивка интервала на компоненты"
     },
     {
       "name": "DatePicker",
@@ -12072,9 +12072,9 @@
           "source": "dbMySQL"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "dbMySQL",
+      "status": "partial",
+      "note": "Qt MySQL/MariaDB connection via QMYSQL or an explicit ODBC connection, including schema selection. Native client drivers are required"
     },
     {
       "name": "dbMySQL_Databases",
@@ -12104,9 +12104,9 @@
           "source": "dbMySQL_Databases"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "dbMySQL_Databases",
+      "status": "partial",
+      "note": "Typed results, matrix and field access, prepared BLOB substitution, catalog operations and Qt StringTable display"
     },
     {
       "name": "dbMySQL_Exec",
@@ -12157,9 +12157,9 @@
           "source": "dbMySQL_Exec"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "dbMySQL_Exec",
+      "status": "partial",
+      "note": "Typed results, matrix and field access, prepared BLOB substitution, catalog operations and Qt StringTable display"
     },
     {
       "name": "dbMySQL_Query",
@@ -12230,9 +12230,9 @@
           "source": "dbMySQL_Query"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "dbMySQL_Query",
+      "status": "partial",
+      "note": "Typed results, matrix and field access, prepared BLOB substitution, catalog operations and Qt StringTable display"
     },
     {
       "name": "dbMySQL_ShowQuery",
@@ -12262,9 +12262,9 @@
           "source": "dbMySQL_ShowQuery"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "dbMySQL_ShowQuery",
+      "status": "partial",
+      "note": "Typed results, matrix and field access, prepared BLOB substitution, catalog operations and Qt StringTable display"
     },
     {
       "name": "dbMySQL_Tables",
@@ -12320,9 +12320,9 @@
           "source": "dbMySQL_Tables"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "dbMySQL_Tables",
+      "status": "partial",
+      "note": "Typed results, matrix and field access, prepared BLOB substitution, catalog operations and Qt StringTable display"
     },
     {
       "name": "DDEClient",
@@ -12438,9 +12438,9 @@
           "source": "DDEClient"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "DDEClient",
+      "status": "partial",
+      "note": "Обмен текстом, обновления и выполнение команд через DDEML в сеансе Windows"
     },
     {
       "name": "DDEServer",
@@ -12536,9 +12536,9 @@
           "source": "DDEServer"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "DDEServer",
+      "status": "partial",
+      "note": "Обмен текстом, обновления и выполнение команд через DDEML в сеансе Windows"
     },
     {
       "name": "DEBackground",
@@ -12646,9 +12646,9 @@
           "source": "Debug"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Debug",
+      "status": "partial",
+      "note": "Окно Qt для событий, запросов и прочитанных значений. Счётчики, подсветка, ограниченный журнал и синхронная задержка"
     },
     {
       "name": "DeCrypt",
@@ -12704,9 +12704,9 @@
           "source": "DeCrypt"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "DeCrypt",
+      "status": "partial",
+      "note": "Шифрование, ключевые контейнеры, экспорт и импорт сессионного ключа, подписи через Windows CryptoAPI. Требуется Windows"
     },
     {
       "name": "DeferredEvent",
@@ -12747,9 +12747,9 @@
           "source": "DeferredEvent"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "DeferredEvent",
+      "status": "partial",
+      "note": "Задержка и доставка типизированных событий в потоке формы"
     },
     {
       "name": "DefragMemory",
@@ -12795,9 +12795,9 @@
           "source": "DefragMemory"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "DefragMemory",
+      "status": "partial",
+      "note": "Освобождает память текущего процесса, сообщает о ходе операции и позволяет отменить её до вызова системной функции"
     },
     {
       "name": "Delete",
@@ -12848,9 +12848,9 @@
           "source": "Delete"
         }
       },
-      "native": "hcDelete",
+      "native": "Delete",
       "status": "partial",
-      "note": "UTF-8 aware, 1-based positions and RightToLeft as in Delphi"
+      "note": "Позиции и длины считаются в кодовых точках Unicode. Position поддерживает повторный поиск и сброс позиции"
     },
     {
       "name": "Desktop",
@@ -12891,9 +12891,9 @@
           "source": "Desktop"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Desktop",
+      "status": "partial",
+      "note": "Обои, заставка и режимы экрана через Win32. Qt предоставляет геометрию и DPI на остальных платформах"
     },
     {
       "name": "DeviceInfo",
@@ -12989,9 +12989,9 @@
           "source": "DeviceInfo"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "DeviceInfo",
+      "status": "partial",
+      "note": "Сведения об устройствах и их включение или отключение через Windows PnP. На других ОС Qt перечисляет сетевые интерфейсы и тома. Значки соответствуют классам устройств"
     },
     {
       "name": "Dir",
@@ -13086,9 +13086,9 @@
           "source": "Dir"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Dir",
+      "status": "partial",
+      "note": "Файловые операции Qt с Unicode, шаблонами имён, корзиной и разбором пути. Системные диалоги хода операций DirTools не воспроизводятся"
     },
     {
       "name": "DirectoryChanges",
@@ -13156,7 +13156,7 @@
       },
       "native": "DirectoryChanges",
       "status": "partial",
-      "note": "Qt file watching; rename notifications are emitted as removal and creation."
+      "note": "Наблюдение Qt с рекурсией и переименованием по идентификатору файла. При неоднозначном совпадении приходят удаление и создание"
     },
     {
       "name": "DirectShowPlayer",
@@ -13217,9 +13217,9 @@
           "source": "DirectShowPlayer"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "DirectShowPlayer",
+      "status": "partial",
+      "note": "Воспроизведение и вывод видео через Qt Multimedia, пауза, позиционирование и уведомление о завершении. Позиция и длительность DirectShowPlayer возвращаются в секундах, у MediaPlayer в миллисекундах"
     },
     {
       "name": "DirTools",
@@ -13320,9 +13320,9 @@
           "source": "DirTools"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "DirTools",
+      "status": "partial",
+      "note": "Файловые операции Qt с Unicode, шаблонами имён, корзиной и разбором пути. Системные диалоги хода операций DirTools не воспроизводятся"
     },
     {
       "name": "DiskInfo",
@@ -13433,9 +13433,9 @@
           "source": "DiskInfo"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "DiskInfo",
+      "status": "partial",
+      "note": "Запросы CIM в Windows и сведения о локальной системе из доступных интерфейсов Linux и macOS. Удалённые запросы используют поставщик CIM Windows"
     },
     {
       "name": "DLL",
@@ -13561,9 +13561,9 @@
           "source": "DoData"
         }
       },
-      "native": "hcDoData",
+      "native": "DoData",
       "status": "partial",
-      "note": "Constant or linked input; Delphi event fallback and conversion details differ"
+      "note": "Маршрутизация, хранение и обработка данных Qt. KeyMask читает состояние модификаторов из Win32 или Qt; VisualStrings редактируется на схеме"
     },
     {
       "name": "DragText",
@@ -14242,7 +14242,7 @@
       },
       "native": "DS_MySQL",
       "status": "partial",
-      "note": "Qt SQL with real database connections and typed results. ODBC and MySQL require their own drivers; live tests use SQLite."
+      "note": "Qt MySQL/MariaDB connection via QMYSQL or an explicit ODBC connection, including schema selection. Native client drivers are required"
     },
     {
       "name": "DS_ODBC",
@@ -14290,7 +14290,7 @@
       },
       "native": "DS_ODBC",
       "status": "partial",
-      "note": "Qt SQL with real database connections and typed results. ODBC and MySQL require their own drivers; live tests use SQLite."
+      "note": "Qt ODBC with driver/DSN enumeration, per-column UTF-8 or binary streams, and prepared BLOB writes. DSN creation uses the Windows driver installer"
     },
     {
       "name": "DS_OLEDB",
@@ -14336,9 +14336,9 @@
           "source": "DS_OLEDB"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "DS_OLEDB",
+      "status": "partial",
+      "note": "Windows ADO with an installed architecture-matched OLE DB provider. Session points reference the active connection and become invalid when it closes"
     },
     {
       "name": "DS_SQLite",
@@ -14396,7 +14396,7 @@
       },
       "native": "DS_SQLite",
       "status": "partial",
-      "note": "Qt SQL with real database connections and typed results. ODBC and MySQL require their own drivers; live tests use SQLite."
+      "note": "Qt SQLite, typed query results and a DataGrid result port. The SQLite data source closes synchronously"
     },
     {
       "name": "DS_StaticData",
@@ -14509,7 +14509,7 @@
       },
       "native": "DSC_Exec",
       "status": "partial",
-      "note": "Qt SQL with real database connections and typed results. ODBC and MySQL require their own drivers; live tests use SQLite."
+      "note": "Typed queries through named SQLite, ODBC, MySQL and Windows OLE DB connections"
     },
     {
       "name": "DSC_Query",
@@ -14557,7 +14557,7 @@
       },
       "native": "DSC_Query",
       "status": "partial",
-      "note": "Qt SQL with real database connections and typed results. ODBC and MySQL require their own drivers; live tests use SQLite."
+      "note": "Typed queries through named SQLite, ODBC, MySQL and Windows OLE DB connections"
     },
     {
       "name": "DSC_QueryScalar",
@@ -14605,7 +14605,7 @@
       },
       "native": "DSC_QueryScalar",
       "status": "partial",
-      "note": "Qt SQL with real database connections and typed results. ODBC and MySQL require their own drivers; live tests use SQLite."
+      "note": "Typed queries through named SQLite, ODBC, MySQL and Windows OLE DB connections"
     },
     {
       "name": "DSKSwitch",
@@ -14671,9 +14671,9 @@
           "source": "DSKSwitch"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "DSKSwitch",
+      "status": "partial",
+      "note": "Пять переключаемых наборов окон текущего приложения Qt. Сочетания клавиш обрабатывает GHotKey"
     },
     {
       "name": "DynamicHiDLL",
@@ -15489,9 +15489,9 @@
           "source": "EnCrypt"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "EnCrypt",
+      "status": "partial",
+      "note": "Шифрование, ключевые контейнеры, экспорт и импорт сессионного ключа, подписи через Windows CryptoAPI. Требуется Windows"
     },
     {
       "name": "EnumCOM",
@@ -15549,9 +15549,9 @@
           "source": "EnumKeyContainers"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "EnumKeyContainers",
+      "status": "partial",
+      "note": "Шифрование, ключевые контейнеры, экспорт и импорт сессионного ключа, подписи через Windows CryptoAPI. Требуется Windows"
     },
     {
       "name": "EnumProcess",
@@ -15777,9 +15777,9 @@
           "source": "EnumProcess"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "EnumProcess",
+      "status": "partial",
+      "note": "Перечисление и завершение процессов, сведения об учётной записи, приоритете, памяти, командной строке и загрузке CPU. Доступ к маске процессоров и форсированию приоритета зависит от ОС"
     },
     {
       "name": "EnvVars",
@@ -15872,7 +15872,7 @@
       },
       "native": "EnvVars",
       "status": "partial",
-      "note": "Native rectangle values and process environment operations."
+      "note": "Маршрутизация, хранение и обработка данных Qt. KeyMask читает состояние модификаторов из Win32 или Qt; VisualStrings редактируется на схеме"
     },
     {
       "name": "EventFromData",
@@ -15902,9 +15902,9 @@
           "source": "EventFromData"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "EventFromData",
+      "status": "partial",
+      "note": "Маршрутизация, хранение и обработка данных Qt. KeyMask читает состояние модификаторов из Win32 или Qt; VisualStrings редактируется на схеме"
     },
     {
       "name": "Events",
@@ -15955,9 +15955,9 @@
           "source": "Events"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Events",
+      "status": "partial",
+      "note": "Системные события и ожидание по дескриптору в Windows. В других ОС события Qt доступны внутри процесса"
     },
     {
       "name": "ExitWindows",
@@ -16008,9 +16008,9 @@
           "source": "ExitWindows"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "ExitWindows",
+      "status": "partial",
+      "note": "Управление питанием и сеансом Windows с правами запущенного приложения"
     },
     {
       "name": "ExportSessionKey",
@@ -16066,9 +16066,9 @@
           "source": "ExportSessionKey"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "ExportSessionKey",
+      "status": "partial",
+      "note": "Шифрование, ключевые контейнеры, экспорт и импорт сессионного ключа, подписи через Windows CryptoAPI. Требуется Windows"
     },
     {
       "name": "FastMathParse",
@@ -16151,7 +16151,7 @@
       },
       "native": "FastMathParse",
       "status": "partial",
-      "note": "Native arithmetic and common functions, dynamic arguments and angle units. Legacy parser diagnostics and extension callbacks are partial."
+      "note": "Кэширует переносимые инструкции формулы. Proc и onDebugStrings возвращают их текстовый листинг; байты машинного кода Delphi x86 имеют другой формат"
     },
     {
       "name": "FileAttributes",
@@ -16317,9 +16317,9 @@
           "source": "FileAttributes"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "FileAttributes",
+      "status": "partial",
+      "note": "Поиск с остановкой, масками и метаданными, даты и значки. Версия PE, короткие имена и дополнительные атрибуты доступны в Windows"
     },
     {
       "name": "FilePart",
@@ -16403,9 +16403,9 @@
           "source": "FilePartElm"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "FilePartElm",
+      "status": "partial",
+      "note": "Файловые операции Qt с Unicode, шаблонами имён, корзиной и разбором пути. Системные диалоги хода операций DirTools не воспроизводятся"
     },
     {
       "name": "FilesContextMenu",
@@ -16430,9 +16430,9 @@
           "source": "FilesContextMenu"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "FilesContextMenu",
+      "status": "partial",
+      "note": "В Windows используются ярлыки и меню Проводника, а также выбор компьютеров и принтеров. На Unix доступны символьные ссылки и действия Qt с файлами"
     },
     {
       "name": "FileSearch",
@@ -16568,9 +16568,9 @@
           "source": "FileSearch"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "FileSearch",
+      "status": "partial",
+      "note": "Поиск с остановкой, масками и метаданными, даты и значки. Версия PE, короткие имена и дополнительные атрибуты доступны в Windows"
     },
     {
       "name": "FileSecurity",
@@ -16611,9 +16611,9 @@
           "source": "FileSecurity"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "FileSecurity",
+      "status": "partial",
+      "note": "Владелец и DACL Windows. На Unix поддерживаются POSIX-права, UID и идентификаторы S-1-22-1"
     },
     {
       "name": "FileStream",
@@ -16686,7 +16686,7 @@
       },
       "native": "FileStream",
       "status": "partial",
-      "note": "Qt byte streams with Delphi value formats for typed I/O."
+      "note": "Потоки Qt, типизированная запись и чтение, копирование и временные файлы с автоматической очисткой"
     },
     {
       "name": "FileTools",
@@ -16747,9 +16747,9 @@
           "source": "FileTools"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "FileTools",
+      "status": "partial",
+      "note": "Файловые операции Qt с Unicode, шаблонами имён, корзиной и разбором пути. Системные диалоги хода операций DirTools не воспроизводятся"
     },
     {
       "name": "FindWindow",
@@ -17783,9 +17783,9 @@
           "source": "For"
         }
       },
-      "native": "hcFor",
+      "native": "For",
       "status": "partial",
-      "note": "Dynamic range, descending steps, stop and nested invocation; end is exclusive unlike Delphi"
+      "note": "Цикл с настраиваемым шагом, границами и ранней остановкой. Repeat поддерживает проверку до итерации и завершение по условию после итерации"
     },
     {
       "name": "FormatStr",
@@ -17821,9 +17821,9 @@
           "source": "FormatStr"
         }
       },
-      "native": "hcFormatStr",
+      "native": "FormatStr",
       "status": "partial",
-      "note": "%N and %% as in Delphi, dynamic StrN points"
+      "note": "Строковые данные, переменные результата, смена маски FormatStr и динамические аргументы"
     },
     {
       "name": "FSGetDACL",
@@ -17901,9 +17901,9 @@
           "source": "FSMonitor"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "FSMonitor",
+      "status": "partial",
+      "note": "Сведения о томах и отслеживание их подключения через Qt. Метки и извлечение носителей используют Win32"
     },
     {
       "name": "FSOwner",
@@ -17938,9 +17938,9 @@
           "source": "FSOwner"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "FSOwner",
+      "status": "partial",
+      "note": "Владелец и DACL Windows. На Unix поддерживаются POSIX-права, UID и идентификаторы S-1-22-1"
     },
     {
       "name": "FT_Copy",
@@ -18891,9 +18891,9 @@
       "inherit": "",
       "properties": {},
       "methods": {},
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "FTCG_Tools",
+      "status": "partial",
+      "note": "Именованные точки вложенной схемы и нативный RTCG. MultiElementEx поддерживает постоянные экземпляры Dynamic и краткоживущие OnlyOnce"
     },
     {
       "name": "FTP_Client",
@@ -20316,9 +20316,9 @@
           "source": "GenKeyPairs"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "GenKeyPairs",
+      "status": "partial",
+      "note": "Шифрование, ключевые контейнеры, экспорт и импорт сессионного ключа, подписи через Windows CryptoAPI. Требуется Windows"
     },
     {
       "name": "Gentee",
@@ -20363,9 +20363,9 @@
         }
       },
       "methods": {},
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Gentee",
+      "status": "partial",
+      "note": "Скрипты через внешний 32-битный процесс и движок Gentee 3.6.3. Именованные точки, обмен скалярными данными и обновление кода. На Linux используется Wine"
     },
     {
       "name": "GetData",
@@ -20451,9 +20451,9 @@
           "source": "GetIndexData"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "GetIndexData",
+      "status": "partial",
+      "note": "Маршрутизация, хранение и обработка данных Qt. KeyMask читает состояние модификаторов из Win32 или Qt; VisualStrings редактируется на схеме"
     },
     {
       "name": "GHotKey",
@@ -20519,9 +20519,9 @@
           "source": "GHotKey"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "GHotKey",
+      "status": "partial",
+      "note": "Системный ввод и сочетания клавиш в Windows. В других ОС их область действия ограничена окнами Qt и возможностями композитора"
     },
     {
       "name": "Gif",
@@ -23810,9 +23810,9 @@
           "source": "GlobalVar"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "GlobalVar",
+      "status": "partial",
+      "note": "Маршрутизация, хранение и обработка данных Qt. KeyMask читает состояние модификаторов из Win32 или Qt; VisualStrings редактируется на схеме"
     },
     {
       "name": "Glow",
@@ -25067,9 +25067,9 @@
           "source": "GVarContainer"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "GVarContainer",
+      "status": "partial",
+      "note": "Разделы, ключи и сохранение глобальных переменных через QSettings в формате INI Qt"
     },
     {
       "name": "HardDisk",
@@ -25130,9 +25130,9 @@
           "source": "HardDisk"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "HardDisk",
+      "status": "partial",
+      "note": "Сведения о томах и отслеживание их подключения через Qt. Метки и извлечение носителей используют Win32"
     },
     {
       "name": "Hashsum",
@@ -25168,9 +25168,9 @@
           "source": "Hashsum"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Hashsum",
+      "status": "partial",
+      "note": "Побайтовый XOR, хеширование данных и файлов, CRC и байтовая коррекция Рида — Соломона. Двоичный формат старого RSRepair не сверялся"
     },
     {
       "name": "HBoxLayout",
@@ -26789,9 +26789,9 @@
         }
       },
       "methods": {},
-      "native": "hcHub",
+      "native": "Hub",
       "status": "partial",
-      "note": "Three fixed outputs; Delphi dynamic point count remains (hcHub has dynamic points)"
+      "note": "Маршрутизация, хранение и обработка данных Qt. KeyMask читает состояние модификаторов из Win32 или Qt; VisualStrings редактируется на схеме"
     },
     {
       "name": "Icon",
@@ -27189,9 +27189,9 @@
           "source": "If_else"
         }
       },
-      "native": "hcIf_else",
+      "native": "If_else",
       "status": "partial",
-      "note": "Dynamic numeric comparison; Delphi string and heterogeneous type semantics remain"
+      "note": "Сравнение чисел и строк, выбор границ и передача входных данных в события. Сравнение строк использует Unicode Qt"
     },
     {
       "name": "Image",
@@ -30721,9 +30721,9 @@
           "source": "ImportSessionKey"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "ImportSessionKey",
+      "status": "partial",
+      "note": "Шифрование, ключевые контейнеры, экспорт и импорт сессионного ключа, подписи через Windows CryptoAPI. Требуется Windows"
     },
     {
       "name": "IndexManager",
@@ -30807,9 +30807,9 @@
           "source": "IndexToChanel"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "IndexToChanel",
+      "status": "partial",
+      "note": "Маршрутизация, хранение и обработка данных Qt. KeyMask читает состояние модификаторов из Win32 или Qt; VisualStrings редактируется на схеме"
     },
     {
       "name": "Informer",
@@ -30840,9 +30840,9 @@
           "source": "Informer"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Informer",
+      "status": "partial",
+      "note": "Маршрутизация, хранение и обработка данных Qt. KeyMask читает состояние модификаторов из Win32 или Qt; VisualStrings редактируется на схеме"
     },
     {
       "name": "INI",
@@ -30980,9 +30980,9 @@
         }
       },
       "methods": {},
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "InlineCode",
+      "status": "partial",
+      "note": "Динамические точки и встроенный обработчик на C++ с доступом к данным и событиям. Код Delphi переписывается для C++"
     },
     {
       "name": "Insert",
@@ -31038,9 +31038,9 @@
           "source": "Insert"
         }
       },
-      "native": "hcInsert",
+      "native": "Insert",
       "status": "partial",
-      "note": "UTF-8 aware, 1-based positions and RightToLeft as in Delphi"
+      "note": "Позиции и длины считаются в кодовых точках Unicode. Position поддерживает повторный поиск и сброс позиции"
     },
     {
       "name": "IntArray",
@@ -31129,9 +31129,9 @@
           "source": "IntegerArray"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "IntegerArray",
+      "status": "partial",
+      "note": "Изменяемые массивы с индексами и именами, бинарные записи Int32 и double в little-endian. Текст сохраняется в UTF-8. При чтении поддерживаются UTF-8, UTF-16 с BOM и Windows-1251"
     },
     {
       "name": "IntToBits",
@@ -31182,9 +31182,9 @@
           "source": "IntToBits"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "IntToBits",
+      "status": "partial",
+      "note": "Порядок обхода, данные для нулевых и единичных битов, остановка, 32-битный целый результат и вещественный результат для больших значений"
     },
     {
       "name": "JB_Base",
@@ -31959,9 +31959,9 @@
           "source": "Keyboard"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Keyboard",
+      "status": "partial",
+      "note": "Системный ввод и сочетания клавиш в Windows. В других ОС их область действия ограничена окнами Qt и возможностями композитора"
     },
     {
       "name": "KeyboardLayout",
@@ -32026,9 +32026,9 @@
           "source": "KeyboardLayout"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "KeyboardLayout",
+      "status": "partial",
+      "note": "Индикаторы клавиатуры и управление раскладкой через Win32"
     },
     {
       "name": "KeyContainer",
@@ -32109,9 +32109,9 @@
           "source": "KeyContainer"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "KeyContainer",
+      "status": "partial",
+      "note": "Шифрование, ключевые контейнеры, экспорт и импорт сессионного ключа, подписи через Windows CryptoAPI. Требуется Windows"
     },
     {
       "name": "KeyEvent",
@@ -32242,9 +32242,9 @@
           "source": "KeyEvent"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "KeyEvent",
+      "status": "partial",
+      "note": "Системный ввод и сочетания клавиш в Windows. В других ОС их область действия ограничена окнами Qt и возможностями композитора"
     },
     {
       "name": "KeyHook",
@@ -32332,9 +32332,9 @@
           "source": "KeyMask"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "KeyMask",
+      "status": "partial",
+      "note": "Маршрутизация, хранение и обработка данных Qt. KeyMask читает состояние модификаторов из Win32 или Qt; VisualStrings редактируется на схеме"
     },
     {
       "name": "Label",
@@ -33180,9 +33180,9 @@
           "source": "LedKey"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "LedKey",
+      "status": "partial",
+      "note": "Индикаторы клавиатуры и управление раскладкой через Win32"
     },
     {
       "name": "LedLadder",
@@ -33941,9 +33941,9 @@
           "source": "Length"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Length",
+      "status": "partial",
+      "note": "Позиции и длины считаются в кодовых точках Unicode. Position поддерживает повторный поиск и сброс позиции"
     },
     {
       "name": "Line",
@@ -34734,9 +34734,9 @@
           "source": "LZH"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "LZH",
+      "status": "partial",
+      "note": "Форматы потоков Delphi с little-endian длиной или заголовком LZMA-Alone. LZMA использует встроенный кодек 7-Zip"
     },
     {
       "name": "LZMA",
@@ -34852,9 +34852,9 @@
           "source": "LZMA"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "LZMA",
+      "status": "partial",
+      "note": "Форматы потоков Delphi с little-endian длиной или заголовком LZMA-Alone. LZMA использует встроенный кодек 7-Zip"
     },
     {
       "name": "MailSlot_Client",
@@ -34900,9 +34900,9 @@
           "source": "MailSlot_Client"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "MailSlot_Client",
+      "status": "partial",
+      "note": "Почтовые слоты Win32 и локальный обмен через Qt в Unix"
     },
     {
       "name": "MailSlot_Server",
@@ -34948,9 +34948,9 @@
           "source": "MailSlot_Server"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "MailSlot_Server",
+      "status": "partial",
+      "note": "Почтовые слоты Win32 и локальный обмен через Qt в Unix"
     },
     {
       "name": "MainForm",
@@ -35479,9 +35479,9 @@
           "source": "Math"
         }
       },
-      "native": "hcMath",
+      "native": "Math",
       "status": "partial",
-      "note": "All 44 operations, dynamic operands, result/default/clear, angle units and errors; point names/conversions differ"
+      "note": "Все 44 операции, единицы измерения углов, целый и вещественный результаты, точки сброса и ошибок. Вещественные расчёты выполняются в double"
     },
     {
       "name": "MathParse",
@@ -35564,7 +35564,7 @@
       },
       "native": "MathParse",
       "status": "partial",
-      "note": "Native arithmetic and common functions, dynamic arguments and angle units. Legacy parser diagnostics and extension callbacks are partial."
+      "note": "Динамические аргументы, %0, массивы, матрицы, функции через точки данных и ExtNames. Ошибки вычисления и синтаксиса доступны через onError, PosErr и LenErr"
     },
     {
       "name": "Matrix",
@@ -35622,7 +35622,7 @@
       },
       "native": "Matrix",
       "status": "partial",
-      "note": "Typed Qt matrix with resizing, reads and writes."
+      "note": "Целая, вещественная и строковая матрицы. Изменение размера сохраняет общую область, очистка сохраняет размеры"
     },
     {
       "name": "MatrixRW",
@@ -35705,7 +35705,7 @@
       },
       "native": "MatrixRW",
       "status": "partial",
-      "note": "Typed Qt matrix with resizing, reads and writes."
+      "note": "Целая, вещественная и строковая матрицы. Изменение размера сохраняет общую область, очистка сохраняет размеры"
     },
     {
       "name": "MediaPlayer",
@@ -35778,7 +35778,7 @@
       },
       "native": "MediaPlayer",
       "status": "partial",
-      "note": "Qt Multimedia playback with file sources and embedded WAV for PlaySound. Supported codecs depend on the Qt multimedia backend."
+      "note": "Воспроизведение и вывод видео через Qt Multimedia, пауза, позиционирование и уведомление о завершении. Позиция и длительность DirectShowPlayer возвращаются в секундах, у MediaPlayer в миллисекундах"
     },
     {
       "name": "MemFifo",
@@ -36298,9 +36298,9 @@
           "source": "Memory"
         }
       },
-      "native": "hcMemory",
+      "native": "Memory",
       "status": "partial",
-      "note": "Typed scalar/string state, default, clear and event snapshots; MT/resource variants remain"
+      "note": "Маршрутизация, хранение и обработка данных Qt. KeyMask читает состояние модификаторов из Win32 или Qt; VisualStrings редактируется на схеме"
     },
     {
       "name": "MemoryInfo",
@@ -36421,9 +36421,9 @@
           "source": "MemoryInfo"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "MemoryInfo",
+      "status": "partial",
+      "note": "Запросы CIM в Windows и сведения о локальной системе из доступных интерфейсов Linux и macOS. Удалённые запросы используют поставщик CIM Windows"
     },
     {
       "name": "MemoryStatus",
@@ -36474,9 +36474,9 @@
           "source": "MemoryStatus"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "MemoryStatus",
+      "status": "partial",
+      "note": "Системные счётчики и сведения об оборудовании. Набор доступных данных зависит от платформы"
     },
     {
       "name": "MemoryStream",
@@ -36544,7 +36544,7 @@
       },
       "native": "MemoryStream",
       "status": "partial",
-      "note": "Qt byte streams with Delphi value formats for typed I/O."
+      "note": "Потоки Qt, типизированная запись и чтение, копирование и временные файлы с автоматической очисткой"
     },
     {
       "name": "Menu",
@@ -37591,9 +37591,9 @@
           "source": "MonthCalendar"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "MonthCalendar",
+      "status": "partial",
+      "note": "Форматирование местного времени, совместимое числовое представление дат, календарь и разбивка интервала на компоненты"
     },
     {
       "name": "MotherBoardInfo",
@@ -37674,9 +37674,9 @@
           "source": "MotherBoardInfo"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "MotherBoardInfo",
+      "status": "partial",
+      "note": "Запросы CIM в Windows и сведения о локальной системе из доступных интерфейсов Linux и macOS. Удалённые запросы используют поставщик CIM Windows"
     },
     {
       "name": "MouseEvent",
@@ -37772,9 +37772,9 @@
           "source": "MouseEvent"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "MouseEvent",
+      "status": "partial",
+      "note": "Системный ввод и сочетания клавиш в Windows. В других ОС их область действия ограничена окнами Qt и возможностями композитора"
     },
     {
       "name": "MoveWindow",
@@ -37842,9 +37842,9 @@
           "source": "MP3_Info"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "MP3_Info",
+      "status": "partial",
+      "note": "Чтение ID3v1.1 и основных текстовых тегов ID3v2.2–2.4"
     },
     {
       "name": "MRA_Authorize",
@@ -38550,9 +38550,9 @@
           "source": "MSSQL"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "MSSQL",
+      "status": "partial",
+      "note": "Opens SQL Server with an explicit ODBC/OLE DB connection string and opens legacy Access files with ACE or 32-bit Jet"
     },
     {
       "name": "MST_ArrayCols",
@@ -41285,7 +41285,7 @@
       },
       "native": "MultiBlockFind",
       "status": "partial",
-      "note": "Delimiter chains, inclusion and exclusion of delimiters, and one result tuple per configured chain."
+      "note": "Поиск в текстовых файлах, блоки с заменой и цепочками разделителей, маски с символами *, ? и #"
     },
     {
       "name": "MultiElement",
@@ -41300,9 +41300,9 @@
         }
       },
       "methods": {},
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "MultiElement",
+      "status": "partial",
+      "note": "Именованные точки вложенной схемы и нативный RTCG. MultiElementEx поддерживает постоянные экземпляры Dynamic и краткоживущие OnlyOnce"
     },
     {
       "name": "MultiElementEx",
@@ -41317,9 +41317,9 @@
         }
       },
       "methods": {},
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "MultiElementEx",
+      "status": "partial",
+      "note": "Именованные точки вложенной схемы и нативный RTCG. MultiElementEx поддерживает постоянные экземпляры Dynamic и краткоживущие OnlyOnce"
     },
     {
       "name": "MultiReplace",
@@ -41380,9 +41380,9 @@
           "source": "MultiReplace"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "MultiReplace",
+      "status": "partial",
+      "note": "Регистр Unicode, проверка Skip на каждом совпадении, каскадные и независимые замены, обрезка и нормализация"
     },
     {
       "name": "MultiSetParam",
@@ -41448,9 +41448,9 @@
           "source": "MultiSetParam"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "MultiSetParam",
+      "status": "partial",
+      "note": "Маршрутизация, хранение и обработка данных Qt. KeyMask читает состояние модификаторов из Win32 или Qt; VisualStrings редактируется на схеме"
     },
     {
       "name": "MultiStrData",
@@ -41496,9 +41496,9 @@
           "source": "MultiStrData"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "MultiStrData",
+      "status": "partial",
+      "note": "Прямой и обратный разбор, переменные частей, динамические точки и остановка перечисления"
     },
     {
       "name": "MultiStrPart",
@@ -41554,9 +41554,9 @@
           "source": "MultiStrPart"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "MultiStrPart",
+      "status": "partial",
+      "note": "Прямой и обратный разбор, переменные частей, динамические точки и остановка перечисления"
     },
     {
       "name": "Mutex",
@@ -41627,9 +41627,9 @@
           "source": "Mutex"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Mutex",
+      "status": "partial",
+      "note": "Локальная синхронизация и именованные блокировки через дескриптор Win32 или файл блокировки на Unix"
     },
     {
       "name": "MutexThread",
@@ -41730,9 +41730,9 @@
           "source": "MutexThread"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "MutexThread",
+      "status": "partial",
+      "note": "Одиночные и повторяющиеся обработчики в потоке формы Qt. MutexThread поддерживает именованную блокировку и сообщает о входе в ожидание"
     },
     {
       "name": "Negative",
@@ -42178,9 +42178,9 @@
           "source": "ODBC"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "ODBC",
+      "status": "partial",
+      "note": "Qt ODBC with driver/DSN enumeration, per-column UTF-8 or binary streams, and prepared BLOB writes. DSN creation uses the Windows driver installer"
     },
     {
       "name": "ODialog",
@@ -42241,9 +42241,9 @@
           "source": "ODialog"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "ODialog",
+      "status": "partial",
+      "note": "Выбор файлов через Qt с фильтрами, начальной папкой и обработкой отмены"
     },
     {
       "name": "OLEdb",
@@ -42289,9 +42289,9 @@
           "source": "OLEdb"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "OLEdb",
+      "status": "partial",
+      "note": "Windows ADO with an installed architecture-matched OLE DB provider. Session points reference the active connection and become invalid when it closes"
     },
     {
       "name": "OLEdb_Query",
@@ -42342,9 +42342,9 @@
           "source": "OLEdb_Query"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "OLEdb_Query",
+      "status": "partial",
+      "note": "Windows ADO with an installed architecture-matched OLE DB provider. Session points reference the active connection and become invalid when it closes"
     },
     {
       "name": "OLEdb_Session",
@@ -42379,9 +42379,9 @@
           "source": "OLEdb_Session"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "OLEdb_Session",
+      "status": "partial",
+      "note": "Windows ADO with an installed architecture-matched OLE DB provider. Session points reference the active connection and become invalid when it closes"
     },
     {
       "name": "PageControl",
@@ -44899,9 +44899,9 @@
           "source": "PlayMIDI"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "PlayMIDI",
+      "status": "partial",
+      "note": "Синтез стандартных MIDI-файлов формата 0 и 1 с базовыми тембрами, изменением темпа, паузой и остановкой"
     },
     {
       "name": "PlaySound",
@@ -44944,7 +44944,7 @@
       },
       "native": "PlaySound",
       "status": "partial",
-      "note": "Qt Multimedia playback with file sources and embedded WAV for PlaySound. Supported codecs depend on the Qt multimedia backend."
+      "note": "Qt Multimedia воспроизводит встроенные звуки и WAV. Поддерживаются блокирующий, асинхронный и циклический режимы, а у WaveArray выбор по имени или индексу"
     },
     {
       "name": "PlotAxis",
@@ -46352,9 +46352,9 @@
           "source": "PointInRect"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "PointInRect",
+      "status": "partial",
+      "note": "Упакованные 16-битные координаты, прямоугольники Qt, проверка попадания и пересечения, включая общую границу"
     },
     {
       "name": "PointInRectParam",
@@ -46420,9 +46420,9 @@
           "source": "PointInRectParam"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "PointInRectParam",
+      "status": "partial",
+      "note": "Упакованные 16-битные координаты, прямоугольники Qt, проверка попадания и пересечения, включая общую границу"
     },
     {
       "name": "PointXY",
@@ -46458,9 +46458,9 @@
           "source": "PointXY"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "PointXY",
+      "status": "partial",
+      "note": "Упакованные 16-битные координаты, прямоугольники Qt, проверка попадания и пересечения, включая общую границу"
     },
     {
       "name": "PolyGate",
@@ -46501,9 +46501,9 @@
           "source": "PolyGate"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "PolyGate",
+      "status": "partial",
+      "note": "Экземпляры именованных классов, базовая схема и переопределение её точек. PolyGate передаёт события и данные внутри экземпляра"
     },
     {
       "name": "PolymorphMulti",
@@ -46528,9 +46528,9 @@
         }
       },
       "methods": {},
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "PolymorphMulti",
+      "status": "partial",
+      "note": "Экземпляры именованных классов, базовая схема и переопределение её точек. PolyGate передаёт события и данные внутри экземпляра"
     },
     {
       "name": "POP3",
@@ -47197,7 +47197,7 @@
       },
       "native": "Position",
       "status": "partial",
-      "note": "Unicode search and Qt regular expressions. The legacy regular expression engine has dialect differences."
+      "note": "Позиции и длины считаются в кодовых точках Unicode. Position поддерживает повторный поиск и сброс позиции"
     },
     {
       "name": "PosWindow",
@@ -47833,9 +47833,9 @@
           "source": "Printer"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Printer",
+      "status": "partial",
+      "note": "Печать текста и форматированных документов через Qt Print Support. Во время onPrint точка Context предоставляет растровую страницу Qt для элементов рисования"
     },
     {
       "name": "ProcessInfo",
@@ -47951,9 +47951,9 @@
           "source": "ProcessInfo"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "ProcessInfo",
+      "status": "partial",
+      "note": "Запросы CIM в Windows и сведения о локальной системе из доступных интерфейсов Linux и macOS. Удалённые запросы используют поставщик CIM Windows"
     },
     {
       "name": "ProcInfo",
@@ -48094,9 +48094,9 @@
           "source": "ProcInfo"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "ProcInfo",
+      "status": "partial",
+      "note": "Запросы CIM в Windows и сведения о локальной системе из доступных интерфейсов Linux и macOS. Удалённые запросы используют поставщик CIM Windows"
     },
     {
       "name": "ProgressBar",
@@ -48860,9 +48860,9 @@
         }
       },
       "methods": {},
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Project",
+      "status": "partial",
+      "note": "Сохраняет свойства схемы. Уровни ProtectLevel и ErrorLevel относятся к генератору Delphi"
     },
     {
       "name": "Proxy",
@@ -49842,7 +49842,7 @@
       },
       "native": "Random",
       "status": "partial",
-      "note": "Native Simple and Xorshift128 generators, seeded ranges and permutations. Floating-point details can differ from Delphi x87."
+      "note": "Simple и Xorshift128, начальное состояние, целое, равномерное вещественное и нормальное распределения, перестановка без повторов. doRandomize использует системную энтропию"
     },
     {
       "name": "RE_Check",
@@ -49890,7 +49890,7 @@
       },
       "native": "RE_Check",
       "status": "partial",
-      "note": "Unicode search and Qt regular expressions. The legacy regular expression engine has dialect differences."
+      "note": "Регулярные выражения Qt (PCRE2), захваты и подстановки. Некоторые шаблоны и подстановки TRegExpr требуют адаптации"
     },
     {
       "name": "RE_Replace",
@@ -49943,7 +49943,7 @@
       },
       "native": "RE_Replace",
       "status": "partial",
-      "note": "Unicode search and Qt regular expressions. The legacy regular expression engine has dialect differences."
+      "note": "Регулярные выражения Qt (PCRE2), захваты и подстановки. Некоторые шаблоны и подстановки TRegExpr требуют адаптации"
     },
     {
       "name": "RE_Search",
@@ -50051,7 +50051,7 @@
       },
       "native": "RE_Search",
       "status": "partial",
-      "note": "Unicode search and Qt regular expressions. The legacy regular expression engine has dialect differences."
+      "note": "Регулярные выражения Qt (PCRE2), захваты и подстановки. Некоторые шаблоны и подстановки TRegExpr требуют адаптации"
     },
     {
       "name": "RealArray",
@@ -50112,9 +50112,9 @@
           "source": "RealArray"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "RealArray",
+      "status": "partial",
+      "note": "Изменяемые массивы с индексами и именами, бинарные записи Int32 и double в little-endian. Текст сохраняется в UTF-8. При чтении поддерживаются UTF-8, UTF-16 с BOM и Windows-1251"
     },
     {
       "name": "Record",
@@ -50195,9 +50195,9 @@
           "source": "Record"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Record",
+      "status": "partial",
+      "note": "Захват с устройства Qt Audio или запись подключённого потока PCM/WAV, пауза, продолжение и сохранение WAV"
     },
     {
       "name": "Rect",
@@ -50255,7 +50255,7 @@
       },
       "native": "Rect",
       "status": "partial",
-      "note": "Native rectangle values and process environment operations."
+      "note": "Упакованные 16-битные координаты, прямоугольники Qt, проверка попадания и пересечения, включая общую границу"
     },
     {
       "name": "RedrawManager",
@@ -50429,9 +50429,9 @@
           "source": "Registry"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Registry",
+      "status": "partial",
+      "note": "Чтение и запись реестра Windows, проверка наличия, перечисление и удаление"
     },
     {
       "name": "Repeat",
@@ -50487,9 +50487,9 @@
           "source": "Repeat"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Repeat",
+      "status": "partial",
+      "note": "Цикл с настраиваемым шагом, границами и ранней остановкой. Repeat поддерживает проверку до итерации и завершение по условию после итерации"
     },
     {
       "name": "Replace",
@@ -50550,9 +50550,9 @@
           "source": "Replace"
         }
       },
-      "native": "hcReplace",
+      "native": "Replace",
       "status": "partial",
-      "note": "Replaces every occurrence of Source"
+      "note": "Регистр Unicode, проверка Skip на каждом совпадении, каскадные и независимые замены, обрезка и нормализация"
     },
     {
       "name": "Resize",
@@ -50734,9 +50734,9 @@
           "source": "RGN_Array"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "RGN_Array",
+      "status": "partial",
+      "note": "Region array with ArrayRW access and length-prefixed RGNDATA persistence compatible with Delphi."
     },
     {
       "name": "RGN_Collision",
@@ -50807,9 +50807,9 @@
           "source": "RGN_Collision"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "RGN_Collision",
+      "status": "partial",
+      "note": "Region intersections, first/all matching indexes, and exclusion of a selected region-array entry."
     },
     {
       "name": "RGN_Combine",
@@ -51026,9 +51026,9 @@
           "source": "RGN_Draw"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "RGN_Draw",
+      "status": "partial",
+      "note": "Qt bitmap and widget painting, patterns, outlines and inversion. External HWND and HDC targets use native GDI on Windows."
     },
     {
       "name": "RGN_Elliptic",
@@ -51185,9 +51185,9 @@
           "source": "RGN_Form"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "RGN_Form",
+      "status": "partial",
+      "note": "Combines control geometry and masks using the named Qt ControlManager and can apply the result."
     },
     {
       "name": "RGN_GetData",
@@ -51388,9 +51388,9 @@
           "source": "RGN_MultiCombine"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "RGN_MultiCombine",
+      "status": "partial",
+      "note": "Combines the dynamic Region1 through RegionN inputs in their declaration order."
     },
     {
       "name": "RGN_Offset",
@@ -51549,9 +51549,9 @@
           "source": "RGN_OutlinePicture"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "RGN_OutlinePicture",
+      "status": "partial",
+      "note": "Qt image outline using the selected or first-pixel color and transparent pixels. Updates the region when the image or key changes."
     },
     {
       "name": "RGN_Path",
@@ -51586,9 +51586,9 @@
           "source": "RGN_Path"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "RGN_Path",
+      "status": "partial",
+      "note": "Passes a Qt drawing context through onStartCreate and records vector geometry from Img elements for the region."
     },
     {
       "name": "RGN_PointXY",
@@ -51886,9 +51886,9 @@
           "source": "RGN_Script"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "RGN_Script",
+      "status": "partial",
+      "note": "Combines rect, ellipse, round and poly commands from Delphi region scripts. Skips malformed commands."
     },
     {
       "name": "RGN_SetToWindow",
@@ -52032,9 +52032,9 @@
           "source": "RGN_Text"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "RGN_Text",
+      "status": "partial",
+      "note": "Qt font metrics, glyph outlines and stencil mode. Font substitution and rasterization depend on the platform."
     },
     {
       "name": "RGN_Transform",
@@ -52697,9 +52697,9 @@
           "source": "RSRepair"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "RSRepair",
+      "status": "partial",
+      "note": "Побайтовый XOR, хеширование данных и файлов, CRC и байтовая коррекция Рида — Соломона. Двоичный формат старого RSRepair не сверялся"
     },
     {
       "name": "SafeMode",
@@ -52740,9 +52740,9 @@
           "source": "SafeMode"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "SafeMode",
+      "status": "partial",
+      "note": "Локальная синхронизация и именованные блокировки через дескриптор Win32 или файл блокировки на Unix"
     },
     {
       "name": "SampleDelta",
@@ -52773,9 +52773,9 @@
           "source": "SampleDelta"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "SampleDelta",
+      "status": "partial",
+      "note": "Маршрутизация, хранение и обработка данных Qt. KeyMask читает состояние модификаторов из Win32 или Qt; VisualStrings редактируется на схеме"
     },
     {
       "name": "SCR",
@@ -52866,9 +52866,9 @@
           "source": "SCR"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "SCR",
+      "status": "partial",
+      "note": "Обои, заставка и режимы экрана через Win32. Qt предоставляет геометрию и DPI на остальных платформах"
     },
     {
       "name": "Screen",
@@ -53009,9 +53009,9 @@
           "source": "Screen"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Screen",
+      "status": "partial",
+      "note": "Обои, заставка и режимы экрана через Win32. Qt предоставляет геометрию и DPI на остальных платформах"
     },
     {
       "name": "ScreenShort",
@@ -54157,9 +54157,9 @@
           "source": "SDialog"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "SDialog",
+      "status": "partial",
+      "note": "Выбор файлов через Qt с фильтрами, начальной папкой и обработкой отмены"
     },
     {
       "name": "SearchInFile",
@@ -54230,9 +54230,9 @@
           "source": "SearchInFile"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "SearchInFile",
+      "status": "partial",
+      "note": "Поиск в текстовых файлах, блоки с заменой и цепочками разделителей, маски с символами *, ? и #"
     },
     {
       "name": "SelectColor",
@@ -54477,9 +54477,9 @@
           "source": "ServiceTools"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "ServiceTools",
+      "status": "partial",
+      "note": "Управление службами и чтение состояния через Windows SCM. Установка и удаление вызывают указанный исполняемый файл службы"
     },
     {
       "name": "SetParent",
@@ -54662,9 +54662,9 @@
           "source": "SharedStream"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "SharedStream",
+      "status": "partial",
+      "note": "Отображение файлов Qt и именованная общая память без файла. Именованный Win32 mapping для обычного файла заменён отображением Qt"
     },
     {
       "name": "Sharpened",
@@ -54861,9 +54861,9 @@
           "source": "SIDConvertor"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "SIDConvertor",
+      "status": "partial",
+      "note": "Владелец и DACL Windows. На Unix поддерживаются POSIX-права, UID и идентификаторы S-1-22-1"
     },
     {
       "name": "SIDInfo",
@@ -54893,9 +54893,9 @@
           "source": "SIDInfo"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "SIDInfo",
+      "status": "partial",
+      "note": "Владелец и DACL Windows. На Unix поддерживаются POSIX-права, UID и идентификаторы S-1-22-1"
     },
     {
       "name": "SimpleForm",
@@ -55560,9 +55560,9 @@
           "source": "Sleep"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Sleep",
+      "status": "partial",
+      "note": "Задержка и доставка типизированных событий в потоке формы"
     },
     {
       "name": "SMTP",
@@ -55721,9 +55721,9 @@
           "source": "SoundBuffer"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "SoundBuffer",
+      "status": "partial",
+      "note": "Буфер с ограничением размера, чтением через поток Qt и вычислением процента заполнения"
     },
     {
       "name": "Splitter",
@@ -56181,7 +56181,7 @@
       },
       "native": "SQLite_DB",
       "status": "partial",
-      "note": "Qt SQL with real database connections and typed results. ODBC and MySQL require their own drivers; live tests use SQLite."
+      "note": "Qt SQLite, typed query results and a DataGrid result port. The SQLite data source closes synchronously"
     },
     {
       "name": "SQLite_Exec",
@@ -56219,7 +56219,7 @@
       },
       "native": "SQLite_Exec",
       "status": "partial",
-      "note": "Qt SQL with real database connections and typed results. ODBC and MySQL require their own drivers; live tests use SQLite."
+      "note": "Qt SQLite, typed query results and a DataGrid result port. The SQLite data source closes synchronously"
     },
     {
       "name": "SQLite_Query",
@@ -56272,7 +56272,7 @@
       },
       "native": "SQLite_Query",
       "status": "partial",
-      "note": "Qt SQL with real database connections and typed results. ODBC and MySQL require their own drivers; live tests use SQLite."
+      "note": "Qt SQLite, typed query results and a DataGrid result port. The SQLite data source closes synchronously"
     },
     {
       "name": "SQLite_QueryScalar",
@@ -56320,7 +56320,7 @@
       },
       "native": "SQLite_QueryScalar",
       "status": "partial",
-      "note": "Qt SQL with real database connections and typed results. ODBC and MySQL require their own drivers; live tests use SQLite."
+      "note": "Qt SQLite, typed query results and a DataGrid result port. The SQLite data source closes synchronously"
     },
     {
       "name": "SStorage_DS",
@@ -56366,9 +56366,9 @@
           "source": "SStorage_DS"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "SStorage_DS",
+      "status": "partial",
+      "note": "Новые контейнеры переносимы между ОС. Существующий OLE CFB открывается и сохраняется в исходном формате в Windows"
     },
     {
       "name": "Stack",
@@ -56434,9 +56434,9 @@
           "source": "Stack"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Stack",
+      "status": "partial",
+      "note": "Маршрутизация, хранение и обработка данных Qt. KeyMask читает состояние модификаторов из Win32 или Qt; VisualStrings редактируется на схеме"
     },
     {
       "name": "StatusBar",
@@ -56723,9 +56723,9 @@
           "source": "STG_AddFileTo"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "STG_AddFileTo",
+      "status": "partial",
+      "note": "Новые контейнеры переносимы между ОС. Существующий OLE CFB открывается и сохраняется в исходном формате в Windows"
     },
     {
       "name": "STG_CopyTo",
@@ -56761,9 +56761,9 @@
           "source": "STG_CopyTo"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "STG_CopyTo",
+      "status": "partial",
+      "note": "Новые контейнеры переносимы между ОС. Существующий OLE CFB открывается и сохраняется в исходном формате в Windows"
     },
     {
       "name": "STG_CreateFolder",
@@ -56794,9 +56794,9 @@
           "source": "STG_CreateFolder"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "STG_CreateFolder",
+      "status": "partial",
+      "note": "Новые контейнеры переносимы между ОС. Существующий OLE CFB открывается и сохраняется в исходном формате в Windows"
     },
     {
       "name": "STG_Delete",
@@ -56827,9 +56827,9 @@
           "source": "STG_Delete"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "STG_Delete",
+      "status": "partial",
+      "note": "Новые контейнеры переносимы между ОС. Существующий OLE CFB открывается и сохраняется в исходном формате в Windows"
     },
     {
       "name": "STG_Enumerator",
@@ -56895,9 +56895,9 @@
           "source": "STG_Enumerator"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "STG_Enumerator",
+      "status": "partial",
+      "note": "Новые контейнеры переносимы между ОС. Существующий OLE CFB открывается и сохраняется в исходном формате в Windows"
     },
     {
       "name": "STG_Exists",
@@ -56933,9 +56933,9 @@
           "source": "STG_Exists"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "STG_Exists",
+      "status": "partial",
+      "note": "Новые контейнеры переносимы между ОС. Существующий OLE CFB открывается и сохраняется в исходном формате в Windows"
     },
     {
       "name": "STG_ExtractFileFrom",
@@ -56986,9 +56986,9 @@
           "source": "STG_ExtractFileFrom"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "STG_ExtractFileFrom",
+      "status": "partial",
+      "note": "Новые контейнеры переносимы между ОС. Существующий OLE CFB открывается и сохраняется в исходном формате в Windows"
     },
     {
       "name": "STG_GetSize",
@@ -57029,9 +57029,9 @@
           "source": "STG_GetSize"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "STG_GetSize",
+      "status": "partial",
+      "note": "Новые контейнеры переносимы между ОС. Существующий OLE CFB открывается и сохраняется в исходном формате в Windows"
     },
     {
       "name": "STG_Merge",
@@ -57082,9 +57082,9 @@
           "source": "STG_Merge"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "STG_Merge",
+      "status": "partial",
+      "note": "Новые контейнеры переносимы между ОС. Существующий OLE CFB открывается и сохраняется в исходном формате в Windows"
     },
     {
       "name": "STG_MoveTo",
@@ -57120,9 +57120,9 @@
           "source": "STG_MoveTo"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "STG_MoveTo",
+      "status": "partial",
+      "note": "Новые контейнеры переносимы между ОС. Существующий OLE CFB открывается и сохраняется в исходном формате в Windows"
     },
     {
       "name": "STG_Pack",
@@ -57163,9 +57163,9 @@
           "source": "STG_Pack"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "STG_Pack",
+      "status": "partial",
+      "note": "Новые контейнеры переносимы между ОС. Существующий OLE CFB открывается и сохраняется в исходном формате в Windows"
     },
     {
       "name": "STG_Rename",
@@ -57201,9 +57201,9 @@
           "source": "STG_Rename"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "STG_Rename",
+      "status": "partial",
+      "note": "Новые контейнеры переносимы между ОС. Существующий OLE CFB открывается и сохраняется в исходном формате в Windows"
     },
     {
       "name": "Str_Enum",
@@ -57289,9 +57289,9 @@
           "source": "Str_Enum"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Str_Enum",
+      "status": "partial",
+      "note": "Прямой и обратный разбор, переменные частей, динамические точки и остановка перечисления"
     },
     {
       "name": "StrArray",
@@ -57350,9 +57350,9 @@
           "source": "StrCase"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "StrCase",
+      "status": "partial",
+      "note": "Регистр Unicode, проверка Skip на каждом совпадении, каскадные и независимые замены, обрезка и нормализация"
     },
     {
       "name": "StrCat",
@@ -57403,9 +57403,9 @@
           "source": "StrCat"
         }
       },
-      "native": "hcStrCat",
+      "native": "StrCat",
       "status": "partial",
-      "note": "Dynamic UTF-8 operands, stored result and clear; Delphi conversion details remain"
+      "note": "Строковые данные, переменные результата, смена маски FormatStr и динамические аргументы"
     },
     {
       "name": "StrCatDelim",
@@ -57466,9 +57466,9 @@
           "source": "StrCatDelim"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "StrCatDelim",
+      "status": "partial",
+      "note": "Строковые данные, переменные результата, смена маски FormatStr и динамические аргументы"
     },
     {
       "name": "Stream2Hex",
@@ -57577,9 +57577,9 @@
           "source": "StreamArray"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "StreamArray",
+      "status": "partial",
+      "note": "Строки, hex и байты, чтение встроенных ZIP-значений, адресация массива по имени или индексу. Текстовый файл массива хранит Base64"
     },
     {
       "name": "StreamConvertor",
@@ -57625,9 +57625,9 @@
           "source": "StreamConvertor"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "StreamConvertor",
+      "status": "partial",
+      "note": "Строки, hex и байты, чтение встроенных ZIP-значений, адресация массива по имени или индексу. Текстовый файл массива хранит Base64"
     },
     {
       "name": "StreamCopy",
@@ -57670,7 +57670,7 @@
       },
       "native": "StreamCopy",
       "status": "partial",
-      "note": "Qt byte streams with Delphi value formats for typed I/O."
+      "note": "Потоки Qt, типизированная запись и чтение, копирование и временные файлы с автоматической очисткой"
     },
     {
       "name": "StreamPack",
@@ -57701,9 +57701,9 @@
           "source": "StreamPack"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "StreamPack",
+      "status": "partial",
+      "note": "Типы потока Delphi и динамические поля. Строки при записи кодируются в UTF-8"
     },
     {
       "name": "StreamUnPack",
@@ -57734,9 +57734,9 @@
           "source": "StreamUnPack"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "StreamUnPack",
+      "status": "partial",
+      "note": "Типы потока Delphi и динамические поля. Строки при записи кодируются в UTF-8"
     },
     {
       "name": "StringBuilder",
@@ -59797,9 +59797,9 @@
           "source": "StrList"
         }
       },
-      "native": "hcStrList",
+      "native": "StrList",
       "status": "partial",
-      "note": "Add/text/load/save/clear, Text/Count/Array; sort and search remain"
+      "note": "Массив строк, редактирование, поиск, файлы и потоки. Читает UTF-8, UTF-16 с BOM и Windows-1251. Записывает UTF-8 с CRLF"
     },
     {
       "name": "StrMask",
@@ -59840,9 +59840,9 @@
           "source": "StrMask"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "StrMask",
+      "status": "partial",
+      "note": "Поиск в текстовых файлах, блоки с заменой и цепочками разделителей, маски с символами *, ? и #"
     },
     {
       "name": "StrPad",
@@ -59903,9 +59903,9 @@
           "source": "StrPad"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "StrPad",
+      "status": "partial",
+      "note": "Позиции и длины считаются в кодовых точках Unicode. Position поддерживает повторный поиск и сброс позиции"
     },
     {
       "name": "StrPart",
@@ -59961,9 +59961,9 @@
           "source": "StrPart"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "StrPart",
+      "status": "partial",
+      "note": "Прямой и обратный разбор, переменные частей, динамические точки и остановка перечисления"
     },
     {
       "name": "StyleXP",
@@ -60050,9 +60050,9 @@
           "source": "Switch"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Switch",
+      "status": "partial",
+      "note": "Маршрутизация, хранение и обработка данных Qt. KeyMask читает состояние модификаторов из Win32 или Qt; VisualStrings редактируется на схеме"
     },
     {
       "name": "Synchronize",
@@ -60077,9 +60077,9 @@
           "source": "Synchronize"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Synchronize",
+      "status": "partial",
+      "note": "Задержка и доставка типизированных событий в потоке формы"
     },
     {
       "name": "SysMenu",
@@ -60972,9 +60972,9 @@
           "source": "TempFileStream"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "TempFileStream",
+      "status": "partial",
+      "note": "Потоки Qt, типизированная запись и чтение, копирование и временные файлы с автоматической очисткой"
     },
     {
       "name": "TempFont",
@@ -61211,9 +61211,9 @@
           "source": "Thread"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Thread",
+      "status": "partial",
+      "note": "Одиночные и повторяющиеся обработчики в потоке формы Qt. MutexThread поддерживает именованную блокировку и сообщает о входе в ожидание"
     },
     {
       "name": "Time",
@@ -61279,9 +61279,9 @@
           "source": "Time"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Time",
+      "status": "partial",
+      "note": "Форматирование местного времени, совместимое числовое представление дат, календарь и разбивка интервала на компоненты"
     },
     {
       "name": "TimeCounter",
@@ -61317,9 +61317,9 @@
           "source": "TimeCounter"
         }
       },
-      "native": "hcTimeCounter",
+      "native": "TimeCounter",
       "status": "partial",
-      "note": "Start/Stop with elapsed microseconds"
+      "note": "Маршрутизация, хранение и обработка данных Qt. KeyMask читает состояние модификаторов из Win32 или Qt; VisualStrings редактируется на схеме"
     },
     {
       "name": "TimeOnHost",
@@ -64548,9 +64548,9 @@
           "source": "Trim"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Trim",
+      "status": "partial",
+      "note": "Регистр Unicode, проверка Skip на каждом совпадении, каскадные и независимые замены, обрезка и нормализация"
     },
     {
       "name": "TVT_AddNode",
@@ -65084,9 +65084,9 @@
           "source": "TWAIN"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "TWAIN",
+      "status": "partial",
+      "note": "Получение изображения через WIA в Windows или scanimage из SANE в Unix. Драйверы только с TWAIN требуют исходного пакета"
     },
     {
       "name": "Type_Add",
@@ -66793,9 +66793,9 @@
         }
       },
       "methods": {},
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "VBJScript",
+      "status": "partial",
+      "note": "VBScript через Windows Active Scripting и JavaScript через Qt Qml. Точки читаются по имени или индексу. JScript использует ECMAScript Qt; COM-расширения JScript не перенесены"
     },
     {
       "name": "VBoxLayout",
@@ -66893,9 +66893,9 @@
         }
       },
       "methods": {},
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "VBScript",
+      "status": "partial",
+      "note": "Обработчики и именованные точки используют Windows Active Scripting; нужен установленный движок VBScript"
     },
     {
       "name": "VectorFields",
@@ -66984,9 +66984,9 @@
           "source": "VerifySignature"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "VerifySignature",
+      "status": "partial",
+      "note": "Шифрование, ключевые контейнеры, экспорт и импорт сессионного ключа, подписи через Windows CryptoAPI. Требуется Windows"
     },
     {
       "name": "Version",
@@ -67018,7 +67018,7 @@
       "methods": {},
       "native": "Version",
       "status": "partial",
-      "note": "Sets runtime application version and metadata for a Qt form."
+      "note": "Метаданные приложения Qt и ресурс VERSIONINFO при сборке под Windows"
     },
     {
       "name": "VisualInline",
@@ -67424,9 +67424,9 @@
           "source": "VisualStrings"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "VisualStrings",
+      "status": "partial",
+      "note": "Маршрутизация, хранение и обработка данных Qt. KeyMask читает состояние модификаторов из Win32 или Qt; VisualStrings редактируется на схеме"
     },
     {
       "name": "VisualText",
@@ -67510,9 +67510,9 @@
           "source": "VolControl"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "VolControl",
+      "status": "partial",
+      "note": "Управление громкостью и отключением звука в текущем приложении. Выход Qt использует среднее значение громкости двух каналов"
     },
     {
       "name": "Volume",
@@ -67563,9 +67563,9 @@
           "source": "Volume"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Volume",
+      "status": "partial",
+      "note": "Управление громкостью и отключением звука в текущем приложении. Выход Qt использует среднее значение громкости двух каналов"
     },
     {
       "name": "VolumeComparator",
@@ -67611,9 +67611,9 @@
           "source": "VolumeComparator"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "VolumeComparator",
+      "status": "partial",
+      "note": "Сравнение длительности, профиля громкости и переходов через ноль с образцами из схемы или папки"
     },
     {
       "name": "VolumeDetector",
@@ -67654,9 +67654,9 @@
           "source": "VolumeDetector"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "VolumeDetector",
+      "status": "partial",
+      "note": "Детектор порога с накоплением сигнала между блоками и задержкой после затихания"
     },
     {
       "name": "VolumeEdge",
@@ -67687,9 +67687,9 @@
           "source": "VolumeEdge"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "VolumeEdge",
+      "status": "partial",
+      "note": "Усреднение по блоку или скользящему окну, экспоненциальное сглаживание и огибающая пиков для WAV и PCM"
     },
     {
       "name": "VolumeSmoothing",
@@ -67720,9 +67720,9 @@
           "source": "VolumeSmoothing"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "VolumeSmoothing",
+      "status": "partial",
+      "note": "Усреднение по блоку или скользящему окну, экспоненциальное сглаживание и огибающая пиков для WAV и PCM"
     },
     {
       "name": "VolumeSummator",
@@ -67758,9 +67758,9 @@
           "source": "VolumeSummator"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "VolumeSummator",
+      "status": "partial",
+      "note": "Усреднение по блоку или скользящему окну, экспоненциальное сглаживание и огибающая пиков для WAV и PCM"
     },
     {
       "name": "WaitObject",
@@ -67791,9 +67791,9 @@
           "source": "WaitObject"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "WaitObject",
+      "status": "partial",
+      "note": "Системные события и ожидание по дескриптору в Windows. В других ОС события Qt доступны внутри процесса"
     },
     {
       "name": "WaveArray",
@@ -67829,9 +67829,9 @@
           "source": "WaveArray"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "WaveArray",
+      "status": "partial",
+      "note": "Qt Multimedia воспроизводит встроенные звуки и WAV. Поддерживаются блокирующий, асинхронный и циклический режимы, а у WaveArray выбор по имени или индексу"
     },
     {
       "name": "WaveProcessor",
@@ -68452,9 +68452,9 @@
           "source": "WebCam"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "WebCam",
+      "status": "partial",
+      "note": "Предпросмотр, снимки и запись через Qt Multimedia. Форматы и доступ к камере зависят от системы"
     },
     {
       "name": "WinControl",
@@ -69004,9 +69004,9 @@
           "source": "WinExec"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "WinExec",
+      "status": "partial",
+      "note": "Запуск процессов через Qt с ожиданием, перенаправлением ввода и вывода и кодом завершения. Действия оболочки Windows используют ShellExecuteEx, в других ОС открытие выполняет приложение по умолчанию"
     },
     {
       "name": "WinFTP",
@@ -70367,9 +70367,9 @@
           "source": "Zipper"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "Zipper",
+      "status": "partial",
+      "note": "Упаковка и распаковка ZIP и 7z через 7-Zip. Поддерживаются AES, создание и чтение томов, проверка целостности и архивный атрибут Windows. Изменения многотомного архива сохраняются через перепаковку в новый архив"
     },
     {
       "name": "ZLIB",
@@ -70399,9 +70399,618 @@
           "source": "ZLIB"
         }
       },
-      "native": "",
-      "status": "not_ported",
-      "note": "No reviewed native C++ implementation"
+      "native": "ZLIB",
+      "status": "partial",
+      "note": "Форматы потоков Delphi с little-endian длиной или заголовком LZMA-Alone. LZMA использует встроенный кодек 7-Zip"
+    },
+    {
+      "name": "AccessFTP",
+      "group": "Helpers",
+      "class": "AccessFTP",
+      "inherit": "",
+      "properties": {
+        "Username": {
+          "declaration": "Username",
+          "definition": "Имя пользователя|2|",
+          "source": "AccessFTP"
+        },
+        "Password": {
+          "declaration": "Password",
+          "definition": "Пароль|2|",
+          "source": "AccessFTP"
+        },
+        "Host": {
+          "declaration": "Host",
+          "definition": "Адрес сайта для доступа к FTP|2|",
+          "source": "AccessFTP"
+        },
+        "Port": {
+          "declaration": "Port",
+          "definition": "Порт|1|21",
+          "source": "AccessFTP"
+        },
+        "Site": {
+          "declaration": "Site",
+          "definition": "Полное имя сайта|2|",
+          "source": "AccessFTP"
+        },
+        "Folder": {
+          "declaration": "Folder",
+          "definition": "Директория поиска файлов на сайте|2|",
+          "source": "AccessFTP"
+        },
+        "Template": {
+          "declaration": "Template",
+          "definition": "|2|Add(LinkTip,5252974,322,14)\\n\\r{\\n\\r Link=\"Скачать=load://%fname\"\\n\\r}\\n\\rAdd(LinkTip,11374740,266,14)\\n\\r{\\n\\r Link=\"Смотреть=%fname\"\\n\\r}\\n\\rAdd(InfoTip,5215366,21,14)\\n\\r{\\n\\r Info='%name'\\n\\r Font=[Arial,8,1,0]\\n\\r Frame=1\\n\\r HAlign=0\\n\\r Width=134\\n\\r Height=18\\n\\r}\\n\\rAdd(InfoTip,1525570,161,14)\\n\\r{\\n\\r Info='%size'\\n\\r Font=[Arial,8,0,0]\\n\\r Frame=1\\n\\r HAlign=0\\n\\r Width=36\\n\\r Height=18\\n\\r}\\n\\rAdd(InfoTip,3141634,196,14)\\n\\r{\\n\\r Info='%date'\\n\\r Font=[Arial,8,0,0]\\n\\r Frame=1\\n\\r HAlign=0\\n\\r Width=71\\n\\r Height=18\\n\\r}",
+          "source": "AccessFTP"
+        }
+      },
+      "methods": {},
+      "native": "AccessFTP",
+      "status": "partial",
+      "note": "Диалог Qt с каталогом FTP/FTPS через curl, скачиванием, переходом на сайт и шаблоном столбцов. Серверы без MLSD возвращают имена через NLST"
+    },
+    {
+      "name": "Check",
+      "group": "Helpers",
+      "class": "Check",
+      "inherit": "",
+      "properties": {
+        "Check": {
+          "declaration": "Check",
+          "definition": "Состояние флажка|4|0|True,False",
+          "source": "Check"
+        },
+        "Caption": {
+          "declaration": "Caption",
+          "definition": "Текст флажка|2|Check",
+          "source": "Check"
+        }
+      },
+      "methods": {
+        "doWork": {
+          "declaration": "doWork",
+          "definition": "Вызывает событие onEvent, если Check = True|1|",
+          "source": "Check"
+        },
+        "onEvent": {
+          "declaration": "onEvent",
+          "definition": "Событие происходит всякий раз после вызова метода doWork при Check = True|2|",
+          "source": "Check"
+        }
+      },
+      "native": "Check",
+      "status": "partial",
+      "note": "Пропускает событие по состоянию флажка. Двойной щелчок на схеме меняет состояние"
+    },
+    {
+      "name": "GetDataEx",
+      "group": "Helpers",
+      "class": "GetDataEx",
+      "inherit": "",
+      "properties": {
+        "Angle": {
+          "declaration": "Angle",
+          "definition": "Поворот|4|0|0,90,180,270",
+          "source": "GetDataEx"
+        }
+      },
+      "methods": {},
+      "native": "GetDataEx",
+      "status": "partial",
+      "note": "Перенаправление событий и запросов данных внутри схемы"
+    },
+    {
+      "name": "HubEx",
+      "group": "Helpers",
+      "class": "HubEx",
+      "inherit": "",
+      "properties": {
+        "Angle": {
+          "declaration": "Angle",
+          "definition": "Поворот|4|0|0,90,180,270",
+          "source": "HubEx"
+        }
+      },
+      "methods": {},
+      "native": "HubEx",
+      "status": "partial",
+      "note": "Перенаправление событий и запросов данных внутри схемы"
+    },
+    {
+      "name": "ImageMulti",
+      "group": "Helpers",
+      "class": "ImageMulti",
+      "inherit": "",
+      "properties": {
+        "Width": {
+          "declaration": "Width",
+          "definition": "Длина элемента в редакторе|1|32",
+          "source": "ImageMulti"
+        },
+        "Height": {
+          "declaration": "Height",
+          "definition": "Высота элемента в редакторе|1|32",
+          "source": "ImageMulti"
+        },
+        "Frame": {
+          "declaration": "Frame",
+          "definition": "Отображать рамку|4|0|True,False",
+          "source": "ImageMulti"
+        },
+        "Picture": {
+          "declaration": "Picture",
+          "definition": "Картинка, отображаемая на элементе|11|",
+          "source": "ImageMulti"
+        },
+        "SHA": {
+          "declaration": "SHA",
+          "definition": "Адрес sha файла для загрузки в контейнер|2|",
+          "source": "ImageMulti"
+        },
+        "Transparent": {
+          "declaration": "Transparent",
+          "definition": "Поддержка вывода прозрачных картинок|14|1|True,False",
+          "source": "ImageMulti"
+        },
+        "TransparentColor": {
+          "declaration": "TransparentColor",
+          "definition": "Цвет прозрачности|8|0",
+          "source": "ImageMulti"
+        },
+        "PictureURL": {
+          "declaration": "PictureURL",
+          "definition": "URL картинки для отображения на элементе|2|",
+          "source": "ImageMulti"
+        }
+      },
+      "methods": {},
+      "native": "ImageMulti",
+      "status": "partial",
+      "note": "Миниатюры вложенных схем, встроенное изображение и навигация. ImageMulti также открывает локальный файл SHA"
+    },
+    {
+      "name": "InfoTip",
+      "group": "Helpers",
+      "class": "ITElement",
+      "inherit": "",
+      "properties": {
+        "Info": {
+          "declaration": "+Info",
+          "definition": "Текст подсказки|5|InfoTip",
+          "source": "InfoTip"
+        },
+        "Font": {
+          "declaration": "Font",
+          "definition": "Шрифт надписи|15|",
+          "source": "InfoTip"
+        },
+        "Frame": {
+          "declaration": "Frame",
+          "definition": "Отображать рамку|4|0|Dots,Clear,Line,Gradient",
+          "source": "InfoTip"
+        },
+        "Transparent": {
+          "declaration": "Transparent",
+          "definition": "Прозрачность|4|0|True,False",
+          "source": "InfoTip"
+        },
+        "VAlign": {
+          "declaration": "VAlign",
+          "definition": "Выравнивание текста по вертикали|4|0|Top,Center,Bottom",
+          "source": "InfoTip"
+        },
+        "HAlign": {
+          "declaration": "HAlign",
+          "definition": "Выравнивание текста по горизонтали|4|1|Left,Center,Right",
+          "source": "InfoTip"
+        },
+        "Width": {
+          "declaration": "Width",
+          "definition": "Длина элемента в редакторе|1|64",
+          "source": "InfoTip"
+        },
+        "Height": {
+          "declaration": "Height",
+          "definition": "Высота элемента в редакторе|1|32",
+          "source": "InfoTip"
+        },
+        "Margin": {
+          "declaration": "Margin",
+          "definition": "Отступ текста от краёв области вывода|1|0",
+          "source": "InfoTip"
+        }
+      },
+      "methods": {},
+      "native": "InfoTip",
+      "status": "partial",
+      "note": "Общие элементы оформления Core. Поддерживают текст, рамки, изображения, цвета и открытие ссылок HTTP(S)"
+    },
+    {
+      "name": "LineBreak",
+      "group": "Helpers",
+      "class": "LineBreak",
+      "inherit": "",
+      "properties": {
+        "Caption": {
+          "declaration": "Caption",
+          "definition": "Текст на точке разрыва|2|+",
+          "source": "LineBreak"
+        },
+        "Type": {
+          "declaration": "Type",
+          "definition": "Тип линии разрыва|4|0|WorkEvent,VarData",
+          "source": "LineBreak"
+        },
+        "Color": {
+          "declaration": "Color",
+          "definition": "Цвет элемента|8|clBtnFace",
+          "source": "LineBreak"
+        }
+      },
+      "methods": {},
+      "native": "LineBreak",
+      "status": "partial",
+      "note": "Перенаправление событий и запросов данных внутри схемы"
+    },
+    {
+      "name": "LineBreakEx",
+      "group": "Helpers",
+      "class": "LineBreakEx",
+      "inherit": "",
+      "properties": {
+        "Caption": {
+          "declaration": "Caption",
+          "definition": "Текст на точке разрыва|2|+",
+          "source": "LineBreakEx"
+        },
+        "Type": {
+          "declaration": "Type",
+          "definition": "Тип линии разрыва|4|0|Work,Event,Var,Data",
+          "source": "LineBreakEx"
+        }
+      },
+      "methods": {},
+      "native": "LineBreakEx",
+      "status": "partial",
+      "note": "Перенаправление событий и запросов данных внутри схемы"
+    },
+    {
+      "name": "LinkTip",
+      "group": "Helpers",
+      "class": "LTElement",
+      "inherit": "",
+      "properties": {
+        "Link": {
+          "declaration": "+Link",
+          "definition": "Гиперссылка|2|http://www.hiasm.com",
+          "source": "LinkTip"
+        },
+        "Font": {
+          "declaration": "Font",
+          "definition": "Шрифт элемента|15|",
+          "source": "LinkTip"
+        }
+      },
+      "methods": {},
+      "native": "LinkTip",
+      "status": "partial",
+      "note": "Общие элементы оформления Core. Поддерживают текст, рамки, изображения, цвета и открытие ссылок HTTP(S)"
+    },
+    {
+      "name": "PictureTip",
+      "group": "Helpers",
+      "class": "PTElement",
+      "inherit": "",
+      "properties": {
+        "Picture": {
+          "declaration": "+Picture",
+          "definition": "Картинка|11|",
+          "source": "PictureTip"
+        },
+        "Link": {
+          "declaration": "Link",
+          "definition": "Гиперссылка|2|",
+          "source": "PictureTip"
+        },
+        "Frame": {
+          "declaration": "Frame",
+          "definition": "Отображать рамку|4|0|True,False",
+          "source": "PictureTip"
+        },
+        "Transparent": {
+          "declaration": "Transparent",
+          "definition": "Поддержка вывода прозрачных картинок|14|1|True,False",
+          "source": "PictureTip"
+        },
+        "TransparentColor": {
+          "declaration": "TransparentColor",
+          "definition": "Цвет прозрачности|8|0",
+          "source": "PictureTip"
+        },
+        "PictureURL": {
+          "declaration": "PictureURL",
+          "definition": "URL картинки для отображения на элементе|2|",
+          "source": "PictureTip"
+        },
+        "Cache": {
+          "declaration": "Cache",
+          "definition": "Кэшировать картинку|4|0|True,False",
+          "source": "PictureTip"
+        },
+        "Refresh": {
+          "declaration": "Refresh",
+          "definition": "Время обновления картинки (0 - не обновлять)|1|0",
+          "source": "PictureTip"
+        }
+      },
+      "methods": {},
+      "native": "PictureTip",
+      "status": "partial",
+      "note": "Общие элементы оформления Core. Поддерживают текст, рамки, изображения, цвета и открытие ссылок HTTP(S)"
+    },
+    {
+      "name": "PointHint",
+      "group": "Helpers",
+      "class": "PointHint",
+      "inherit": "",
+      "properties": {
+        "Info": {
+          "declaration": "+Info",
+          "definition": "Текст подсказки|5|InfoTip",
+          "source": "PointHint"
+        },
+        "Font": {
+          "declaration": "Font",
+          "definition": "Шрифт надписи|15",
+          "source": "PointHint"
+        },
+        "Frame": {
+          "declaration": "Frame",
+          "definition": "Отображать рамку|4|0|Dots,Clear,Line,Gradient",
+          "source": "PointHint"
+        },
+        "Transparent": {
+          "declaration": "Transparent",
+          "definition": "Прозрачность|4|1|True,False",
+          "source": "PointHint"
+        },
+        "VAlign": {
+          "declaration": "VAlign",
+          "definition": "Выравнивание текста по вертикали|4|1|Top,Center,Bottom",
+          "source": "PointHint"
+        },
+        "HAlign": {
+          "declaration": "HAlign",
+          "definition": "Выравнивание текста по горизонтали|4|1|Left,Center,Right",
+          "source": "PointHint"
+        },
+        "Width": {
+          "declaration": "Width",
+          "definition": "Длина элемента в редакторе|1|64",
+          "source": "PointHint"
+        },
+        "Height": {
+          "declaration": "Height",
+          "definition": "Высота элемента в редакторе|1|32",
+          "source": "PointHint"
+        }
+      },
+      "methods": {
+        "Method": {
+          "declaration": "Method",
+          "definition": "|1|",
+          "source": "PointHint"
+        },
+        "Event": {
+          "declaration": "Event",
+          "definition": "|2|",
+          "source": "PointHint"
+        },
+        "Var": {
+          "declaration": "Var",
+          "definition": "|3|",
+          "source": "PointHint"
+        },
+        "Data": {
+          "declaration": "Data",
+          "definition": "|4|",
+          "source": "PointHint"
+        }
+      },
+      "native": "PointHint",
+      "status": "partial",
+      "note": "Сноска с переходом к связанному элементу и сквозной передачей события или значения"
+    },
+    {
+      "name": "ScriptEvents",
+      "group": "Helpers",
+      "class": "ScriptEvents",
+      "inherit": "",
+      "properties": {
+        "Script": {
+          "declaration": "+Script",
+          "definition": "Скрипт, обрабатывающий события элемента|9|function Load()#13#10#13#10end#13#10#13#10function Save()#13#10#13#10end#13#10#13#10function SaveBefore()#13#10#13#10end",
+          "source": "ScriptEvents"
+        }
+      },
+      "methods": {},
+      "native": "ScriptEvents",
+      "status": "partial",
+      "note": "Действия редактора и обработчики Click, Load, SaveBefore и Save через общий интерпретатор команд Core. Для скриптов с другими API требуется адаптация"
+    },
+    {
+      "name": "SDKBtn",
+      "group": "Helpers",
+      "class": "SDKBtn",
+      "inherit": "",
+      "properties": {
+        "Width": {
+          "declaration": "Width",
+          "definition": "Длина элемента в редакторе|1|55",
+          "source": "SDKBtn"
+        },
+        "Height": {
+          "declaration": "Height",
+          "definition": "Высота элемента в редакторе|1|20",
+          "source": "SDKBtn"
+        },
+        "Script": {
+          "declaration": "+Script",
+          "definition": "Скрипт, выполняемый при нажатии на кнопку|9|function Click()#13#10#13#10end",
+          "source": "SDKBtn"
+        },
+        "Caption": {
+          "declaration": "Caption",
+          "definition": "Текст кнопки|2|Button",
+          "source": "SDKBtn"
+        }
+      },
+      "methods": {},
+      "native": "SDKBtn",
+      "status": "partial",
+      "note": "Действия редактора и обработчики Click, Load, SaveBefore и Save через общий интерпретатор команд Core. Для скриптов с другими API требуется адаптация"
+    },
+    {
+      "name": "Shape",
+      "group": "Helpers",
+      "class": "Shape",
+      "inherit": "",
+      "properties": {
+        "Width": {
+          "declaration": "Width",
+          "definition": "Длина элемента в редакторе|1|32",
+          "source": "Shape"
+        },
+        "Height": {
+          "declaration": "Height",
+          "definition": "Высота элемента в редакторе|1|32",
+          "source": "Shape"
+        },
+        "Type": {
+          "declaration": "Type",
+          "definition": "Тип фигуры|4|0|Rectangle,Ellipse,RoundRect,Romb",
+          "source": "Shape"
+        },
+        "Text": {
+          "declaration": "+Text",
+          "definition": "Текст надписи на фигуре|2|",
+          "source": "Shape"
+        },
+        "Font": {
+          "declaration": "Font",
+          "definition": "Шрифт надписи|15",
+          "source": "Shape"
+        },
+        "Color": {
+          "declaration": "Color",
+          "definition": "Цвет заливки|8|clWhite",
+          "source": "Shape"
+        },
+        "Transparent": {
+          "declaration": "Transparent",
+          "definition": "Прозрачность заливки|14|1|True,False",
+          "source": "Shape"
+        },
+        "PColor": {
+          "declaration": "PColor",
+          "definition": "Цвет|8|0",
+          "source": "Shape"
+        },
+        "PStyle": {
+          "declaration": "PStyle",
+          "definition": "Стиль|4|0|Solid,Dash,Dot,DashDot,DashDotDot",
+          "source": "Shape"
+        },
+        "PWidth": {
+          "declaration": "PWidth",
+          "definition": "Толщина|1|1",
+          "source": "Shape"
+        }
+      },
+      "methods": {},
+      "native": "Shape",
+      "status": "partial",
+      "note": "Общие элементы оформления Core. Поддерживают текст, рамки, изображения, цвета и открытие ссылок HTTP(S)"
+    },
+    {
+      "name": "Translator",
+      "group": "Helpers",
+      "class": "Translator",
+      "inherit": "",
+      "properties": {
+        "Lang": {
+          "declaration": "Lang",
+          "definition": "Язык перевода|2|",
+          "source": "Translator"
+        },
+        "LangWords": {
+          "declaration": "+LangWords",
+          "definition": "Массив переводимых фраз|13|2",
+          "source": "Translator"
+        },
+        "Place": {
+          "declaration": "Place",
+          "definition": "Хранилище данных: Registry - системный реестр, IniFile - файл настроек Ini|4|0|Registry,IniFile",
+          "source": "Translator"
+        },
+        "Key": {
+          "declaration": "Key",
+          "definition": "При Place=Registry определяет корневую ветку реестра, при IniFile - определяет имя файла относительно стартового каталога программы|2|HKEY_CURRENT_USER",
+          "source": "Translator"
+        },
+        "Section": {
+          "declaration": "Section",
+          "definition": "Определяет имя секции|2|Software\\HiAsm",
+          "source": "Translator"
+        },
+        "Value": {
+          "declaration": "Value",
+          "definition": "Определяет имя параметра для сохранения значения выбранного языка|2|tr",
+          "source": "Translator"
+        },
+        "LangsDir": {
+          "declaration": "LangsDir",
+          "definition": "Определяет папку с lng файлами для перевода текста на другие языки|2|",
+          "source": "Translator"
+        }
+      },
+      "methods": {},
+      "native": "Translator",
+      "status": "partial",
+      "note": "Выбор словаря по настройкам приложения и перевод строковых свойств с MakeTrans. Внешние .lng читаются в UTF-8 и Windows-1251"
+    },
+    {
+      "name": "ViewSHA",
+      "group": "Helpers",
+      "class": "ViewSHA",
+      "inherit": "",
+      "properties": {
+        "Width": {
+          "declaration": "Width",
+          "definition": "Длина элемента в редакторе|1|100",
+          "source": "ViewSHA"
+        },
+        "Height": {
+          "declaration": "Height",
+          "definition": "Высота элемента в редакторе|1|100",
+          "source": "ViewSHA"
+        },
+        "Frame": {
+          "declaration": "Frame",
+          "definition": "Отображать рамку|4|0|True,False",
+          "source": "ViewSHA"
+        },
+        "Picture": {
+          "declaration": "Picture",
+          "definition": "Картинка, отображаемая на компоненте|11|",
+          "source": "ViewSHA"
+        }
+      },
+      "methods": {},
+      "native": "ViewSHA",
+      "status": "partial",
+      "note": "Миниатюры вложенных схем, встроенное изображение и навигация. ImageMulti также открывает локальный файл SHA"
     }
   ]
 }

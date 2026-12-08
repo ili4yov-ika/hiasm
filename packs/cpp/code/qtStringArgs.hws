@@ -1,0 +1,36 @@
+include('qtPackageArgs')
+
+func StringArg(arg, fallback)
+  if(isnull(arg))
+    return(fallback)
+  end
+  return(arg)
+end
+
+func StringText(arg, fallback)
+  return('qt_text(' && StringArg(arg, fallback) && ')')
+end
+
+func StringNumber(arg, fallback)
+  return('qt_mst_value(' && StringArg(arg, fallback) && ').toInt()')
+end
+
+func StringResult(initial)
+  return('qt_legacy_state(form, ' && _id_ && ', ' && initial && ')')
+end
+
+func StringSetting(name, fallback)
+  return('qt_string_setting(form, "string' && _id_ && name && '", ' && fallback && ')')
+end
+
+func StringSet(name, value)
+  println('form.setProperty("string', _id_, name, '", qt_mst_value(', PortPayload(value, 'QVariant()'), '));')
+end
+
+func StringOutput(point, value)
+  fvar(local)
+  local = 'stringOutput' && _id_
+  println('{ const auto ', local, ' = ', value, ';')
+  event(point, local)
+  println('}')
+end

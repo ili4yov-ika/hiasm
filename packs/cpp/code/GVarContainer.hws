@@ -1,0 +1,18 @@
+include('qtStringArgs')
+
+func doLoad(_data, _arg2)
+  println('{ const QString section = ', StringText(d('Section'), cstr(get('Section'))), ';')
+  println('{ const QString path = ', StringText(d('FileName'), cstr(get('FileName'))), '; if (!path.isEmpty()) { QSettings ini(path, QSettings::IniFormat);')
+
+  println('ini.beginGroup(section); HiasmFiles::globalVariables(ini, ', cstr(get('VarList')), ', 1);')
+  event(onLoad)
+  println('} } }')
+end
+
+func doSave(_data, _arg2)
+  println('{ const QString section = ', StringText(d('Section'), cstr(get('Section'))), ';')
+  println('{ const QString path = ', StringText(d('FileName'), cstr(get('FileName'))), '; if (!path.isEmpty()) { QSettings ini(path, QSettings::IniFormat);')
+
+  println('ini.beginGroup(section); HiasmFiles::globalVariables(ini, ', cstr(get('VarList')), ', 0);')
+  println('} } }')
+end

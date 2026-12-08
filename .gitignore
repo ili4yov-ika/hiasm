@@ -5,3 +5,11 @@
 *.o
 .goutputstream*
 /decompile-src/
+
+# Generated files and local dependency checkouts
+__pycache__/
+/packs/**/build/
+/thirdparty/7zip/
+/thirdparty/chromium/
+/thirdparty/ruffle/
+/.continue/mcpServers/new-mcp-server.yaml

@@ -5,7 +5,7 @@
 #   bash tools/build_macos.sh              # Debug
 #   bash tools/build_macos.sh release      # Release
 #   bash tools/build_macos.sh debug test   # Debug + ctest
-#   bash tools/build_macos.sh release run  # Release + запуск из build/macos
+#   HIASM_QT_DIR=/path/to/Qt bash tools/build_macos.sh release run
 
 set -euo pipefail
 
@@ -21,6 +21,10 @@ for arg in "$@"; do
         debug|Debug) BUILD_TYPE="Debug" ;;
         test) RUN_TEST=1 ;;
         run) RUN_APP=1 ;;
+        -h|--help)
+            echo "Использование: $0 [debug|release] [test] [run]"
+            exit 0
+            ;;
         *)
             echo "Неизвестный аргумент: $arg"
             echo "Использование: $0 [debug|release] [test] [run]"
@@ -29,15 +33,20 @@ for arg in "$@"; do
     esac
 done
 
-BUILD_DIR="${PROJECT_ROOT}/build/macos"
+BUILD_DIR="${PROJECT_ROOT}/build/macos-${BUILD_TYPE}"
+configure_args=(-DCMAKE_BUILD_TYPE="$BUILD_TYPE" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON)
+if [[ -n "${HIASM_QT_DIR:-}" ]]; then
+    configure_args+=("-DCMAKE_PREFIX_PATH=$HIASM_QT_DIR")
+fi
 
 echo "=== HiAsm Studio macOS: ${BUILD_TYPE} ==="
-cmake -S "$PROJECT_ROOT" -B "$BUILD_DIR" \
-    -DCMAKE_BUILD_TYPE="$BUILD_TYPE" \
-    -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
-cmake --build "$BUILD_DIR" --parallel
+cmake -S "$PROJECT_ROOT" -B "$BUILD_DIR" "${configure_args[@]}"
+cmake --build "$BUILD_DIR" --config "$BUILD_TYPE" --parallel
 
 APP_BIN="${BUILD_DIR}/hiasm"
+if [[ -x "$BUILD_DIR/$BUILD_TYPE/hiasm" ]]; then
+    APP_BIN="$BUILD_DIR/$BUILD_TYPE/hiasm"
+fi
 if [[ ! -x "$APP_BIN" ]]; then
     echo "[ОШИБКА] Исполняемый файл не найден: $APP_BIN"
     exit 1
@@ -47,7 +56,7 @@ echo "Собрано: $APP_BIN"
 
 if [[ "$RUN_TEST" -eq 1 ]]; then
     echo "=== CTest ==="
-    ctest --test-dir "$BUILD_DIR" --output-on-failure
+    ctest --test-dir "$BUILD_DIR" --build-config "$BUILD_TYPE" --output-on-failure --no-tests=error
 fi
 
 if [[ "$RUN_APP" -eq 1 ]]; then

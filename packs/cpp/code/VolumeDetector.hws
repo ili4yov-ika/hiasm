@@ -1,0 +1,24 @@
+include('qtMediaDSP')
+func DetectorState()
+  return(PortState('HiasmMedia::Detector'))
+end
+func doStart
+  PortStart('HiasmMedia::Detector')
+  println(DetectorState(), '->level = ', get('DetectLevel'), ';')
+  println(DetectorState(), '->minimum = ', get('DetectLength'), ';')
+  println(DetectorState(), '->delay = ', get('Delay'), ';')
+end
+func doDetect(_data)
+  println('for (const auto &signal', _id_, ' : ', DetectorState(), '->detect(HiasmMedia::readSamples(', AudioData('Stream', _data), '))) {')
+  event(onDetect, 'signal' && _id_)
+  println('}')
+end
+func doDetectLevel(_data)
+  println(DetectorState(), '->level = ', PortNumber('', PortPayload(_data, get('DetectLevel'))), ';')
+end
+func doDetectLength(_data)
+  println(DetectorState(), '->minimum = ', PortNumber('', PortPayload(_data, get('DetectLength'))), ';')
+end
+func doDelay(_data)
+  println(DetectorState(), '->delay = ', PortNumber('', PortPayload(_data, get('Delay'))), ';')
+end

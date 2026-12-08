@@ -1,0 +1,8 @@
+include('qtPackageArgs')
+func doSynchronize(_data)
+  println('{ const auto payload', _id_, ' = qt_mst_value(', PortInput('Data', PortPayload(_data, 'QVariant()')), ');')
+  println('auto sync = [&form, payload', _id_, '] {')
+  event(onSync, 'payload' && _id_)
+  println('}; if (QThread::currentThread() == form.thread()) sync();')
+  println('else QMetaObject::invokeMethod(&form, sync, Qt::BlockingQueuedConnection); }')
+end

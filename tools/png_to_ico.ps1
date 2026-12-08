@@ -8,6 +8,12 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 
 $sourcePath = (Resolve-Path -LiteralPath $Source).Path
+$Output = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Output)
+if ($sourcePath -eq $Output) { throw 'Output must differ from the source PNG' }
+$png = [IO.File]::ReadAllBytes($sourcePath)
+if ($png.Length -lt 8 -or [BitConverter]::ToString($png, 0, 8) -ne '89-50-4E-47-0D-0A-1A-0A') {
+    throw "Source is not a PNG: $sourcePath"
+}
 $image = [System.Drawing.Image]::FromFile($sourcePath)
 try {
     $width = $image.Width
@@ -19,7 +25,6 @@ if ($width -gt 256 -or $height -gt 256) {
     throw "ICO source must be 256x256 or smaller: ${width}x${height}"
 }
 
-$png = [System.IO.File]::ReadAllBytes($sourcePath)
 $outputDirectory = Split-Path -Path $Output -Parent
 if ($outputDirectory -and -not (Test-Path -LiteralPath $outputDirectory)) {
     New-Item -ItemType Directory -Path $outputDirectory -Force | Out-Null

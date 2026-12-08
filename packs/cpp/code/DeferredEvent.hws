@@ -1,0 +1,11 @@
+include('qtPackageArgs')
+func doDeferredEvent(_data)
+  if(get('InData') == 'True')
+    println('{ const auto payload', _id_, ' = qt_mst_value(', PortInput('Data', PortPayload(_data, cstr(get('Data')))), ');')
+  else
+    println('{ const QVariant payload', _id_, ';')
+  end
+  println('QTimer::singleShot(', get('Delay'), ', &form, [&form, payload', _id_, '] {')
+  event(onDeferredEvent, 'payload' && _id_)
+  println('}); }')
+end

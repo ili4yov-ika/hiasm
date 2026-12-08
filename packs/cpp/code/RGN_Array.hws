@@ -1,0 +1,59 @@
+include('regionArgs')
+
+
+func ArrayState()
+  return(RegionObject('RegionArray'))
+end
+
+func FilePath(value)
+  if(len(get('FileName')) > 0)
+    value = cstr(get('FileName'))
+  end
+  return(TextArg('FileName', ValueOr(value, cstr(get('FileName')))))
+end
+
+func doStart
+  NewRegionObject('RegionArray')
+end
+
+func doAdd(_data)
+  println(ArrayState(), '->append(HiasmRegions::region(', ValueOr(_data, 0), '));')
+  event(onChange)
+end
+
+func doClear(_data)
+  println('if (!', ArrayState(), '->entries.isEmpty()) {')
+  println(ArrayState(), '->entries.clear();')
+  event(onChange)
+  println('}')
+end
+
+func doDelete(_data)
+  println('{ const auto index = ', WindowNumber(_data), ';')
+  println('auto &entries = ', ArrayState(), '->entries;')
+  println('if (index >= 0 && index < entries.size()) { entries.removeAt(index);')
+  event(onChange)
+  println('} }')
+end
+
+func doSave(_data)
+  println(ArrayState(), '->save(', FilePath(_data), ');')
+end
+
+func doLoad(_data)
+  println('if (', ArrayState(), '->load(', FilePath(_data), ')) {')
+  event(onChange)
+  println('}')
+end
+
+func Array()
+  return('HiasmRegions::arrayView<HiasmQtArray>(' && ArrayState() && ')')
+end
+
+func Count()
+  return('int(' && ArrayState() && '->entries.size())')
+end
+
+func EndIdx()
+  return('int(' && ArrayState() && '->entries.size()) - 1')
+end

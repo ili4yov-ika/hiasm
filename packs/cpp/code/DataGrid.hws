@@ -1,0 +1,35 @@
+include('qtSqlArgs')
+
+func DataGridWidget()
+  return('qt_widget<QTableWidget>(form, "DataGrid' && _id_ && '")')
+end
+
+func doStart
+  println('{ auto *grid = new QTableWidget(widgetParent);')
+  println('grid->setObjectName(QStringLiteral("DataGrid', _id_, '"));')
+  println('grid->setGeometry(', Left, ', ', Top, ', ', Width, ', ', Height, ');')
+  println('grid->setEditTriggers(QAbstractItemView::NoEditTriggers);')
+  println('grid->setSelectionBehavior(QAbstractItemView::SelectRows); grid->verticalHeader()->hide();')
+  println('grid->setFrameShape(', get('Ctl3D') == 0, ' ? QFrame::StyledPanel : QFrame::NoFrame);')
+  println('grid->setToolTip(qt_text(', cstr(get('Hint')), '));')
+  if(isndef(Font))
+    println('qt_apply_font(grid, qt_text(', cstr(get('Font')), '));')
+  end
+  if(isndef(Color))
+    println('HiasmColors::applyBackground(grid, qt_text(', cstr(get('Color')), '));')
+  end
+  println('}')
+end
+
+func doRefresh(_data)
+  println('HiasmSql::fillTable(', DataGridWidget(), ', HiasmSql::tableResult(',
+    PortInput('Query',PortPayload(_data,'HiasmSql::Result{}')), '));')
+end
+
+func RowCount()
+  return(DataGridWidget() && '->rowCount()')
+end
+
+func ColumnCount()
+  return(DataGridWidget() && '->columnCount()')
+end

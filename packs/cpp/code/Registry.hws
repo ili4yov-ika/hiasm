@@ -1,0 +1,80 @@
+include('qtPackageArgs')
+func RegistryObject()
+  return('qt_legacy_state(form, ' && _id_ && ', QVariant())')
+end
+func RootState()
+  return('qt_legacy_state(form, ~' && _id_ && ', ' && get('HKey') && ').toInt()')
+end
+func FlagState()
+  return('form.property("registryStop' && _id_ && '").toBool()')
+end
+func RegistryKey()
+  return(PortText('Key', cstr(get('Key'))))
+end
+func RegistryValue()
+  return(PortText('Value', cstr(get('Value'))))
+end
+func doRead(_data)
+  println('{ const auto registryItem', _id_, ' = qt_registry_read(', RootState(), ', ', RegistryKey(), ', ', RegistryValue(), ');')
+  println(RegistryObject(), ' = registryItem', _id_, ';')
+  if(get('NotEmpty') == 'True')
+    println('if (registryItem', _id_, '.isValid()) {')
+  end
+  event(onRead, RData())
+  if(get('NotEmpty') == 'True')
+    println('}')
+  end
+  println('}')
+end
+func doWrite(_data)
+  fvar(value)
+  value = 'qt_mst_value(' && PortInput('Data', PortPayload(_data, cstr(get('Data')))) && ')'
+  switch(get('DataType'))
+    case 0: value = value && '.toInt()'
+    case 2: value = 'QString::number(' && value && '.toDouble(), char(103), 17)'
+    case 3: value = 'HiasmPackage::bytes(' && value && ')'
+    default: value = value && '.toString()'
+  end
+  println('qt_registry_write(', RootState(), ', ', RegistryKey(), ', ', RegistryValue(), ', ', value, ');')
+end
+func doDeleteValue(_data)
+  println('HiasmSystem::registryRemoveValue(', RootState(), ', ', RegistryKey(), ', ', RegistryValue(), ');')
+end
+func doDeleteKey(_data)
+  println('HiasmSystem::registryRemoveKey(', RootState(), ', ', RegistryKey(), ', false);')
+end
+func doEraseKey(_data)
+  println('HiasmSystem::registryRemoveKey(', RootState(), ', ', RegistryKey(), ', true);')
+end
+func EnumerateRegistry(group, point)
+  println('form.setProperty("registryStop', _id_, '", false);')
+  println('for (const auto &registryName', _id_, ' : HiasmSystem::registryChildren(', RootState(), ', ', RegistryKey(), ', ', group, ')) {')
+  event(point, 'registryName' && _id_)
+  println('if (', FlagState(), ') break; }')
+end
+func doEnumKeys(_data)
+  EnumerateRegistry(1, onEnumKey)
+end
+func doEnumValues(_data)
+  EnumerateRegistry(0, onEnumValue)
+end
+func doStopEnum(_data)
+  println('form.setProperty("registryStop', _id_, '", true);')
+end
+func doExistsKey(_data)
+  event(onExistsKey, 'int(HiasmSystem::registryExists(' && RootState() && ', ' && RegistryKey() && '))')
+end
+func doExistsValue(_data)
+  event(onExistsValue, 'int(qt_registry_read(' && RootState() && ', ' && RegistryKey() && ', ' && RegistryValue() && ').isValid())')
+end
+func doHKey(_data)
+  println('qt_legacy_state(form, ~', _id_, ', ', get('HKey'), ') = ', PortNumber('', PortPayload(_data, get('HKey'))), ';')
+end
+func RData()
+  switch(get('DataType'))
+    case 0: return(RegistryObject() && '.toInt()')
+    case 2: return(RegistryObject() && '.toDouble()')
+    case 3: return(RegistryObject() && '.toByteArray()')
+    default: return(RegistryObject() && '.toString()')
+  end
+end

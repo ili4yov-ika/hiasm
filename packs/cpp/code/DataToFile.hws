@@ -1,7 +1,7 @@
-include('qtPackageArgs')
+include('qtStringArgs')
 
 func Device()
-  return(PortInput('Stream', 'HiasmPackage::Stream()'))
+  return('HiasmFiles::stream(qt_mst_value(' && PortInput('Stream', 'QVariant()') && '))')
 end
 
 func ValueType()
@@ -18,7 +18,7 @@ end
 
 func doGet(_data)
   println('{ const auto value = ', Data(), ';')
-  event(onGet, 'value')
+  StringOutput(onGet, 'value')
   println('}')
 end
 

@@ -1,0 +1,11 @@
+include('qtStorageArgs')
+
+func Size()
+  return(StringResult(0) && '.toLongLong()')
+end
+func doGetSize(_data)
+  println('{ if (auto *storage = ', Storage(), ') {')
+  println(StringResult(0), ' = storage->size(', StringText(d('InPath'), '""'), ', ', get('GetSizeFolder') == 'True', ');')
+  StringOutput(onGetSize, Size())
+  println('} }')
+end

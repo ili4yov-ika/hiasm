@@ -1,0 +1,12 @@
+include('qtSqlArgs')
+
+func doShow(_data)
+  println('{ const auto matrix = ', PortInput('Rows','HiasmQtMatrix{}'), ';')
+  println('const auto headers = ', PortInput('Fields','QVariantList{}'), ';')
+  println('HiasmSql::Result tableResult;')
+  println('for (int column = 0; column < matrix.columnCount(); ++column) tableResult.columns.append(qt_array_item(headers, column));')
+  println('for (int row = 0; matrix.read && row < matrix.rowCount(); ++row) {')
+  println('  QVariantList cells; for (int column = 0; column < matrix.columnCount(); ++column) cells.append(matrix.read(column, row));')
+  println('  tableResult.rows.append(std::move(cells)); }')
+  println('HiasmSql::fillTable(', PortInput('StringTable','static_cast<QTableWidget *>(nullptr)'), ', tableResult); }')
+end

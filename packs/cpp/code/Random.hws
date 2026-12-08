@@ -12,11 +12,11 @@ func doStart
 end
 
 func doMin(_data)
-  println(State(), '->min = qt_mst_value(', PortPayload(_data, 0), ').toDouble();')
+  println(State(), '->min = qt_mst_value(', PortInput('Min', PortPayload(_data, 0)), ').toDouble();')
 end
 
 func doMax(_data)
-  println(State(), '->max = qt_mst_value(', PortPayload(_data, 0), ').toDouble();')
+  println(State(), '->max = qt_mst_value(', PortInput('Max', PortPayload(_data, 0)), ').toDouble();')
 end
 
 func doRandSeed(_data)

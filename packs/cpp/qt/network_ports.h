@@ -36,12 +36,12 @@ inline QString hostName(const QString &address) {
     return host.error() == QHostInfo::NoError ? host.hostName() : address;
 }
 
-inline qint64 interfaceSpeed(const QNetworkInterface &interface) {
+inline qint64 interfaceSpeed(const QNetworkInterface &adapter) {
 #ifdef Q_OS_LINUX
-    QFile speed(QStringLiteral("/sys/class/net/") + interface.name() + QStringLiteral("/speed"));
+    QFile speed(QStringLiteral("/sys/class/net/") + adapter.name() + QStringLiteral("/speed"));
     if (speed.open(QIODevice::ReadOnly)) return qMax(qint64(0), speed.readLine().trimmed().toLongLong()) * 1'000'000;
 #else
-    Q_UNUSED(interface);
+    Q_UNUSED(adapter);
 #endif
     return 0;
 }

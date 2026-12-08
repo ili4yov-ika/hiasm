@@ -1,13 +1,12 @@
 """Install the Qt 6.9.3 WebEngine extension alongside the CI Qt SDK."""
+import argparse
 import hashlib
+import platform
 from pathlib import Path
 import shutil
 import sys
 from tempfile import TemporaryDirectory
 from urllib.request import urlopen
-
-import py7zr
-
 
 ARCHIVES = {
     "linux": (
@@ -24,9 +23,18 @@ ARCHIVES = {
 
 
 def install_archive(archive, destination, checksum):
+    digest = hashlib.sha256()
     with archive.open("rb") as stream:
-        if hashlib.file_digest(stream, "sha256").hexdigest() != checksum:
-            raise ValueError("Qt WebEngine archive checksum mismatch")
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
+    if digest.hexdigest() != checksum:
+        raise ValueError("Qt WebEngine archive checksum mismatch")
+    try:
+        import py7zr
+    except ModuleNotFoundError as error:
+        if error.name != "py7zr":
+            raise
+        raise RuntimeError("Install py7zr in the Python environment before extracting WebEngine") from error
     with py7zr.SevenZipFile(archive) as bundle:
         bundle.extractall(path=destination)
 
@@ -34,6 +42,11 @@ def install_archive(archive, destination, checksum):
 def fetch(destination):
     if not (destination / "lib/cmake/Qt6/Qt6Config.cmake").is_file():
         raise ValueError(f"Qt SDK not found in {destination}")
+    versions = (destination / "lib/cmake/Qt6").glob("Qt6ConfigVersion*.cmake")
+    if not any('set(PACKAGE_VERSION "6.9.3")' in path.read_text(encoding="utf-8") for path in versions):
+        raise ValueError(f"The WebEngine archive requires Qt 6.9.3: {destination}")
+    if sys.platform not in ARCHIVES or (sys.platform == "linux" and platform.machine() != "x86_64"):
+        raise ValueError("The pinned WebEngine archives support Linux x86-64 and macOS")
     repo, name, checksum = ARCHIVES[sys.platform]
     relative = f"online/qtsdkrepository/{repo}/6.9.3-0-202509261208{name}"
     with TemporaryDirectory(prefix="hiasm-qt-webengine-") as directory:
@@ -50,7 +63,15 @@ def fetch(destination):
         install_archive(archive, destination, checksum)
 
 
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("destination", type=Path, help="Qt 6.9.3 SDK directory")
+    args = parser.parse_args()
+    try:
+        fetch(args.destination)
+    except (OSError, RuntimeError, ValueError) as error:
+        parser.exit(1, f"Could not install Qt WebEngine: {error}\n")
+
+
 if __name__ == "__main__":
-    if len(sys.argv) != 2 or sys.platform not in ARCHIVES:
-        raise SystemExit("Usage on Linux or macOS: fetch_qt_webengine.py <Qt 6.9.3 SDK directory>")
-    fetch(Path(sys.argv[1]))
+    main()

@@ -1,4 +1,4 @@
-include('qtPackageArgs')
+include('qtStringArgs')
 
 func Watcher()
   return(PortState('HiasmFiles::DirectoryWatch'))
@@ -11,9 +11,9 @@ func doStart
   println('};')
 end
 
-func doStartWatch(_data)
-  println('{ const auto error = ', Watcher(), '->start(', PortText('DirName', PortPayload(_data, cstr(get('DirName')))),
-    ', ', PortNumber('Flags', get('Flags')), ', ', get('SubTree') == 'True', ');')
+func doStartWatch(_data, _flags)
+  println('{ const auto error = ', Watcher(), '->start(', StringText(d('DirName'), cstr(get('DirName'))),
+    ', ', StringNumber(d('Flags'), get('Flags')), ', ', StringSetting('SubTree', (get('SubTree') == 'True') ? 0 : 1), '.toInt() == 0);')
   println('if (!error.isEmpty()) {')
   event(onError, 'error')
   println('} }')
@@ -29,4 +29,7 @@ end
 
 func NewFileName()
   return(Watcher() && '->currentPath')
+end
+func doSubTree(_data)
+  StringSet('SubTree', _data)
 end

@@ -1,0 +1,29 @@
+include('qtToolArgs')
+
+func GateKey(kind, side)
+  return('"polyGate:' && kind && ':' && side && ':" ' && cstr(lower(get('Name'))))
+end
+
+func doStart()
+  if(linked(onEvent))
+    println('form.setProperty(', GateKey('event', get('qtGateSide')), ', QVariant::fromValue(std::function<void(QVariant)>([&form](const QVariant &payload) {')
+    event(onEvent, code('payload'))
+    println('})));')
+  end
+  if(linked('Data'))
+    println('form.setProperty(', GateKey('data', get('qtGateSide')), ', QVariant::fromValue(std::function<QVariant()>([&form] {')
+    println('return ', ToolScalar('Data', 'QVariant()'), ';')
+    println('})));')
+  end
+end
+
+func doWork(_data)
+  println('if (const auto gate = form.property(', GateKey('event', 1 - get('qtGateSide')), ').value<std::function<void(QVariant)>>()) {')
+  println('gate(', ToolScalar('', _data), ');')
+  println('}')
+end
+
+func Var()
+  return('([&] { const auto gate = form.property(' && GateKey('data', 1 - get('qtGateSide')) &&
+    ').value<std::function<QVariant()>>(); return gate ? gate() : QVariant(); }())')
+end

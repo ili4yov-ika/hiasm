@@ -13,6 +13,10 @@
      <widget class="QWidget" name="diagramPage">
       <attribute name="title"><string>Diagram</string></attribute>
       <layout class="QVBoxLayout" name="diagramLayout">
+       <property name="leftMargin"><number>0</number></property>
+       <property name="topMargin"><number>0</number></property>
+       <property name="rightMargin"><number>0</number></property>
+       <property name="bottomMargin"><number>0</number></property>
        <item>
         <widget class="QLabel" name="diagramError">
          <property name="wordWrap"><bool>true</bool></property>
@@ -20,6 +24,7 @@
        </item>
        <item>
         <widget class="QGraphicsView" name="canvas">
+         <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
          <property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property>
         </widget>
        </item>
@@ -42,8 +47,17 @@
      <widget class="QWidget" name="formPage">
       <attribute name="title"><string>Form</string></attribute>
       <layout class="QVBoxLayout" name="formLayout">
+       <property name="leftMargin"><number>0</number></property>
+       <property name="topMargin"><number>0</number></property>
+       <property name="rightMargin"><number>0</number></property>
+       <property name="bottomMargin"><number>0</number></property>
        <item><widget class="QLabel" name="formUnavailable"><property name="text"><string>This scheme has no editable form.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
-       <item><widget class="QScrollArea" name="formScroll"><property name="widgetResizable"><bool>true</bool></property></widget></item>
+       <item>
+        <widget class="QScrollArea" name="formScroll">
+         <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+         <property name="widgetResizable"><bool>true</bool></property>
+        </widget>
+       </item>
       </layout>
      </widget>
     </widget>

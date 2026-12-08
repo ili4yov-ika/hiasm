@@ -1,0 +1,40 @@
+include('qtPackageArgs')
+func ObjectState()
+  return(PortState('HiasmSystem::Repeater'))
+end
+func doStart
+  PortStart('HiasmSystem::Repeater')
+  println(ObjectState(), '->setDelay(', get('Delay'), ');')
+  println(ObjectState(), '->once = ', get('FastStop') == 'True', ';')
+  if(this.name == 'MutexThread')
+    println(ObjectState(), '->name = qt_text(', cstr(get('PrefixName')), ');')
+    println(ObjectState(), '->locked = ', get('Mutex') == 'True', ';')
+    println(ObjectState(), '->oneWait = ', get('OneWaitSyncExec') == 'True', ';')
+    println(ObjectState(), '->waitQueue = [&form] {')
+    event(onWaitqueue)
+    println('};')
+    println(ObjectState(), '->waitTick = [&form] {')
+    event(onWaitSyncExec)
+    println('};')
+  end
+  println(ObjectState(), '->tick = [&form] {')
+  event(onExec)
+  println('if (', ObjectState(), '->busy()) {')
+  event(onSyncExec)
+  println('} };')
+end
+func doStartWork(_data)
+  println(ObjectState(), '->start(', get('BusyEvent') == 1, ');')
+end
+func doStop(_data)
+  println(ObjectState(), '->stop();')
+end
+func doStopFlag(_data)
+  println(ObjectState(), '->stop();')
+end
+func doDelay(_data)
+  println(ObjectState(), '->setDelay(', PortNumber('', PortPayload(_data, get('Delay'))), ');')
+end
+func Busy()
+  return('int(' && ObjectState() && '->busy())')
+end

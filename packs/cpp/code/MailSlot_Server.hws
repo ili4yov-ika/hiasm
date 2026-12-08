@@ -1,0 +1,19 @@
+include('qtPackageArgs')
+func ObjectState()
+  return(PortState('HiasmSystem::MailSlot'))
+end
+func doStart
+  PortStart('HiasmSystem::MailSlot')
+  println(ObjectState(), '->received = [&form](const QString &message) {')
+  event(onRead, 'message')
+  println('};')
+end
+func doCreate(_data)
+  println('{ const auto opened = ', ObjectState(), '->create(', PortText('Name', PortPayload(_data, cstr(get('Name')))), ', ',
+    get('TimeOut'), ');')
+  event(onStatus, 'int(opened)')
+  println('}')
+end
+func doDestroy(_data)
+  println(ObjectState(), '->close();')
+end

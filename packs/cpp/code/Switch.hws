@@ -1,0 +1,60 @@
+include('qtToolArgs')
+
+func IsOn()
+  return('qt_counter_state(form, ' && _id_ && ', ' && (get('Default') == 0) && ')')
+end
+
+func Current()
+  return(StringResult('qt_mst_value(' && PortPayload(get('DataOff'), 'QVariant()') && ')'))
+end
+
+func doStart
+  if(get('Default') == 0)
+    println(Current(), ' = ', ToolScalar('', get('DataOn')), ';')
+  end
+end
+
+func EmitSwitch(args, toggled)
+  fvar(item, chosen)
+  item = 'switchItem' && _id_
+  println('if (', IsOn(), ') {')
+  chosen = ToolScalar('DataOn', PortPayload(get('DataOn'), args && '.value(0)'))
+  println('const auto ', item, ' = ', chosen, '; ', Current(), ' = ', item, ';')
+  if(toggled)
+    event(onSwitch, item)
+  end
+  event(onOn, item)
+  println('} else {')
+  chosen = ToolScalar('DataOff', PortPayload(get('DataOff'), args && '.value(0)'))
+  println('const auto ', item, ' = ', chosen, '; ', Current(), ' = ', item, ';')
+  if(toggled)
+    event(onSwitch, item)
+  end
+  event(onOff, item)
+  println('}')
+end
+
+func doSwitch(_data)
+  println(IsOn(), ' = !', IsOn(), ';')
+  EmitSwitch(ToolTuple('', _data), 1)
+end
+
+func doReset(_data)
+  println('if (', IsOn(), ') {')
+  doSwitch(_data)
+  println('}')
+end
+
+func doOn(_data)
+  println('if (!', IsOn(), ') {')
+  doSwitch(_data)
+  println('}')
+end
+
+func doCheck(_data)
+  EmitSwitch(ToolTuple('', _data), 0)
+end
+
+func State()
+  return(Current())
+end

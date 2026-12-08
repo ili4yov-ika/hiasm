@@ -1,3 +1,5 @@
+include('qtPackageArgs')
+
 // Default is optional: an unset Default is the empty text.
 func MemDefault()
   fvar(value)
@@ -16,7 +18,7 @@ end
 // doClear restores Default; both emit onData with the stored value. The stored value is text.
 func doValue(_data)
   if(is_qt_project())
-    println(QtMemoryValue(), ' = qt_mst_value(', isnull(_data) ? 'QVariant()' : _data, ');')
+    println(QtMemoryValue(), ' = qt_mst_value(', PortInput('Data', PortPayload(_data, 'QVariant()')), ');')
     event(onData, QtMemoryValue())
     return()
   end

@@ -61,6 +61,7 @@ type
 
   TBScheme = class
     Root: TBSdk;
+    Elements: array of TBElement;
     ProjectPath, ProjectName: Str1251;
   end;
 
@@ -237,6 +238,7 @@ begin
       end;
     end;
     Result := TBScheme.Create;
+    Result.Elements := E;
     Result.Root := S[0];
     O := Root.Objects['params'];
     Result.ProjectPath := JStr(O, 'projectPath');

@@ -1,0 +1,21 @@
+include('qtToolArgs')
+
+func doCheck(_data)
+  fvar(args, point, first, last, i)
+  args = 'rectangleArgs' && _id_
+  point = 'rectanglePoint' && _id_
+  first = 'rectangleFirst' && _id_
+  last = 'rectangleLast' && _id_
+  println('{ QVariantList ', args, ';')
+  for(i = 0; i < mt_count(); i++)
+    ToolAppend(args, mt_arg(i))
+  end
+  println('const auto ', point, ' = HiasmTools::unpackPoint(', ToolRead('Point', args, 0), ');')
+  println('const auto ', first, ' = HiasmTools::unpackPoint(', ToolRead('RPoint1', args, 0), ');')
+  println('const auto ', last, ' = HiasmTools::unpackPoint(', ToolRead('RPoint2', args, 0), ');')
+  println('if (HiasmTools::pointInRect(', point, ', ', first, ', ', last, ', ', get('Point2AsOffset') == 'True', ')) {')
+  event(onTrue)
+  println('} else {')
+  event(onFalse)
+  println('} }')
+end

@@ -1,0 +1,58 @@
+include('qtSystemInventory')
+func doInfo(_data)
+  ReadItem(_data, 'Id')
+end
+func DeviceID()
+  return(FieldValue('DeviceID') && '.toString()' )
+end
+func Name()
+  return(FieldValue('Name') && '.toString()' )
+end
+func Manufacturer()
+  return(FieldValue('Manufacturer') && '.toString()' )
+end
+func AdapterType()
+  return(FieldValue('AdapterType') && '.toString()' )
+end
+func MACAddress()
+  return(FieldValue('MACAddress') && '.toString()' )
+end
+func ServiceName()
+  return(FieldValue('ServiceName') && '.toString()' )
+end
+func PNPDeviceID()
+  return(FieldValue('PNPDeviceID') && '.toString()' )
+end
+func SystemName()
+  return(FieldValue('SystemName') && '.toString()' )
+end
+func DNSHostName()
+  return(FieldValue('DNSHostName') && '.toString()' )
+end
+func DNSDomain()
+  return(FieldValue('DNSDomain') && '.toString()' )
+end
+func DHCPEnabled()
+  return(FieldValue('DHCPEnabled') && '.toInt()' )
+end
+func WINSServer()
+  return(FieldValue('WINSPrimaryServer') && '.toString()' )
+end
+func DHCPServer()
+  return(FieldValue('DHCPServer') && '.toString()' )
+end
+func IPArray()
+  return('HiasmSystem::fieldList(' && FieldValue('IPAddress') && ')' )
+end
+func MaskArray()
+  return('HiasmSystem::fieldList(' && FieldValue('IPSubnet') && ')' )
+end
+func GatewayArray()
+  return('HiasmSystem::fieldList(' && FieldValue('DefaultIPGateway') && ')' )
+end
+func MetricArray()
+  return('HiasmSystem::fieldList(' && FieldValue('GatewayCostMetric') && ')' )
+end
+func DNSArray()
+  return('HiasmSystem::fieldList(' && FieldValue('DNSServerSearchOrder') && ')' )
+end

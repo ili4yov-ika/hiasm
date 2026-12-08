@@ -1,0 +1,34 @@
+include('qtStringArgs')
+
+func ResultStream()
+  return(StringResult('QVariant()') && '.value<HiasmPackage::Stream>()')
+end
+
+func doPack(_data)
+  fvar(names, name, i, offset, part)
+  names = split(get('DataCount'), "\n")
+  offset = 0
+  println('{ QVariantList values; QVariantList payload;')
+  for(i = 0; i < mt_count(); i++)
+    part = mt_arg(i)
+    if(isnull(part))
+      println('payload.append(QVariant());')
+    else
+      println('qt_mst_append(payload, ', part, ');')
+    end
+  end
+  for(i = 0; i < names.size(); i++)
+    name = names.get(i)
+    if(len(name) > 0)
+      if(linked(name))
+        println('values.append(qt_mst_value(', d(name), '));')
+      else
+        println('values.append(payload.value(', offset, '));')
+        offset = offset + 1
+      end
+    end
+  end
+  println(StringResult('QVariant()'), ' = QVariant::fromValue(HiasmFiles::buffer(HiasmFiles::packValues(values)));')
+  StringOutput(onPack, ResultStream())
+  println('}')
+end

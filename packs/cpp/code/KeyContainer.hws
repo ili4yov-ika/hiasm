@@ -1,0 +1,63 @@
+include('qtCryptoTools')
+
+func KeyPair()
+  return(CryptoSlot(0))
+end
+
+func PublicKey()
+  return(CryptoSlot(1))
+end
+
+func doCreateKeyContainer(_data)
+  fvar(args, i, containernameArg)
+  args = 'cryptoArgs' && _id_
+  println('{ QVariantList ', args, ';')
+  for(i = 0; i < mt_count(); i++)
+    ToolAppend(args, mt_arg(i))
+  end
+  containernameArg = 'cryptoContainerName' && _id_
+  println('const auto ', containernameArg, ' = ', CryptoConfigured('ContainerName', args), ';')
+  CryptoResult('HiasmTools::keyContainer(0, ' && containernameArg && '.toString(), {})', 'onCreateKeyContainer', 0, 0, 0)
+  println('}')
+end
+
+func doDeleteKeyContainer(_data)
+  fvar(args, i, containernameArg)
+  args = 'cryptoArgs' && _id_
+  println('{ QVariantList ', args, ';')
+  for(i = 0; i < mt_count(); i++)
+    ToolAppend(args, mt_arg(i))
+  end
+  containernameArg = 'cryptoContainerName' && _id_
+  println('const auto ', containernameArg, ' = ', CryptoConfigured('ContainerName', args), ';')
+  CryptoResult('HiasmTools::keyContainer(1, ' && containernameArg && '.toString(), {})', 'onDeleteKeyContainer', 0, 0, 0)
+  println('}')
+end
+
+func doImportKeyPair(_data)
+  fvar(args, i, containernameArg, importkeypairArg)
+  args = 'cryptoArgs' && _id_
+  println('{ QVariantList ', args, ';')
+  for(i = 0; i < mt_count(); i++)
+    ToolAppend(args, mt_arg(i))
+  end
+  containernameArg = 'cryptoContainerName' && _id_
+  println('const auto ', containernameArg, ' = ', CryptoConfigured('ContainerName', args), ';')
+  importkeypairArg = 'cryptoImportKeyPair' && _id_
+  println('const auto ', importkeypairArg, ' = ', ToolRead('ImportKeyPair', args, 'QVariant()'), ';')
+  CryptoResult('HiasmTools::keyContainer(2, ' && containernameArg && '.toString(), HiasmPackage::bytes(' && importkeypairArg && '))', 'onImportKeyPair', 0, 0, 0)
+  println('}')
+end
+
+func doExportKeyPair(_data)
+  fvar(args, i, containernameArg)
+  args = 'cryptoArgs' && _id_
+  println('{ QVariantList ', args, ';')
+  for(i = 0; i < mt_count(); i++)
+    ToolAppend(args, mt_arg(i))
+  end
+  containernameArg = 'cryptoContainerName' && _id_
+  println('const auto ', containernameArg, ' = ', CryptoConfigured('ContainerName', args), ';')
+  CryptoResult('HiasmTools::keyContainer(3, ' && containernameArg && '.toString(), {})', 'onExportKeyPair', 2, 0, 0)
+  println('}')
+end

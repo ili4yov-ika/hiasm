@@ -1,0 +1,7 @@
+include('qtPackageArgs')
+func doWrite(_data)
+  println('{ const auto sent = HiasmSystem::mail(', PortText('Computer', cstr(get('Computer'))), ', ',
+    PortText('Name', cstr(get('Name'))), ', ', PortText('Text', PortPayload(_data, '""')), ');')
+  event(onStatus, 'int(sent)')
+  println('}')
+end

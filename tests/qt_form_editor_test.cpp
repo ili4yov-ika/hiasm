@@ -1,6 +1,7 @@
 #include "main_window.h"
 #include "scheme_editor.h"
 #include "form_canvas.h"
+#include "../packs/cpp/qt/custom_widgets.h"
 #include "../packs/cpp/qt/widget_align.h"
 #include <QApplication>
 #include <QComboBox>
@@ -22,6 +23,7 @@
 #include <QScrollBar>
 #include <QSlider>
 #include <QToolBar>
+#include <QToolButton>
 #include <QTreeWidget>
 #include <QFile>
 #include <QListWidget>
@@ -33,6 +35,149 @@
 #include <memory>
 
 #define CHECK(c) do { if (!(c)) { std::fprintf(stderr, "line %d: %s\n", __LINE__, #c); return 1; } } while (false)
+
+int checkCustomWidgetPreviews() {
+    const auto scheme = readSchemeDiagram(QStringLiteral(R"(Make(cpp)
+Add(MainForm,1,0,0)
+{
+ Width=410
+ Height=300
+}
+Add(PanelRush,2,0,0)
+{
+ Left=16
+ Top=16
+ Width=130
+ ColorFrom=#ff0000
+ ColorFrom.Dark=#00ff00
+ ColorTo=#0000ff
+ GradientStyle=2
+}
+Add(CheckBoxRush,3,0,0)
+{
+ Left=180
+ Top=16
+ Checked=0
+}
+Add(RadioButtonRush,4,0,0)
+{
+ Left=180
+ Top=46
+ Selected=0
+}
+Add(ButtonRush,5,0,0)
+{
+ Left=180
+ Top=76
+ Enabled=1
+ ColorFromDis=#7140b0
+ GradientStyleDis=0
+}
+Add(TrackBarRush,6,0,0)
+{
+ Left=16
+ Top=85
+ Width=144
+ Max=100
+ Position=60
+ Frequency=5
+ ThumbColorFrom=#ff00ff
+ ThumbColorTo=#ff00ff
+}
+Add(ProgressBarRush,7,0,0)
+{
+ Left=16
+ Top=133
+ Max=25
+ Color=#e0d0a0
+}
+Add(LedLadder,8,0,0)
+{
+ Left=16
+ Top=165
+ Width=144
+}
+Add(LedNumber,9,0,0)
+{
+ Left=180
+ Top=165
+ Text="25"
+}
+Add(GProgressBar,10,0,0)
+{
+ Left=16
+ Top=200
+ Color=#334455
+}
+Add(BitBtn,11,0,0)
+{
+ Left=180
+ Top=200
+ FrameColor=#0088ff
+}
+Add(ChildPanelRush,12,0,0)
+{
+}
+BEGIN_SDK
+Add(EditMultiEx,13,0,0)
+{
+}
+Add(PanelRush,14,0,0)
+{
+ Left=280
+ Top=16
+ Width=80
+ ColorFrom=#008800
+ GradientStyle=0
+}
+END_SDK
+)"));
+    FormCanvas canvas;
+    canvas.setPreviewColorScheme(Qt::ColorScheme::Light);
+    CHECK(canvas.setLayer(scheme, 0, QStringLiteral("cpp"), {}));
+    canvas.show();
+    QApplication::processEvents();
+    const auto control = [&](int id) { return canvas.findChild<QWidget *>(QStringLiteral("control_%1").arg(id)); };
+    auto *panel = dynamic_cast<HiasmRushButton *>(control(2));
+    CHECK(panel && panel->skins[0].from == Qt::red && !panel->useHoverAndPressSkins);
+    const auto gradient = panel->grab().toImage();
+    CHECK(gradient.pixelColor(4, 10).red() > 200 && gradient.pixelColor(120, 10).blue() > 200);
+    auto *check = dynamic_cast<HiasmRushCheckBox *>(control(3));
+    auto *radio = dynamic_cast<HiasmRushRadio *>(control(4));
+    CHECK(check && check->isChecked() && radio && radio->isChecked());
+    auto *button = dynamic_cast<HiasmRushButton *>(control(5));
+    CHECK(button && !button->isEnabled() && button->grab().toImage().pixelColor(4, 4) == QColor("#7140b0"));
+    auto *slider = dynamic_cast<HiasmRushSlider *>(control(6));
+    CHECK(slider && slider->value() == 60 && slider->tickInterval() == 5);
+    const auto track = slider->grab().toImage().convertToFormat(QImage::Format_RGB32);
+    bool thumbVisible = false;
+    for (int y = 0; y < track.height(); ++y)
+        for (int x = 0; x < track.width(); ++x)
+            thumbVisible |= track.pixelColor(x, y) == QColor(Qt::magenta);
+    CHECK(thumbVisible);
+    auto *bar = dynamic_cast<HiasmRushProgress *>(control(7));
+    CHECK(bar && bar->maximum == 25 && bar->position == 0 && bar->caption == "%" && bar->drawProgress);
+    CHECK(bar->grab().toImage().pixelColor(4, 5) == QColor("#e0d0a0"));
+    auto *ladder = dynamic_cast<HiasmLedLadder *>(control(8));
+    CHECK(ladder && ladder->count == 20 && ladder->grab().toImage().pixelColor(2, 4).green() > 60);
+    auto *display = dynamic_cast<HiasmLedNumber *>(control(9));
+    CHECK(display && display->text == "25");
+    auto *progress = dynamic_cast<HiasmGradientProgress *>(control(10));
+    CHECK(progress && progress->grab().toImage().pixelColor(4, 5) == QColor("#334455"));
+    auto *bitButton = qobject_cast<QPushButton *>(control(11));
+    CHECK(bitButton && bitButton->isFlat() && bitButton->grab().toImage().pixelColor(4, 0) == QColor("#0088ff"));
+    CHECK(dynamic_cast<HiasmRushButton *>(control(12)));
+
+    canvas.setPreviewColorScheme(Qt::ColorScheme::Dark);
+    CHECK(canvas.setLayer(scheme, 0, QStringLiteral("cpp"), {}));
+    panel = dynamic_cast<HiasmRushButton *>(control(2));
+    CHECK(panel && panel->skins[0].from == Qt::green);
+    CHECK(panel->grab().toImage().pixelColor(4, 10).green() > 200);
+    CHECK(canvas.setLayer(scheme, 1, QStringLiteral("cpp"), QStringLiteral("PanelRush")));
+    auto *childPanel = dynamic_cast<HiasmRushButton *>(canvas.findChild<QWidget *>("panelSurface"));
+    CHECK(childPanel && childPanel->grab().toImage().pixelColor(10, 10) == QColor("#008800"));
+    return 0;
+}
 
 void drag(QWidget *widget, QPoint from, QPoint to) {
     auto send = [&](QEvent::Type type, QPoint p, Qt::MouseButton button, Qt::MouseButtons buttons) {
@@ -66,6 +211,12 @@ int checkToolbar() {
         auto *command = window.findChild<QAction *>(name);
         CHECK(command && toolbar->actions().contains(command) && !command->icon().isNull());
     }
+    const auto deleteHasSeparators = [](const QList<QAction *> &actions, QAction *command) {
+        const auto i = actions.indexOf(command);
+        return i > 0 && i + 1 < actions.size() && actions.at(i - 1)->isSeparator() && actions.at(i + 1)->isSeparator();
+    };
+    CHECK(deleteHasSeparators(toolbar->actions(), action("actionDelete")));
+    CHECK(toolbar->actions().at(toolbar->actions().indexOf(action("actionBuild")) + 1)->isSeparator());
     CHECK(window.findChild<QMenu *>("helpMenu")->actions().first() == action("actionHelp"));
     bool helpOpened = false;
     QTimer::singleShot(0, &window, [&] {
@@ -80,16 +231,19 @@ int checkToolbar() {
     QApplication::processEvents();
     auto *editor = qobject_cast<SchemeEditor *>(window.findChild<QTabWidget *>("tabs")->currentWidget());
     auto *canvas = editor->findChild<FormCanvas *>("formDesigner");
-    auto *edges = action("actionBindEdges"), *centers = action("actionBindCenter"), *padding = action("actionBindPadding");
+    const auto button = [&](const char *id) { return qobject_cast<QToolButton *>(toolbar->widgetForAction(action(id))); };
+    auto *edges = button("actionBindEdges"), *centers = button("actionBindCenter"), *padding = button("actionBindPadding");
     auto *parent = action("actionParentComponent"), *component = action("actionEditComponent");
-    CHECK(!edges->isEnabled() && !parent->isEnabled() && !component->isEnabled());
+    for (auto *binding : {edges, centers, padding}) CHECK(binding && binding->isCheckable() && !binding->isEnabled() && !binding->isChecked());
+    CHECK(!parent->isEnabled() && !component->isEnabled());
     action("actionFormEdit")->trigger();
     CHECK(edges->isEnabled() && centers->isEnabled() && padding->isEnabled());
     const auto control = [&](int id) { return canvas->findChild<QWidget *>(QStringLiteral("control_%1").arg(id)); };
     const auto centerInCanvas = [&](int id) { return control(id)->mapTo(canvas, control(id)->rect().center()); };
     const auto moveButton = [&](int dx) { const auto from = centerInCanvas(3); drag(canvas, from, from + QPoint(dx, 0)); };
     CHECK(control(2) && control(3) && control(4));
-    edges->trigger();
+    edges->click();
+    CHECK(edges->isChecked());
     moveButton(47);
     CHECK(control(3)->x() == 90);
     editor->document()->undo();
@@ -97,22 +251,27 @@ int checkToolbar() {
     drag(canvas, resizeHandle, resizeHandle + QPoint(8, 0));
     CHECK(control(3)->width() == 50);
     editor->document()->undo();
-    edges->trigger();
+    edges->click();
+    CHECK(!edges->isChecked());
 
-    centers->trigger();
+    centers->click();
+    CHECK(centers->isChecked());
     moveButton(62);
     CHECK(control(3)->x() == 105);
     editor->document()->undo();
-    centers->trigger();
+    centers->click();
+    CHECK(!centers->isChecked());
 
-    padding->trigger();
+    padding->click();
+    CHECK(padding->isChecked());
     moveButton(122);
     CHECK(control(3)->x() == 165);
     editor->document()->undo();
     moveButton(-33);
     CHECK(control(3)->x() == 5);
     editor->document()->undo();
-    padding->trigger();
+    padding->click();
+    CHECK(!padding->isChecked());
 
     const auto child = centerInCanvas(4);
     drag(canvas, child, child);
@@ -122,7 +281,7 @@ int checkToolbar() {
     parent->trigger();
     CHECK(editor->currentLayerIndex() == 0 && !parent->isEnabled() && component->isEnabled());
     action("actionFormEdit")->trigger();
-    CHECK(!edges->isEnabled() && component->isEnabled());
+    CHECK(!edges->isEnabled() && !centers->isEnabled() && !padding->isEnabled() && component->isEnabled());
     component->trigger();
     CHECK(editor->diagramActive() && editor->currentLayerIndex() == 1);
     parent->trigger();
@@ -136,8 +295,9 @@ int checkToolbar() {
         const auto migratedActions = migrated.findChild<QToolBar *>("mainToolbar")->actions();
         CHECK(migratedActions.at(0)->objectName() == "actionOpen" && migratedActions.at(1)->objectName() == "actionSave");
         for (const auto &name : requested) CHECK(migratedActions.contains(migrated.findChild<QAction *>(name)));
+        CHECK(deleteHasSeparators(migratedActions, migrated.findChild<QAction *>("actionDelete")));
     }
-    CHECK(settings.value("commands/toolbarVersion").toInt() == 1);
+    CHECK(settings.value("commands/toolbarVersion").toInt() == 2);
     settings.remove("commands/layouts");
     return 0;
 }
@@ -627,4 +787,5 @@ END_SDK
     const auto *scroll = framePreview.findChild<QScrollArea *>("control_7");
     CHECK(scroll && scroll->widget()->findChild<QPushButton *>("control_10") && scroll->verticalScrollBar()->maximum() > 0);
     if (argc >= 4) CHECK(framePreview.grab().save(app.arguments().at(3)));
+    CHECK(checkCustomWidgetPreviews() == 0);
 }

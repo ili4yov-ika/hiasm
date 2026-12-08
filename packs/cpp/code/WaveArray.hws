@@ -1,0 +1,27 @@
+include('qtPackageArgs')
+func WaveState()
+  return(PortState('HiasmMedia::WaveCollection'))
+end
+func doStart
+  PortStart('HiasmMedia::WaveCollection')
+  println(WaveState(), '->load(qt_text(', cstr(get('Waves')), '));')
+  if(linked(onEndPlay))
+    println(WaveState(), '->ended = [&form] {')
+    event(onEndPlay)
+    println('};')
+  end
+  if(linked(onError))
+    println(WaveState(), '->error = [&form](const QString &waveError', _id_, ') {')
+    event(onError, 'waveError' && _id_)
+    println('};')
+  end
+end
+func doPlay(_data)
+  println(WaveState(), '->playItem(qt_mst_value(', PortPayload(_data, 0), '), ', get('UseName') == 'True', ', ', get('PlayType'), ');')
+end
+func doStop(_data)
+  println(WaveState(), '->stop();')
+end
+func Count()
+  return(WaveState() && '->items.size()')
+end

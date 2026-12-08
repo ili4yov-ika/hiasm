@@ -1,3 +1,5 @@
+include('qtLogicalArgs')
+
 func ArrayExpr()
   if(linked('Array'))
     return(d('Array'))
@@ -23,6 +25,43 @@ func QtIndex()
 end
 
 func doEnum(_data)
+  if(is_qt_project())
+    if(not linked('Array'))
+      return()
+    end
+    fvar(array, pos, item, start, step)
+    array = 'enumArray' && _id_
+    pos = 'enumPosition' && _id_
+    item = 'enumItem' && _id_
+    start = '0'
+    step = '++'
+    if(Reverse())
+      start = 'int(' && array && '.size()) - 1'
+      step = '--'
+    end
+    println('{ const auto ', array, ' = ', ArrayExpr(), ';')
+    println('int ', pos, ' = ', start, ';')
+    LogicSetStop(0)
+    println('for (; ', pos, ' >= 0 && ', pos, ' < ', array, '.size(); ', step, pos, ') {')
+    println('const auto ', item, ' = qt_array_item(', array, ', ', pos, ');')
+    println(QtIndex(), ' = ', pos, ';')
+    println(QtItem(), ' = ', item, ';')
+    event(onItem, item)
+    println('if (', LogicStop(), ') break;')
+    println('}')
+    println(QtIndex(), ' = ', pos, ';')
+    if(get('onBreakEnable') == 'True')
+      println('if (', LogicStop(), ') {')
+      event(onBreak)
+      println('} else {')
+    end
+    event(onEndEnum)
+    if(get('onBreakEnable') == 'True')
+      println('}')
+    end
+    println('}')
+    return()
+  end
   println('{')
   block.inclvl()
   println('auto hiasm_arr', _id_, ' = ', ArrayExpr(), ';')
@@ -33,10 +72,6 @@ func doEnum(_data)
   println('const std::size_t hiasm_pos', _id_, ' = hiasm_rev', _id_, ' ? hiasm_count', _id_, ' - 1 - hiasm_step', _id_, ' : hiasm_step', _id_, ';')
   println('const auto &hiasm_item', _id_, ' = hiasm_arr', _id_, '[hiasm_pos', _id_, '];')
   println('const int hiasm_index', _id_, ' = static_cast<int>(hiasm_pos', _id_, ');')
-  if(is_qt_project())
-    println(QtIndex(), ' = hiasm_index', _id_, ';')
-    println(QtItem(), ' = qt_mst_value(hiasm_item', _id_, ');')
-  end
   event(onItem, 'hiasm_item' && _id_)
   block.declvl()
   println('}')
@@ -46,6 +81,10 @@ func doEnum(_data)
 end
 
 func doStop(_data)
+  if(is_qt_project())
+    LogicSetStop(1)
+    return()
+  end
   println('break;')
 end
 

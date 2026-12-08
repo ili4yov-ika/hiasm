@@ -1,0 +1,41 @@
+include('qtCryptoTools')
+
+func KeyPair()
+  return(CryptoSlot(0))
+end
+
+func PublicKey()
+  return(CryptoSlot(1))
+end
+
+func doGenKeyPair(_data)
+  fvar(args, i)
+  args = 'cryptoArgs' && _id_
+  println('{ QVariantList ', args, ';')
+  for(i = 0; i < mt_count(); i++)
+    ToolAppend(args, mt_arg(i))
+  end
+  CryptoResult('HiasmTools::generateKeys(' && StringSetting('GenerateMode', get('GenerateMode')) && '.toInt()' && ', ' && StringSetting('KeyLength', get('KeyLength')) && '.toInt()' && ')', 'onResult', 2, 0, 0)
+  println('}')
+end
+
+func doGetPublicKey(_data)
+  fvar(args, i, externalkeypairArg)
+  args = 'cryptoArgs' && _id_
+  println('{ QVariantList ', args, ';')
+  for(i = 0; i < mt_count(); i++)
+    ToolAppend(args, mt_arg(i))
+  end
+  externalkeypairArg = 'cryptoExternalKeyPair' && _id_
+  println('const auto ', externalkeypairArg, ' = ', ToolRead('ExternalKeyPair', args, 'QVariant()'), ';')
+  CryptoResult('HiasmTools::extractPublicKey(HiasmPackage::bytes(' && externalkeypairArg && '))', 'onGetPublicKey', 1, 1, 0)
+  println('}')
+end
+
+func doGenerateMode(_data)
+  StringSet('GenerateMode', _data)
+end
+
+func doKeyLength(_data)
+  StringSet('KeyLength', _data)
+end

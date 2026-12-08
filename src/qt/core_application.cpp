@@ -1,5 +1,6 @@
 #include "core_widgets.h"
 #include "core_values.h"
+#include "project_translation.h"
 #include "scheme_trace.h"
 
 #include <QApplication>
@@ -22,45 +23,6 @@
 extern "C" const HiasmQtWidgets *hiasm_qt_widgets(unsigned version);
 
 namespace {
-QHash<QString, QString> projectTranslations(const QJsonArray &translators) {
-    QHash<QString, QString> table;
-    const QDir application(QCoreApplication::applicationDirPath());
-    for (const auto &entry : translators) {
-        const auto definition = entry.toObject();
-        const auto baseLanguage = definition.value("Lang").toString();
-        const auto key = definition.value("Key").toString();
-        const auto section = definition.value("Section").toString();
-        const auto value = definition.value("Value").toString();
-        QString language = baseLanguage;
-        if (definition.value("Place").toString().toInt() == 1 && !key.isEmpty()) {
-            QSettings settings(application.filePath(key), QSettings::IniFormat);
-            settings.beginGroup(section);
-            language = settings.value(value, baseLanguage).toString();
-        }
-#ifdef Q_OS_WIN
-        else if (!key.isEmpty()) {
-            QSettings settings(key + u'\\' + section, QSettings::NativeFormat);
-            language = settings.value(value, baseLanguage).toString();
-        }
-#endif
-        if (language.compare(baseLanguage, Qt::CaseInsensitive) == 0) {
-            const auto words = definition.value("LangWords").toObject();
-            for (auto it = words.constBegin(); it != words.constEnd(); ++it) table.insert(it.key(), it.value().toString());
-        }
-        const auto dir = definition.value("LangsDir").toString();
-        static const QRegularExpression languageCode(QStringLiteral("^[a-zA-Z0-9_-]+$"));
-        if (dir.isEmpty() || !languageCode.match(language).hasMatch()) continue;
-        const QDir languages(application.filePath(dir));
-        if (const auto external = CoreValues::loadText(languages.filePath(language + ".lng"))) {
-            for (const auto &line : CoreValues::lines(*external)) {
-                const auto equals = line.indexOf(u'=');
-                if (equals > 0) table.insert(line.left(equals), line.mid(equals + 1));
-            }
-        }
-    }
-    return table;
-}
-
 struct Node {
     int id = 0;
     QByteArray kind;
@@ -260,7 +222,7 @@ int runCore(int argc, char **argv, const QByteArray &model) {
     app.setQuitOnLastWindowClosed(false);
     Runtime runtime;
     const auto project = QJsonDocument::fromJson(model).object();
-    const auto dictionary = projectTranslations(project.value("translators").toArray());
+    const auto dictionary = HiasmHelpers::projectTranslations(project.value("translators").toArray());
     runtime.trace = project.value("trace").toBool();
     QPixmap icon;
     if (icon.loadFromData(QByteArray::fromBase64(project.value("formIcon").toString().toLatin1())))

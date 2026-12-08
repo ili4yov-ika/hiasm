@@ -98,13 +98,28 @@ bool looksLikeFragment(const QString &text) {
     return add.match(text).hasMatch();
 }
 
-QString connectionText(const QString &from, int to, const QString &target, const QList<QPointF> &bends = {},
-                       QPointF offset = {}) {
+QString connectionBendsText(const QList<QPointF> &bends, QPointF offset = {}) {
+    const auto coordinate = [](qreal position) {
+        auto text = QString::number(position, 'f', 6);
+        while (text.endsWith(u'0')) text.chop(1);
+        if (text.endsWith(u'.')) text.chop(1);
+        return text;
+    };
     QString route;
     for (const auto &point : bends)
-        route += QStringLiteral("(%1,%2)").arg(point.x() + offset.x()).arg(point.y() + offset.y());
-    return QStringLiteral(" link(%1,%2:%3,[%4])\n").arg(from).arg(to).arg(target, route);
+        route += QStringLiteral("(%1,%2)").arg(coordinate(point.x() + offset.x()), coordinate(point.y() + offset.y()));
+    return route;
 }
+
+QString connectionText(const QString &from, int to, const QString &target, const QList<QPointF> &bends = {},
+                       QPointF offset = {}) {
+    return QStringLiteral(" link(%1,%2:%3,[%4])\n").arg(from).arg(to).arg(target, connectionBendsText(bends, offset));
+}
+}
+
+void SchemeEditor::commitWireBends(int connection, const QList<QPointF> &bends) {
+    const auto &link = diagram_.layers.at(navigation_.last().layer).connections.at(connection);
+    if (link.bends != bends) applySourceEdits({{link.bendText, connectionBendsText(bends)}});
 }
 
 void SchemeEditor::applySourceEdits(TextEdits edits) {

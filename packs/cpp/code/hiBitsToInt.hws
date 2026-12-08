@@ -1,30 +1,34 @@
-func Arg(name)
-  if(linked(name))
-    return(d(name))
-  else
-    return(get(name))
-  end
-end
+include('qtLogicalArgs')
 
-func Expr()
-  fvar(expr, i)
-  expr = '0'
-  i = 1
-  while(i <= get('Count'))
-    if(is_qt_project())
-      expr = expr && ' | ((qt_text(' && Arg('Bit' && i) && ').toUInt() & 1u) << ' && (i - 1) && ')'
-    else
-      expr = expr && ' | ((' && Arg('Bit' && i) && ' & 1) << ' && (i - 1) && ')'
+func BitValues(input, cursor)
+  fvar(items, i, name)
+  items = ''
+  for(i = 1; i <= get('Count'); i++)
+    name = 'Bit' && i
+    if(i > 1)
+      items = items && ', '
     end
-    i = i + 1
+    items = items && LogicRead(name, input, cursor, 0)
   end
-  return(expr)
+  return(items)
 end
 
 func doNumber(_data)
-  event(onNumber, Expr())
+  fvar(input, cursor, i)
+  input = 'bitInputs' && _id_
+  cursor = 'bitCursor' && _id_
+  println('{ QVariantList ', input, '; qsizetype ', cursor, ' = 0;')
+  for(i = 0; i < mt_count(); i++)
+    LogicAppend(input, mt_arg(i))
+  end
+  StringOutput(onNumber, 'HiasmLogic::numberFromBits({' && BitValues(input, cursor) && '})')
+  println('}')
 end
 
-func Number()
-  return(Expr())
+func Number(_data)
+  fvar(input, cursor)
+  input = 'bitInputs' && _id_
+  cursor = 'bitCursor' && _id_
+  return('([&] { const auto ' && input && ' = qt_mst_tuple(' && PortPayload(_data, 'QVariantList()') &&
+    '); qsizetype ' && cursor && ' = 0; return HiasmLogic::numberFromBits({' && BitValues(input, cursor) && '}); }())')
 end

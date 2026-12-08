@@ -4,16 +4,20 @@
 #include "studio_tools.h"
 #include "element_config.h"
 #include "form_canvas.h"
+#include "legacy_build.h"
 #include "package_paths.h"
 #include "project_type.h"
 #include "property_image_editor.h"
 #include "../../packs/cpp/qt/widget_theme_colors.h"
+#include "../../packs/cpp/qt/legacy_text.h"
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include "../RTCG/CGTShare.h"
 #include <QDesktopServices>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
+#include <QStyleOptionButton>
 #include <QMenu>
 #include <QPainter>
 #include <array>
@@ -35,6 +39,7 @@
 #include <QTextBlock>
 #include <QSignalBlocker>
 #include <QTimer>
+#include <QToolTip>
 #include <QUrl>
 #include <QWheelEvent>
 #include <limits>
@@ -65,6 +70,53 @@ QString scriptValue(const QVariant &value, int type) {
         return QStringLiteral("Real(%1)").arg(value.toDouble());
     }
     return text;
+}
+
+QFileInfo linkedSchemeFile(const SchemeElement &element, const QString &projectFile) {
+    const auto path = propertyText(element.value("SHA"));
+    if (path.isEmpty() || (projectFile.isEmpty() && !QDir::isAbsolutePath(path))) return {};
+    const QFileInfo file(QDir(QFileInfo(projectFile).absolutePath()), path);
+    if (!file.isFile() || file.suffix().compare(QStringLiteral("sha"), Qt::CaseInsensitive) != 0) return {};
+    return file;
+}
+
+QImage schemeThumbnail(const SchemeLayer &layer, const QString &root, const QString &pack, const QPalette &palette) {
+    if (layer.elements.isEmpty()) return {};
+    QImage image(QSize(400, 280), QImage::Format_ARGB32_Premultiplied);
+    image.fill(palette.color(QPalette::Base));
+    QHash<int, QPointF> centers;
+    QRectF bounds;
+    for (const auto &element : layer.elements) {
+        const QRectF box(element.position, QSizeF(28, 28));
+        bounds = bounds.united(box);
+        centers.insert(element.id, box.center());
+    }
+    for (const auto &connection : layer.connections)
+        for (const auto &bend : connection.bends) bounds = bounds.united(QRectF(bend, QSizeF(1, 1)));
+    bounds.adjust(-12, -12, 12, 12);
+
+    QPainter painter(&image);
+    painter.setRenderHint(QPainter::Antialiasing);
+    const auto scale = qMin(image.width() / bounds.width(), image.height() / bounds.height());
+    painter.translate(QPointF(image.rect().center()));
+    painter.scale(scale, scale);
+    painter.translate(-bounds.center());
+    painter.setPen(QPen(palette.color(QPalette::Text), 0));
+    for (const auto &connection : layer.connections) {
+        if (!centers.contains(connection.targetId)) continue;
+        QPolygonF path{centers.value(layer.elements.at(connection.source).id)};
+        path.append(connection.bends);
+        path.append(centers.value(connection.targetId));
+        painter.drawPolyline(path);
+    }
+    painter.setPen(QPen(palette.color(QPalette::Mid), 0));
+    painter.setBrush(palette.brush(QPalette::Button));
+    for (const auto &element : layer.elements) {
+        const QRectF box(element.position, QSizeF(28, 28));
+        painter.drawRect(box);
+        elementIcon(root, pack, element.name).paint(&painter, box.adjusted(6, 6, -6, -6).toRect());
+    }
+    return image;
 }
 
 class CoreAnnotationItem final : public QGraphicsRectItem {
@@ -113,7 +165,13 @@ public:
             if (equals >= 0 && (protocol < 0 || equals < protocol)) link_ = link_.mid(equals + 1);
             setCursor(Qt::PointingHandCursor);
         } else {
-            text_ = propertyText(properties_.value(shape_ ? "Text" : "Info"));
+            if (name_ == "VisualStrings") {
+                QStringList lines;
+                if (decodeSchemeLines(properties_.value("Lines"), lines)) text_ = lines.join(u'\n');
+                else text_ = propertyText(properties_.value("Lines")).replace(QStringLiteral("#13#10"), QStringLiteral("\n"));
+                properties_.insert("HAlign", QStringLiteral("0"));
+                properties_.insert("VAlign", QStringLiteral("0"));
+            } else text_ = propertyText(properties_.value(shape_ ? "Text" : "Info"));
             link_ = propertyText(properties_.value("Link"));
         }
     }
@@ -127,7 +185,14 @@ public:
         painter->save();
         const auto area = rect().adjusted(0.5, 0.5, -0.5, -0.5);
         const int frame = properties_.value("Frame").toInt();
-        if (shape_) {
+        if (name_ == "SDKBtn") {
+            QStyleOptionButton button;
+            button.rect = area.toRect();
+            button.palette = colors_;
+            button.text = propertyText(properties_.value("Caption"));
+            button.state = QStyle::State_Enabled | (isSelected() ? QStyle::State_HasFocus : QStyle::State_None);
+            QApplication::style()->drawControl(QStyle::CE_PushButton, &button, painter);
+        } else if (shape_) {
             const auto penColor = HiasmColors::resolve(properties_.value("PColor"), colors_);
             const auto fill = HiasmColors::resolve(properties_.value("Color"), colors_);
             const int penStyle = qBound(0, properties_.value("PStyle").toInt(), 4);
@@ -146,11 +211,17 @@ public:
             const bool legacyFrame = legacy_ || name_ == "PointHint";
             if (properties_.value("Transparent").toInt() != 0)
                 painter->fillRect(area, colors_.brush(QPalette::ToolTipBase));
-            if (frame != (legacyFrame ? 1 : 0)) {
+            if (frame == 3) {
+                QLinearGradient stroke(area.topLeft(), area.bottomRight());
+                stroke.setColorAt(0, colors_.color(QPalette::Highlight));
+                stroke.setColorAt(1, colors_.color(QPalette::Mid));
+                painter->setPen(QPen(QBrush(stroke), 1));
+                painter->drawRect(area);
+            } else if (frame != (legacyFrame ? 1 : 0)) {
                 painter->setPen(QPen(colors_.color(QPalette::Mid), 1, frame == (legacyFrame ? 0 : 2) ? Qt::DotLine : Qt::SolidLine));
                 painter->drawRect(area);
             }
-        } else if (!linked_ && frame == 0) {
+        } else if (!linked_ && frame == 0 && name_ != "VisualStrings") {
             painter->setPen(colors_.color(QPalette::Mid));
             painter->drawRect(area);
         }
@@ -158,7 +229,7 @@ public:
             const auto size = image_.size().scaled(area.size().toSize(), Qt::KeepAspectRatio);
             painter->drawPixmap(QRect((area.center() - QPointF(size.width()/2.0, size.height()/2.0)).toPoint(), size), image_);
         }
-        if (!text_.isEmpty()) {
+        if (!text_.isEmpty() && name_ != "SDKBtn") {
             const Qt::Alignment horizontal[] = {Qt::AlignLeft, Qt::AlignHCenter, Qt::AlignRight};
             const Qt::Alignment vertical[] = {Qt::AlignTop, Qt::AlignVCenter, Qt::AlignBottom};
             const int h = properties_.value("HAlign", QStringLiteral("1")).toInt();
@@ -256,12 +327,15 @@ QPainterPath wirePath(const QPointF &start, const QPointF &end, const QList<QPoi
         const auto project = [data](QPointF p) { return data ? QPointF(-p.y(), p.x()) : p; };
         const auto line = [&](qreal u, qreal v) { path.lineTo(data ? QPointF(v, -u) : QPointF(u, v)); };
         const auto a = project(start), b = project(end);
-        constexpr int gap = 14;
-        if (b.x() - a.x() >= 2 * gap) {
-            const auto mid = (a.x() + b.x()) / 2;
-            line(mid, a.y());
-            line(mid, b.y());
+        // A forward route fits between the ports even when the gap is narrow.
+        if (b.x() >= a.x()) {
+            if (a.y() != b.y()) {
+                const auto mid = (a.x() + b.x()) / 2;
+                line(mid, a.y());
+                line(mid, b.y());
+            }
         } else {
+            constexpr int gap = 14;
             const auto s1 = project(source.topLeft()).y(), s2 = project(source.bottomRight()).y();
             const auto t1 = project(target.topLeft()).y(), t2 = project(target.bottomRight()).y();
             qreal across;
@@ -278,6 +352,12 @@ QPainterPath wirePath(const QPointF &start, const QPointF &end, const QList<QPoi
         }
     }
     path.lineTo(end);
+    return path;
+}
+
+QPainterPath wirePolyline(const QList<QPointF> &vertices) {
+    QPainterPath path(vertices.first());
+    for (qsizetype i = 1; i < vertices.size(); ++i) path.lineTo(vertices.at(i));
     return path;
 }
 
@@ -373,6 +453,7 @@ SchemeEditor::SchemeEditor(const QString &source, const QString &fileName, const
     connect(ui_.editorViews, &QTabWidget::currentChanged, this, [this] {
         cancelPlacement();
         cancelWireDrag();
+        cancelWireRouteDrag();
         cancelDiagramTool();
         const auto *view = ui_.editorViews->currentWidget();
         ui_.zoomValue->setVisible(view == ui_.diagramPage);
@@ -400,6 +481,8 @@ SchemeEditor::SchemeEditor(const QString &source, const QString &fileName, const
 }
 
 SchemeEditor::~SchemeEditor() {
+    cancelWireDrag();
+    cancelWireRouteDrag();
     // Removing selected graphics items emits selectionChanged during scene destruction.
     disconnect(scene_, nullptr, this, nullptr);
 }
@@ -494,19 +577,24 @@ bool SchemeEditor::insertElement(const QString &name, std::optional<QPoint> at) 
     const auto placement = formPosition ? QStringLiteral(" Left=%1\n Top=%2\n")
         .arg(formPosition->x()).arg(formPosition->y()) : QString();
     const bool pageControl = packName() == "cpp" && name == "PageControl";
+    const bool polymorph = packName() == "cpp" && name == "PolymorphMulti";
     auto initial = config.sub.isEmpty() || pageControl ? placement : QString();
     if (pageControl) initial += QStringLiteral(" Childrens=#4:Page|\n Selected=\"Page\"\n");
+    if (polymorph) initial += QStringLiteral(" Childrens=#5:Class|\n Selected=\"base\"\n");
     if (name == "LineBreak") initial += QStringLiteral(" Primary=[%1,-70,0]\n").arg(allocateId());
     entry += QStringLiteral("Add(%1,%2,%3,%4)\n{\n%5}\n")
         .arg(name).arg(ownerId).arg(position.x()).arg(position.y()).arg(initial);
-    if (pageControl) {
+    if (pageControl || polymorph) {
         const auto frame = [&](int id) {
             return QStringLiteral("BEGIN_SDK\n  Add(EditPolyMulti,%1,14,14)\n  {\n   WorkCount=#5:##add|8:##select|8:##delete|7:##clear|\n   VarCount=#7:##count|7:##index|\n  }\n").arg(id);
         };
         entry += frame(allocateId()) + QStringLiteral("END_SDK\n");
         entry += frame(allocateId());
-        entry += QStringLiteral("  Add(PagePanel,%1,56,56)\n  {\n   Caption=\"Page\"\n  }\nEND_SDK\n").arg(allocateId());
-    } else if (name == "DocumentTemplate" || name == "ActionSkin") {
+        if (pageControl)
+            entry += QStringLiteral("  Add(PagePanel,%1,56,56)\n  {\n   Caption=\"Page\"\n  }\n").arg(allocateId());
+        entry += QStringLiteral("END_SDK\n");
+    } else if (name == "DocumentTemplate" || name == "ActionSkin" ||
+               ((pack == "cpp" || pack == "_base") && (name == "ViewSHA" || name == "ImageMulti"))) {
         entry += QStringLiteral("BEGIN_SDK\nEND_SDK\n");
     } else if (config.createsSdkOnInsertion()) {
         QByteArray frame = config.editClass;
@@ -630,6 +718,42 @@ const SchemeLayer &SchemeEditor::inspectedLayer() const {
     return diagram_.layers.at(isFormView() ? form_->propertyTarget(index)->first : navigation_.last().layer);
 }
 
+QStringList SchemeEditor::selectedTranslations() const {
+    const auto *element = inspectedElement();
+    return element ? element->translatedProperties : QStringList{};
+}
+
+std::optional<bool> SchemeEditor::selectedTranslationState(const QString &name) const {
+    const auto *element = inspectedElement();
+    const auto pack = packName();
+    if (!element || diagramDirty_ || (pack != "cpp" && pack != "_base")) return std::nullopt;
+    const auto config = elementConfig(editorPackRoot(pack), pack, element->name);
+    for (const auto &property : config.properties) {
+        const auto key = QString::fromUtf8(property.name);
+        if (key.compare(name, Qt::CaseInsensitive) != 0) continue;
+        const auto stored = element->propertyIndex(key) >= 0 ? element->value(key) : QString::fromUtf8(property.initial);
+        if (property.type == data_str || property.type == data_list ||
+            (property.type == data_data && stored.startsWith(QStringLiteral("String("))))
+            return element->translatedProperties.contains(key, Qt::CaseInsensitive);
+        break;
+    }
+    return std::nullopt;
+}
+
+bool SchemeEditor::changeSelectedTranslation(const QString &name, bool enabled) {
+    const auto state = selectedTranslationState(name);
+    if (!state) return false;
+    if (*state == enabled) return true;
+    const auto *element = inspectedElement();
+    TextEdits edits;
+    if (enabled) edits.append({{element->bodyEnd, 0}, QStringLiteral(" MakeTrans(%1)\n").arg(name)});
+    else for (qsizetype i = 0; i < element->translatedProperties.size(); ++i)
+        if (element->translatedProperties[i].compare(name, Qt::CaseInsensitive) == 0)
+            edits.append({element->translationLines.at(i), {}});
+    applySourceEdits(edits);
+    return true;
+}
+
 bool SchemeEditor::selectedPointEnabled(const QString &name) const {
     const auto *element = inspectedElement();
     if (!element) return false;
@@ -708,7 +832,8 @@ void SchemeEditor::drawLayer(bool retainView) {
     const int scrollX = ui_.canvas->horizontalScrollBar()->value();
     const int scrollY = ui_.canvas->verticalScrollBar()->value();
     resizePreview_ = nullptr;
-    wireDrag_.reset();
+    cancelWireDrag();
+    cancelWireRouteDrag();
     wires_.clear();
     scene_->clear();
     elementItems_.clear();
@@ -765,8 +890,9 @@ void SchemeEditor::drawLayer(bool retainView) {
         std::array<int, 5> counts{};
         for (const auto &p : ports) ++counts[p.kind];
         const bool sdkButton = element.name == "SDKBtn";
-        const bool annotation = isCoreAnnotation(element.name) && !sdkButton && element.name != "BugReport" &&
-                                element.name != "ScriptEvents" && element.name != "AccessFTP";
+        const bool visualStrings = element.name == "VisualStrings";
+        const bool annotation = visualStrings || (isCoreAnnotation(element.name) && element.name != "BugReport" &&
+                                element.name != "ScriptEvents" && element.name != "AccessFTP");
         const bool lineBreak = config.className == "LineBreak" || config.className == "LineBreakEx";
         const bool labelOnly = lineBreak || element.name == "Check" || sdkButton;
         QString caption = labelOnly ? propertyText(element.value("Caption")) : element.name;
@@ -777,8 +903,8 @@ void SchemeEditor::drawLayer(bool retainView) {
         const int labelWidth = icon.isNull() || labelOnly ? qBound(32, metrics.horizontalAdvance(caption) + 10, 200) : 32;
         const int hoff = frame ? qMin(frameProperty(element, "HOffset", 0), 1000000) : 0;
         const int voff = frame ? qMin(frameProperty(element, "VOffset", 0), 1000000) : 0;
-        const QSize minimum(qMax(frame ? 32 : labelWidth, hoff + 7 * qMax(counts[pt_Var], counts[pt_Data]) + 3),
-                            qMax(32, voff + 7 * qMax(counts[pt_Work], counts[pt_Event]) + 3));
+        const QSize minimum(qMax(frame || visualStrings ? 32 : labelWidth, hoff + 7 * qMax(counts[pt_Var], counts[pt_Data]) + 3),
+                            qMax(visualStrings ? 18 : 32, voff + 7 * qMax(counts[pt_Work], counts[pt_Event]) + 3));
         const auto initialSize = [&](const char *key, int fallback) {
             for (const auto &property : config.properties)
                 if (property.name == key) return property.initial.toInt();
@@ -797,9 +923,22 @@ void SchemeEditor::drawLayer(bool retainView) {
             item->setZValue(-0.5);
             scene_->addItem(item);
         } else if (annotation) {
+            auto picture = corePictures_.value(propertyText(element.value("PictureURL")));
+            if (picture.isNull() && (element.name == "ViewSHA" || element.name == "ImageMulti")) {
+                picture = decodePropertyImage(element.value("Picture"));
+                if (picture.isNull() && element.name == "ImageMulti") {
+                    QFile file(linkedSchemeFile(element, fileName()).absoluteFilePath());
+                    if (file.open(QIODevice::ReadOnly) && file.size() <= 2 * 1024 * 1024) {
+                        const auto linked = readSchemeDiagram(HiasmText::decode(file.readAll()));
+                        if (!linked.errorLine && !linked.layers.isEmpty())
+                            picture = schemeThumbnail(linked.layers.first(), root, pack, colors);
+                    }
+                }
+                if (picture.isNull() && element.child >= 0)
+                    picture = schemeThumbnail(diagram_.layers.at(element.child), root, pack, colors);
+            }
             item = new CoreAnnotationItem(element.name, config, values, QRectF(0, 0, width, height), colors, font(),
-                                          pack != "cpp" && pack != "_base" && pack != "web" && pack != "modules",
-                                          corePictures_.value(propertyText(element.value("PictureURL"))));
+                                          pack != "cpp" && pack != "_base" && pack != "web" && pack != "modules", std::move(picture));
             scene_->addItem(item);
         } else {
             const auto brush = colors.brush(element.child >= 0 ? QPalette::AlternateBase : QPalette::Button);
@@ -864,7 +1003,8 @@ void SchemeEditor::drawLayer(bool retainView) {
             point->setPos(at);
             point->setPen(QPen(QColor("#435043"), 0));
             point->setBrush(QColor("#79e65a"));
-            point->setToolTip(name);
+            const auto description = QString::fromUtf8(p.description).trimmed();
+            point->setToolTip(description.isEmpty() ? name : name + u'\n' + description);
             point->setData(2, name);
             point->setData(3, p.kind);
             point->setData(PortOwnerRole, portOwner);
@@ -914,7 +1054,17 @@ void SchemeEditor::drawLayer(bool retainView) {
 void SchemeEditor::enterChild(int index, int childIndex) {
     const auto &e = diagram_.layers.at(navigation_.last().layer).elements.at(index);
     if (e.childLayers.isEmpty()) return;
-    if (childIndex < 0) childIndex = int(e.childLayers.size()) - 1;
+    if (childIndex < 0) {
+        childIndex = int(e.childLayers.size()) - 1;
+        if (e.name == "PolymorphMulti") {
+            QStringList classes;
+            decodeSchemeLines(e.value("Childrens"), classes);
+            const auto selected = propertyText(e.value("Selected"));
+            if (selected.compare(QStringLiteral("base"), Qt::CaseInsensitive) == 0) childIndex = 0;
+            else for (int i = 0; i < classes.size(); ++i)
+                if (classes[i].compare(selected, Qt::CaseInsensitive) == 0) { childIndex = i + 1; break; }
+        }
+    }
     if (childIndex >= e.childLayers.size()) return;
     navigation_.append({e.childLayers.at(childIndex), e.id, e.name, childIndex});
     showCurrentLevel();
@@ -1016,18 +1166,68 @@ void SchemeEditor::populateChildLevels() {
             const auto &element = elements.at(i);
             if (element.child < 0) continue;
             const auto title = QStringLiteral("%1 [%2]").arg(element.name).arg(element.id);
-            if (element.name == "PageControl" && element.childLayers.size() > 1) {
+            const bool polymorph = element.name == "PolymorphMulti" && packName() == "cpp";
+            if (polymorph || ((element.name == "PageControl" || element.name == "ChildFormPoly" ||
+                              element.name == "ChildPanelPoly") && element.childLayers.size() > 1)) {
                 auto *pages = menu->addMenu(title);
                 QStringList names;
                 for (const auto &[key, value] : element.properties)
                     if (key == "Childrens") decodeSchemeLines(value, names);
-                pages->addAction(QStringLiteral("EditPolyMulti"), this, [this, i] { enterChild(i, 0); });
+                pages->addAction(trEditor("Base scheme"), this, [this, i] { enterChild(i, 0); });
                 for (int child = 1; child < element.childLayers.size(); ++child)
                     pages->addAction(names.value(child - 1, QString::number(child)), this, [this, i, child] { enterChild(i, child); });
+                if (polymorph) {
+                    pages->addSeparator();
+                    pages->addAction(trEditor("Add scheme class…"), this, [this, i] { addPolymorphicClass(i); });
+                }
             } else menu->addAction(title, this, [this, i] { enterChild(i); });
         }
     }
     if (menu->isEmpty()) menu->addAction(trEditor("No nested schemes"))->setEnabled(false);
+}
+
+void SchemeEditor::addPolymorphicClass(int elementIndex) {
+    const auto &element = diagram_.layers.at(navigation_.last().layer).elements.at(elementIndex);
+    const auto &base = diagram_.layers.at(element.childLayers.first()).elements;
+    if (base.isEmpty() || base.first().name != "EditPolyMulti") return;
+    QStringList classes;
+    decodeSchemeLines(element.value("Childrens"), classes);
+    if (classes.size() + 1 != element.childLayers.size()) return;
+    bool accepted = false;
+    const auto name = QInputDialog::getText(this, trEditor("Add scheme class…"), trEditor("Class name"),
+                                           QLineEdit::Normal, {}, &accepted).trimmed();
+    if (!accepted || name.isEmpty()) return;
+    if (name.compare(QStringLiteral("base"), Qt::CaseInsensitive) == 0 ||
+        std::any_of(classes.cbegin(), classes.cend(), [&](const QString &existing) {
+            return existing.compare(name, Qt::CaseInsensitive) == 0;
+        })) {
+        QMessageBox::information(this, trEditor("Add scheme class…"), trEditor("A scheme class with this name already exists."));
+        return;
+    }
+
+    QSet<int> ids;
+    for (const auto &layer : diagram_.layers)
+        for (const auto &node : layer.elements) {
+            ids.insert(node.id);
+            if (const auto primary = lineBreakPrimary(node)) ids.insert(primary->first);
+        }
+    int id = 1;
+    while (ids.contains(id)) ++id;
+    QString points;
+    for (const auto *key : {"WorkCount", "EventCount", "VarCount", "DataCount"}) {
+        const auto value = base.first().value(QString::fromLatin1(key));
+        if (!value.isEmpty()) points += QStringLiteral("   %1=%2\n").arg(QString::fromLatin1(key), value);
+    }
+    const auto addition = QStringLiteral("BEGIN_SDK\n  Add(EditPolyMulti,%1,14,14)\n  {\n%2  }\nEND_SDK\n").arg(id).arg(points);
+    const auto end = element.declaration.start + element.declaration.length;
+    const auto property = element.propertyIndex(QStringLiteral("Childrens"));
+    classes.append(name);
+    const auto encoded = encodeSchemeLines(classes);
+    const auto propertySpan = property < 0 ? SchemeTextSpan{element.bodyEnd, 0} : element.propertyValues[property];
+    const auto replacement = property < 0 ? QStringLiteral(" Childrens=%1\n").arg(encoded) : encoded;
+    applySourceEdits({{propertySpan, replacement},
+                      {{end, 0}, end && source().at(end - 1) == u'\n' ? addition : u'\n' + addition}});
+    enterChild(elementIndex, int(classes.size()));
 }
 
 void SchemeEditor::refreshForm() {
@@ -1036,8 +1236,7 @@ void SchemeEditor::refreshForm() {
     QString host;
     if (navigation_.size() > 1)
         host = QString::fromUtf8(elementConfig(editorPackRoot(pack), pack, navigation_.last().name).sub);
-    const bool available = !diagram_.errorLine && (pack == "cpp" || pack == "_base" || pack == "delphi") &&
-        form_->setLayer(diagram_, layer, pack, host);
+    const bool available = !diagram_.errorLine && form_->setLayer(diagram_, layer, pack, host);
     ui_.formScroll->setVisible(available);
     ui_.formUnavailable->setVisible(!available);
     if (available) {
@@ -1223,6 +1422,7 @@ void SchemeEditor::removeConnection(int index) {
 
 void SchemeEditor::beginWireDrag(QGraphicsItem *point, const QPoint &start) {
     cancelWireDrag();
+    QToolTip::hideText();
     const auto &layer = diagram_.layers.at(navigation_.last().layer);
     int id = point->data(PortOwnerRole).toInt();
     auto name = point->data(2).toString();
@@ -1248,6 +1448,7 @@ void SchemeEditor::beginWireDrag(QGraphicsItem *point, const QPoint &start) {
 
 void SchemeEditor::cancelWireDrag() {
     if (!wireDrag_) return;
+    if (wireDrag_->tooltipPort) QToolTip::hideText();
     if (auto *wire = wires_.value(wireDrag_->connection)) wire->show();
     delete wireDrag_->preview;
     wireDrag_.reset();
@@ -1273,6 +1474,106 @@ void SchemeEditor::finishWireDrag(const QPoint &position) {
     } else if (!point && drag.connection >= 0) {
         removeConnection(drag.connection);
     }
+}
+
+bool SchemeEditor::beginWireRouteDrag(const QPoint &position) {
+    constexpr int radius = 5;
+    const QPoint margin(radius, radius);
+    const auto candidates = ui_.canvas->items(QRect(position - margin, position + margin),
+                                              Qt::IntersectsItemBoundingRect);
+    const auto transform = ui_.canvas->viewportTransform();
+    const auto distanceSquared = [position](QPointF point) {
+        const auto delta = point - position;
+        return QPointF::dotProduct(delta, delta);
+    };
+    for (const auto *item : candidates) {
+        if (!item->data(1).isValid()) continue;
+        const int connection = item->data(1).toInt();
+        const auto *wire = wires_.value(connection);
+        if (wire != item) continue;
+
+        const auto &path = wire->path();
+        QList<QPointF> vertices, screenVertices;
+        for (int i = 0; i < path.elementCount(); ++i) {
+            const QPointF vertex = path.elementAt(i);
+            vertices.append(vertex);
+            screenVertices.append(transform.map(vertex));
+        }
+        qreal nearest = radius * radius;
+        qsizetype vertex = -1;
+        std::optional<QPointF> insertion;
+        for (qsizetype i = 1; i + 1 < vertices.size(); ++i) {
+            const auto distance = distanceSquared(screenVertices.at(i));
+            if (distance > nearest) continue;
+            nearest = distance;
+            vertex = i;
+        }
+        if (vertex < 0) {
+            for (qsizetype i = 1; i < vertices.size(); ++i) {
+                const auto a = screenVertices.at(i - 1);
+                const auto edge = screenVertices.at(i) - a;
+                const auto lengthSquared = QPointF::dotProduct(edge, edge);
+                if (lengthSquared <= 0.) continue;
+                const auto fraction = qBound(0., QPointF::dotProduct(position - a, edge) / lengthSquared, 1.);
+                if (fraction == 0. || fraction == 1.) continue;
+                const auto distance = distanceSquared(a + fraction * edge);
+                if (distance > nearest) continue;
+                nearest = distance;
+                vertex = i;
+                insertion = vertices.at(i - 1) + fraction * (vertices.at(i) - vertices.at(i - 1));
+            }
+        }
+        if (vertex < 0) continue;
+
+        wireRouteDrag_ = WireRouteDrag{vertices, ui_.canvas->mapToScene(position), connection, vertex, insertion};
+        ui_.canvas->setFocus();
+        ui_.canvas->viewport()->setCursor(Qt::SizeAllCursor);
+        return true;
+    }
+    return false;
+}
+
+QList<QPointF> SchemeEditor::wireRouteAt(const QPoint &position) const {
+    const auto &drag = *wireRouteDrag_;
+    const auto delta = ui_.canvas->mapToScene(position) - drag.press;
+    auto vertices = drag.vertices;
+    const auto origin = drag.insertion.value_or(vertices.at(drag.vertex));
+    constexpr qreal limit = std::numeric_limits<int>::max();
+    const QPointF moved(qBound(-limit, origin.x() + delta.x(), limit),
+                        qBound(-limit, origin.y() + delta.y(), limit));
+    if (drag.insertion) {
+        vertices.insert(drag.vertex, moved);
+        return vertices;
+    }
+    vertices[drag.vertex] = moved;
+    // Keep adjoining horizontal and vertical runs aligned without moving the ports.
+    for (const int step : {-1, 1}) {
+        auto neighbor = drag.vertex + step;
+        if (neighbor <= 0 || neighbor >= vertices.size() - 1) continue;
+        const bool vertical = drag.vertices.at(neighbor).x() == origin.x();
+        for (; neighbor > 0 && neighbor < vertices.size() - 1; neighbor += step) {
+            const auto point = drag.vertices.at(neighbor);
+            if (vertical && point.x() == origin.x()) vertices[neighbor].setX(moved.x());
+            else if (!vertical && point.y() == origin.y()) vertices[neighbor].setY(moved.y());
+            else break;
+        }
+    }
+    return vertices;
+}
+
+void SchemeEditor::finishWireRouteDrag(const QPoint &position) {
+    const int connection = wireRouteDrag_->connection;
+    const auto vertices = wireRouteAt(position);
+    const bool changed = vertices != wireRouteDrag_->vertices;
+    cancelWireRouteDrag();
+    if (changed) commitWireBends(connection, vertices.sliced(1, vertices.size() - 2));
+}
+
+void SchemeEditor::cancelWireRouteDrag() {
+    if (!wireRouteDrag_) return;
+    wires_.at(wireRouteDrag_->connection)->setPath(wirePolyline(wireRouteDrag_->vertices));
+    wireRouteDrag_.reset();
+    ui_.canvas->viewport()->unsetCursor();
 }
 
 bool SchemeEditor::editingSource() const {
@@ -1378,10 +1679,18 @@ std::optional<int> SchemeEditor::buildMode() const {
 
 bool SchemeEditor::supportsSchemeDebugging() const {
     const auto pack = packName();
-    if (pack != "cpp" && pack != "_base") return false;
+    if (pack != "cpp" && pack != "_base" && pack != "delphi" && pack != "fasm") return false;
     const auto updated = diagramDirty_ ? readSchemeDiagram(source()) : SchemeDiagram{};
     const auto &diagram = diagramDirty_ ? updated : diagram_;
     if (diagram.errorLine || diagram.layers.isEmpty()) return false;
+    if (pack == "delphi" || pack == "fasm") {
+#ifndef Q_OS_WIN
+        if (legacyWineProgram().isEmpty()) return false;
+#endif
+        if (legacyCodegenBridge().isEmpty()) return false;
+        const auto &elements = diagram.layers.first().elements;
+        return std::any_of(elements.cbegin(), elements.cend(), [&](const auto &element) { return legacyDebugEntry(pack, element.name); });
+    }
     for (const auto &element : diagram.layers.first().elements) {
         if (pack == "_base") {
             if (element.name == "hcTplForm" || element.name == "hcTplDialog") return true;
@@ -1467,6 +1776,7 @@ void SchemeEditor::setBuildMode(int mode) {
 void SchemeEditor::canvasMenu(const QPoint &point) {
     if (!placement_.isEmpty()) { cancelPlacement(); return; }
     if (wireDrag_) { cancelWireDrag(); return; }
+    if (wireRouteDrag_) { cancelWireRouteDrag(); return; }
     if (diagramTool_ != DiagramTool::None) { cancelDiagramTool(); return; }
     if (diagramDirty_ || diagram_.errorLine) return;
     auto *hit = ui_.canvas->itemAt(point);
@@ -1525,6 +1835,13 @@ void SchemeEditor::canvasMenu(const QPoint &point) {
         }
         start->setEnabled(!start->isEmpty());
         finish->setEnabled(!finish->isEmpty());
+        if (e.name == "Check") {
+            const auto next = e.value("Check").toInt() == 0 ? QStringLiteral("1") : QStringLiteral("0");
+            menu.addAction(trEditor("Toggle check"), this, [this, id, next] {
+                selectIds({id});
+                changeSelectedProperty(QStringLiteral("Check"), next);
+            });
+        }
         if (!customDelete && editState().remove) menu.addAction(trEditor("Delete element"), this, &SchemeEditor::deleteSelection);
     } else if (hit->data(1).isValid()) {
         menu.addAction(trEditor("Remove connection"), this, [this, index = hit->data(1).toInt()] { removeConnection(index); });
@@ -1809,6 +2126,7 @@ void SchemeEditor::activateDiagramTool(DiagramTool tool) {
     if (!diagramActive()) return;
     cancelPlacement();
     cancelWireDrag();
+    cancelWireRouteDrag();
     cancelDiagramTool();
     diagramTool_ = tool;
     ui_.canvas->setFocus();
@@ -1902,13 +2220,35 @@ bool SchemeEditor::handleDiagramTool(QMouseEvent *event) {
 
 bool SchemeEditor::eventFilter(QObject *watched, QEvent *event) {
     if (event->type() == QEvent::KeyPress && static_cast<QKeyEvent *>(event)->key() == Qt::Key_Escape &&
-        (!placement_.isEmpty() || form_->placementArmed() || wireDrag_ || diagramTool_ != DiagramTool::None)) {
+        (!placement_.isEmpty() || form_->placementArmed() || wireDrag_ || wireRouteDrag_ ||
+            diagramTool_ != DiagramTool::None)) {
         cancelPlacement();
         cancelWireDrag();
+        cancelWireRouteDrag();
         cancelDiagramTool();
         return true;
     }
     if (watched == ui_.canvas->viewport()) {
+        if (wireRouteDrag_) {
+            if (event->type() == QEvent::Hide) cancelWireRouteDrag();
+            if (event->type() == QEvent::MouseMove) {
+                const auto *mouse = static_cast<QMouseEvent *>(event);
+                wires_.at(wireRouteDrag_->connection)->setPath(wirePolyline(wireRouteAt(mouse->position().toPoint())));
+                return true;
+            }
+            if (event->type() == QEvent::MouseButtonRelease) {
+                const auto *mouse = static_cast<QMouseEvent *>(event);
+                if (mouse->button() == Qt::LeftButton) {
+                    finishWireRouteDrag(mouse->position().toPoint());
+                    return true;
+                }
+            }
+            if (event->type() == QEvent::MouseButtonPress || event->type() == QEvent::Wheel) return true;
+        }
+        if (wireDrag_ && (event->type() == QEvent::Leave || event->type() == QEvent::Hide)) {
+            if (wireDrag_->tooltipPort) QToolTip::hideText();
+            wireDrag_->tooltipPort = nullptr;
+        }
         if (diagramTool_ != DiagramTool::None && (event->type() == QEvent::MouseMove ||
             event->type() == QEvent::MouseButtonPress || event->type() == QEvent::MouseButtonRelease ||
             event->type() == QEvent::MouseButtonDblClick)) return handleDiagramTool(static_cast<QMouseEvent *>(event));
@@ -1956,6 +2296,9 @@ bool SchemeEditor::eventFilter(QObject *watched, QEvent *event) {
                 beginWireDrag(point, mouse->position().toPoint());
                 return true;
             }
+            if (mouse->button() == Qt::LeftButton && !mouse->modifiers().testFlag(Qt::ControlModifier) &&
+                (!point || point->data(1).isValid()) && beginWireRouteDrag(mouse->position().toPoint()))
+                return true;
         } else if (resizePreview_ && (event->type() == QEvent::MouseMove || event->type() == QEvent::MouseButtonRelease)) {
             const auto *mouse = static_cast<QMouseEvent *>(event);
             const auto *item = elementItems_.at(resizeIndex_);
@@ -1980,6 +2323,19 @@ bool SchemeEditor::eventFilter(QObject *watched, QEvent *event) {
                 drag.preview->show();
             }
             drag.preview->setLine(QLineF(drag.preview->line().p1(), ui_.canvas->mapToScene(position)));
+            auto *viewport = ui_.canvas->viewport();
+            const auto *port = drag.preview->isVisible() && viewport->rect().contains(position)
+                ? ui_.canvas->itemAt(position) : nullptr;
+            if (port && (!port->data(2).isValid() ||
+                (port->data(PortOwnerRole).toInt() == drag.anchorId && port->data(2).toString() == drag.anchorPort)))
+                port = nullptr;
+            if (port != drag.tooltipPort) {
+                if (port) {
+                    const auto area = ui_.canvas->mapFromScene(port->sceneBoundingRect()).boundingRect();
+                    QToolTip::showText(mouse->globalPosition().toPoint(), port->toolTip(), viewport, area);
+                } else QToolTip::hideText();
+                drag.tooltipPort = port;
+            }
             return true;
         } else if (event->type() == QEvent::MouseButtonDblClick && !diagram_.errorLine) {
             const auto *mouse = static_cast<QMouseEvent *>(event);
@@ -1987,8 +2343,30 @@ bool SchemeEditor::eventFilter(QObject *watched, QEvent *event) {
             if (mouse->button() == Qt::LeftButton && item) {
                 if (mouse->modifiers().testFlag(Qt::ControlModifier)) return true;
                 const auto &element = diagram_.layers.at(navigation_.last().layer).elements.at(item->data(0).toInt());
+                if (element.name == "ImageMulti") {
+                    const auto file = linkedSchemeFile(element, fileName());
+                    if (file.isFile()) {
+                        emit relatedSchemeRequested(file.absoluteFilePath());
+                        return true;
+                    }
+                }
                 if (element.child >= 0) {
                     enterChild(item->data(0).toInt());
+                    return true;
+                }
+                if (element.name == "VisualStrings") {
+                    QStringList lines;
+                    const auto value = element.value("Lines");
+                    if (!decodeSchemeLines(value, lines))
+                        lines = value.split(QStringLiteral("#13#10"));
+                    const int id = element.id;
+                    bool accepted = false;
+                    const auto text = QInputDialog::getMultiLineText(this, trEditor("VisualStrings"), trEditor("Text"),
+                                                                    lines.join(u'\n'), &accepted);
+                    if (accepted) {
+                        selectIds({id});
+                        changeSelectedProperty(QStringLiteral("Lines"), encodeSchemeLines(text.split(u'\n')));
+                    }
                     return true;
                 }
                 if (auto *annotation = dynamic_cast<CoreAnnotationItem *>(item)) {
@@ -2019,14 +2397,11 @@ bool SchemeEditor::eventFilter(QObject *watched, QEvent *event) {
                         }
                     }
                 }
-                if (element.name == "ImageMulti") {
-                    const auto path = propertyText(element.value("SHA"));
-                    const auto localFile = QFileInfo(QDir(fileName().isEmpty() ? QString() : QFileInfo(fileName()).absolutePath()), path);
-                    if (!path.isEmpty() && (!fileName().isEmpty() || QDir::isAbsolutePath(path)) && localFile.isFile() &&
-                        localFile.suffix().compare("sha", Qt::CaseInsensitive) == 0) {
-                        emit relatedSchemeRequested(localFile.absoluteFilePath());
-                        return true;
-                    }
+                if (element.name == "Check") {
+                    const auto next = element.value("Check").toInt() == 0 ? QStringLiteral("1") : QStringLiteral("0");
+                    selectIds({element.id});
+                    changeSelectedProperty(QStringLiteral("Check"), next);
+                    return true;
                 }
                 if (element.name == "SDKBtn") {
                     runEditorScripts(QStringLiteral("Click"), {}, element.id);
@@ -2039,7 +2414,8 @@ bool SchemeEditor::eventFilter(QObject *watched, QEvent *event) {
                 if (element.name == "AccessFTP") {
                     const auto field = [&](const char *name) { return propertyText(element.value(QString::fromLatin1(name))); };
                     const int port = field("Port").toInt();
-                    openCoreFtp(this, {field("Host"), port, field("Folder"), field("Site"), field("Username"), field("Password")});
+                    openCoreFtp(this, {field("Host"), port, field("Folder"), field("Site"),
+                        field("Username"), field("Password"), field("Template")});
                     return true;
                 }
                 if (!item->isSelected() || scene_->selectedItems().size() != 1) {

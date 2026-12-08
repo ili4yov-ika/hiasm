@@ -1,8 +1,8 @@
 include('qtGraphics')
 
 func doDraw(_data)
-  println('{ if (auto *surface = ', Destination('Bitmap', _data), '; surface && !surface->isNull()) {')
-  println('QPainter painter(surface);')
+  println('{ if (auto surface = ', ShapeDestination(_data), '; surface && !surface->isNull()) {')
+  println('QPainter painter(HiasmGraphics::paintDevice(surface));')
   println('HiasmGraphics::applyTransform(painter, form, *surface, ', TransformArg('Transform'), ');')
   println('painter.setPen(HiasmGraphics::pen(', ColorArg('Color', '', 0), ', ', Integer('Size', '', 0), ', HiasmGraphics::lineStyle(', EnumSetting('LineStyle'), ')));')
   println('const auto tile = ', Source('Pattern', ''), ';')
@@ -15,7 +15,7 @@ func doDraw(_data)
   println('const auto points = HiasmGraphics::polygon(', points, ', ', Integer('Offset', _data, 0), ');')
   println('if (points.size() > 2) painter.drawPolygon(points);')
   println('painter.end();')
-  GraphicsEvent(onDraw, '*surface')
+  ShapeEvent(onDraw)
   println('} }')
 end
 

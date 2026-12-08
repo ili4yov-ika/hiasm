@@ -1,0 +1,34 @@
+include('qtSystemInventory')
+func doInfo(_data)
+  ReadItem(_data, 'ID')
+end
+func DeviceID()
+  return(FieldValue('DeviceID') && '.toString()' )
+end
+func Description()
+  return(FieldValue('Description') && '.toString()' )
+end
+func VolumeName()
+  return(FieldValue('VolumeName') && '.toString()' )
+end
+func FullSize()
+  return(FieldValue('Size') && '.toLongLong()' )
+end
+func OccupiedSpace()
+  return(ObjectState() && '->occupied()' )
+end
+func FreeSpace()
+  return(FieldValue('FreeSpace') && '.toLongLong()' )
+end
+func FileSystem()
+  return(FieldValue('FileSystem') && '.toString()' )
+end
+func DriveType()
+  return(FieldValue('DriveType') && '.toInt()' )
+end
+func ClusterSize()
+  return(FieldValue('ClusterSize') && '.toLongLong()' )
+end
+func SerialNumber()
+  return(FieldValue('VolumeSerialNumber') && '.toString()' )
+end

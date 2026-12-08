@@ -1,1 +1,4 @@
 Native window handle=Идентификатор окна
+Control name=Имя элемента
+Current width of the form client area=Текущая ширина клиентской области формы
+Current height of the form client area=Текущая высота клиентской области формы

@@ -1,0 +1,31 @@
+include('qtSqlArgs')
+
+func OleQuery(payload, mode)
+  fvar(sql)
+  sql = cstr(get('Text'))
+  if(linked('dbSession'))
+    sql = PortPayload(payload,sql)
+  end
+  println('{ auto *db = HiasmSql::fromSession(HiasmSql::session(', PortInput('dbSession',PortPayload(payload,'QVariant()')), '));')
+  println('const auto ', QueryLocal(), ' = HiasmSql::query(db, ', PortText('Text',sql), ', HiasmSql::', mode, ');')
+  println('if (!', QueryLocal(), '.error.isEmpty()) {')
+  event(onError,QueryLocal() && '.error')
+  println('} else {')
+  if(mode == 'Rows')
+    event(onColumns,QueryLocal() && '.columns')
+    println('for (const auto &', QueryRow(), ' : ', QueryLocal(), '.rows) {')
+    event(onQuery,QueryRow())
+    println('}')
+  else
+    event('onExec',QueryLocal() && '.affected')
+  end
+  println('} }')
+end
+
+func doQuery(_data)
+  OleQuery(_data,'Rows')
+end
+
+func doExec(_data)
+  OleQuery(_data,'Execute')
+end

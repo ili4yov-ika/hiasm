@@ -1,0 +1,75 @@
+include('qtToolArgs')
+
+func Source()
+  return('qt_text(' && PortPayload(PortInput('Parameters', cstr(get('Parameters'))), 'QString()') && ')')
+end
+
+func SetChannels(row)
+  fvar(items, i, limit)
+  items = 'parameterItems' && _id_
+  limit = 'parameterLimit' && _id_
+  println('{ const auto ', items, ' = HiasmTools::parameters(', row, ', ', StringSetting('Char', cstr(get('Char'))), '.toString());')
+  for(i = 1; i <= get('Count'); i++)
+    if(linked('onSet' && i))
+      if(get('OutType') == 0)
+        println('if (', items, '.size() >= ', i, ' && ', items, '[', i - 1, '] != QStringLiteral(" ")) {')
+        event('onSet' && i, items && '[' && (i - 1) && '].toInt()')
+      else
+        println('if (', items, '.size() >= ', i, ') {')
+        event('onSet' && i, items && '[' && (i - 1) && ']')
+      end
+      println('}')
+    end
+  end
+  println('}')
+end
+
+func SetFromList(source, index)
+  fvar(rows, selected)
+  rows = 'parameterRows' && _id_
+  selected = 'parameterRow' && _id_
+  println('{ const auto ', rows, ' = HiasmTools::lines(', source, ');')
+  println('const auto ', selected, ' = ', index, ';')
+  println('if (', selected, ' >= 0 && ', selected, ' < ', rows, '.size()) {')
+  SetChannels(rows && '[' && selected && ']')
+  println('} }')
+end
+
+func doSet(_data)
+  fvar(args, index, input, i)
+  args = 'parameterArgs' && _id_
+  index = 'parameterIndex' && _id_
+  input = 'parameterSource' && _id_
+  println('{ QVariantList ', args, ';')
+  for(i = 0; i < mt_count(); i++)
+    ToolAppend(args, mt_arg(i))
+  end
+  if(linked('Parameters') or len(get('Parameters')) > 0)
+    println('const auto ', input, ' = ', Source(), ';')
+  else
+    println('const auto ', input, ' = HiasmTools::take(', args, ').toString();')
+  end
+  if(linked('Index') or get('Index') == 0)
+    println('const auto ', index, ' = ', ToolRead('Index', args, 0), '.toInt();')
+  else
+    println('const auto ', index, ' = ', get('Index'), ';')
+  end
+  SetFromList(input, index)
+  println('}')
+end
+
+func doSetOnList(_data)
+  SetFromList('qt_text(' && cstr(get('Parameters')) && ')', ToolScalar('', _data) && '.toInt()')
+end
+
+func doSetOnData(_data)
+  SetFromList(Source(), ToolScalar('', _data) && '.toInt()')
+end
+
+func doDirectSet(_data)
+  SetChannels('qt_text(' && PortPayload(_data, 'QString()') && ')')
+end
+
+func doChar(_data)
+  StringSet('Char', _data)
+end

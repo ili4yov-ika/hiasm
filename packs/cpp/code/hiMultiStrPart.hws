@@ -1,3 +1,5 @@
+include('qtStringArgs')
+
 func Char()
   return(cstr(get('Char')))
 end
@@ -19,6 +21,17 @@ func DirectSplit(_data)
 end
 
 func doSplit(_data)
+  if(is_qt_project())
+    println('{ auto *state = ', PortState('HiasmStrings::Split'), ';')
+    println('const QString delimiter = HiasmStrings::firstCharacter(', StringSetting('Char', cstr(get('Char'))), '.toString());')
+    println('if (state->start(', StringText(d('Str'), '""'), ', delimiter, ', StringSetting('From', get('From')), '.toInt(), ', get('Direct') == 1, ')) {')
+    println('for (int i = 0; i < ', get('Count'), '; ++i) state->parts.append(HiasmStrings::takePart(state->remaining, delimiter, ', get('Direct') == 1, '));')
+    StringOutput(onSplit, 'state->remaining')
+    println('} else {')
+    StringOutput(onNotFound, 'state->remaining')
+    println('} }')
+    return()
+  end
   println('{')
   block.inclvl()
   println('const auto hiasm_parts', _id_, ' = ', DirectSplit(_data), ';')
@@ -50,6 +63,9 @@ func doSplit(_data)
 end
 
 func Part(_index)
+  if(is_qt_project())
+    return(PortState('HiasmStrings::Split') && '->parts.value(' && _index && ')')
+  end
   fvar(i)
   i = 1
   while(i <= get('Count'))
@@ -62,6 +78,28 @@ func Part(_index)
 end
 
 func doClear(_data)
+  if(is_qt_project())
+    println(PortState('HiasmStrings::Split'), '->parts.clear();')
+    return()
+  end
   println('hiasm_str_list(', _id_, ').clear();')
   println('hiasm_str_state(', _id_, ' * 100) = std::string(', Char(), ');')
+end
+
+func doStart
+  if(is_qt_project())
+    PortStart('HiasmStrings::Split')
+  end
+end
+
+func doChar(_data)
+  if(is_qt_project())
+    StringSet('Char', _data)
+  end
+end
+
+func doFrom(_data)
+  if(is_qt_project())
+    StringSet('From', _data)
+  end
 end

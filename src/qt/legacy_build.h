@@ -18,7 +18,9 @@ struct LegacyProject {
 struct SchemeDiagram;
 QString schemePackage(const QString &source);
 QString legacyWineProgram();
+QString legacyCodegenBridge();
+bool legacyDebugEntry(const QString &pack, const QString &entry);
 LegacyProject legacyProject(const QString &package, const SchemeDiagram &diagram);
 QList<CompilerProfile> legacyCompilerProfiles(const QString &package);
 void buildLegacyScheme(const LegacyProject &project, const SchemeDiagram &diagram,
-                       const QString &name, const QString &output);
+                       const QString &name, const QString &output, bool debug = false);

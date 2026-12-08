@@ -308,6 +308,42 @@ void HiasmQtMainWindow::createActions() {
     });
     connect(ui_.actionExit, &QAction::triggered, this, &QWidget::close);
     connect(ui_.actionProjectManager, &QAction::triggered, this, &HiasmQtMainWindow::newScheme);
+    createToolbarMenus();
+}
+
+void HiasmQtMainWindow::createToolbarMenus() {
+    toolbarDebugMenu_ = new QMenu(this);
+    toolbarDebugMenu_->setObjectName("toolbarDebugMenu");
+    toolbarDebugMenu_->addAction(ui_.actionAnimatedDebug);
+    connect(toolbarDebugMenu_, &QMenu::aboutToShow, this, &HiasmQtMainWindow::updateDebugActions);
+
+    toolbarCompilerMenu_ = new QMenu(this);
+    toolbarCompilerMenu_->setObjectName("toolbarCompilerMenu");
+    auto *compilerGroup = new QActionGroup(toolbarCompilerMenu_);
+    connect(toolbarCompilerMenu_, &QMenu::aboutToShow, this, [this, compilerGroup] {
+        toolbarCompilerMenu_->clear();
+        const auto *editor = currentEditor();
+        const auto pack = editor ? editor->packName() : QString{};
+        const auto profiles = packageCompilerProfiles(pack);
+        if (profiles.isEmpty()) {
+            toolbarCompilerMenu_->addAction(trMain("No compilers available"))->setEnabled(false);
+            return;
+        }
+        for (const auto &profile : profiles) {
+            auto *action = toolbarCompilerMenu_->addAction(profile.name);
+            compilerGroup->addAction(action);
+            action->setCheckable(true);
+            action->setChecked(profile.active);
+            auto font = action->font();
+            font.setBold(profile.active);
+            action->setFont(font);
+            action->setEnabled(!profile.id.isEmpty());
+            connect(action, &QAction::triggered, this, [this, pack, id = profile.id] {
+                setCompilerSelection(pack, id);
+                updateBuildSettings();
+            });
+        }
+    });
 }
 
 void HiasmQtMainWindow::createToolsMenu() {
@@ -381,21 +417,33 @@ void HiasmQtMainWindow::initializeCommandLayouts() {
     }
     auto settings = studioSettings();
     auto stored = settings.value("commands/layouts").toMap();
-    if (settings.value("commands/toolbarVersion", 0).toInt() < 1) {
+    const auto toolbarVersion = settings.value("commands/toolbarVersion", 0).toInt();
+    if (toolbarVersion < 2) {
         if (stored.contains("toolbar")) {
-            const QStringList added{"actionBindEdges", "actionBindCenter", "actionBindPadding", "actionParentComponent",
-                "actionEditComponent", "actionDelete", "actionDebug", "actionTrace", "actionStudioSettings", "actionHelp", "actionAbout"};
-            auto toolbar = stored.value("toolbar").toStringList();
-            QStringList missing;
-            for (const auto &id : added)
-                if (!toolbar.contains(id)) missing.append(id);
-            if (!missing.isEmpty()) {
-                if (!toolbar.isEmpty() && toolbar.last() != "-") toolbar.append("-");
-                stored.insert("toolbar", toolbar + missing);
+            const auto savedToolbar = stored.value("toolbar").toStringList();
+            auto toolbar = savedToolbar;
+            if (toolbarVersion < 1) {
+                const QStringList added{"actionBindEdges", "actionBindCenter", "actionBindPadding", "actionParentComponent",
+                    "actionEditComponent", "actionDelete", "actionDebug", "actionTrace", "actionStudioSettings", "actionHelp", "actionAbout"};
+                QStringList missing;
+                for (const auto &id : added)
+                    if (!toolbar.contains(id)) missing.append(id);
+                if (!missing.isEmpty()) {
+                    if (!toolbar.isEmpty() && toolbar.last() != "-") toolbar.append("-");
+                    toolbar.append(missing);
+                }
+            }
+            const auto deleteIndex = toolbar.indexOf("actionDelete");
+            if (deleteIndex >= 0) {
+                if (toolbar.value(deleteIndex + 1, "-") != "-") toolbar.insert(deleteIndex + 1, "-");
+                if (toolbar.value(deleteIndex - 1, "-") != "-") toolbar.insert(deleteIndex, "-");
+            }
+            if (toolbar != savedToolbar) {
+                stored.insert("toolbar", toolbar);
                 settings.setValue("commands/layouts", stored);
             }
         }
-        settings.setValue("commands/toolbarVersion", 1);
+        settings.setValue("commands/toolbarVersion", 2);
     }
     for (auto it = stored.cbegin(); it != stored.cend(); ++it)
         if (commandDefaults_.contains(it.key())) commandLayouts_.insert(it.key(), it.value().toStringList());
@@ -423,6 +471,15 @@ void HiasmQtMainWindow::applyCommandLayouts() {
             } else if (auto *action = commandActions_.value(id)) {
                 surface->addAction(action);
             }
+        }
+    }
+    const QPair<QAction *, QMenu *> splitButtons[] = {
+        {ui_.actionDebug, toolbarDebugMenu_}, {ui_.actionBuild, toolbarCompilerMenu_}
+    };
+    for (const auto &[action, menu] : splitButtons) {
+        if (auto *button = qobject_cast<QToolButton *>(ui_.mainToolbar->widgetForAction(action))) {
+            button->setMenu(menu);
+            button->setPopupMode(QToolButton::MenuButtonPopup);
         }
     }
     for (int i = 0; i < ui_.tabs->count(); ++i)
@@ -778,6 +835,7 @@ void HiasmQtMainWindow::createMenus() {
     });
     ui_.viewMenu->addSeparator();
     for (auto *dock : findChildren<QDockWidget *>()) ui_.viewMenu->addAction(dock->toggleViewAction());
+    createQuickPanelMenu();
 }
 
 void HiasmQtMainWindow::createDocks() {
@@ -832,6 +890,22 @@ void HiasmQtMainWindow::createDocks() {
         QTimer::singleShot(0, this, [this, revision, point, enabled] {
             if (revision == propertyRevision_ && currentEditor()) currentEditor()->changeSelectedPoint(point, enabled);
         });
+    });
+    ui_.properties->setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(ui_.properties, &QTreeWidget::customContextMenuRequested, this, [this](const QPoint &point) {
+        const QPointer<SchemeEditor> editor = currentEditor();
+        auto *item = ui_.properties->itemAt(point);
+        if (!editor || !item) return;
+        const auto name = item->data(0, Qt::UserRole + 1).toString();
+        if (name.isEmpty()) return;
+        const auto state = editor->selectedTranslationState(name);
+        if (!state) return;
+        QMenu menu(this);
+        auto *translate = menu.addAction(trMain("Translate at startup"));
+        translate->setCheckable(true);
+        translate->setChecked(*state);
+        if (menu.exec(ui_.properties->viewport()->mapToGlobal(point)) == translate && editor && editor == currentEditor())
+            editor->changeSelectedTranslation(name, translate->isChecked());
     });
     ui_.properties->setAlternatingRowColors(false);
     ui_.debugOutput->setMaximumBlockCount(5000);
@@ -928,6 +1002,28 @@ void HiasmQtMainWindow::createDocks() {
     ui_.errors->setHeaderLabels({trMain("Scheme"), trMain("Line"), trMain("Message")});
     ui_.errors->header()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     ui_.errors->header()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
+    auto *errors = ui_.errors;
+    auto *errorMenu = new QMenu(errors);
+    auto *copyErrors = errorMenu->addAction(trMain("Copy"), errors, [errors] {
+        QStringList rows;
+        for (int row = 0; row < errors->topLevelItemCount(); ++row) {
+            const auto *item = errors->topLevelItem(row);
+            if (!item->isSelected()) continue;
+            QStringList columns;
+            for (int column = 0; column < errors->columnCount(); ++column)
+                columns.append(item->text(column));
+            rows.append(columns.join(u'\t'));
+        }
+        if (!rows.isEmpty()) QApplication::clipboard()->setText(rows.join(u'\n'));
+    });
+    auto *selectAllErrors = errorMenu->addAction(trMain("Select all"), errors, &QTreeWidget::selectAll);
+    connect(errorMenu, &QMenu::aboutToShow, errors, [errors, copyErrors, selectAllErrors] {
+        copyErrors->setEnabled(errors->selectionModel()->hasSelection());
+        selectAllErrors->setEnabled(errors->topLevelItemCount() > 0);
+    });
+    connect(errors, &QTreeWidget::customContextMenuRequested, errorMenu, [errors, errorMenu](const QPoint &point) {
+        errorMenu->popup(errors->viewport()->mapToGlobal(point));
+    });
     connect(ui_.errors, &QTreeWidget::itemActivated, this, [this](QTreeWidgetItem *item) {
         const auto line = item->text(1).toInt();
         if (buildErrorEditor_) {
@@ -973,8 +1069,14 @@ void HiasmQtMainWindow::updatePalette() {
     groups->setSpacing(1);
     groups->setAlignment(Qt::AlignTop);
     ui_.palette->setWidget(contents);
+    contents->setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(contents, &QWidget::customContextMenuRequested, this, [this, contents](const QPoint &pos) {
+        showPalettePanelMenu(contents->mapToGlobal(pos));
+    });
     static const QRegularExpression identifier(QStringLiteral("^[a-z0-9_]+$"));
-    if (!identifier.match(pack).hasMatch()) return;
+    const bool validPack = identifier.match(pack).hasMatch();
+    loadQuickPanels(validPack ? pack : QString());
+    if (!validPack) return;
     const auto root = editorPackRoot(pack);
     QString catalog;
     for (const auto &nativeRoot : nativePackRoots()) {
@@ -986,6 +1088,11 @@ void HiasmQtMainWindow::updatePalette() {
         ui_.debugOutput->appendPlainText(trMain("Element catalog not found for %1.").arg(pack));
         return;
     }
+    const auto elementNames = [](const QListWidget *grid) {
+        QStringList result;
+        for (int i = 0; i < grid->count(); ++i) result.append(grid->item(i)->text());
+        return result;
+    };
     const auto connection = QUuid::createUuid().toString();
     {
         auto db = QSqlDatabase::addDatabase("QSQLITE", connection);
@@ -1033,6 +1140,13 @@ void HiasmQtMainWindow::updatePalette() {
                         header->setArrowType(open ? Qt::DownArrow : Qt::RightArrow);
                         group->setVisible(open);
                     });
+                    header->setContextMenuPolicy(Qt::CustomContextMenu);
+                    connect(header, &QWidget::customContextMenuRequested, this, [this, header, group, elementNames](const QPoint &pos) {
+                        QStringList names;
+                        for (auto *section : group->findChildren<QListWidget *>(QString(), Qt::FindDirectChildrenOnly))
+                            names.append(elementNames(section));
+                        showPalettePanelMenu(header->mapToGlobal(pos), names);
+                    });
                     grid = nullptr;
                     lastGroup = id;
                 }
@@ -1054,18 +1168,22 @@ void HiasmQtMainWindow::updatePalette() {
                         grid->setVisible(visible && grid->count() > 0);
                     });
                     grid->setAccessibleName(section);
+                    heading->setContextMenuPolicy(Qt::CustomContextMenu);
+                    connect(heading, &QWidget::customContextMenuRequested, this, [this, heading, grid, elementNames](const QPoint &pos) {
+                        showPalettePanelMenu(heading->mapToGlobal(pos), elementNames(grid));
+                    });
                 }
                 if (!grid || name.startsWith('*')) {
                     if (!grid) grid = new PaletteGrid(group);
                     sections->addWidget(grid);
                     grid->setVisible(!name.startsWith('*'));
                     connect(grid, &QListWidget::itemClicked, this, [this](QListWidgetItem *item) {
-                        if (auto *editor = currentEditor()) {
-                            if (editor->armPlacement(item->text(), item->icon()))
-                                statusBar()->showMessage(trMain("Click the canvas to place %1.").arg(item->text()), 5000);
-                            else if (editor->isFormView())
-                                statusBar()->showMessage(trMain("%1 belongs on the scheme.").arg(item->text()), 5000);
-                        }
+                        armPaletteElement(item->text(), item->icon());
+                    });
+                    grid->setContextMenuPolicy(Qt::CustomContextMenu);
+                    connect(grid, &QWidget::customContextMenuRequested, this, [this, grid](const QPoint &pos) {
+                        auto *item = grid->itemAt(pos);
+                        showPalettePanelMenu(grid->viewport()->mapToGlobal(pos), item ? QStringList{item->text()} : QStringList{});
                     });
                     const auto insert = [this](QListWidgetItem *item) {
                         if (auto *editor = currentEditor()) editor->insertElement(item->text());
@@ -1301,6 +1419,7 @@ void HiasmQtMainWindow::updateProperties() {
         if (rows.isEmpty()) return;
         const auto pack = editor->packName();
         const auto packRoot = editorPackRoot(pack);
+        const auto translations = editor->selectedTranslations();
         const auto config = elementConfig(packRoot, pack, rows.first().second);
         const bool legacyColors = !nativePackRoots().contains(packRoot);
         const bool themedColors = pack == "cpp" && !legacyColors;
@@ -1345,12 +1464,15 @@ void HiasmQtMainWindow::updateProperties() {
                                          QTreeWidgetItem *parent = nullptr, bool dark = false, const QString &fallback = {}) {
                 const auto label = dark ? trMain("(for the dark theme)") : name.startsWith('@') ? name.mid(1) : name;
                 auto *item = parent ? new QTreeWidgetItem(parent, {label, value}) : new QTreeWidgetItem(ui_.properties, {label, value});
-                item->setToolTip(0, QString::fromUtf8(p.description));
+                auto description = QString::fromUtf8(p.description);
+                if (translations.contains(name, Qt::CaseInsensitive))
+                    description += u'\n' + trMain("Translated at startup");
+                item->setToolTip(0, description.trimmed());
+                item->setData(0, Qt::UserRole + 1, name);
                 if (dark) {
                     auto font = item->font(0);
                     font.setItalic(true);
                     item->setFont(0, font);
-                    item->setData(0, Qt::UserRole + 1, name);
                 }
                 if (p.primary) {
                     auto font = item->font(0);
@@ -1785,7 +1907,8 @@ void HiasmQtMainWindow::setDebugPaused(bool paused) {
 
 void HiasmQtMainWindow::resumeDebugging(bool step) {
     if (!process_ || !debugPaused_) return;
-    if (process_->write(step ? "step\n" : "continue\n") < 0) return;
+    if (legacyDebug_) legacyDebug_->resume(step);
+    else if (process_->write(step ? "step\n" : "continue\n") < 0) return;
     setDebugPaused(false);
     ui_.debugStatus->setText(trMain("Running scheme"));
 }
@@ -1799,6 +1922,12 @@ bool HiasmQtMainWindow::recordTrace(const QByteArray &line, LaunchMode mode) {
     const int source = fields.at(0).toInt(&sourceOk), target = fields.at(2).toInt(&targetOk);
     if (!sourceOk || !targetOk || (fields.at(4) != "0" && fields.at(4) != "1")) return false;
     const auto sourcePort = QString::fromUtf8(fields.at(1)), targetPort = QString::fromUtf8(fields.at(3));
+    addTrace(source, sourcePort, target, targetPort, mode == LaunchMode::Debug && fields.at(4) == "1", mode);
+    return true;
+}
+
+void HiasmQtMainWindow::addTrace(int source, const QString &sourcePort, int target, const QString &targetPort,
+                                  bool paused, LaunchMode mode) {
     auto *item = new QTreeWidgetItem(ui_.debugTrace, {QString::number(++traceSequence_),
         QStringLiteral("%1.%2").arg(source).arg(sourcePort), QStringLiteral("%1.%2").arg(target).arg(targetPort)});
     item->setData(1, Qt::UserRole, source);
@@ -1806,13 +1935,12 @@ bool HiasmQtMainWindow::recordTrace(const QByteArray &line, LaunchMode mode) {
     item->setData(1, Qt::UserRole + 1, sourcePort);
     item->setData(2, Qt::UserRole + 1, targetPort);
     if (ui_.debugTrace->topLevelItemCount() > 2000) delete ui_.debugTrace->takeTopLevelItem(0);
-    const bool paused = mode == LaunchMode::Debug && fields.at(4) == "1";
     if (paused) {
         setDebugPaused(true);
         ui_.debugStatus->setText(trMain("Paused at %1").arg(item->text(1)));
     }
     if ((paused || mode == LaunchMode::Animated) && debugEditor_ == currentEditor()) focusTrace(item);
-    return true;
+    ui_.debugTrace->scrollToBottom();
 }
 
 void HiasmQtMainWindow::focusTrace(QTreeWidgetItem *item) {
@@ -1897,9 +2025,22 @@ void HiasmQtMainWindow::startBuild(LaunchMode mode) {
             if ((type = projectType(e.name, pack)) != ProjectType::Unknown) break;
     const auto output = directory.absoluteFilePath(scheme.completeBaseName() + (legacyBuild ? '.' + legacy.suffix : artifactSuffix(type)));
     const auto builder = QCoreApplication::applicationDirPath() + "/hiasm" + artifactSuffix(ProjectType::Console);
-    const bool standalone = legacyBuild ? legacy.suffix.compare("exe", Qt::CaseInsensitive) == 0 &&
+    const bool standalone = legacyBuild ? pack != "pocketpc" && legacy.suffix.compare("exe", Qt::CaseInsensitive) == 0 &&
         legacy.entry != "Service" && legacy.entry != "NTService" :
         !textArtifact(type) && !sharedArtifact(type) && type != ProjectType::WindowsService;
+    if (legacyBuild && tracing) {
+        const int delay = mode == LaunchMode::Animated ? qBound(20, studioSettings().value("debug/animationMs", 180).toInt(), 2000) : 0;
+        auto session = std::make_unique<LegacyDebugSession>(mode == LaunchMode::Debug, delay, pack == "fasm");
+        if (!session->start()) {
+            showBuildError(fileName, trMain("Could not start the HiAsm 4 debugger connection."));
+            return;
+        }
+        connect(session.get(), &LegacyDebugSession::linkReached, this,
+            [this, mode](int source, const QString &from, int target, const QString &to, bool paused) {
+                addTrace(source, from, target, to, paused, mode);
+            });
+        legacyDebug_ = std::move(session);
+    }
     ui_.debugDock->show();
     ui_.debugDock->raise();
     ui_.debugTabs->setCurrentWidget(ui_.debugLogPage);
@@ -1938,6 +2079,10 @@ void HiasmQtMainWindow::startProcess(const QString &program, const QStringList &
     p->setWorkingDirectory(directory);
     auto env = QProcessEnvironment::systemEnvironment();
     env.remove("HIASM_TRACE_MODE");
+    if (building && legacyDebug_) {
+        env.insert("HIASM4_DEBUG_PORT", QString::number(legacyDebug_->port()));
+        env.insert("HIASM4_DEBUG_MAP", legacyDebug_->mapPath());
+    }
     if (tracing) env.insert("HIASM_TRACE_MODE", mode == LaunchMode::Debug ? "debug" :
         mode == LaunchMode::Animated ? "animated" : "trace");
     if (tracing && mode == LaunchMode::Animated)
@@ -2010,12 +2155,12 @@ void HiasmQtMainWindow::startProcess(const QString &program, const QStringList &
             append((*stderrDecoder)(traceBuffer->first(traceBuffer->size() - 4096)));
             *traceBuffer = traceBuffer->last(4096);
         }
-        if (start) ui_.debugTrace->scrollToBottom();
     };
     connect(p, &QProcess::readyReadStandardOutput, this, readOutput);
     connect(p, &QProcess::readyReadStandardError, this, readError);
-    auto clearProcess = [this, p] {
+    auto clearProcess = [this, p, building] {
         process_ = nullptr;
+        if (!building) legacyDebug_.reset();
         ui_.actionStop->setEnabled(false);
         setDebugPaused(false);
         p->deleteLater();
@@ -2026,6 +2171,7 @@ void HiasmQtMainWindow::startProcess(const QString &program, const QStringList &
     connect(p, &QProcess::errorOccurred, this, [this, p, log, scheme, clearProcess](QProcess::ProcessError error) {
         if (!p->property("stopRequested").toBool()) log->appendPlainText(p->errorString());
         if (error != QProcess::FailedToStart) return;
+        legacyDebug_.reset();
         ui_.debugStatus->setText(trMain("Could not start the process."));
         if (scheme) showBuildError(*scheme, p->errorString());
         clearProcess();
@@ -2042,6 +2188,7 @@ void HiasmQtMainWindow::startProcess(const QString &program, const QStringList &
         ui_.debugStatus->setText(exitMessage);
         log->appendPlainText(exitMessage);
         if (code != 0 || status != QProcess::NormalExit) {
+            legacyDebug_.reset();
             if (!scheme) return;
             auto messages = diagnostics->trimmed().split(u'\n', Qt::SkipEmptyParts);
             static const QRegularExpression diagnostic(QStringLiteral(R"((?:\berror:|^CMake Error\b|^FAILED:))"));
@@ -2053,8 +2200,13 @@ void HiasmQtMainWindow::startProcess(const QString &program, const QStringList &
                 if (!trimmed.isEmpty()) showBuildError(*scheme, trimmed);
             }
         } else if (!closeAfterBuild_ && !runCommand.isEmpty()) {
+            if (legacyDebug_ && !legacyDebug_->loadPoints()) {
+                legacyDebug_.reset();
+                showBuildError(scheme.value_or(QString{}), trMain("Could not read the HiAsm 4 debugger point map."));
+                return;
+            }
             startProcess(runCommand.first(), runCommand.sliced(1), directory, mode, std::nullopt, {}, workspace);
-        }
+        } else legacyDebug_.reset();
     });
     p->start(program, args);
 }

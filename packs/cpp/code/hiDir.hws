@@ -1,3 +1,5 @@
+include('qtStringArgs')
+
 func Source(value)
   if(len(value) > 0)
     return(value)
@@ -22,6 +24,15 @@ func WindowsExpr(variable, fallback)
 end
 
 func doDir(_data)
+  if(is_qt_project())
+    println('{ const QString path = ', StringText(d('Dir'), '""'), ';')
+    println('if (!path.isEmpty() && QDir().mkpath(path)) {')
+    event(onEnd)
+    println('} else {')
+    event(onError)
+    println('} }')
+    return()
+  end
   println('{')
   block.inclvl()
   println('std::error_code hiasm_ec', _id_, ';')
@@ -40,6 +51,15 @@ func doDir(_data)
 end
 
 func doCurrentDir(_data)
+  if(is_qt_project())
+    println('{ const QString path = ', StringText(d('Dir'), '""'), ';')
+    println('if (!path.isEmpty() && QDir::setCurrent(path)) {')
+    event(onEnd)
+    println('} else {')
+    event(onError)
+    println('} }')
+    return()
+  end
   println('{')
   block.inclvl()
   println('std::error_code hiasm_ec', _id_, ';')
@@ -58,49 +78,85 @@ func doCurrentDir(_data)
 end
 
 func CurrentDir()
+  if(is_qt_project())
+    return('HiasmFiles::directory(0)')
+  end
   return('std::filesystem::current_path().string()')
 end
 
 func DesktopDir()
+  if(is_qt_project())
+    return('HiasmFiles::directory(1)')
+  end
   return(HomeExpr('Desktop'))
 end
 
 func TempDir()
+  if(is_qt_project())
+    return('HiasmFiles::directory(2)')
+  end
   return('std::filesystem::temp_directory_path().string()')
 end
 
 func StartUpDir()
+  if(is_qt_project())
+    return('HiasmFiles::directory(3)')
+  end
   return(HomeExpr('.config/autostart'))
 end
 
 func WindowsDir()
+  if(is_qt_project())
+    return('HiasmFiles::directory(4)')
+  end
   return(WindowsExpr('WINDIR', '/'))
 end
 
 func ProgramsDir()
+  if(is_qt_project())
+    return('HiasmFiles::directory(5)')
+  end
   return(WindowsExpr('ProgramFiles', '/usr'))
 end
 
 func StartMenuDir()
+  if(is_qt_project())
+    return('HiasmFiles::directory(6)')
+  end
   return(HomeExpr('.local/share/applications'))
 end
 
 func FavoritesDir()
+  if(is_qt_project())
+    return('HiasmFiles::directory(7)')
+  end
   return(HomeExpr('Favorites'))
 end
 
 func FontsDir()
+  if(is_qt_project())
+    return('HiasmFiles::directory(8)')
+  end
   return(HomeExpr('.fonts'))
 end
 
 func HistoryDir()
+  if(is_qt_project())
+    return('HiasmFiles::directory(9)')
+  end
   return(HomeExpr('.local/share/history'))
 end
 
 func MyDocumentDir()
+  if(is_qt_project())
+    return('HiasmFiles::directory(10)')
+  end
   return(HomeExpr('Documents'))
 end
 
 func SendToDir()
+  if(is_qt_project())
+    return('HiasmFiles::directory(11)')
+  end
   return(HomeExpr('.local/share/SendTo'))
 end

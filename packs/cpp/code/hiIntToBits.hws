@@ -1,69 +1,51 @@
-func Value(value)
-  if(linked('Value'))
-    return(d('Value'))
-  end
-  if(len(value) > 0)
-    return(value)
-  end
-  return('0')
-end
+include('qtLogicalArgs')
 
-func EmitBit(index)
-  if(get('ZeroBits') == "True")
-    println('if((hiasm_num', _id_, ' >> ', index - 1, ') & 1) {')
-    block.inclvl()
-    event('onBit' && index, get('Data_1'))
-    block.declvl()
-    println('} else {')
-    block.inclvl()
-    event('onBit' && index, get('Data_0'))
-    block.declvl()
-    println('}')
-  else
-    println('if((hiasm_num', _id_, ' >> ', index - 1, ') & 1) {')
-    block.inclvl()
-    event('onBit' && index, get('Data_1'))
-    block.declvl()
-    println('}')
+func EmitBits(value, reverse)
+  fvar(bits, bit, i, first, last, step)
+  bits = 'bitsInput' && _id_
+  bit = 'bitsValue' && _id_
+  if(linked('Value'))
+    value = d('Value')
   end
+  println('{ const auto ', bits, ' = quint32(qt_mst_value(', PortPayload(value, 0), ').toLongLong());')
+  LogicSetStop(0)
+  println('do {')
+  first = 1
+  last = get('Count')
+  step = 1
+  if(reverse)
+    first = last
+    last = 1
+    step = -1
+  end
+  for(i = first; (step > 0 and i <= last) or (step < 0 and i >= last); i = i + step)
+    if(linked('onBit' && i))
+      if(i <= 32)
+        println('{ const bool ', bit, ' = (', bits, ' & (quint32(1) << ', i - 1, ')) != 0;')
+      else
+        println('{ const bool ', bit, ' = false;')
+      end
+      println('if (', bit, ') {')
+      event('onBit' && i, get('Data_1'))
+      if(get('ZeroBits') == 'True')
+        println('} else {')
+        event('onBit' && i, get('Data_0'))
+      end
+      println('} }')
+      println('if (', LogicStop(), ') break;')
+    end
+  end
+  println('} while (false); }')
 end
 
 func doBits(_data)
-  println('{')
-  block.inclvl()
-  if(is_qt_project())
-    println('const auto hiasm_num', _id_, ' = qt_text(', Value(_data), ').toUInt();')
-  else
-    println('const int hiasm_num', _id_, ' = static_cast<int>(', Value(_data), ');')
-  end
-  fvar(i)
-  i = 1
-  while(i <= get('Count'))
-    EmitBit(i)
-    i = i + 1
-  end
-  block.declvl()
-  println('}')
+  EmitBits(_data, 0)
 end
 
 func doBitsRev(_data)
-  println('{')
-  block.inclvl()
-  if(is_qt_project())
-    println('const auto hiasm_num', _id_, ' = qt_text(', Value(_data), ').toUInt();')
-  else
-    println('const int hiasm_num', _id_, ' = static_cast<int>(', Value(_data), ');')
-  end
-  fvar(i)
-  i = get('Count')
-  while(i >= 1)
-    EmitBit(i)
-    i = i - 1
-  end
-  block.declvl()
-  println('}')
+  EmitBits(_data, 1)
 end
 
 func doStop(_data)
-  println('break;')
+  LogicSetStop(1)
 end

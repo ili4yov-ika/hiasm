@@ -1,0 +1,17 @@
+include('qtToolArgs')
+
+func PriorSample()
+  return(StringResult(ToolScalar('', get('Store'))))
+end
+
+func doCalcDelta(_data)
+  fvar(sample, difference)
+  sample = 'sample' && _id_
+  difference = 'difference' && _id_
+  println('{ const auto ', sample, ' = ', ToolScalar('Data', _data), ';')
+  println('const auto ', difference, ' = HiasmTools::delta(', PriorSample(), ', ', sample, ');')
+  println(PriorSample(), ' = ', sample, ';')
+  println('if (', difference, '.isValid()) {')
+  event(onCalcDelta, difference)
+  println('} }')
+end

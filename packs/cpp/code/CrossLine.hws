@@ -1,0 +1,52 @@
+include('qtToolArgs')
+
+func StoredPoint()
+  return(StringResult('QPointF()'))
+end
+
+func SegmentCoordinate(name, args, fallback)
+  if(fallback != 0 and not linked(name))
+    return(fallback)
+  end
+  return(ToolRead(name, args, 0) && '.toDouble()')
+end
+
+func doIntercross(_data)
+  fvar(args, point, i)
+  args = 'segmentArgs' && _id_
+  point = 'segmentIntersection' && _id_
+  println('{ QVariantList ', args, ';')
+  for(i = 0; i < mt_count(); i++)
+    ToolAppend(args, mt_arg(i))
+  end
+  println('const double AX1 = ', SegmentCoordinate('AX1', args, get('AX1')), ';')
+  println('const double AY1 = ', SegmentCoordinate('AY1', args, get('AY1')), ';')
+  println('const double AX2 = ', SegmentCoordinate('AX2', args, get('AX2')), ';')
+  println('const double AY2 = ', SegmentCoordinate('AY2', args, get('AY2')), ';')
+  println('const double BX1 = ', SegmentCoordinate('BX1', args, 0), ';')
+  println('const double BY1 = ', SegmentCoordinate('BY1', args, 0), ';')
+  println('const double BX2 = ', SegmentCoordinate('BX2', args, 0), ';')
+  println('const double BY2 = ', SegmentCoordinate('BY2', args, 0), ';')
+  println('const auto ', point, ' = HiasmTools::intersect(QLineF(AX1, AY1, AX2, AY2), QLineF(BX1, BY1, BX2, BY2));')
+  println(StoredPoint(), ' = ', point, '.value_or(QPointF());')
+  event(onIntercross, 'int(' && point && '.has_value())')
+  println('}')
+end
+
+func ResultX()
+  fvar(x)
+  x = StoredPoint() && '.toPointF().x()'
+  if(get('ResultType') == 0)
+    return('HiasmTools::integer(QVariant(' && x && '))')
+  end
+  return(x)
+end
+
+func ResultY()
+  fvar(y)
+  y = StoredPoint() && '.toPointF().y()'
+  if(get('ResultType') == 0)
+    return('HiasmTools::integer(QVariant(' && y && '))')
+  end
+  return(y)
+end

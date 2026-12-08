@@ -1,0 +1,20 @@
+include('qtStringArgs')
+
+func LogicRead(name, input, cursor, fallback)
+  if(linked(name))
+    return('qt_mst_value(' && PortPayload(d(name), 'QVariant()') && ')')
+  end
+  return('HiasmLogic::read(' && input && ', ' && cursor && ', qt_mst_value(' && PortPayload(fallback, 'QVariant()') && '))')
+end
+
+func LogicAppend(input, value)
+  println('qt_mst_append(', input, ', ', PortPayload(value, 'QVariant()'), ');')
+end
+
+func LogicStop()
+  return('form.property("logicStopped' && _id_ && '").toBool()')
+end
+
+func LogicSetStop(value)
+  println('form.setProperty("logicStopped', _id_, '", ', value, ');')
+end

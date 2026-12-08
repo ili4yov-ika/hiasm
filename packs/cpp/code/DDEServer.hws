@@ -1,0 +1,53 @@
+include('qtPackageArgs')
+func ObjectState()
+  return(PortState('HiasmSystem::DdeServer'))
+end
+func doStart
+  PortStart('HiasmSystem::DdeServer')
+  println(ObjectState(), '->service = qt_text(', cstr(get('ServiceName')), ');')
+  println(ObjectState(), '->topics = qt_text(', cstr(get('TopicList')), ').split(QChar(10), Qt::SkipEmptyParts);')
+  println(ObjectState(), '->get = [&form](const QString &ddeValue', _id_, ') {')
+  event(onGetItem, 'ddeValue' && _id_)
+  println('};')
+  println(ObjectState(), '->put = [&form](const QString &ddeValue', _id_, ') {')
+  event(onPutItem, 'ddeValue' && _id_)
+  println('};')
+  println(ObjectState(), '->connecting = [&form](const QString &ddeValue', _id_, ') {')
+  event(onConnect, 'ddeValue' && _id_)
+  println('};')
+  println(ObjectState(), '->execute = [&form](const QString &ddeValue', _id_, ') {')
+  event(onExecute, 'ddeValue' && _id_)
+  println('};')
+end
+func doStartWork(_data)
+  println(ObjectState(), '->start();')
+end
+func doStop(_data)
+  println(ObjectState(), '->stop();')
+end
+func doReturnItem(_data)
+  println(ObjectState(), '->response = ', PortText('ReturnItem', PortPayload(_data, '""')), ';')
+end
+func doSendChanges(_data)
+  println(ObjectState(), '->changed(', PortText('ChangedTopic', PortPayload(mt_arg(1), '""')), ', ',
+    PortText('ChangedItem', PortPayload(mt_arg(0), '""')), ');')
+end
+func doSetError(_data)
+  println(ObjectState(), '->rejected = true;')
+end
+func doServiceName(_data)
+  println(ObjectState(), '->stop();')
+  println(ObjectState(), '->service = ', PortText('', PortPayload(_data, '""')), ';')
+end
+func doTopicList(_data)
+  println(ObjectState(), '->topics = ', PortText('', PortPayload(_data, '""')), '.split(QChar(10), Qt::SkipEmptyParts);')
+end
+func TopicName()
+  return(ObjectState() && '->topic')
+end
+func TopicIndex()
+  return(ObjectState() && '->topics.indexOf(' && TopicName() && ')')
+end
+func ItemName()
+  return(ObjectState() && '->item')
+end

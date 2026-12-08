@@ -1,26 +1,107 @@
-func ReadFile(_data)
-  fvar(path)
-  path = d('FileName')
-  println('const QFileInfo file(qt_text(', isnull(path) ? '""' : path, '));')
+include('qtStringArgs')
+
+func State()
+  return(PortState('HiasmFiles::FileInfo'))
 end
 
-func FileSize()
-  return('qt_legacy_state(form, ' && _id_ && ', 0).toLongLong()')
+func doStart
+  PortStart('HiasmFiles::FileInfo')
 end
 
 func doRead(_data)
-  println('{')
-  ReadFile(_data)
-  println('qt_legacy_state(form, ', _id_, ', 0) = file.size();')
-  println('const int attrs = (file.isDir() ? 16 : 0) | (file.isWritable() ? 0 : 1) | (file.isHidden() ? 2 : 0);')
-  event(onRead, 'attrs')
-  println('}')
+  println('{ auto *state = ', State(), '; const QString path = ', StringText(d('FileName'), cstr(get('FileName'))), '; state->file = QFileInfo(path);')
+  println('if (!path.isEmpty() && state->file.exists()) {')
+  StringOutput(onRead, 'HiasmFiles::attributes(state->file)')
+  println('} else {')
+  StringOutput(onError, '2')
+  println('} }')
+end
+
+func doSet(_data, _arg2)
+  println('{ const int error = HiasmFiles::setAttributes(', StringText(d('FileName'), cstr(get('FileName'))), ', ', StringNumber(d('Attr'), get('Attr')), '); if (error) {')
+  StringOutput(onError, 'error')
+  println('} }')
+end
+
+func doSetDate(_data, _arg2, _arg3, _arg4)
+  println('{ const int error = HiasmFiles::setDates(', StringText(d('FileName'), cstr(get('FileName'))), ', qt_mst_value(', StringArg(d('CreateDate'), 'QVariant()'), ').toDouble(),')
+  println('qt_mst_value(', StringArg(d('ModifyDate'), 'QVariant()'), ').toDouble(), qt_mst_value(', StringArg(d('AccessDate'), 'QVariant()'), ').toDouble(), ', get('TimeType') == 1, '); if (error) {')
+  StringOutput(onError, 'error')
+  println('} }')
+end
+
+func doOpenIcon(_data)
+  StringSet('OpenIcon', _data)
+end
+
+func doSmallIcon(_data)
+  StringSet('SmallIcon', _data)
 end
 
 func doGetFileIcon(_data)
-  println('{')
-  ReadFile(_data)
-  println('const auto icon = QFileIconProvider().icon(file).pixmap(', get('SmallIcon') == 'True' ? '16,16' : '32,32', ').toImage();')
-  event(onGetFileIcon, 'icon')
-  println('}')
+  println('{ const QFileInfo target(', StringText(d('FileName'), cstr(get('FileName'))), '); if (target.exists()) {')
+  StringOutput(onGetFileIcon, 'HiasmFiles::fileIcon(target, ' && StringSetting('SmallIcon', (get('SmallIcon') == 'True')) && '.toBool(), ' &&
+    StringSetting('OpenIcon', (get('OpenIcon') == 'True')) && '.toBool())')
+  println('} else {')
+  StringOutput(onError, '2')
+  println('} }')
+end
+
+func doGetFileVersion(_data)
+  fvar(version)
+  version = 'fileVersion' && _id_
+  println('{ const auto ', version, ' = HiasmFiles::fileVersion(', StringText(d('FileName'), cstr(get('FileName'))), ');')
+  println(State(), '->version = ', version, '; if (', version, '.size() == 4) {')
+  event(onGetFileVersion, version && '.at(0)', version && '.at(1)', version && '.at(2)', version && '.at(3)')
+  println('} else {')
+  StringOutput(onError, '50')
+  println('} }')
+end
+
+func FileInfo()
+  return('(' && State() && '->file.exists() ? ' && State() && '->file : QFileInfo(' && StringText(d('FileName'), cstr(get('FileName'))) && '))')
+end
+
+func FileSize()
+  return(FileInfo() && '.size()')
+end
+
+func Major()
+  return(State() && '->version.value(0)')
+end
+
+func Minor()
+  return(State() && '->version.value(1)')
+end
+
+func Release()
+  return(State() && '->version.value(2)')
+end
+
+func Build()
+  return(State() && '->version.value(3)')
+end
+
+func DateCreate()
+  return('HiasmFiles::formatTime(HiasmFiles::fileTime(' && FileInfo() && ', 0, ' && (get('TimeType') == 1) && '), ' && cstr(get('Format')) && ')')
+end
+
+func DateCreateReal()
+  return('HiasmFiles::dateNumber(HiasmFiles::fileTime(' && FileInfo() && ', 0, ' && (get('TimeType') == 1) && '))')
+end
+
+func DateAccess()
+  return('HiasmFiles::formatTime(HiasmFiles::fileTime(' && FileInfo() && ', 1, ' && (get('TimeType') == 1) && '), ' && cstr(get('Format')) && ')')
+end
+
+func DateAccessReal()
+  return('HiasmFiles::dateNumber(HiasmFiles::fileTime(' && FileInfo() && ', 1, ' && (get('TimeType') == 1) && '))')
+end
+
+func DateModify()
+  return('HiasmFiles::formatTime(HiasmFiles::fileTime(' && FileInfo() && ', 2, ' && (get('TimeType') == 1) && '), ' && cstr(get('Format')) && ')')
+end
+
+func DateModifyReal()
+  return('HiasmFiles::dateNumber(HiasmFiles::fileTime(' && FileInfo() && ', 2, ' && (get('TimeType') == 1) && '))')
 end

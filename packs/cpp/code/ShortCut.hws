@@ -1,0 +1,41 @@
+include('qtStringArgs')
+
+func doCreate(_data, _arg2, _arg3, _arg4, _arg5, _arg6)
+  println('if (HiasmFiles::makeShortcut(', StringText(d('FileName'), cstr(get('FileName'))), ', ', StringText(d('ShortcutName'), cstr(get('ShortcutName'))), ', ', StringText(d('WorkingDirectory'), cstr(get('WorkingDirectory'))), ', ', StringText(d('Description'), cstr(get('Description'))), ', ', StringText(d('Arguments'), cstr(get('Arguments'))), ', ', StringText(d('Icon'), cstr(get('Icon'))), ')) {')
+  event(onCreate)
+  println('}')
+end
+
+func doRead(_data)
+  fvar(values)
+  values = 'shortcutFields' && _id_
+  println('{ const auto ', values, ' = HiasmFiles::readShortcut(', StringText(d('ShortcutName'), cstr(get('ShortcutName'))), ');')
+  println(StringResult('QVariantList()'), ' = ', values, ';')
+  event(onRead, values && '.value(0)', values && '.value(1)', values && '.value(2)',
+    values && '.value(3)', values && '.value(4)', values && '.value(5)')
+  println('}')
+end
+
+func RFileName()
+  return(StringResult('QVariantList()') && '.toList().value(0)')
+end
+
+func RWorkingDirectory()
+  return(StringResult('QVariantList()') && '.toList().value(1)')
+end
+
+func RDescription()
+  return(StringResult('QVariantList()') && '.toList().value(2)')
+end
+
+func RArguments()
+  return(StringResult('QVariantList()') && '.toList().value(3)')
+end
+
+func RIcon()
+  return(StringResult('QVariantList()') && '.toList().value(4)')
+end
+
+func RIconID()
+  return(StringResult('QVariantList()') && '.toList().value(5)')
+end

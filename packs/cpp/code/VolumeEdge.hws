@@ -1,0 +1,4 @@
+include('qtMediaDSP')
+func doEdge(_data)
+  FilterAudio(_data, 3, get('Samplings'))
+end

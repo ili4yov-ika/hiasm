@@ -1,0 +1,14 @@
+include('qtStringArgs')
+
+func doGetOwner(_data)
+  println(StringResult('QVariant()'), ' = HiasmFiles::owner(qt_mst_value(', StringArg(d('PSD'), 'QVariant()'), '));')
+  println('if (', StringResult('QVariant()'), '.isValid()) {')
+  StringOutput(onGetOwner, StringResult('QVariant()'))
+  println('} else {')
+  event(onError)
+  println('}')
+end
+
+func SID()
+  return(StringResult('QVariant()'))
+end

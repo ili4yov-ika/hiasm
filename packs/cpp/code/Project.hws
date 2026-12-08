@@ -1,0 +1,3 @@
+func doStart
+  // Project stores the two generator settings used in Delphi .sha files.
+end
