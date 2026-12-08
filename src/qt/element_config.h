@@ -43,6 +43,7 @@ struct ElementConfig {
     QByteArray inherit;
     QString description;
     bool custom = false;
+    bool defined = false;
     QList<ConfigProperty> properties;
     QList<ConfigPort> ports;
     QString error;

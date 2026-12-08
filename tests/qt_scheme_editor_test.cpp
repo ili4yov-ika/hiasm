@@ -14,12 +14,14 @@
 #include <QButtonGroup>
 #include <QDialogButtonBox>
 #include <QDialog>
+#include <QDir>
 #include <QInputDialog>
 #include <QComboBox>
 #include <QColorDialog>
 #include <QClipboard>
 #include <QKeyEvent>
 #include <QMessageBox>
+#include <QMimeData>
 #include <QListWidget>
 #include <QMouseEvent>
 #include <QPainter>
@@ -33,6 +35,7 @@
 #include <QTextBlock>
 #include <QTextLayout>
 #include <QTranslator>
+#include <QUrl>
 #include <QSettings>
 #include <algorithm>
 #include <cstdio>
@@ -66,6 +69,179 @@ void mouse(QWidget *viewport, QEvent::Type type, const QPoint &position, Qt::Mou
            Qt::MouseButtons buttons, Qt::KeyboardModifiers modifiers = Qt::NoModifier) {
     QMouseEvent event(type, position, viewport->mapToGlobal(position), button, buttons, modifiers);
     QApplication::sendEvent(viewport, &event);
+}
+
+QString pasteAndReadReport(SchemeEditor &editor) {
+    QString report;
+    QTimer timer;
+    timer.setSingleShot(true);
+    QObject::connect(&timer, &QTimer::timeout, &editor, [&] {
+        if (auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget())) {
+            if (auto *details = dialog->findChild<QPlainTextEdit *>()) report = details->toPlainText();
+            else report = dialog->windowTitle();
+            dialog->accept();
+        }
+    });
+    timer.start(0);
+    editor.pasteSelection();
+    return report;
+}
+
+int checkCrossPackagePaste();
+
+int checkFixtureCrossPackagePaste() {
+    const QTemporaryDir packs;
+    CHECK(packs.isValid());
+    const QDir root(packs.path());
+    const auto writeDefinition = [&](const QString &pack, const QString &name, const QByteArray &points) {
+        if (!root.mkpath(pack + "/conf")) return false;
+        QFile config(root.filePath(pack + "/conf/" + name + ".ini"));
+        return config.open(QIODevice::WriteOnly) && config.write(points) == points.size();
+    };
+    for (const QString &pack : {QStringLiteral("fasm"), QStringLiteral("delphi")}) {
+        CHECK(writeDefinition(pack, "Edit", "[Methods]\nonChange=Changed|2|\n"));
+        CHECK(writeDefinition(pack, "FormatStr", pack == "fasm"
+            ? "[Methods]\ndoString=Format text|1|\n*doMask=Set mask|1|\n"
+            : "[Property]\n+@Mask=Format mask|2|%1 %2\n[Methods]\ndoString=Format text|1|\n"));
+        CHECK(writeDefinition(pack, "ComboBox", pack == "fasm"
+            ? "[Methods]\ndoAdd=Add an item|1|\n"
+            : "[Methods]\ndoAdd=Add an item|1|\n*onSelect=Selected|2|\n"
+              "*doSelect=Select an item|1|\n*doEditTextNoEvents=Edit text|1|\n"));
+        CHECK(writeDefinition(pack, "EditMulti", "[Type]\nClass=EditMulti\n[Methods]\ndoShow=Show|2|\n"));
+    }
+    CHECK(writeDefinition("delphi", "MainForm", "[Edit]\nClass=Form\n"));
+    CHECK(writeDefinition("delphi", "ChildScrollBox", "[Type]\nClass=MultiElement\nSub=ScrollBox\n"));
+    CHECK(writeDefinition("delphi", "Application", "[Methods]\ndoProcessMessages=Process messages|1|\n"));
+    CHECK(writeDefinition("Extra_Pack", "Notice", "[Methods]\ndoShow=Show a notice|1|\n"));
+    struct PackPath {
+        QByteArray previous = qgetenv("HIASM_PACKS_DIR");
+        ~PackPath() {
+            if (previous.isNull()) qunsetenv("HIASM_PACKS_DIR");
+            else qputenv("HIASM_PACKS_DIR", previous);
+        }
+    } restorePackPath;
+    qputenv("HIASM_PACKS_DIR", packs.path().toUtf8());
+
+    SchemeEditor extra(QStringLiteral("Make(Extra_Pack)\n"), {}, {});
+    QApplication::clipboard()->setText(QStringLiteral(
+        "Make(UninstalledPack)\nAdd(Notice,1,20,20)\n{\n Point(doShow)\n Point(doHide)\n}\n"));
+    CHECK(extra.editState().paste && pasteAndReadReport(extra) == "Missing points\nNotice.doHide");
+    const auto *notice = element(extra.findChild<QGraphicsView *>("canvas")->scene(), 0);
+    CHECK(notice && notice->pen().style() == Qt::SolidLine);
+
+    return checkCrossPackagePaste();
+}
+
+int checkCrossPackagePaste() {
+    const QString delphiSource = QStringLiteral(
+        "Make(delphi)\nAdd(MainForm,9,10,10)\n{\n}\n"
+        "Add(Edit,1,44,35)\n{\n link(onChange,2:doSelect,[(65,42)])\n}\n"
+        "Add(ComboBox,2,130,48)\n{\n Point(onSelect)\n Point(doEditTextNoEvents)\n link(onSelect,3:doShow,[])\n}\n"
+        "Add(ChildScrollBox,3,200,40)\n{\n Caption=\"Original panel\"\n}\nBEGIN_SDK\n"
+        "Add(EditMulti,5,0,0)\n{\n}\nAdd(Application,1,20,20)\n{\n}\nEND_SDK\n");
+    const QString fasmSource = QStringLiteral("Make(Fasm)\nAdd(Edit,1,10,10)\n{\n}\n");
+    SchemeEditor fromDelphi(delphiSource, {}, {});
+    SchemeEditor toFasm(fasmSource, {}, {});
+    fromDelphi.selectAll();
+    CHECK(fromDelphi.editState().copy);
+    fromDelphi.copySelection();
+    CHECK(!QApplication::clipboard()->text().contains("Add(MainForm"));
+    CHECK(toFasm.editState().paste);
+    const auto report = pasteAndReadReport(toFasm);
+    CHECK(report == "Missing elements\nApplication\nChildScrollBox\n\nMissing points\n"
+                    "ComboBox.doEditTextNoEvents\nComboBox.doSelect\nComboBox.onSelect");
+    CHECK(toFasm.packName() == "fasm");
+    const auto model = readSchemeDiagram(toFasm.source());
+    CHECK(!model.errorLine && model.layers.size() == 2);
+    const auto &layer = model.layers.first();
+    CHECK(layer.elements.size() == 4 && layer.connections.size() == 2);
+    CHECK(layer.connections.first().targetId == layer.elements.at(2).id);
+    CHECK(layer.connections.first().bends == QList<QPointF>({{79, 56}}));
+    CHECK(layer.connections.last().targetId == layer.elements.last().id);
+    CHECK(layer.elements.last().value("Caption") == "\"Original panel\"");
+    CHECK(model.layers.last().elements.last().name == "Application");
+
+    SchemeEditor reopened(toFasm.source(), {}, {});
+    auto *scene = reopened.findChild<QGraphicsView *>("canvas")->scene();
+    auto *placeholder = element(scene, 3);
+    CHECK(placeholder && placeholder->toolTip().contains("Element unavailable in package fasm."));
+    CHECK(placeholder->pen().style() == Qt::DashLine && wire(scene) && wire(scene)->pen().style() == Qt::DashLine);
+    placeholder->setSelected(true);
+    reopened.editCompositeComponent();
+    CHECK(reopened.currentLayerIndex() == 1);
+    CHECK(element(scene, 1) && element(scene, 1)->pen().style() == Qt::DashLine);
+    toFasm.document()->undo();
+    CHECK(toFasm.source() == fasmSource);
+
+    const QString fasmFragment = QStringLiteral("Add(Edit,7,30,30)\n{\n"
+        " link(onChange,8:doMask,[])\n}\nAdd(FormatStr,8,90,30)\n{\n Point(doMask)\n}\n");
+    SchemeEditor fromFasm(QStringLiteral("Make(Fasm)\n") + fasmFragment, {}, {});
+    SchemeEditor toDelphi(QStringLiteral("Make(delphi)\n"), {}, {});
+    fromFasm.selectAll();
+    CHECK(fromFasm.editState().copy);
+    fromFasm.copySelection();
+    CHECK(toDelphi.editState().paste);
+    CHECK(pasteAndReadReport(toDelphi).isEmpty());
+    CHECK(toDelphi.source().contains(" link(onChange,2:doMask,[])"));
+    toDelphi.document()->undo();
+    QApplication::clipboard()->setText(QString(fasmFragment).remove(" Point(doMask)\n").replace("doMask", "doString"));
+    CHECK(toDelphi.editState().paste && pasteAndReadReport(toDelphi).isEmpty());
+    CHECK(toDelphi.source().contains(" link(onChange,2:doString,[])"));
+    QApplication::clipboard()->clear();
+    return 0;
+}
+
+int checkNativePackagePaste() {
+    struct Transfer {
+        QString sourcePackage;
+        QString targetPackage;
+        QString elementName;
+        bool available;
+    };
+    const Transfer transfers[] = {
+        {"cpp", "web", "Button", false},
+        {"web", "_base", "Document", false},
+        {"_base", "modules", "hcMessage", true},
+    };
+    for (const auto &transfer : transfers) {
+        SchemeEditor source(QStringLiteral("Make(%1)\nAdd(%2,1,20,20)\n{\n}\n")
+                                .arg(transfer.sourcePackage, transfer.elementName), {}, {});
+        SchemeEditor target(QStringLiteral("Make(%1)\n").arg(transfer.targetPackage), {}, {});
+        source.selectAll();
+        source.copySelection();
+        CHECK(target.editState().paste);
+        const auto report = pasteAndReadReport(target);
+        CHECK(report == (transfer.available ? QString() : "Missing elements\n" + transfer.elementName));
+        CHECK(target.packName() == transfer.targetPackage);
+        const auto *pasted = element(target.findChild<QGraphicsView *>("canvas")->scene(), 0);
+        CHECK(pasted && pasted->pen().style() == (transfer.available ? Qt::SolidLine : Qt::DashLine));
+    }
+
+    const QTemporaryDir temp;
+    CHECK(temp.isValid());
+    QFile file(temp.filePath("Module.sha"));
+    CHECK(file.open(QIODevice::WriteOnly));
+    const QByteArray source = "Make(modules)\nAdd(MainForm,1,10,10)\n{\n}\nAdd(Edit,2,70,30)\n"
+        "{\n link(onChange,3:doDeclare,[(99,41)])\n link(onEnter,1:doClose,[])\n}\n"
+        "Add(MakeProject,3,155,30)\n{\n}\n";
+    CHECK(file.write(source) == source.size());
+    file.close();
+    auto *clipboard = new QMimeData;
+    clipboard->setUrls({QUrl::fromLocalFile(file.fileName())});
+    QApplication::clipboard()->setMimeData(clipboard);
+    const QString cpp = QStringLiteral("Make(cpp)\nAdd(MainForm,7,10,10)\n{\n Caption=\"Original\"\n}\n");
+    SchemeEditor target(cpp, {}, {});
+    CHECK(target.editState().paste);
+    CHECK(pasteAndReadReport(target) == "Missing elements\nMakeProject\n\nSkipped structural elements\nMainForm");
+    const auto model = readSchemeDiagram(target.source());
+    const auto &layer = model.layers.first();
+    CHECK(!model.errorLine && layer.elements.size() == 3 && layer.connections.size() == 1);
+    CHECK(layer.elements.first().id == 7 && layer.elements.first().value("Caption") == "\"Original\"");
+    CHECK(layer.elements.last().name == "MakeProject" && layer.connections.first().targetId == layer.elements.last().id);
+    target.document()->undo();
+    CHECK(target.source() == cpp);
+    QApplication::clipboard()->clear();
+    return 0;
 }
 
 int checkDiagramSelection() {
@@ -504,12 +680,19 @@ int checkArrayEditor(HiasmQtMainWindow &window, const QTemporaryDir &folder) {
 int main(int argc, char **argv) {
     QCoreApplication::setAttribute(Qt::AA_DontUseNativeDialogs);
     QApplication app(argc, argv);
-    CHECK(argc == 2 || argc == 4);
+    const auto legacyPaste = argc == 3 && app.arguments().at(1) == "--legacy-paste";
+    CHECK(argc == 2 || argc == 4 || legacyPaste);
     QTemporaryDir settings;
     CHECK(settings.isValid());
     QSettings::setDefaultFormat(QSettings::IniFormat);
     QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, settings.path());
-    if (checkDiagramSelection() || checkCloseWireRouting() || checkWireRouteEditing()) return 1;
+    if (legacyPaste) {
+        qputenv("HIASM4_ROOTS", app.arguments().at(2).toUtf8());
+        CHECK(!editorPackRoot("fasm").isEmpty() && !editorPackRoot("delphi").isEmpty());
+        return checkCrossPackagePaste();
+    }
+    if (checkDiagramSelection() || checkCloseWireRouting() || checkWireRouteEditing() ||
+        checkFixtureCrossPackagePaste() || checkNativePackagePaste()) return 1;
     {
         const auto script = QStringList{
             "Function CmdEvent(Command)", "If Command = \"build\" Then",

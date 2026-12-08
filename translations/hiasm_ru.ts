@@ -335,6 +335,13 @@ Artwork: Nic</source><translation>Руководитель проекта — Di
     <message><source>(empty)</source><translation>(пусто)</translation></message>
     <message><source>Paste elements</source><translation>Вставка элементов</translation></message>
     <message><source>The clipboard does not contain elements that can be inserted in this scheme.</source><translation>В буфере обмена нет элементов, которые можно вставить в эту схему.</translation></message>
+    <message><source>Fragment compatibility</source><translation>Совместимость фрагмента</translation></message>
+    <message><source>Pasting into package %1</source><translation>Вставка в пакет %1</translation></message>
+    <message><source>Skipped structural elements</source><translation>Пропущенные служебные элементы</translation></message>
+    <message><source>Missing elements</source><translation>Отсутствующие элементы</translation></message>
+    <message><source>Missing points</source><translation>Отсутствующие точки</translation></message>
+    <message><source>Element unavailable in package %1.</source><translation>Элемент отсутствует в пакете %1.</translation></message>
+    <message><source>The connection uses a point unavailable in this package.</source><translation>Связь использует точку, отсутствующую в этом пакете.</translation></message>
     <message><source>Connect elements</source><translation>Соединить элементы</translation></message>
     <message><source>Connection</source><translation>Связь</translation></message>
     <message><source>Move to…</source><translation>Поместить в…</translation></message>

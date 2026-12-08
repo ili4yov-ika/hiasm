@@ -45,6 +45,7 @@ void load(ElementConfig &config, const QDir &packs, const QString &pack, const Q
         config.error = file.fileName() + ": " + file.errorString();
         return;
     }
+    if (visited.size() == 1) config.defined = true;
     const QString contents = decodePackageText(file.readAll());
     QByteArray section, ownClass, ownInterfaces, ownInherit, group;
     for (const auto &line : contents.toUtf8().split('\n')) {
@@ -346,8 +347,10 @@ QCursor elementPlacementCursor(const QIcon &icon, const QPalette &palette) {
 QString editorPackRoot(const QString &pack) {
     static const QRegularExpression id(QStringLiteral("^[a-z0-9_]+$"));
     if (!id.match(pack).hasMatch()) return {};
-    for (const auto &root : nativePackRoots())
-        if (QFileInfo(QDir(root).filePath(pack + "/conf")).isDir()) return root;
+    for (const auto &root : nativePackRoots()) {
+        const auto directory = packageDirectory(root, pack);
+        if (!directory.isEmpty() && QFileInfo(directory + "/conf").isDir()) return root;
+    }
     for (const auto &dir : legacyPackDirectories())
         if (!dir.fileName().compare(pack, Qt::CaseInsensitive)) return dir.absolutePath();
     return {};

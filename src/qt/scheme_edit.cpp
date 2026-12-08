@@ -6,16 +6,22 @@
 
 #include <QApplication>
 #include <QClipboard>
+#include <QDialog>
+#include <QDialogButtonBox>
 #include <QFile>
 #include <QFileInfo>
 #include <QGraphicsItem>
 #include <QInputDialog>
+#include <QLabel>
 #include <QLineEdit>
+#include <QMap>
 #include <QMessageBox>
 #include <QMimeData>
+#include <QPlainTextEdit>
 #include <QRegularExpression>
 #include <QUrl>
 #include <QUuid>
+#include <QVBoxLayout>
 #include <algorithm>
 #include <limits>
 
@@ -88,14 +94,74 @@ bool supportedClipboardFile(const QMimeData *data) {
     return url.isLocalFile() && QFileInfo(url.toLocalFile()).suffix().compare("sha", Qt::CaseInsensitive) == 0;
 }
 
-QString fragmentPack(const QString &text) {
-    static const QRegularExpression make(R"(^\s*Make\((\w+)\)\s*$)", QRegularExpression::MultilineOption);
-    return make.match(text).captured(1).toLower();
-}
-
 bool looksLikeFragment(const QString &text) {
     static const QRegularExpression add(R"(^[ \t]*Add\()", QRegularExpression::MultilineOption);
     return add.match(text).hasMatch();
+}
+
+void showPasteCompatibility(QWidget *parent, const SchemeDiagram &fragment, const QString &root, const QString &pack,
+                            const QStringList &reservedElements) {
+    QMap<QString, QString> missingElements;
+    QMap<QString, QString> missingPoints;
+    for (const auto &layer : fragment.layers) {
+        QHash<int, qsizetype> pointOwners;
+        QList<std::optional<QSet<QString>>> availablePoints(layer.elements.size());
+        for (qsizetype i = 0; i < layer.elements.size(); ++i) {
+            const auto &element = layer.elements.at(i);
+            pointOwners.insert(element.id, i);
+            if (const auto primary = lineBreakPrimary(element)) pointOwners.insert(primary->first, i);
+            const auto config = elementConfig(root, pack, element.name);
+            if (!config.defined) {
+                missingElements.insert(element.name.toCaseFolded(), element.name);
+                continue;
+            }
+            const auto *original = linkedOriginal(layer, element);
+            const auto values = original && original != &element ? linkedProperties(element, *original) : element.properties;
+            const auto points = element.child >= 0 ? schemeElementPorts(root, pack, fragment, element) : elementPorts(config, values);
+            auto &available = availablePoints[i].emplace();
+            for (const auto &point : points)
+                if (point.kind >= pt_Work && point.kind <= pt_Data)
+                    available.insert(QString::fromUtf8(point.name).toCaseFolded());
+        }
+        const auto checkPoint = [&](qsizetype index, const QString &name) {
+            const auto &available = availablePoints.at(index);
+            if (!available || available->contains(name.toCaseFolded())) return;
+            const auto qualified = layer.elements.at(index).name + u'.' + name;
+            missingPoints.insert(qualified.toCaseFolded(), qualified);
+        };
+        for (qsizetype i = 0; i < layer.elements.size(); ++i)
+            for (const auto &point : layer.elements.at(i).explicitPorts) checkPoint(i, point);
+        for (const auto &wire : layer.connections) {
+            const auto target = pointOwners.constFind(wire.targetId);
+            if (target == pointOwners.cend()) continue; // An external link was omitted from the paste.
+            checkPoint(wire.source, wire.sourcePoint);
+            checkPoint(*target, wire.targetPoint);
+        }
+    }
+    QStringList sections;
+    if (!missingElements.isEmpty())
+        sections.append(trEdit("Missing elements") + u'\n' + QStringList(missingElements.values()).join(u'\n'));
+    if (!missingPoints.isEmpty())
+        sections.append(trEdit("Missing points") + u'\n' + QStringList(missingPoints.values()).join(u'\n'));
+    if (!reservedElements.isEmpty())
+        sections.append(trEdit("Skipped structural elements") + u'\n' + reservedElements.join(u'\n'));
+    if (sections.isEmpty()) return;
+
+    QDialog dialog(parent);
+    dialog.setWindowTitle(trEdit("Fragment compatibility"));
+    auto *layout = new QVBoxLayout(&dialog);
+    auto *summary = new QLabel(trEdit("Pasting into package %1").arg(pack), &dialog);
+    summary->setTextFormat(Qt::PlainText);
+    summary->setWordWrap(true);
+    layout->addWidget(summary);
+    auto *details = new QPlainTextEdit(sections.join(QStringLiteral("\n\n")), &dialog);
+    details->setReadOnly(true);
+    layout->addWidget(details);
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok, &dialog);
+    QObject::connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    layout->addWidget(buttons);
+    dialog.resize(450, 280);
+    dialog.exec();
 }
 
 QString connectionBendsText(const QList<QPointF> &bends, QPointF offset = {}) {
@@ -230,13 +296,10 @@ SchemeEditState SchemeEditor::editState() const {
         return state;
     }
     if (diagramDirty_ || diagram_.errorLine) return state;
-    const auto pack = packName();
     if (clipboard && clipboard->hasFormat(linkMimeType)) {
         state.paste = clipboard->data(linkMimeType) == clipboardScope().toUtf8();
     } else if (clipboard && clipboard->hasText()) {
-        const auto text = clipboard->text();
-        const auto fromPack = fragmentPack(text);
-        state.paste = (fromPack.isEmpty() || fromPack == pack) && looksLikeFragment(text);
+        state.paste = looksLikeFragment(clipboard->text());
     }
     state.paste = state.paste || supportedClipboardFile(clipboard);
     const auto indices = selectedIndices();
@@ -248,7 +311,10 @@ SchemeEditState SchemeEditor::editState() const {
         return protectedElement(index);
     });
     state.selection = true;
-    state.copy = state.saveTemplate = ordinary;
+    state.saveTemplate = ordinary;
+    state.copy = ordinary || std::any_of(indices.cbegin(), indices.cend(), [this](int index) {
+        return !protectedElement(index);
+    });
     state.order = ordinary && indices.size() < layer.elements.size();
     state.remove = state.cut = ordinary && std::none_of(layer.elements.cbegin(), layer.elements.cend(), [&](const auto &element) {
         return element.linkOwner && ids.contains(*element.linkOwner) && !ids.contains(element.id);
@@ -282,11 +348,13 @@ SchemeEditState SchemeEditor::editState() const {
 
 QString SchemeEditor::selectionFragment() const {
     if (editingSource()) return {};
-    const auto indices = selectedIndices();
-    if (indices.isEmpty() || std::any_of(indices.cbegin(), indices.cend(), [this](int i) { return protectedElement(i); }))
-        return {};
+    auto indices = selectedIndices();
+    indices.removeIf([this](int i) { return protectedElement(i); });
+    if (indices.isEmpty()) return {};
     const auto &layer = diagram_.layers.at(navigation_.last().layer);
-    const auto ids = includeLineBreakEndpoints(selectionIds(), layer);
+    QSet<int> selected;
+    for (const int index : indices) selected.insert(layer.elements.at(index).id);
+    const auto ids = includeLineBreakEndpoints(selected, layer);
     const auto text = source();
     QString fragment = QStringLiteral("Make(%1)\n").arg(packName());
     for (const int index : indices) {
@@ -390,13 +458,39 @@ bool SchemeEditor::pasteFragment(const QString &input, bool allowExternalLink) {
     QString text = input;
     text.replace(QStringLiteral("\r\n"), QStringLiteral("\n")).replace(u'\r', u'\n');
     const auto pack = packName();
-    const auto fromPack = fragmentPack(text);
-    if (!fromPack.isEmpty() && fromPack != pack) return false;
-    const auto fragment = readSchemeDiagram(text);
+    auto fragment = readSchemeDiagram(text);
     if (fragment.errorLine || fragment.layers.first().elements.isEmpty()) return false;
 
     const auto root = editorPackRoot(pack);
     const auto &destination = diagram_.layers.at(navigation_.last().layer);
+    QSet<QString> reservedNames;
+    for (qsizetype i = 0; i < destination.elements.size(); ++i)
+        if (protectedElement(int(i))) reservedNames.insert(destination.elements.at(i).name.toCaseFolded());
+
+    QMap<QString, QString> reserved;
+    Edits exclusions;
+    QSet<int> fragmentIds;
+    for (const auto &element : fragment.layers.first().elements) {
+        if (fragmentIds.contains(element.id)) return false;
+        fragmentIds.insert(element.id);
+        const auto config = elementConfig(root, pack, element.name);
+        const auto name = element.name.toCaseFolded();
+        if (config.defined && (config.isSdkFrame() || projectType(element.name, pack) != ProjectType::Unknown ||
+                               reservedNames.contains(name))) {
+            reserved.insert(name, element.name);
+            exclusions.append({element.declaration, {}});
+        }
+    }
+    if (!exclusions.isEmpty()) {
+        text = editedText(text, exclusions);
+        fragment = readSchemeDiagram(text);
+        if (fragment.errorLine) return false;
+        if (fragment.layers.first().elements.isEmpty()) {
+            showPasteCompatibility(this, fragment, root, pack, reserved.values());
+            return true;
+        }
+    }
+
     QSet<int> usedIds, groupIds, newIds;
     for (const auto &layer : diagram_.layers)
         for (const auto &element : layer.elements) {
@@ -411,9 +505,6 @@ bool SchemeEditor::pasteFragment(const QString &input, bool allowExternalLink) {
         auto &ids = mapped[layerId];
         for (const auto &element : fragment.layers.at(layerId).elements) {
             if (ids.contains(element.id)) return false;
-            const auto cfg = elementConfig(root, pack, element.name);
-            if (!cfg.error.isEmpty() || (layerId == 0 && (cfg.isSdkFrame() || projectType(element.name, pack) != ProjectType::Unknown)))
-                return false;
             ids.insert(element.id, freeId(usedIds, nextId));
             if (const auto primary = lineBreakPrimary(element)) {
                 if (ids.contains(primary->first)) return false;
@@ -502,6 +593,7 @@ bool SchemeEditor::pasteFragment(const QString &input, bool allowExternalLink) {
     destinationEdits.append({{destination.insertionOffset, 0}, insertion});
     applySourceEdits(destinationEdits);
     selectIds(newIds);
+    showPasteCompatibility(this, fragment, root, pack, reserved.values());
     return true;
 }
 

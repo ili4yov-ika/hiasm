@@ -850,6 +850,8 @@ void SchemeEditor::drawLayer(bool retainView) {
     const auto &layer = diagram_.layers.at(navigation_.last().layer);
     const QFontMetrics metrics(font());
     const auto colors = palette();
+    const bool dark = colors.color(QPalette::Base).lightness() < 128;
+    const QColor missingColor(dark ? "#ffb66d" : "#973e0b");
     if (studioSettings().value("editor/grid", true).toBool()) {
         QPixmap grid(10, 10);
         grid.fill(colors.color(QPalette::Base));
@@ -878,6 +880,7 @@ void SchemeEditor::drawLayer(bool retainView) {
         auto visible = usedPorts.value(element.id);
         for (const auto &name : element.explicitPorts) visible.insert(name.toCaseFolded());
         const auto config = elementConfig(root, pack, element.name);
+        const bool missing = !config.defined;
         const bool frame = config.isSdkFrame();
         const auto *original = linkedOriginal(layer, element);
         const auto values = original && original != &element ? linkedProperties(element, *original) : element.properties;
@@ -891,15 +894,17 @@ void SchemeEditor::drawLayer(bool retainView) {
         for (const auto &p : ports) ++counts[p.kind];
         const bool sdkButton = element.name == "SDKBtn";
         const bool visualStrings = element.name == "VisualStrings";
-        const bool annotation = visualStrings || (isCoreAnnotation(element.name) && element.name != "BugReport" &&
-                                element.name != "ScriptEvents" && element.name != "AccessFTP");
+        const bool annotation = !missing && (visualStrings || (isCoreAnnotation(element.name) &&
+            element.name != "BugReport" && element.name != "ScriptEvents" && element.name != "AccessFTP"));
         const bool lineBreak = config.className == "LineBreak" || config.className == "LineBreakEx";
         const bool labelOnly = lineBreak || element.name == "Check" || sdkButton;
         QString caption = labelOnly ? propertyText(element.value("Caption")) : element.name;
         if (caption.isEmpty()) caption = lineBreak ? QStringLiteral("+") : sdkButton ? QStringLiteral("Button") : element.name;
-        if (element.name == "Check")
+        if (missing)
+            caption = QStringLiteral("! ") + element.name;
+        else if (element.name == "Check")
             caption.prepend(element.value("Check").toInt() == 0 ? QStringLiteral("☑ ") : QStringLiteral("☐ "));
-        const auto icon = elementIcon(root, pack, element.name);
+        const auto icon = missing ? QIcon() : elementIcon(root, pack, element.name);
         const int labelWidth = icon.isNull() || labelOnly ? qBound(32, metrics.horizontalAdvance(caption) + 10, 200) : 32;
         const int hoff = frame ? qMin(frameProperty(element, "HOffset", 0), 1000000) : 0;
         const int voff = frame ? qMin(frameProperty(element, "VOffset", 0), 1000000) : 0;
@@ -948,6 +953,10 @@ void SchemeEditor::drawLayer(bool retainView) {
             item = scene_->addRect(0, 0, width, height, QPen(colors.color(QPalette::Mid)),
                 custom && bgr <= 0xffffff ? QBrush(color) : brush);
         }
+        if (missing) {
+            item->setPen(QPen(missingColor, 1, Qt::DashLine));
+            item->setBrush(colors.brush(QPalette::Button));
+        }
         const bool frozen = element.value("@Freeze") == "1";
         if (frozen) {
             auto pen = item->pen();
@@ -962,6 +971,7 @@ void SchemeEditor::drawLayer(bool retainView) {
         auto tooltip = element.child >= 0
             ? trEditor("%1 (%2)\nDouble-click to open the nested scheme").arg(element.name).arg(element.id)
             : QStringLiteral("%1 (%2)").arg(element.name).arg(element.id);
+        if (missing) tooltip += u'\n' + trEditor("Element unavailable in package %1.").arg(pack);
         QStringList comment;
         if (decodeSchemeLines(element.value("@Hint"), comment) && !comment.isEmpty())
             tooltip += "\n\n" + comment.join(u'\n');
@@ -969,7 +979,7 @@ void SchemeEditor::drawLayer(bool retainView) {
         if (!frame && !annotation && (icon.isNull() || labelOnly)) {
             auto *text = new QGraphicsSimpleTextItem(metrics.elidedText(caption, Qt::ElideRight, width - 8), item);
             text->setFont(font());
-            text->setBrush(colors.brush(QPalette::ButtonText));
+            text->setBrush(missing ? QBrush(missingColor) : colors.brush(QPalette::ButtonText));
             text->setPos(4, (height - text->boundingRect().height()) / 2);
             text->setAcceptedMouseButtons(Qt::NoButton);
         } else if (!frame && !annotation) {
@@ -979,6 +989,7 @@ void SchemeEditor::drawLayer(bool retainView) {
         }
         counts.fill(0);
         const auto primary = lineBreakPrimary(element);
+        if (primary) itemsById.insert(primary->first, item);
         for (const auto &p : ports) {
             const int offset = 6 + 7 * counts[p.kind]++;
             const bool side = p.kind <= pt_Event;
@@ -990,7 +1001,6 @@ void SchemeEditor::drawLayer(bool retainView) {
             if (primary && (p.kind == pt_Work || p.kind == pt_Var)) {
                 portOwner = primary->first;
                 at = QPointF(primary->second) + (side ? QPointF(width, offset) : QPointF(offset, 0));
-                itemsById.insert(portOwner, item);
                 auto *endpoint = new QGraphicsSimpleTextItem(caption, item);
                 endpoint->setFont(font());
                 endpoint->setBrush(colors.brush(QPalette::Text));
@@ -1023,23 +1033,33 @@ void SchemeEditor::drawLayer(bool retainView) {
         const auto sourceRect = source->mapRectToScene(source->rect());
         const auto targetRect = target->mapRectToScene(target->rect());
         auto bends = link.bends;
-        if (source == target && bends.isEmpty() && !anchors.value(link.targetId).contains(link.targetPoint.toCaseFolded()))
+        const auto targetPoint = link.targetPoint.toCaseFolded();
+        const auto targetAnchors = anchors.value(link.targetId);
+        if (source == target && bends.isEmpty() && !targetAnchors.contains(targetPoint))
             bends = {sourceRect.topRight() + QPointF(14, 0), sourceRect.topRight() + QPointF(14,-14),
                      sourceRect.topLeft() + QPointF(-14,-14), sourceRect.topLeft() + QPointF(-14,0)};
         const int id = layer.elements.at(link.source).id;
-        const auto start = anchors.value(id).value(link.sourcePoint.toCaseFolded(),
+        const auto sourcePoint = link.sourcePoint.toCaseFolded();
+        const auto sourceAnchors = anchors.value(id);
+        const auto start = sourceAnchors.value(sourcePoint,
             wireAnchor(sourceRect, bends.isEmpty() ? targetRect.center() : bends.first()));
-        const auto end = anchors.value(link.targetId).value(link.targetPoint.toCaseFolded(),
+        const auto end = targetAnchors.value(targetPoint,
             wireAnchor(targetRect, bends.isEmpty() ? sourceRect.center() : bends.last()));
-        const bool data = dataSources.contains({id,link.sourcePoint.toCaseFolded()});
-        const bool dark = colors.color(QPalette::Base).lightness() < 128;
+        const bool data = dataSources.contains({id, sourcePoint});
+        const bool missing = !sourceAnchors.contains(sourcePoint) || !targetAnchors.contains(targetPoint);
         QPen wirePen(data ? QColor(dark ? "#ff8888" : "#a72324") : QColor(dark ? "#89abff" : "#193991"));
+        if (missing) {
+            wirePen.setColor(missingColor);
+            wirePen.setStyle(Qt::DashLine);
+        }
         wirePen.setCosmetic(true);
         auto *pathItem = scene_->addPath(wirePath(start, end, bends, data, sourceRect, targetRect), wirePen);
         pathItem->setZValue(-1);
         pathItem->setData(1, l);
         wires_[l] = pathItem;
-        pathItem->setToolTip(trEditor("%1 → %2").arg(link.sourcePoint, link.targetPoint));
+        auto tooltip = trEditor("%1 → %2").arg(link.sourcePoint, link.targetPoint);
+        if (missing) tooltip += u'\n' + trEditor("The connection uses a point unavailable in this package.");
+        pathItem->setToolTip(tooltip);
     }
     for (auto *item : elementItems_)
         item->setSelected(selected.contains(item->data(ElementIdRole).toInt()));
