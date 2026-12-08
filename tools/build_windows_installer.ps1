@@ -10,6 +10,9 @@ if (!$MakeNsis) {
     if (!$MakeNsis) { $MakeNsis = "${env:ProgramFiles(x86)}/NSIS/makensis.exe" }
 }
 $MakeNsis = (Resolve-Path -LiteralPath $MakeNsis).Path
+if (!(Test-Path -LiteralPath (Join-Path $root 'thirdparty/MicrosoftEdgeWebview2Setup.exe') -PathType Leaf)) {
+    throw 'Missing thirdparty/MicrosoftEdgeWebview2Setup.exe'
+}
 # A fresh prefix prevents untracked files from an earlier install entering the payload.
 $stageParent = [IO.Path]::GetFullPath((Join-Path $root 'build/windows-installer'))
 $stageName = 'qt-' + [guid]::NewGuid().ToString('N')
@@ -41,8 +44,9 @@ $cache = Get-Content -LiteralPath "$root/build/Windows_LLVM-MinGW-x64-Release/CM
 $versionLine = $cache | Select-String '^CMAKE_PROJECT_VERSION:STATIC=(\d+\.\d+\.\d+\.\d+)$' | Select-Object -First 1
 if (!$versionLine) { throw 'Could not read the four-component project version from CMakeCache.txt' }
 $version = $versionLine.Matches.Groups[1].Value
-$outputName = if ($RuntimeOnly) { 'HiAsm_Setup_Qt_Runtime.exe' } else { 'HiAsm_Setup_Qt.exe' }
-$output = Join-Path "$root/build" $outputName
+$outputDir = if ($RuntimeOnly) { Join-Path $root 'build/runtime' } else { Join-Path $root 'build' }
+[IO.Directory]::CreateDirectory($outputDir) | Out-Null
+$output = Join-Path $outputDir 'HiAsm_Setup-x64.exe'
 $compiledInstaller = "$stage.exe"
 & $MakeNsis /V2 "/DBUILD_DIR=$stage" "/DOUTPUT_FILE=$compiledInstaller" "/DPRODUCT_VERSION=$version" "$PSScriptRoot/nsis_installer.nsi"
 if ($LASTEXITCODE) { throw "NSIS failed ($LASTEXITCODE)" }

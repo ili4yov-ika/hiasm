@@ -1,6 +1,6 @@
-; -*- coding: utf-8 -*-
+﻿; -*- coding: utf-8 -*-
 ; Stage a Qt Release install with cmake --install, then:
-;   makensis /DBUILD_DIR="D:\path\install" [/DOUTPUT_FILE="D:\path\HiAsm_Setup.exe"] tools\nsis_installer.nsi
+;   makensis /DBUILD_DIR="D:\path\install" [/DOUTPUT_FILE="D:\path\HiAsm_Setup-x64.exe"] tools\nsis_installer.nsi
 ; Relative build/output paths are resolved against the repository root.
 Unicode true
 !include "MUI2.nsh"
@@ -32,15 +32,21 @@ Unicode true
   !error "resources/icons/hiasm.ico is missing."
 !endif
 !ifndef OUTPUT_FILE
-  !define OUTPUT_FILE "${BUILD_DIR}\..\HiAsm_Setup.exe"
+  !define OUTPUT_FILE "${BUILD_DIR}\..\HiAsm_Setup-x64.exe"
 !endif
 !ifndef PRODUCT_VERSION
   !define PRODUCT_VERSION "6.0.0.0"
 !endif
-!define PRODUCT_NAME "HiAsm Studio Qt"
+!define PRODUCT_NAME "HiAsm Studio"
 !define PRODUCT_PUBLISHER "Dilma"
 !define PRODUCT_WEB_SITE "http://hiasm.com"
-!define APP_KEY "Software\HiAsm Studio Qt"
+!define APP_KEY "Software\${PRODUCT_NAME}"
+!define DEFAULT_INSTDIR "$PROGRAMFILES64\${PRODUCT_NAME}"
+!define WEBVIEW2_CLIENT_KEY "Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
+!define WEBVIEW2_SETUP "MicrosoftEdgeWebview2Setup.exe"
+!if ! /FileExists "thirdparty\${WEBVIEW2_SETUP}"
+  !error "The Microsoft WebView2 bootstrapper is missing from thirdparty."
+!endif
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${PRODUCT_NAME}"
 
 ; Inventory includes runtime DLLs, Qt plugins, packs and the C++ package database.
@@ -52,7 +58,14 @@ Unicode true
 
 Name "${PRODUCT_NAME}"
 OutFile "${OUTPUT_FILE}"
-InstallDir "$PROGRAMFILES64\HiAsm Studio Qt"
+InstallDir "${DEFAULT_INSTDIR}"
+VIProductVersion "${PRODUCT_VERSION}"
+VIAddVersionKey /LANG=1033 "ProductName" "${PRODUCT_NAME}"
+VIAddVersionKey /LANG=1033 "FileDescription" "${PRODUCT_NAME} Setup"
+VIAddVersionKey /LANG=1033 "ProductVersion" "${PRODUCT_VERSION}"
+VIAddVersionKey /LANG=1033 "FileVersion" "${PRODUCT_VERSION}"
+VIAddVersionKey /LANG=1033 "OriginalFilename" "HiAsm_Setup-x64.exe"
+VIAddVersionKey /LANG=1033 "LegalCopyright" "${PRODUCT_PUBLISHER}"
 RequestExecutionLevel admin
 SetCompressor /SOLID lzma
 !define MUI_ICON "resources\icons\hiasm.ico"
@@ -71,6 +84,41 @@ SetCompressor /SOLID lzma
 !insertmacro MUI_LANGUAGE "Russian"
 !insertmacro MUI_LANGUAGE "English"
 
+LangString WebView2Install ${LANG_ENGLISH} "Installing Microsoft Edge WebView2 Runtime..."
+LangString WebView2Install ${LANG_RUSSIAN} "Установка Microsoft Edge WebView2 Runtime..."
+LangString WebView2Retry ${LANG_ENGLISH} "WebView2 Runtime setup failed. You can retry from the redist folder after connecting to the Internet."
+LangString WebView2Retry ${LANG_RUSSIAN} "Установить WebView2 Runtime не удалось. После подключения к интернету можно повторить установку из папки redist."
+
+Function InstallWebView2
+  Push $0
+  ; Use the EdgeUpdate client views recommended by Microsoft's deployment guide.
+  SetRegView 32
+  ReadRegStr $0 HKLM "${WEBVIEW2_CLIENT_KEY}" "pv"
+  SetRegView 64
+  ${If} $0 == ""
+  ${OrIf} $0 == "0.0.0.0"
+    ReadRegStr $0 HKCU "${WEBVIEW2_CLIENT_KEY}" "pv"
+  ${EndIf}
+
+  ${If} $0 == ""
+  ${OrIf} $0 == "0.0.0.0"
+    DetailPrint "$(WebView2Install)"
+    ; Launch the embedded copy from NSIS's temporary directory. /D may point
+    ; to a folder writable by a non-elevated user.
+    InitPluginsDir
+    SetOutPath "$PLUGINSDIR"
+    File "/oname=$PLUGINSDIR\${WEBVIEW2_SETUP}" "thirdparty\${WEBVIEW2_SETUP}"
+    ClearErrors
+    ExecWait '"$PLUGINSDIR\${WEBVIEW2_SETUP}" /silent /install' $0
+    ${If} ${Errors}
+    ${OrIf} $0 != 0
+      DetailPrint "$(WebView2Retry)"
+    ${EndIf}
+  ${EndIf}
+  ClearErrors
+  Pop $0
+FunctionEnd
+
 Function .onInit
   ${IfNot} ${RunningX64}
     MessageBox MB_OK|MB_ICONSTOP "${PRODUCT_NAME} requires 64-bit Windows."
@@ -79,7 +127,7 @@ Function .onInit
   SetRegView 64
   SetShellVarContext all
   ; Preserve a custom /D= directory supplied on the command line.
-  ${If} $INSTDIR == "$PROGRAMFILES64\HiAsm Studio Qt"
+  ${If} $INSTDIR == "${DEFAULT_INSTDIR}"
     ReadRegStr $0 HKLM "${APP_KEY}" "InstallPath"
     ${If} $0 != ""
       StrCpy $INSTDIR $0
@@ -110,6 +158,9 @@ Section "${PRODUCT_NAME}" SEC_APP
   SetOutPath "$INSTDIR"
   SetOverwrite on
   !insertmacro HIASM_INSTALL_PAYLOAD
+  SetOutPath "$INSTDIR\redist"
+  File "thirdparty\${WEBVIEW2_SETUP}"
+  Call InstallWebView2
   ReadRegStr $0 HKLM "${APP_KEY}" "InstallPath"
   ${If} $0 == "$INSTDIR"
     Delete "$INSTDIR\qt\hiasm-project-manager.exe"
@@ -149,6 +200,8 @@ Function un.onInit
 FunctionEnd
 
 Section "Uninstall"
+  Delete "$INSTDIR\redist\${WEBVIEW2_SETUP}"
+  RMDir "$INSTDIR\redist"
   !insertmacro HIASM_UNINSTALL_PAYLOAD
   Delete "$INSTDIR\Uninstall.exe"
   RMDir "$INSTDIR"

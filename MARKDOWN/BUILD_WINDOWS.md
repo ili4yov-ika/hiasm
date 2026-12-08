@@ -76,9 +76,11 @@ CMake пересобирает базы четырёх пакетов из `elem
 tools\build_windows.bat installer
 ```
 
-Скрипт создаёт отдельный каталог в `build/windows-installer/`, выполняет установку CMake и проверяет её запуск. В `packs/cpp/compiler/` добавляются LLVM-MinGW, Qt SDK, CMake и Ninja для сборки проектов на компьютере пользователя. В комплект LLVM-MinGW входят библиотеки x64 и x86. Библиотеки x86 нужны для сборки помощника Gentee. Перед упаковкой скрипт собирает и запускает пробные программы для обеих архитектур и проверяет JavaScript, если в SDK есть Qt Qml. Каталог `qml/` поставляется вместе с SDK, поскольку конфигурация CMake для Qt Qml ссылается на его плагины. NSIS создаёт `build/HiAsm_Setup_Qt.exe`. Вариант для компьютера с уже установленным SDK можно собрать через `tools/build_windows_installer.ps1 -RuntimeOnly`.
+Скрипт создаёт отдельный каталог в `build/windows-installer/`, выполняет установку CMake и проверяет её запуск. В `packs/cpp/compiler/` добавляются LLVM-MinGW, Qt SDK, CMake и Ninja для сборки проектов на компьютере пользователя. В комплект LLVM-MinGW входят библиотеки x64 и x86. Библиотеки x86 нужны для сборки помощника Gentee. Перед упаковкой скрипт собирает и запускает пробные программы для обеих архитектур и проверяет JavaScript, если в SDK есть Qt Qml. Каталог `qml/` поставляется вместе с SDK, поскольку конфигурация CMake для Qt Qml ссылается на его плагины. NSIS создаёт `build/HiAsm_Setup-x64.exe`. Вариант для компьютера с уже установленным SDK собирается командой `tools/build_windows_installer.ps1 -RuntimeOnly` и сохраняется в `build/runtime/HiAsm_Setup-x64.exe`.
 
-Версия Qt устанавливается в `Program Files\HiAsm Studio Qt` и использует собственный ключ реестра. Проверка подготовленного каталога и запуск установленного через NSIS продукта — разные сценарии.
+HiAsm Studio по умолчанию устанавливается в `Program Files\HiAsm Studio`. Имя HiAsm Studio отображается в меню «Пуск» и списке установленных приложений.
+
+NSIS включает подписанный загрузчик `thirdparty/MicrosoftEdgeWebview2Setup.exe`. Если WebView2 Runtime отсутствует, установщик запускает загрузчик Microsoft в тихом режиме. Для загрузки Runtime нужен интернет. Загрузчик остаётся в папке `redist` установленного HiAsm Studio. [Развёртывание WebView2 Runtime](https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution#online-only-deployment)
 
 ## Распространение собранной программы
 
@@ -87,7 +89,7 @@ tools\build_windows.bat installer
 Чтобы собрать уже готовую программу в отдельную папку с манифестом, можно использовать скрипт упаковки. В следующей команде `--runtime` указывает на комплект компилятора из полного установщика, а `--output` — на новую папку.
 
 ```powershell
-py -3 tools/package_cpp_windows.py --executable Project.exe --runtime "C:/Program Files/HiAsm Studio Qt/packs/cpp/compiler" --output Project-portable
+py -3 tools/package_cpp_windows.py --executable Project.exe --runtime "C:/Program Files/HiAsm Studio/packs/cpp/compiler" --output Project-portable
 ```
 
 Для приложения Qt скрипт вызывает `windeployqt`. В результат входят нужные DLL, плагины и `distribution.json` с контрольными суммами. `tools/run_all_checks.ps1 -Package -CppRuntime ПУТЬ` дополнительно проверяет создание и автономный запуск такой поставки.

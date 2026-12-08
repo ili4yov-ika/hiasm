@@ -66,7 +66,7 @@ build\Windows_LLVM-MinGW-x64-Release\hiasm.exe --generate packs\cpp\new\QtForm.s
 - **Qt Creator** открывает корневой `CMakeLists.txt` или `HiAsm.pro`. Выберите комплект Qt 6.9 и цель запуска `hiasm`.
 - **VS Code** использует задачу `HiAsm: build Qt Debug` и профиль `HiAsm: Debug Qt` с GDB из Qt SDK.
 - **Zed** использует задачу `HiAsm: build Qt Debug` и профиль `HiAsm Qt (Debug)` с CodeLLDB.
-- **Установщик Windows** собирается командой `tools\build_windows.bat installer`. Для неё нужен NSIS 3. Результат — `build\HiAsm_Setup_Qt.exe`. Установщик включает Qt, компилятор C++ и пакеты.
+- **Установщик Windows** собирается командой `tools\build_windows.bat installer`. Для неё нужен NSIS 3. Результат — `build\HiAsm_Setup-x64.exe`. Установщик включает Qt, компилятор C++, пакеты и загрузчик Microsoft Edge WebView2 Runtime.
 
 Инструкции по путям SDK, переносимой установке и тестам приведены в [руководстве по сборке](MARKDOWN/BUILD_WINDOWS.md). Возможности пакета описаны в [документации C++](docs/cpp.md), состояние переноса — в [чеклисте](MARKDOWN/CHECKLIST.md).
 
