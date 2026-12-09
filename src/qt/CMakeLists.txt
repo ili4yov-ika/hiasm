@@ -60,7 +60,7 @@ qt_add_translations(TARGETS hiasm
     TS_FILES "${PROJECT_SOURCE_DIR}/translations/hiasm_ru.ts"
     RESOURCE_PREFIX "/i18n")
 if(WIN32)
-    set(hiasm_app_dir qt)
+    set(hiasm_app_dir .)
 else()
     set(hiasm_app_dir bin)
 endif()
@@ -81,16 +81,16 @@ if(WIN32)
         VERBATIM)
     install(CODE "
         execute_process(COMMAND \"${HIASM_WINDEPLOYQT}\" ${deploy_options}
-            \"\${CMAKE_INSTALL_PREFIX}/qt/hiasm.exe\"
+            \"\${CMAKE_INSTALL_PREFIX}/hiasm.exe\"
             COMMAND_ERROR_IS_FATAL ANY)")
-    install(FILES "$<TARGET_FILE:Qt6::QSQLiteDriverPlugin>" DESTINATION qt/sqldrivers)
+    install(FILES "$<TARGET_FILE:Qt6::QSQLiteDriverPlugin>" DESTINATION sqldrivers)
     if(MINGW AND CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
         # windeployqt 6.9 leaves out the LLVM-MinGW runtime DLLs.
         get_filename_component(HIASM_QT_COMPILER_BIN "${CMAKE_CXX_COMPILER}" DIRECTORY)
         set(llvm_runtime "${HIASM_QT_COMPILER_BIN}/libc++.dll" "${HIASM_QT_COMPILER_BIN}/libunwind.dll")
         add_custom_command(TARGET hiasm POST_BUILD COMMAND "${CMAKE_COMMAND}" -E copy_if_different
             ${llvm_runtime} "$<TARGET_FILE_DIR:hiasm>" VERBATIM)
-        install(FILES ${llvm_runtime} DESTINATION qt)
+        install(FILES ${llvm_runtime} DESTINATION ${hiasm_app_dir})
     endif()
 endif()
 

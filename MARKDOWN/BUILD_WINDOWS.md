@@ -64,11 +64,11 @@ CMake пересобирает базы четырёх пакетов из `elem
 `tools/validate_databases.ps1` собирает эти же пять баз во временных файлах и проверяет целостность, таблицы и регистрацию пакета C++.
 
 ```powershell
-.\tools\build_qt_windows.ps1 -Configuration Release -InstallDir C:\Temp\HiAsm
+.\tools\build_windows.ps1 -Configuration Release -InstallDir C:\Temp\HiAsm
 .\tools\smoke_windows.ps1 -InstallDir C:\Temp\HiAsm
 ```
 
-Точка входа — `qt/hiasm.exe` внутри установки. Для сборки схем из такой копии нужен Qt SDK с компилятором. Рядом с `qt/` находятся `packs/` и `int/`. Проверка запуска открывает поставляемую схему в режиме offscreen с очищенными путями к SDK и плагинам.
+`hiasm.exe` запускается из корня установки. В том же каталоге находятся DLL Qt, `packs/`, `int/` и папки плагинов, например `platforms/` и `sqldrivers/`. Для сборки схем из переносимой копии нужен Qt SDK с компилятором. Проверка запуска открывает поставляемую схему в режиме offscreen с очищенными путями к SDK и плагинам.
 
 ## Установщик NSIS
 
@@ -78,7 +78,7 @@ tools\build_windows.bat installer
 
 Скрипт создаёт отдельный каталог в `build/windows-installer/`, выполняет установку CMake и проверяет её запуск. В `packs/cpp/compiler/` добавляются LLVM-MinGW, Qt SDK, CMake и Ninja для сборки проектов на компьютере пользователя. В комплект LLVM-MinGW входят библиотеки x64 и x86. Библиотеки x86 нужны для сборки помощника Gentee. Перед упаковкой скрипт собирает и запускает пробные программы для обеих архитектур и проверяет JavaScript, если в SDK есть Qt Qml. Каталог `qml/` поставляется вместе с SDK, поскольку конфигурация CMake для Qt Qml ссылается на его плагины. NSIS создаёт `build/HiAsm_Setup-x64.exe`. Вариант для компьютера с уже установленным SDK собирается командой `tools/build_windows_installer.ps1 -RuntimeOnly` и сохраняется в `build/runtime/HiAsm_Setup-x64.exe`.
 
-HiAsm Studio по умолчанию устанавливается в `Program Files\HiAsm Studio`. Имя HiAsm Studio отображается в меню «Пуск» и списке установленных приложений.
+HiAsm Studio по умолчанию устанавливается в `Program Files\HiAsm Studio`. Ярлык в меню «Пуск» запускает `hiasm.exe` из этой папки. При обновлении установщик убирает прежние файлы программы из `qt/` и удаляет оттуда пустые папки.
 
 NSIS включает подписанный загрузчик `thirdparty/MicrosoftEdgeWebview2Setup.exe`. Если WebView2 Runtime отсутствует, установщик запускает загрузчик Microsoft в тихом режиме. Для загрузки Runtime нужен интернет. Загрузчик остаётся в папке `redist` установленного HiAsm Studio. [Развёртывание WebView2 Runtime](https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution#online-only-deployment)
 

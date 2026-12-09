@@ -17,7 +17,7 @@ if (!(Test-Path -LiteralPath (Join-Path $root 'thirdparty/MicrosoftEdgeWebview2S
 $stageParent = [IO.Path]::GetFullPath((Join-Path $root 'build/windows-installer'))
 $stageName = 'qt-' + [guid]::NewGuid().ToString('N')
 $stage = Join-Path $stageParent $stageName
-& "$PSScriptRoot/build_qt_windows.ps1" -Configuration Release -InstallDir $stage
+& "$PSScriptRoot/build_windows.ps1" -Configuration Release -InstallDir $stage
 & "$PSScriptRoot/smoke_windows.ps1" -InstallDir $stage
 if (!$RuntimeOnly) {
     $paths = @{}

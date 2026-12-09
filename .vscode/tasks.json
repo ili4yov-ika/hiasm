@@ -10,7 +10,7 @@
                 "-ExecutionPolicy",
                 "Bypass",
                 "-File",
-                "${workspaceFolder}/tools/build_qt_windows.ps1",
+                "${workspaceFolder}/tools/build_windows.ps1",
                 "-Configuration",
                 "Debug",
                 "-SkipTests"
@@ -33,7 +33,7 @@
                 "-ExecutionPolicy",
                 "Bypass",
                 "-File",
-                "${workspaceFolder}/tools/build_qt_windows.ps1",
+                "${workspaceFolder}/tools/build_windows.ps1",
                 "-Configuration",
                 "Release",
                 "-SkipTests"

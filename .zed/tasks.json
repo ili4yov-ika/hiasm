@@ -7,7 +7,7 @@
             "-ExecutionPolicy",
             "Bypass",
             "-File",
-            "tools/build_qt_windows.ps1",
+            "tools/build_windows.ps1",
             "-Configuration",
             "Debug",
             "-SkipTests"
@@ -25,7 +25,7 @@
             "-ExecutionPolicy",
             "Bypass",
             "-File",
-            "tools/build_qt_windows.ps1",
+            "tools/build_windows.ps1",
             "-Configuration",
             "Release",
             "-SkipTests"

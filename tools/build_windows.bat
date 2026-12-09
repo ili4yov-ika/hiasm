@@ -10,7 +10,7 @@ set "RUN=-RunIde"
 if /i "%~1"=="build-only" set "RUN="
 if not "%~1"=="" if /i not "%~1"=="run" if /i not "%~1"=="build-only" goto usage
 if not "%~2"=="" goto usage
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%SCRIPT_DIR%build_qt_windows.ps1" -Configuration %CONFIG% %RUN%
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%SCRIPT_DIR%build_windows.ps1" -Configuration %CONFIG% %RUN%
 exit /b %ERRORLEVEL%
 :installer
 if not "%~2"=="" goto usage

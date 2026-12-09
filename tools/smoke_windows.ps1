@@ -2,7 +2,7 @@
 param([string]$InstallDir)
 $ErrorActionPreference = 'Stop'
 if (!$InstallDir) {
-    & "$PSScriptRoot/build_qt_windows.ps1" -Configuration Debug -SkipBuild -SkipTests -RunIde -Check
+    & "$PSScriptRoot/build_windows.ps1" -Configuration Debug -SkipBuild -SkipTests -RunIde -Check
     return
 }
 $prefix = (Resolve-Path -LiteralPath $InstallDir).Path
@@ -15,13 +15,14 @@ try {
     $env:QT_PLUGIN_PATH = $null
     $env:QT_QPA_PLATFORM_PLUGIN_PATH = $null
     $env:QT_QPA_PLATFORM = 'offscreen'
-    foreach ($file in 'qt/hiasm.exe','int/hiasm.db','qt/platforms/qwindows.dll','qt/platforms/qoffscreen.dll',
-             'qt/sqldrivers/qsqlite.dll','qt/hiasm-core-qt.dll','packs/_base/elements.db','packs/cpp/elements.db',
+    foreach ($file in 'hiasm.exe','Qt6Widgets.dll','int/hiasm.db','platforms/qwindows.dll','platforms/qoffscreen.dll',
+             'sqldrivers/qsqlite.dll','hiasm-core-qt.dll','packs/_base/elements.db','packs/cpp/elements.db',
              'packs/web/elements.db','packs/modules/elements.db','packs/cpp/new/QtForm.sha','packs/cpp/compiler/CodeGen.dll',
              'packs/web/compiler/CodeGen.dll','packs/modules/compiler/CodeGen.dll') {
         if (!(Test-Path -LiteralPath (Join-Path $prefix $file) -PathType Leaf)) { throw "Missing: $file" }
     }
-    $application = Join-Path $prefix 'qt/hiasm.exe'
+    if (Test-Path -LiteralPath (Join-Path $prefix 'qt')) { throw 'Unexpected qt subdirectory in the staged installation.' }
+    $application = Join-Path $prefix 'hiasm.exe'
     $image = [IO.File]::ReadAllBytes($application)
     $peHeader = [BitConverter]::ToInt32($image, 0x3c)
     # PE signature (4 bytes), COFF header (20 bytes), then Subsystem at offset 68.

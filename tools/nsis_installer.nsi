@@ -11,10 +11,10 @@ Unicode true
 ; __FILEDIR__ may be relative to the original caller, so do not append it again.
 !cd ".."
 !ifndef BUILD_DIR
-  !error "BUILD_DIR is required: pass /DBUILD_DIR=<staged-install-prefix> containing qt/hiasm.exe."
+  !error "BUILD_DIR is required: pass /DBUILD_DIR=<staged-install-prefix> containing hiasm.exe at its root."
 !endif
-!if ! /FileExists "${BUILD_DIR}\qt\hiasm.exe"
-  !error "BUILD_DIR/qt/hiasm.exe is missing. Run cmake --install first."
+!if ! /FileExists "${BUILD_DIR}\hiasm.exe"
+  !error "BUILD_DIR/hiasm.exe is missing. Run cmake --install first."
 !endif
 !if ! /FileExists "${BUILD_DIR}\int\hiasm.db"
   !error "HiAsm runtime database is missing from BUILD_DIR/int."
@@ -22,10 +22,10 @@ Unicode true
 !if ! /FileExists "${BUILD_DIR}\packs\cpp\elements.db"
   !error "C++ element pack is missing from BUILD_DIR/packs/cpp."
 !endif
-!if ! /FileExists "${BUILD_DIR}\qt\Qt6Widgets.dll"
+!if ! /FileExists "${BUILD_DIR}\Qt6Widgets.dll"
   !error "Qt Widgets runtime is missing."
 !endif
-!if ! /FileExists "${BUILD_DIR}\qt\platforms\qwindows.dll"
+!if ! /FileExists "${BUILD_DIR}\platforms\qwindows.dll"
   !error "Qt Windows platform plugin is missing."
 !endif
 !if ! /FileExists "resources\icons\hiasm.ico"
@@ -152,6 +152,23 @@ Function .onVerifyInstDir
   Call ValidateInstallDirectory
 FunctionEnd
 
+; Check that an old runtime directory exists and is not a link or junction.
+!macro LegacyQtDirectoryAttributes Directory
+  System::Call 'kernel32::GetFileAttributesW(w "${Directory}") i.r1'
+  IntOp $1 $1 & 0x410
+!macroend
+
+Function RemoveLegacyQtRuntime
+  !insertmacro LegacyQtDirectoryAttributes "$INSTDIR\qt"
+  ${If} $1 = 16
+    !insertmacro HIASM_REMOVE_LEGACY_QT_PAYLOAD
+    Delete "$INSTDIR\qt\hiasm-project-manager.exe"
+    Delete "$INSTDIR\qt\hiasm-qt.exe"
+    Delete "$INSTDIR\qt\hiasm-build.exe"
+    RMDir "$INSTDIR\qt"
+  ${EndIf}
+FunctionEnd
+
 Section "${PRODUCT_NAME}" SEC_APP
   SectionIn RO
   Call ValidateInstallDirectory
@@ -163,9 +180,7 @@ Section "${PRODUCT_NAME}" SEC_APP
   Call InstallWebView2
   ReadRegStr $0 HKLM "${APP_KEY}" "InstallPath"
   ${If} $0 == "$INSTDIR"
-    Delete "$INSTDIR\qt\hiasm-project-manager.exe"
-    Delete "$INSTDIR\qt\hiasm-qt.exe"
-    Delete "$INSTDIR\qt\hiasm-build.exe"
+    Call RemoveLegacyQtRuntime
   ${EndIf}
   ; Reset the working directory after copying nested Qt/pack folders.
   SetOutPath "$INSTDIR"
@@ -174,14 +189,14 @@ Section "${PRODUCT_NAME}" SEC_APP
   WriteRegStr HKLM "${UNINSTALL_KEY}" "DisplayName" "${PRODUCT_NAME}"
   WriteRegStr HKLM "${UNINSTALL_KEY}" "UninstallString" '$\"$INSTDIR\Uninstall.exe$\"'
   WriteRegStr HKLM "${UNINSTALL_KEY}" "QuietUninstallString" '$\"$INSTDIR\Uninstall.exe$\" /S'
-  WriteRegStr HKLM "${UNINSTALL_KEY}" "DisplayIcon" '$\"$INSTDIR\qt\hiasm.exe$\",0'
+  WriteRegStr HKLM "${UNINSTALL_KEY}" "DisplayIcon" '$\"$INSTDIR\hiasm.exe$\",0'
   WriteRegStr HKLM "${UNINSTALL_KEY}" "DisplayVersion" "${PRODUCT_VERSION}"
   WriteRegStr HKLM "${UNINSTALL_KEY}" "Publisher" "${PRODUCT_PUBLISHER}"
   WriteRegStr HKLM "${UNINSTALL_KEY}" "URLInfoAbout" "${PRODUCT_WEB_SITE}"
   WriteRegDWORD HKLM "${UNINSTALL_KEY}" "NoModify" 1
   WriteRegDWORD HKLM "${UNINSTALL_KEY}" "NoRepair" 1
   CreateDirectory "$SMPROGRAMS\${PRODUCT_NAME}"
-  CreateShortCut "$SMPROGRAMS\${PRODUCT_NAME}\${PRODUCT_NAME}.lnk" "$INSTDIR\qt\hiasm.exe"
+  CreateShortCut "$SMPROGRAMS\${PRODUCT_NAME}\${PRODUCT_NAME}.lnk" "$INSTDIR\hiasm.exe"
   CreateShortCut "$SMPROGRAMS\${PRODUCT_NAME}\Uninstall ${PRODUCT_NAME}.lnk" "$INSTDIR\Uninstall.exe"
 SectionEnd
 

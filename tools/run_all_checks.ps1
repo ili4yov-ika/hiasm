@@ -5,7 +5,7 @@ $ErrorActionPreference = 'Stop'
 if ($Package -and !$CppRuntime) { throw 'Package verification requires -CppRuntime pointing to a staged compiler directory' }
 & "$PSScriptRoot/validate_databases.ps1" -Python $Python
 foreach ($configuration in 'Debug','Release') {
-    & "$PSScriptRoot/build_qt_windows.ps1" -Configuration $configuration -SkipBuild:$SkipBuild -RunIde -Check
+    & "$PSScriptRoot/build_windows.ps1" -Configuration $configuration -SkipBuild:$SkipBuild -RunIde -Check
 }
 if (!$SkipPortable) { & "$PSScriptRoot/test_portable_windows.ps1" }
 if ($Package) {

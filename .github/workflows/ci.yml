@@ -77,7 +77,7 @@ jobs:
       - name: Build and test
         env:
           HIASM_CONFIGURATION: ${{ matrix.configuration }}
-        run: ./tools/build_qt_windows.ps1 -Configuration $env:HIASM_CONFIGURATION -BuildDir build/ci
+        run: ./tools/build_windows.ps1 -Configuration $env:HIASM_CONFIGURATION -BuildDir build/ci
 
       - name: Verify WebBrowser and Flash with LLVM-MinGW
         if: matrix.configuration == 'Release'

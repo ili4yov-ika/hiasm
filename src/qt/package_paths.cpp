@@ -20,7 +20,7 @@ QString codePackRoot() {
     const auto configured = qEnvironmentVariable("HIASM_PACKS_DIR");
     if (!configured.isEmpty()) return configured;
     const QDir app(QCoreApplication::applicationDirPath());
-    for (const auto &path : {app.absoluteFilePath("../packs"), app.absoluteFilePath("packs"),
+    for (const auto &path : {app.absoluteFilePath("packs"), app.absoluteFilePath("../packs"),
                              QStringLiteral(HIASM_SOURCE_PACKS)})
         if (QFileInfo::exists(path + "/cpp/code/codegen.ini")) return QDir(path).absolutePath();
     return {};

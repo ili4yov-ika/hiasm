@@ -61,4 +61,29 @@ foreach ($directory in ($payloadDirectories | Sort-Object { $_.FullName.Length }
 }
 $lines.Add('!macroend')
 
+# Previous installers placed these runtime files and plugin directories under qt/.
+# Keep files outside the payload, including any user files in the old directory.
+$pluginDirectories = 'generic', 'iconengines', 'imageformats', 'networkinformation', 'platforms', 'sqldrivers', 'styles', 'tls'
+$runtimeGroups = $payloadFiles | Where-Object {
+    $_.Extension -in '.dll', '.exe' -and ($_.DirectoryName -eq $payloadRoot -or
+        ($_.Directory.Parent.FullName -eq $payloadRoot -and $_.Directory.Name -in $pluginDirectories))
+} | Group-Object DirectoryName
+$lines.Add('!macro HIASM_REMOVE_LEGACY_QT_PAYLOAD')
+foreach ($group in $runtimeGroups) {
+    $parent = $group.Name.Substring($payloadRoot.Length)
+    $destination = '$INSTDIR\qt' + (NsisLiteral $parent)
+    if ($parent) {
+        $lines.Add('  !insertmacro LegacyQtDirectoryAttributes "' + $destination + '"')
+        $lines.Add('  ${If} $1 = 16')
+    }
+    foreach ($file in $group.Group) {
+        $lines.Add('  Delete "' + $destination + '\' + (NsisLiteral $file.Name) + '"')
+    }
+    if ($parent) {
+        $lines.Add('  RMDir "' + $destination + '"')
+        $lines.Add('  ${EndIf}')
+    }
+}
+$lines.Add('!macroend')
+
 [System.IO.File]::WriteAllLines($Output, $lines, (New-Object System.Text.UTF8Encoding($true)))
