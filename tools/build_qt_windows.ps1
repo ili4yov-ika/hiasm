@@ -98,13 +98,15 @@ try {
         Invoke-Tool $CMake @('--install', $BuildDir, '--prefix', $InstallDir) -Quiet
         Write-Output "Installed Qt HiAsm: $InstallDir"
     }
-    $runArgs = @()
-    if ($Check) {
-        $env:QT_QPA_PLATFORM = 'offscreen'
-        $runArgs += '--check'
-    }
     if ($RunIde) {
-        Invoke-Tool (Join-Path $BuildDir 'hiasm.exe') $runArgs
+        $launch = @{FilePath = (Join-Path $BuildDir 'hiasm.exe'); Wait = $true; PassThru = $true}
+        if ($Check) {
+            $env:QT_QPA_PLATFORM = 'offscreen'
+            $launch.ArgumentList = '--check'
+            $launch.WindowStyle = 'Hidden'
+        }
+        $program = Start-Process @launch
+        if ($program.ExitCode -ne 0) { throw "$($launch.FilePath) failed (exit $($program.ExitCode))" }
     }
 } finally {
     $env:PATH = $oldPath

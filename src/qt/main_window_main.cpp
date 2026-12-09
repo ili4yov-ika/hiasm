@@ -9,9 +9,35 @@
 #include "main_window.h"
 #include "scheme_build.h"
 
+#ifdef Q_OS_WIN
+#include <cstdio>
+#include <io.h>
+#include <qt_windows.h>
+
+namespace {
+void attachBuildConsole() {
+    const bool missingOutput = _fileno(stdout) < 0;
+    const bool missingError = _fileno(stderr) < 0;
+    if (!missingOutput && !missingError) return;
+
+    // Keep streams supplied by an IDE or shell redirection.
+    const auto output = GetStdHandle(STD_OUTPUT_HANDLE);
+    const auto error = GetStdHandle(STD_ERROR_HANDLE);
+    if (!AttachConsole(ATTACH_PARENT_PROCESS) && GetLastError() != ERROR_ACCESS_DENIED) return;
+    if (missingOutput) std::freopen("CONOUT$", "w", stdout);
+    else SetStdHandle(STD_OUTPUT_HANDLE, output);
+    if (missingError) std::freopen("CONOUT$", "w", stderr);
+    else SetStdHandle(STD_ERROR_HANDLE, error);
+}
+}
+#endif
+
 int main(int argc, char **argv) {
     if (argc > 1 && (qstrcmp(argv[1], "--build") == 0 || qstrcmp(argv[1], "--build-debug") == 0 ||
                      qstrcmp(argv[1], "--generate") == 0)) {
+#ifdef Q_OS_WIN
+        attachBuildConsole();
+#endif
         QCoreApplication app(argc, argv);
         const auto args = app.arguments();
         return buildSchemeCommand(args.mid(2), args.at(1) == "--generate", args.at(1) == "--build-debug");

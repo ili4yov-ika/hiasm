@@ -3,6 +3,7 @@ TARGET = hiasm
 QT += widgets network sql
 DEFINES += HIASM_SOURCE_PACKS=\\\"$$clean_path($$PWD/../../packs)\\\"
 CONFIG += c++17 console embed_translations qtc_runnable
+win32: CONFIG -= console
 VERSION = 6.0.0.0
 DEFINES += HIASM_QT_VERSION=\\\"$$VERSION\\\"
 

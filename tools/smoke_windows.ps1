@@ -21,8 +21,16 @@ try {
              'packs/web/compiler/CodeGen.dll','packs/modules/compiler/CodeGen.dll') {
         if (!(Test-Path -LiteralPath (Join-Path $prefix $file) -PathType Leaf)) { throw "Missing: $file" }
     }
+    $application = Join-Path $prefix 'qt/hiasm.exe'
+    $image = [IO.File]::ReadAllBytes($application)
+    $peHeader = [BitConverter]::ToInt32($image, 0x3c)
+    # PE signature (4 bytes), COFF header (20 bytes), then Subsystem at offset 68.
+    if ([BitConverter]::ToUInt32($image, $peHeader) -ne 0x4550 -or
+        [BitConverter]::ToUInt16($image, $peHeader + 24 + 68) -ne 2) {
+        throw 'Installed hiasm.exe must use the Windows GUI subsystem.'
+    }
     $arguments = @('--check', ('"{0}"' -f (Join-Path $prefix 'packs/cpp/new/QtForm.sha')))
-    $program = Start-Process -FilePath (Join-Path $prefix 'qt/hiasm.exe') -ArgumentList $arguments -PassThru -WindowStyle Hidden
+    $program = Start-Process -FilePath $application -ArgumentList $arguments -PassThru -WindowStyle Hidden
     $null = $program.Handle
     if (!$program.WaitForExit(30000)) {
         $program.Kill()

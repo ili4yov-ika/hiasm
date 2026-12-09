@@ -54,11 +54,11 @@ tools\build_windows.bat release
 
 Схемы прежних версий в Windows-1251 открываются с сохранением кодировки и перевода строк. Если при редактировании добавлен символ вне Windows-1251, редактор записывает файл в UTF-8 с BOM.
 
-Из командной строки тот же исполняемый файл собирает схему без открытия окна:
+Тот же исполняемый файл собирает схему из командной строки. Интерактивный `cmd` ждёт завершения сборки через `start /b /wait`.
 
 ```bat
-build\Windows_LLVM-MinGW-x64-Release\hiasm.exe --build packs\cpp\example\hello.sha hello.exe
-build\Windows_LLVM-MinGW-x64-Release\hiasm.exe --generate packs\cpp\new\QtForm.sha form.cpp
+start "" /b /wait build\Windows_LLVM-MinGW-x64-Release\hiasm.exe --build packs\cpp\example\hello.sha hello.exe
+start "" /b /wait build\Windows_LLVM-MinGW-x64-Release\hiasm.exe --generate packs\cpp\new\QtForm.sha form.cpp
 ```
 
 ## Редакторы и установка

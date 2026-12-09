@@ -24,7 +24,7 @@ target_link_libraries(hiasm-qt-window PUBLIC hiasm-project-dialog Qt6::Network Q
 target_compile_definitions(hiasm-qt-window PRIVATE HIASM_SOURCE_PACKS="${PROJECT_SOURCE_DIR}/packs")
 target_compile_definitions(hiasm-qt-window PRIVATE HIASM_QT_VERSION="${PROJECT_VERSION}")
 
-qt_add_executable(hiasm main_window_main.cpp scheme_build.cpp scheme_codegen.cpp)
+qt_add_executable(hiasm WIN32 main_window_main.cpp scheme_build.cpp scheme_codegen.cpp)
 if(WIN32)
     enable_language(RC)
     set(hiasm_rc "${PROJECT_SOURCE_DIR}/resources/hiasm.rc")
