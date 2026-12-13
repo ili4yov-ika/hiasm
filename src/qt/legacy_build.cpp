@@ -216,10 +216,7 @@ QList<CompilerProfile> legacyCompilerProfiles(const QString &package) {
 
 LegacyProject legacyProject(const QString &package, const SchemeDiagram &diagram) {
     if (package.isEmpty()) return {};
-    for (const auto &root : nativePackRoots()) {
-        const auto dir = packageDirectory(root, package);
-        if (!dir.isEmpty() && QFileInfo(dir + "/conf").isDir()) return {};
-    }
+    if (!nativePackagePath(package).isEmpty()) return {};
     for (const auto &dir : legacyPackDirectories()) {
         if (dir.fileName().compare(package, Qt::CaseInsensitive) != 0) continue;
         LegacyProject result;

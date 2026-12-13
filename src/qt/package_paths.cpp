@@ -6,14 +6,41 @@
 #include <QFile>
 #include <QRegularExpression>
 #include <QSet>
+#include <QStandardPaths>
 #include <QStringDecoder>
 
 QStringList nativePackRoots() {
     const QDir app(QCoreApplication::applicationDirPath());
-    QStringList roots{qEnvironmentVariable("HIASM_PACKS_DIR"), app.absoluteFilePath("packs"),
+    QStringList roots{qEnvironmentVariable("HIASM_PACKS_DIR"), userPackRoot(), app.absoluteFilePath("packs"),
                       app.absoluteFilePath("../packs"), QStringLiteral(HIASM_SOURCE_PACKS)};
     roots.removeAll(QString());
     return roots;
+}
+
+QString userPackRoot() {
+    return qEnvironmentVariable("HIASM_USER_PACKS_DIR",
+        QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)).filePath("packs"));
+}
+
+QString nativePackagePath(const QString &id) {
+    if (id == "fasm" && qEnvironmentVariableIntValue("HIASM_FASM_LEGACY")) return {};
+    for (const auto &root : nativePackRoots()) {
+        const auto directory = packageDirectory(root, id);
+        if (!directory.isEmpty() && QFileInfo(directory + "/conf").isDir()) return directory;
+    }
+    return {};
+}
+
+QString nativeFasm2Package() {
+    const auto package = nativePackagePath("fasm2");
+    return !package.isEmpty() && QFileInfo::exists(package + "/code/codegen.ini") ? package : QString();
+}
+
+QString resolveSchemePack(const QString &id) {
+    if (id == "fasm" && !qEnvironmentVariableIntValue("HIASM_FASM_LEGACY") &&
+        nativePackagePath(id).isEmpty() && !nativeFasm2Package().isEmpty())
+        return QStringLiteral("fasm2");
+    return id;
 }
 
 QString codePackRoot() {
@@ -91,7 +118,7 @@ static QString expandRoot(QString path) {
     return expanded;
 }
 
-static QStringList legacyInstallationRoots() {
+QStringList legacyInstallationRoots() {
     QStringList roots;
     QDir configDir;
     for (const auto &root : nativePackRoots()) {
@@ -127,7 +154,8 @@ QFileInfoList legacyPackDirectories() {
         if (elements.isEmpty()) continue;
         for (const auto &dir : QDir(elements).entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name)) {
             const auto name = dir.fileName().toLower();
-            if (seen.contains(name) || !id.match(name).hasMatch() ||
+            if (seen.contains(name) || !id.match(name).hasMatch() || resolveSchemePack(name) != name ||
+                !nativePackagePath(name).isEmpty() ||
                 !QFileInfo(dir.filePath() + "/conf").isDir() || packageDatabase(dir.filePath()).isEmpty()) continue;
             seen.insert(name);
             found.append(dir);

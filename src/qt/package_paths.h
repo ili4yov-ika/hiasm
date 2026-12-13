@@ -5,6 +5,11 @@
 #include <optional>
 
 QStringList nativePackRoots();
+QString userPackRoot();
+QString nativePackagePath(const QString &id);
+QString nativeFasm2Package();
+QString resolveSchemePack(const QString &id);
+QStringList legacyInstallationRoots();
 QString codePackRoot();
 QFileInfoList legacyPackDirectories();
 bool isInLegacyInstallation(const QString &path);

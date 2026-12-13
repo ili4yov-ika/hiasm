@@ -245,18 +245,21 @@ int checkNativePackagePaste() {
 }
 
 int checkPlatformContainer() {
-    SchemeEditor editor(QStringLiteral("Make(cpp)\nAdd(Entry,1,20,20)\n{\n}\n"), {}, {});
-    CHECK(editor.insertElement("Win32FlagContainer"));
-    CHECK(editor.canEditCompositeComponent());
-    const auto diagram = readSchemeDiagram(editor.source());
-    CHECK(!diagram.errorLine && diagram.layers.size() == 2 && diagram.layers.last().elements.size() == 1);
-    const auto &container = diagram.layers.first().elements.last();
-    const auto ports = schemeElementPorts(editorPackRoot("cpp"), "cpp", diagram, container);
-    CHECK(ports.size() == 1 && ports.first().name == "doWork1" && ports.first().kind == 1);
-    editor.editCompositeComponent();
-    CHECK(editor.currentLayerIndex() == 1);
-    CHECK(editor.insertElement("DoData"));
-    CHECK(readSchemeDiagram(editor.source()).layers.last().elements.last().name == "DoData");
+    const QList<QPair<QString, QString>> entries{{"cpp", "Entry"}, {"fasm2", "MainForm"}};
+    for (const auto &[pack, entry] : entries) {
+        SchemeEditor editor(QStringLiteral("Make(%1)\nAdd(%2,1,20,20)\n{\n}\n").arg(pack, entry), {}, {});
+        CHECK(editor.insertElement("Win32FlagContainer"));
+        CHECK(editor.canEditCompositeComponent());
+        const auto diagram = readSchemeDiagram(editor.source());
+        CHECK(!diagram.errorLine && diagram.layers.size() == 2 && diagram.layers.last().elements.size() == 1);
+        const auto &container = diagram.layers.first().elements.last();
+        const auto ports = schemeElementPorts(editorPackRoot(pack), pack, diagram, container);
+        CHECK(ports.size() == 1 && ports.first().name == "doWork1" && ports.first().kind == 1);
+        editor.editCompositeComponent();
+        CHECK(editor.currentLayerIndex() == 1);
+        CHECK(editor.insertElement("DoData"));
+        CHECK(readSchemeDiagram(editor.source()).layers.last().elements.last().name == "DoData");
+    }
     return 0;
 }
 
@@ -723,6 +726,7 @@ int main(int argc, char **argv) {
     QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, settings.path());
     if (legacyPaste) {
         qputenv("HIASM4_ROOTS", app.arguments().at(2).toUtf8());
+        qputenv("HIASM_FASM_LEGACY", "1");
         CHECK(!editorPackRoot("fasm").isEmpty() && !editorPackRoot("delphi").isEmpty());
         return checkCrossPackagePaste();
     }
@@ -1184,6 +1188,26 @@ int main(int argc, char **argv) {
     CHECK(classes && classes->actions().last()->text() == "Page");
     classes->actions().last()->trigger();
     CHECK(pageSource->textCursor().position() == pageDiagram.layers[2].startOffset);
+
+    SchemeEditor toolbox(QStringLiteral("Make(cpp)\nAdd(MainForm,1,0,0)\n{\n}\n"), {}, {});
+    CHECK(toolbox.insertElement(QStringLiteral("ToolBox")));
+    auto *toolboxMenu = toolbox.findChild<QToolButton *>("childLevels")->menu();
+    toolboxMenu->aboutToShow();
+    auto *toolboxPages = toolboxMenu->actions().first()->menu();
+    CHECK(toolboxPages && toolboxPages->actions().size() == 4);
+    QTimer::singleShot(0, &toolbox, [] {
+        if (auto *dialog = qobject_cast<QInputDialog *>(QApplication::activeModalWidget())) {
+            dialog->setTextValue(QStringLiteral("Next page"));
+            dialog->accept();
+        }
+    });
+    toolboxPages->actions().last()->trigger();
+    CHECK(toolbox.insertElement(QStringLiteral("Dial")));
+    const auto toolboxDiagram = readSchemeDiagram(toolbox.source());
+    CHECK(!toolboxDiagram.errorLine && toolboxDiagram.layers.size() == 4);
+    CHECK(toolboxDiagram.layers.first().elements.last().value("Childrens") == "#4:Page|9:Next page|");
+    const auto &nextPage = toolboxDiagram.layers.last().elements;
+    CHECK(nextPage.size() == 3 && nextPage[1].name == "PagePanel" && nextPage[2].name == "Dial");
 
     SchemeEditor polymorph(QStringLiteral("Make(cpp)\nAdd(MainForm,1,0,0)\n{\n Backend=1\n}\n"), {}, {});
     CHECK(polymorph.insertElement(QStringLiteral("PolymorphMulti")));

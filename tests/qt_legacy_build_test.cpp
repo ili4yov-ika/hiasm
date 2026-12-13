@@ -267,6 +267,7 @@ int main(int argc, char **argv) {
     const auto speed = root.filePath("Elements/Delphi/Example/FTCG/SpeedTest.sha");
     CHECK(QFileInfo::exists(info) && QFileInfo::exists(speed));
     qputenv("HIASM4_ROOTS", root.absolutePath().toUtf8());
+    qputenv("HIASM_FASM_LEGACY", "1");
     qunsetenv("HIASM4_CGBRIDGE");
     QTemporaryDir temp;
     CHECK(temp.isValid());

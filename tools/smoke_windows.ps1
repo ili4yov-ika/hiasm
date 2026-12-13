@@ -18,7 +18,10 @@ try {
     foreach ($file in 'hiasm.exe','Qt6Widgets.dll','int/hiasm.db','platforms/qwindows.dll','platforms/qoffscreen.dll',
              'sqldrivers/qsqlite.dll','hiasm-core-qt.dll','packs/_base/elements.db','packs/cpp/elements.db',
              'packs/web/elements.db','packs/modules/elements.db','packs/cpp/new/QtForm.sha','packs/cpp/compiler/CodeGen.dll',
-             'packs/web/compiler/CodeGen.dll','packs/modules/compiler/CodeGen.dll') {
+             'packs/web/compiler/CodeGen.dll','packs/modules/compiler/CodeGen.dll','packs/fasm2/elements.db',
+             'packs/fasm2/fasm2.his','packs/fasm2/compiler/CodeGen.dll','packs/fasm2/compiler/windows-x64/fasmg.exe',
+             'packs/fasm2/compiler/windows-x64/include/fasm2.inc','packs/fasm2/new/MainForm.sha',
+             'hiasm-fasm2-runtime.dll','Qt6Xml.dll','Qt6SerialPort.dll') {
         if (!(Test-Path -LiteralPath (Join-Path $prefix $file) -PathType Leaf)) { throw "Missing: $file" }
     }
     if (Test-Path -LiteralPath (Join-Path $prefix 'qt')) { throw 'Unexpected qt subdirectory in the staged installation.' }

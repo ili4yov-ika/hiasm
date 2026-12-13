@@ -6,7 +6,7 @@ from contextlib import closing
 from pathlib import Path
 
 
-def build_database(output, sources):
+def build_database(output, sources, *, cpp_registration=False):
     if not sources:
         raise ValueError("Provide at least one source database or SQL script")
     if any(source.resolve() == output.resolve() for source in sources):
@@ -26,7 +26,13 @@ def build_database(output, sources):
                     source.backup(db)
                 sources = sources[1:]
             for script in sources:
-                db.executescript(script.read_text(encoding="utf-8-sig"))
+                sql = script.read_text(encoding="utf-8-sig")
+                if cpp_registration:
+                    _, start, sql = sql.partition("-- BEGIN NATIVE CPP REGISTRATION\n")
+                    sql, end, _ = sql.partition("\n-- END NATIVE CPP REGISTRATION")
+                    if not start or not end:
+                        raise ValueError(f"{script}: missing C++ registration block")
+                db.executescript(sql)
                 if db.in_transaction:
                     raise ValueError(f"{script}: transaction is missing COMMIT or ROLLBACK")
             if db.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
@@ -38,11 +44,13 @@ def build_database(output, sources):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--cpp-registration", action="store_true",
+                        help="Apply only the C++ package registration block from the SQL source")
     parser.add_argument("output", type=Path)
     parser.add_argument("sources", type=Path, nargs="+")
     args = parser.parse_args()
     try:
-        build_database(args.output, args.sources)
+        build_database(args.output, args.sources, cpp_registration=args.cpp_registration)
     except (OSError, sqlite3.Error, ValueError) as error:
         parser.exit(1, f"Could not build {args.output}: {error}\n")
 

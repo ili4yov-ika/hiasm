@@ -1,5 +1,7 @@
 #include "scheme_build.h"
 #include "scheme_codegen.h"
+#include "fasm_build.h"
+#include "example_build_windows.h"
 #include "legacy_build.h"
 #include "scheme_diagram.h"
 
@@ -114,7 +116,9 @@ int compile(const QString &scheme, const QString &output, bool generateOnly, boo
         fail(QStringLiteral("Invalid scheme encoding"));
     QString text = decodePackageText(bytes);
     text.replace(QStringLiteral("\r\n"), QStringLiteral("\n")).replace(u'\r', u'\n');
-    const auto package = schemePackage(text);
+    const auto package = resolveSchemePack(schemePackage(text));
+    if (package == "fasm2" && buildFasmScheme(text, QFileInfo(scheme).completeBaseName(), output, generateOnly, debug))
+        return 0;
     if (!package.isEmpty() && package != "cpp" && package != "_base" && package != "web" && package != "modules") {
         const auto diagram = readSchemeDiagram(text);
         if (diagram.errorLine) fail(QStringLiteral("Invalid scheme at line %1").arg(diagram.errorLine));
@@ -199,6 +203,7 @@ int compile(const QString &scheme, const QString &output, bool generateOnly, boo
     if (network) configure << "-DHIASM_NETWORK=ON";
     if (sql) configure << "-DHIASM_SQL=ON";
     if (linguist) configure << "-DHIASM_LINGUIST=ON";
+    if (generated.source.contains("#define HIASM_DESIGNER_OPENGL")) configure << "-DHIASM_OPENGL_WIDGET=ON";
     if (generated.source.contains("#include \"tool_script.h\"")) configure << "-DHIASM_TOOL_SCRIPT=ON";
     const bool gentee = generated.source.contains("#include \"tool_gentee.h\"");
     if (gentee) configure << "-DHIASM_GENTEE=ON";
@@ -276,6 +281,38 @@ int buildSchemeCommand(const QStringList &args, bool generateOnly, bool debug) {
         if (input == output) fail(QStringLiteral("The output must differ from the scheme"));
         if (isInLegacyInstallation(output.absoluteFilePath()))
             fail(QStringLiteral("Cannot write build output inside a HiAsm 4 installation"));
+#ifdef Q_OS_WIN
+        if (!generateOnly) {
+            if (const auto example = installedExampleBuild(output.absoluteFilePath(), installedPacksDirectory())) {
+                bool needsPermission = buildAccessDenied(output.absoluteFilePath());
+                if (!needsPermission && !output.absoluteDir().exists()) {
+                    const bool created = output.absoluteDir().mkpath(".");
+                    needsPermission = buildAccessDenied(output.absoluteFilePath());
+                    if (!created && !needsPermission)
+                        fail(QCoreApplication::translate("MainWindow", "Could not create the build directory.")
+                            + ' ' + output.absolutePath());
+                }
+                if (needsPermission) {
+                    QTemporaryDir staging;
+                    if (!staging.isValid()) fail(staging.errorString());
+                    const QDir stagedBuild(staging.filePath("build/" + example->configuration));
+                    if (!stagedBuild.mkpath("."))
+                        fail(QCoreApplication::translate("MainWindow", "Could not create the temporary build directory."));
+                    const auto artifact = stagedBuild.filePath(output.fileName());
+                    const int code = compile(input.absoluteFilePath(), artifact, false, debug);
+                    if (code != 0) return code;
+                    QTextStream(stdout) << QCoreApplication::translate("MainWindow", "Copying build files to %1.")
+                        .arg(output.absolutePath()) << Qt::endl;
+                    if (const auto error = publishExampleBuild(staging.path(), *example); !error.isEmpty()) fail(error);
+                    if (!QFileInfo(output.absoluteFilePath()).isFile())
+                        fail(QCoreApplication::translate("MainWindow", "The build output file is missing: %1.")
+                            .arg(output.absoluteFilePath()));
+                    QTextStream(stdout) << output.absoluteFilePath() << Qt::endl;
+                    return 0;
+                }
+            }
+        }
+#endif
         return compile(input.absoluteFilePath(), output.absoluteFilePath(), generateOnly, debug);
     } catch (const std::exception &e) {
         QTextStream(stderr) << QString::fromUtf8(e.what()) << Qt::endl;

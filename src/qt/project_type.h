@@ -1,9 +1,11 @@
 #pragma once
 #include <QString>
 
-enum class ProjectType { Unknown, Console, Form, Worker, Library, WindowsLibrary, Plugin, WindowsService, ControlPanel, ComExtension, Html, Css, JavaScript, Php, HisScript, ModuleSource };
+enum class ProjectType { Unknown, Console, Form, Worker, Library, WindowsLibrary, Plugin, WindowsService, ControlPanel, ComExtension, Html, Css, JavaScript, Php, HisScript, ModuleSource, FlatAsmApplication };
 
 inline ProjectType projectType(const QString &entry, const QString &pack) {
+    if (pack == "fasm" || pack == "fasm2")
+        return entry == "MainForm" ? ProjectType::FlatAsmApplication : ProjectType::Unknown;
     if (pack == "web") {
         if (entry == "HtmlEntryPoint") return ProjectType::Html;
         if (entry == "CSSEntryPoint") return ProjectType::Css;
@@ -47,6 +49,7 @@ inline QString artifactSuffix(ProjectType t) {
     case ProjectType::Php: return ".php";
     case ProjectType::HisScript: return ".his";
     case ProjectType::ModuleSource: return ".cpp";
+    case ProjectType::FlatAsmApplication: return ".exe";
     default: break;
     }
     if (t == ProjectType::ControlPanel) return ".cpl";

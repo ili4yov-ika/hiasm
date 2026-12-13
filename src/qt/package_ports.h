@@ -58,6 +58,14 @@ inline const QSet<QByteArray> audioProcessors{"SoundBuffer", "VolumeDetector", "
     "VolumeSmoothing", "VolumeEdge", "VolumeComparator"};
 inline const QSet<QByteArray> serial{"COM", "COMEX", "EnumCOM", "SerialPort"};
 inline const QSet<QByteArray> linguist{"TsExport", "TranslationCatalog", "TranslateText"};
+inline const QSet<QByteArray> designerWidgets{
+    "ToolButton", "CommandLinkButton", "DialogButtonBox", "ListView", "ModelTreeView", "TableView", "ColumnView",
+    "UndoView", "Frame", "MdiArea", "DockWidget", "FontComboBox", "DoubleSpinBox", "TimeEdit", "DateEdit",
+    "DateTimeEdit", "Dial", "KeySequenceEdit", "TextBrowser", "GraphicsView", "CalendarWidget", "LCDNumber", "OpenGLWidget"
+};
+inline bool pageContainer(QByteArrayView name) {
+    return name == "PageControl" || name == "ToolBox" || name == "StackedWidget";
+}
 
 enum class PlatformFlag { None, Win32, Posix, Linux, MacOS, Other };
 inline const QHash<QByteArray, PlatformFlag> platformFlags{

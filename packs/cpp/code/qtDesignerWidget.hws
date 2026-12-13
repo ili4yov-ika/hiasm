@@ -1,0 +1,58 @@
+include('qtPackageArgs')
+
+func DesignerWidget()
+  return('qt_widget<QWidget>(form, "' && this.name && _id_ && '")')
+end
+
+func doStart
+  fvar(i, port)
+  println('{')
+  println('auto *widget = HiasmDesigner::create(QStringLiteral("', this.name, '"), HiasmDesigner::properties(qt_text(',
+    cstr(get('qtDesignerProperties')), ')), widgetParent);')
+  println('widget->setObjectName(QStringLiteral("', this.name, _id_, '"));')
+  println('widget->setGeometry(', Left, ', ', Top, ', ', Width, ', ', Height, ');')
+  println('widget->setToolTip(qt_text(', cstr(get('Hint')), '));')
+  println('widget->setEnabled(', get('Enabled') == 'True', ');')
+  if(isndef(Color))
+    println('HiasmColors::applyBackground(widget, qt_text(', cstr(get('Color')), '));')
+  end
+  if(len(get('Font')) > 0 and get('ParentFont') != 'True')
+    println('qt_apply_font(widget, qt_text(', cstr(get('Font')), '));')
+  end
+  if(this.name == 'MdiArea' or this.name == 'DockWidget')
+    println('widget->setProperty("designerTargets", QVariant::fromValue(HiasmDesigner::properties(qt_text(',
+      cstr(get('qtDesignerTargets')), '))));')
+    if(this.name == 'DockWidget')
+      println('QTimer::singleShot(0, widget, [&form, widget] {')
+      println('  HiasmDesigner::attach(*widget, form, widget->property("designerContent").toString());')
+      println('});')
+    end
+  end
+  if(this.name == 'OpenGLWidget')
+    println('HiasmDesigner::work(widget, form, QStringLiteral("doClearColor"), qt_text(', cstr(get('ClearColor')), '));')
+  end
+  for(i = 0; i < this.numevents; i++)
+    port = this.pt_event(i).name
+    if(linked(port))
+      println('HiasmDesigner::observe(widget, qt_text(', cstr(port), '), [&form](const QVariant &payload) {')
+      event(port, code('payload'))
+      println('});')
+    end
+  end
+  println('widget->setVisible(', get('Visible') == 'True', ');')
+  println('}')
+end
+
+func designerWork(port, payload)
+  fvar(value)
+  value = PortPayload(payload, 'QVariant()')
+  if(port == 'doFont' and this.name != 'FontComboBox')
+    println('qt_apply_font(', DesignerWidget(), ', qt_text(', cstr(value), '));')
+  else
+    println('HiasmDesigner::work(', DesignerWidget(), ', form, qt_text(', cstr(port), '), qt_mst_value(', cstr(value), '));')
+  end
+end
+
+func designerValue(port)
+  return('HiasmDesigner::value(' && DesignerWidget() && ', qt_text(' && cstr(port) && '))')
+end

@@ -1,0 +1,13 @@
+Undo and redo history=История отмены и повтора
+Control width=Ширина элемента
+Control height=Высота элемента
+Record an action with this label=Записать действие с этим названием
+Undo the last action=Отменить последнее действие
+Redo an undone action=Повторить отменённое действие
+Clear the contents=Очистить содержимое
+Selection or value changed=Изменилось выделение или значение
+Apply the inverse of the action with this label=Выполнить обратное действие с этим названием
+Reapply the action with this label=Повторить действие с этим названием
+Current index=Текущий индекс
+Number of items=Количество записей
+Label for the initial history entry=Название начальной записи истории

@@ -1,0 +1,7 @@
+OpenGL rendering surface=Поверхность отрисовки OpenGL
+Control width=Ширина элемента
+Control height=Высота элемента
+Set the background color=Установить цвет фона
+Request OpenGL repaint=Запросить перерисовку OpenGL
+The OpenGL context is current for drawing=Контекст OpenGL активен для отрисовки
+OpenGL background color=Цвет фона области OpenGL

@@ -73,6 +73,7 @@ bool isCoreAnnotation(const QString &name);
 std::optional<QPair<int, QPoint>> lineBreakPrimary(const SchemeElement &element);
 const SchemeElement *linkedOriginal(const SchemeLayer &layer, const SchemeElement &element);
 QList<QPair<QString, QString>> linkedProperties(const SchemeElement &element, const SchemeElement &original);
+QString formThemeValue(const SchemeDiagram &diagram, int layer, const SchemeElement &form);
 
 struct SchemeWebWidgets {
     bool browser = false;

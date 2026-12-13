@@ -1,4 +1,5 @@
 #include "element_config.h"
+#include "appearance.h"
 #include "scheme_diagram.h"
 #include "package_paths.h"
 #include <QCoreApplication>
@@ -338,7 +339,7 @@ QCursor elementPlacementCursor(const QIcon &icon, const QPalette &palette) {
     painter.setCompositionMode(QPainter::CompositionMode_SourceIn);
     painter.fillRect(cursor.rect(), palette.color(QPalette::Text));
     painter.setCompositionMode(QPainter::CompositionMode_SourceOver);
-    const QIcon image = icon.isNull() ? QIcon(QStringLiteral(":/hiasm/logo.png")) : icon;
+    const QIcon image = icon.isNull() ? QIcon(studioLogoPath()) : icon;
     image.paint(&painter, QRect(6, 6, 16, 16));
     painter.end();
     return QCursor(cursor, 3, 3);
@@ -347,10 +348,7 @@ QCursor elementPlacementCursor(const QIcon &icon, const QPalette &palette) {
 QString editorPackRoot(const QString &pack) {
     static const QRegularExpression id(QStringLiteral("^[a-z0-9_]+$"));
     if (!id.match(pack).hasMatch()) return {};
-    for (const auto &root : nativePackRoots()) {
-        const auto directory = packageDirectory(root, pack);
-        if (!directory.isEmpty() && QFileInfo(directory + "/conf").isDir()) return root;
-    }
+    if (const auto directory = nativePackagePath(pack); !directory.isEmpty()) return QFileInfo(directory).absolutePath();
     for (const auto &dir : legacyPackDirectories())
         if (!dir.fileName().compare(pack, Qt::CaseInsensitive)) return dir.absolutePath();
     return {};

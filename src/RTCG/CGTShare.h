@@ -88,6 +88,8 @@
 #define  PARAM_COMPILER           11
 #define  PARAM_BUILD_CONTER       12
 #define  PARAM_QT_TRACE_EVENTS    100
+#define  PARAM_FASM_BACKEND       101
+#define  PARAM_FASM_TS_MESSAGES   102
 
 // ������ ��� ������ � ����������� ��������������
 #define  CG_SUCCESS          0

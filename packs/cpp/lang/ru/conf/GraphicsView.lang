@@ -1,0 +1,9 @@
+Interactive view of a 2D scene=Интерактивная область графической сцены
+Control width=Ширина элемента
+Control height=Высота элемента
+Replace the items=Заменить содержимое
+Clear the contents=Очистить содержимое
+Add a rectangle using x;y;width;height=Добавить прямоугольник по x;y;ширина;высота
+Selection or value changed=Изменилось выделение или значение
+Number of items=Количество записей
+Initial text objects (one per line)=Исходные текстовые объекты по одному на строку

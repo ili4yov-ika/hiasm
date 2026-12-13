@@ -1,0 +1,12 @@
+Rotary numeric control=Поворотный регулятор
+Control width=Ширина элемента
+Control height=Высота элемента
+Set the value=Установить значение
+Selection or value changed=Изменилось выделение или значение
+Current value=Текущее значение
+Minimum value=Минимальное значение
+Maximum value=Максимальное значение
+Increment=Шаг изменения
+Initial value=Начальное значение
+Show scale marks=Показывать деления шкалы
+Wrap at the ends of the scale=Переходить к началу шкалы после достижения её конца

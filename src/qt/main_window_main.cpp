@@ -6,8 +6,11 @@
 #include <QTabWidget>
 #include <QTranslator>
 #include <QListWidget>
+#include "appearance.h"
 #include "main_window.h"
+#include "package_manifest.h"
 #include "scheme_build.h"
+#include <QTextStream>
 
 #ifdef Q_OS_WIN
 #include <cstdio>
@@ -32,21 +35,45 @@ void attachBuildConsole() {
 }
 #endif
 
+static void installStudioTranslation(QCoreApplication &app, QTranslator &translator) {
+    if (studioSettings().value("appearance/language", "ru") != "en" && translator.load(QStringLiteral(":/i18n/hiasm_ru.qm")))
+        app.installTranslator(&translator);
+}
+
 int main(int argc, char **argv) {
+    if (argc > 1 && qstrcmp(argv[1], "--install-package") == 0) {
+#ifdef Q_OS_WIN
+        attachBuildConsole();
+#endif
+        QCoreApplication app(argc, argv);
+        const auto args = app.arguments();
+        if (args.size() != 3) {
+            QTextStream(stderr) << "Usage: hiasm --install-package <file.his|file.hiz>" << Qt::endl;
+            return 2;
+        }
+        try {
+            QTextStream(stdout) << installPackage(args.at(2)) << Qt::endl;
+            return 0;
+        } catch (const std::exception &error) {
+            QTextStream(stderr) << QString::fromUtf8(error.what()) << Qt::endl;
+            return 1;
+        }
+    }
     if (argc > 1 && (qstrcmp(argv[1], "--build") == 0 || qstrcmp(argv[1], "--build-debug") == 0 ||
                      qstrcmp(argv[1], "--generate") == 0)) {
 #ifdef Q_OS_WIN
         attachBuildConsole();
 #endif
         QCoreApplication app(argc, argv);
+        QTranslator translator;
+        installStudioTranslation(app, translator);
         const auto args = app.arguments();
         return buildSchemeCommand(args.mid(2), args.at(1) == "--generate", args.at(1) == "--build-debug");
     }
     QApplication app(argc, argv);
-    app.setWindowIcon(QIcon(QStringLiteral(":/hiasm/logo.png")));
+    app.setWindowIcon(QIcon(studioLogoPath()));
     QTranslator translator;
-    if (studioSettings().value("appearance/language", "ru") != "en" && translator.load(QStringLiteral(":/i18n/hiasm_ru.qm")))
-        app.installTranslator(&translator);
+    installStudioTranslation(app, translator);
 
     QCommandLineParser parser;
     parser.setApplicationDescription(QStringLiteral("HiAsm IDE\n"

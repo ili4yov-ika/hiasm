@@ -95,9 +95,8 @@ file(COPY "${HIASM_PACKS_DIR}/" DESTINATION "${HIASM_BINARY_DIR}/packs"
     PATTERN ".goutputstream*" EXCLUDE
     REGEX "/(new|example|tutorial|plugs)/build(/|$)" EXCLUDE
     REGEX "/(new|example|tutorial|plugs)/[^/]*[.](exe|o|obj|dll|so)$" EXCLUDE)
-# The package-owned registration file stays in the staged packs and is applied
-# below; the marked section of hiasm.sql carries the same C++ rows for profiles
-# that are migrated from the full dump.
+# Discard the old staged copy. The registration is read from hiasm.sql.
+file(REMOVE "${HIASM_BINARY_DIR}/packs/cpp/cpp_package.sql")
 if(HIASM_SQLITE3)
     # Apply only the idempotent C++ section, not the schema and base rows of
     # the full dump. The same section is used to migrate existing profiles.
@@ -123,17 +122,6 @@ if(HIASM_SQLITE3)
     file(REMOVE "${package_migration_file}")
     if(NOT result EQUAL 0)
         message(FATAL_ERROR "C++ package registration failed: ${error_text}")
-    endif()
-endif()
-# The package-owned registration file is the canonical description of the
-# project types. It is idempotent and can also be applied to an existing
-# profile without the full SQL dump.
-if(HIASM_SQLITE3 AND EXISTS "${HIASM_BINARY_DIR}/packs/cpp/cpp_package.sql")
-    execute_process(COMMAND "${HIASM_SQLITE3}" hiasm.db
-        ".read ${HIASM_BINARY_DIR}/packs/cpp/cpp_package.sql"
-        WORKING_DIRECTORY "${HIASM_BINARY_DIR}/int" RESULT_VARIABLE result ERROR_VARIABLE error_text)
-    if(NOT result EQUAL 0)
-        message(FATAL_ERROR "C++ package registration file failed: ${error_text}")
     endif()
 endif()
 # Recreate the compatibility resources, then overlay the maintained Core

@@ -648,12 +648,13 @@ int main(int argc, char **argv) {
     const struct {
         const char *packId;
         int projectRow;
-        const char *templatePath;
+        QString templatePath;
     } projectCases[] = {
         {"cpp", 0, ":/hiasm/templates/cpp/Entry.sha"},
         {"cpp", 1, ":/hiasm/templates/cpp/MainForm.sha"},
         {"_base", 0, ":/hiasm/templates/_base/hcTplForm.sha"},
-        {"_base", 1, ":/hiasm/templates/_base/hcTplDialog.sha"}
+        {"_base", 1, ":/hiasm/templates/_base/hcTplDialog.sha"},
+        {"fasm2", 0, nativeFasm2Package() + "/new/MainForm.sha"}
     };
     for (const auto &project : projectCases) {
         const int previousCount = tabs->count();
@@ -665,6 +666,10 @@ int main(int argc, char **argv) {
                 if (packs && projects && buttons) {
                     for (int i = 0; i < packs->count(); ++i)
                         if (packs->item(i)->data(Qt::UserRole) == project.packId) packs->setCurrentRow(i);
+                    if (QByteArray(project.packId) == "fasm2" && projects->count() != 1) {
+                        dialog->reject();
+                        return;
+                    }
                     projects->setCurrentRow(project.projectRow);
                     if (auto *ok = buttons->button(QDialogButtonBox::Ok); ok && ok->isEnabled()) {
                         ok->click();
@@ -676,8 +681,8 @@ int main(int argc, char **argv) {
         });
         create->trigger();
         if (tabs->count() != previousCount + 1 ||
-            !currentEditorUsesTemplate(tabs, QString::fromLatin1(project.templatePath)))
-            return fail(project.templatePath);
+            !currentEditorUsesTemplate(tabs, project.templatePath))
+            return fail(qPrintable(project.templatePath));
     }
     const auto lastTab = tabs->currentIndex();
     if (undo->isEnabled() || redo->isEnabled()) return fail("Each scheme must have its own edit history");

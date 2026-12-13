@@ -1,0 +1,13 @@
+Toolbar button=Кнопка панели инструментов
+Control width=Ширина элемента
+Control height=Высота элемента
+Set the caption=Установить заголовок
+Set the checked state=Установить состояние нажатия
+Click the button=Нажать кнопку
+Clicked=Нажатие
+Checked state changed=Изменилось состояние нажатия
+Current checked state=Текущее состояние нажатия
+Button text=Текст кнопки
+Can stay pressed=Кнопка может оставаться нажатой
+Initially pressed=Кнопка изначально нажата
+Flat when the pointer is outside=Плоская кнопка вне области указателя

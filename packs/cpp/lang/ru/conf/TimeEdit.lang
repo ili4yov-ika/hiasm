@@ -1,0 +1,8 @@
+Time input=Поле ввода времени
+Control width=Ширина элемента
+Control height=Высота элемента
+Set the value=Установить значение
+Selection or value changed=Изменилось выделение или значение
+Current value=Текущее значение
+Initial time in ISO 8601 format=Начальное время в формате ISO 8601
+Qt date and time display format=Формат отображения даты и времени Qt

@@ -1,15 +1,24 @@
 include('qtChildPoly')
 
 func PageWidget()
-  return('qt_widget<QTabWidget>(form, "PageControl' && _id_ && '")')
+  return('qt_widget<QWidget>(form, "' && this.name && _id_ && '")')
+end
+
+func PageType()
+  switch(this.name)
+    case 'ToolBox': return('QToolBox')
+    case 'StackedWidget': return('QStackedWidget')
+    default: return('QTabWidget')
+  end
 end
 
 func doStart
-  fvar(i, pageSdk, panel, className, caption, icon, port)
+  fvar(i, pageSdk, panel, className, caption, icon, port, syncSelection)
+  syncSelection = this.name != 'PageControl'
   println('{')
-  println('class HiasmPageControl', _id_, ' : public QTabWidget {')
+  println('class HiasmPageControl', _id_, ' : public ', PageType(), ' {')
   println('public:')
-  println('  using QTabWidget::QTabWidget;')
+  println('  using ', PageType(), '::', PageType(), ';')
   println('  struct PageClass {')
   println('    QString name, caption;')
   println('    int icon;')
@@ -24,7 +33,11 @@ func doStart
   println('    return image.isNull() ? QIcon() : QIcon(QPixmap::fromImage(image));')
   println('  }')
   println('  void refreshIcons() {')
-  println('    for (int i = 0; i < count(); ++i) setTabIcon(i, pageIcon(widget(i)->property("pageIconIndex").toInt()));')
+  if(this.name == 'ToolBox')
+    println('    for (int i = 0; i < count(); ++i) setItemIcon(i, pageIcon(widget(i)->property("pageIconIndex").toInt()));')
+  elseif(this.name == 'PageControl')
+    println('    for (int i = 0; i < count(); ++i) setTabIcon(i, pageIcon(widget(i)->property("pageIconIndex").toInt()));')
+  end
   println('  }')
   println('  void setSelected(QWidget *page) {')
   println('    selected = page;')
@@ -37,12 +50,32 @@ func doStart
   println('      auto *page = entry.create(this);')
   println('      page->setObjectName(entry.name);')
   println('      page->setProperty("pageIconIndex", entry.icon);')
-  println('      const int index = addTab(page, pageIcon(entry.icon), entry.caption);')
+  switch(this.name)
+    case 'ToolBox':
+      println('      const int index = addItem(page, pageIcon(entry.icon), entry.caption);')
+    case 'StackedWidget':
+      println('      const int index = addWidget(page);')
+    default:
+      println('      const int index = addTab(page, pageIcon(entry.icon), entry.caption);')
+  end
+  println('      page->setProperty("hiasmPageCaption", QVariant::fromValue(std::function<void(QString)>([this, page](const QString &text) {')
+  switch(this.name)
+    case 'ToolBox': println('        setItemText(indexOf(page), text);')
+    case 'StackedWidget': println('        page->setWindowTitle(text);')
+    default: println('        setTabText(indexOf(page), text);')
+  end
+  println('      })));')
   println('      if (selectAdd) setCurrentIndex(index);')
+  if(syncSelection)
+    println('      setSelected(currentWidget());')
+  end
   println('      return;')
   println('    }')
   println('  }')
   println('  void selectPage(int index) {')
+  if(syncSelection)
+    println('    if (!widget(index)) return;')
+  end
   println('    setSelected(widget(index));')
   println('    if (!selected) return;')
   println('    const QSignalBlocker blocker(this);')
@@ -59,11 +92,17 @@ func doStart
   println('    return callback ? callback() : QVariant();')
   println('  }')
   println('  void selectName(const QString &name) {')
-  // Delphi selects the last matching instance without switching the visible tab.
-  println('    setSelected(nullptr);')
+  if(not syncSelection)
+    // Delphi selects the last matching instance without switching the visible tab.
+    println('    setSelected(nullptr);')
+  end
   println('    for (int i = count() - 1; i >= 0; --i) {')
   println('      if (widget(i)->objectName().compare(name, Qt::CaseInsensitive) != 0) continue;')
-  println('      setSelected(widget(i));')
+  if(syncSelection)
+    println('      selectPage(i);')
+  else
+    println('      setSelected(widget(i));')
+  end
   println('      break;')
   println('    }')
   println('  }')
@@ -73,19 +112,37 @@ func doStart
   println('    if (selected == page) setSelected(nullptr);')
   println('    const QSignalBlocker blocker(this);')
   println('    const int previous = currentIndex();')
-  println('    removeTab(index);')
+  switch(this.name)
+    case 'ToolBox': println('    removeItem(index);')
+    case 'StackedWidget': println('    removeWidget(page);')
+    default: println('    removeTab(index);')
+  end
   println('    page->deleteLater();')
   println('    if (count()) setCurrentIndex(qMax(0, previous - 1));')
+  if(syncSelection)
+    println('    setSelected(currentWidget());')
+  end
   println('  }')
   println('  void clearPages() { while (count()) deletePage(count() - 1); }')
   println('};')
   println('auto *pages = new HiasmPageControl', _id_, '(widgetParent);')
-  println('pages->setObjectName(QStringLiteral("PageControl', _id_, '"));')
+  println('pages->setObjectName(QStringLiteral("', this.name, _id_, '"));')
   if(isndef(Color))
     println('HiasmColors::applyBackground(pages, qt_text(', cstr(get('Color')), '));')
   end
   println('pages->setGeometry(', Left, ', ', Top, ', ', Width, ', ', Height, ');')
-  println('pages->setDocumentMode(', get('Buttons') == 'True', ');')
+  if(this.name == 'PageControl')
+    println('pages->setDocumentMode(', get('Buttons') == 'True', ');')
+  end
+  println('QObject::connect(pages, &', PageType(), '::currentChanged, pages, [pages](int index) {')
+  if(syncSelection)
+    println('  pages->setSelected(pages->widget(index));')
+  end
+  println('  if (auto *page = pages->widget(index)) {')
+  println('    const auto callback = page->property("hiasmPageChanged").value<std::function<void(int)>>();')
+  println('    if (callback) callback(index);')
+  println('  }')
+  println('});')
   println('pages->setEnabled(', get('Enabled') == 'True', ');')
   println('pages->setVisible(', get('Visible') == 'True', ');')
   println('pages->setToolTip(qt_text(', cstr(d('Hint')), '));')
@@ -142,6 +199,9 @@ func doStart
   end
   if(get('AutoCreate') == 'True')
     println('for (const auto &entry : pages->classes) pages->addPage(entry.name);')
+    if(syncSelection and len(get('Selected')) > 0)
+      println('pages->selectName(qt_text(', cstr(get('Selected')), '));')
+    end
   end
   if(len(get('qtIconsManager')) > 0)
     println('QTimer::singleShot(0, pages, [&form, pages] {')
@@ -203,11 +263,11 @@ func pageSelectName(pointIndex, payload)
 end
 
 func pageCount()
-  return(PageWidget() && '->count()')
+  return(PageWidget() && '->property("count").toInt()')
 end
 
 func pageIndex()
-  return(PageWidget() && '->currentIndex()')
+  return(PageWidget() && '->property("currentIndex").toInt()')
 end
 
 func pageName()

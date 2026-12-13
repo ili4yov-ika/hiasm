@@ -1,5 +1,6 @@
 #include "studio_tools.h"
 
+#include "appearance.h"
 #include "legacy_build.h"
 #include "package_paths.h"
 #include "project_manager_dialog.h"
@@ -37,7 +38,7 @@ QString trTools(const char *text) { return QCoreApplication::translate("StudioTo
 
 void setupDialog(QDialog &dialog, const char *name, const QString &title, const QSize &size = {}) {
     dialog.setObjectName(QString::fromLatin1(name));
-    dialog.setWindowIcon(QIcon(":/hiasm/logo.png"));
+    dialog.setWindowIcon(QIcon(studioLogoPath()));
     dialog.setWindowTitle(title);
     if (size.isValid()) dialog.resize(size);
 }
@@ -124,6 +125,7 @@ QList<CompilerProfile> nativeCompilerProfiles() {
 
 QList<CompilerProfile> packageCompilerProfiles(const QString &pack) {
     if (pack.isEmpty()) return {};
+    if (pack == "fasm2" && !nativeFasm2Package().isEmpty()) return {{{}, QStringLiteral("RTCG / FASM2"), "asm", {}, {}, {}, true}};
     if (pack == "web" || pack == "modules") return {{{}, trTools("Native RTCG generator"), {}, {}, {}, {}, true}};
     auto profiles = pack == "cpp" || pack == "_base" ? nativeCompilerProfiles() : legacyCompilerProfiles(pack);
     const auto selected = compilerSelection(pack);
@@ -554,7 +556,9 @@ bool editPackageCompilers(QWidget *parent, const QString &pack) {
             item->setCheckState(checked ? Qt::Checked : Qt::Unchecked);
             if (!editable) item->setFlags(item->flags() & ~Qt::ItemIsUserCheckable);
         };
-        if (id == "web" || id == "modules") {
+        if (id == "fasm2" && !nativeFasm2Package().isEmpty()) {
+            addChoice(QStringLiteral("RTCG / FASM2"), {}, true, false);
+        } else if (id == "web" || id == "modules") {
             addChoice(trTools("Native RTCG generator"), {}, true, false);
         } else if (id == "cpp" || id == "_base") {
             const auto list = nativeCompilerProfiles();

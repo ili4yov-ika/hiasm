@@ -1,0 +1,7 @@
+Make(FASM2)
+Add(MainForm,1,21,35)
+{
+ Caption="FASM2"
+ Width=320
+ Height=200
+}

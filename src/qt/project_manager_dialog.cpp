@@ -1,5 +1,7 @@
 #include "project_manager_dialog.h"
 
+#include "appearance.h"
+#include "package_manifest.h"
 #include "package_paths.h"
 #include <QCoreApplication>
 #include <QDir>
@@ -7,6 +9,8 @@
 #include <QPainter>
 #include <QPushButton>
 #include <QStyledItemDelegate>
+#include <QSet>
+#include <stdexcept>
 
 namespace {
 QString trManager(const char *text) {
@@ -62,7 +66,7 @@ ProjectManagerDialog::ProjectManagerDialog(const QJsonArray &catalog, QWidget *p
     ui_.setupUi(this);
     ui_.packs->setItemDelegate(new ProjectTileDelegate(ui_.packs));
     ui_.projects->setItemDelegate(new ProjectTileDelegate(ui_.projects));
-    setWindowIcon(QIcon(":/hiasm/logo.png"));
+    setWindowIcon(QIcon(studioLogoPath()));
     ui_.splitter->setSizes({380, 190});
     ui_.splitter->setStretchFactor(0, 0);
     ui_.splitter->setStretchFactor(1, 1);
@@ -135,7 +139,7 @@ QJsonArray ProjectManagerDialog::projectCatalog() {
             const auto dir = QDir(root).filePath(id);
             if (QFileInfo(dir + "/icon.png").isFile()) { directory = dir; break; }
         }
-        pack["icon"] = directory.isEmpty() ? QStringLiteral(":/hiasm/logo.png") : directory + "/icon.png";
+        pack["icon"] = directory.isEmpty() ? studioLogoPath() : directory + "/icon.png";
         auto projects = pack.value("projects").toArray();
         for (qsizetype i = 0; i < projects.size(); ++i) {
             auto project = projects.at(i).toObject();
@@ -147,10 +151,41 @@ QJsonArray ProjectManagerDialog::projectCatalog() {
         pack["projects"] = projects;
         catalog.append(pack);
     }
+    QSet<QString> registered{"cpp", "_base", "web", "modules", "_hiasm4"};
+    for (const auto &root : nativePackRoots()) {
+        for (const auto &dir : QDir(root).entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name)) {
+            const auto id = dir.fileName().toLower();
+            if (registered.contains(id) || (id == "fasm" && nativePackagePath(id).isEmpty())) continue;
+            const QDir folder(dir.absoluteFilePath());
+            const auto files = folder.entryList({"*.his"}, QDir::Files, QDir::Name);
+            if (files.size() != 1 || !QFileInfo(folder.filePath("conf")).isDir()) continue;
+            try {
+                const auto manifest = readPackageManifest(folder.filePath(files.first()));
+                if (manifest.id != id) continue;
+                const auto iconFile = folder.filePath(id + ".ico");
+                const auto icon = QFileInfo::exists(iconFile) ? iconFile : studioLogoPath();
+                QJsonArray projects;
+                for (const auto &project : manifest.projects) {
+                    if (id == "fasm2" && project.entry != "MainForm") continue;
+                    const auto path = folder.filePath("new/" + project.entry + ".sha");
+                    if (QFileInfo::exists(path))
+                        projects.append(QJsonObject{{"id", project.entry}, {"title", project.title},
+                            {"info", project.description}, {"template", path},
+                            {"icon", projectIcon(folder.path(), project.entry, icon)}});
+                }
+                if (projects.isEmpty()) continue;
+                catalog.append(QJsonObject{{"id", id}, {"title", manifest.title}, {"info", manifest.description},
+                    {"icon", icon}, {"projects", projects}});
+                registered.insert(id);
+            } catch (const std::exception &) {
+                // An invalid manifest must not prevent the project dialog from opening.
+            }
+        }
+    }
     for (const auto &dir : legacyPackDirectories()) {
         const auto id = dir.fileName().toLower();
         const auto icons = QDir(dir.filePath()).entryList({dir.fileName() + ".ico"}, QDir::Files);
-        const auto icon = icons.isEmpty() ? QStringLiteral(":/hiasm/logo.png") : dir.filePath() + '/' + icons.first();
+        const auto icon = icons.isEmpty() ? studioLogoPath() : dir.filePath() + '/' + icons.first();
         const auto info = trManager("External HiAsm 4 package (read-only; building requires the legacy compiler bridge).");
         QJsonArray projects;
         const QDir templates(dir.filePath() + "/new");

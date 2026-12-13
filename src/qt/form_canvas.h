@@ -67,6 +67,7 @@ private:
     QWidget *title_;
     QWidget *selection_;
     QStyle *previewStyle_;
+    QStyle *fixedThemeStyle_ = nullptr;
     Qt::ColorScheme previewScheme_ = Qt::ColorScheme::Unknown;
     QList<Control> controls_;
     QList<Group> groups_;

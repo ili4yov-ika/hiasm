@@ -11,6 +11,9 @@
 #include <QGraphicsScene>
 #include <QGroupBox>
 #include <QTableWidget>
+#include <QTableView>
+#include <QDateTimeEdit>
+#include <QToolBox>
 #include <QLineEdit>
 #include <QKeyEvent>
 #include <QMenu>
@@ -25,6 +28,7 @@
 #include <QToolBar>
 #include <QToolButton>
 #include <QTreeWidget>
+#include <QTreeWidgetItemIterator>
 #include <QFile>
 #include <QListWidget>
 #include <QTemporaryDir>
@@ -35,6 +39,198 @@
 #include <memory>
 
 #define CHECK(c) do { if (!(c)) { std::fprintf(stderr, "line %d: %s\n", __LINE__, #c); return 1; } } while (false)
+
+int checkFormThemes() {
+    const auto scheme = readSchemeDiagram(QStringLiteral(R"(Make(cpp)
+Add(MainForm,1,0,0)
+{
+ Theme=2
+}
+Add(Button,2,20,20)
+{
+ Color=#EFEFAD
+ Color.Dark=#102030
+}
+Add(ChildForm,3,40,20)
+{
+ Theme=1
+}
+BEGIN_SDK
+Add(MainForm,4,0,0)
+{
+}
+Add(Button,5,20,20)
+{
+ Color=#EFEFAD
+ Color.Dark=#102030
+}
+END_SDK
+Add(ChildForm,6,40,40)
+{
+ Theme=1
+}
+BEGIN_SDK
+Add(MainForm,7,0,0)
+{
+ Theme=2
+}
+END_SDK
+)"));
+    CHECK(!scheme.errorLine);
+    FormCanvas canvas;
+    const auto background = [&] { return canvas.findChild<QWidget *>("formClient")->palette().color(QPalette::Window); };
+    const auto buttonColor = [&](const char *name) { return canvas.findChild<QWidget *>(name)->palette().color(QPalette::Button); };
+    CHECK(canvas.setLayer(scheme, 0, "cpp", {}));
+    CHECK(background().lightness() < 128 && buttonColor("control_2") == QColor("#102030"));
+    CHECK(canvas.setLayer(scheme, 1, "cpp", "MainForm"));
+    CHECK(background().lightness() > 128 && buttonColor("control_5") == QColor("#EFEFAD"));
+    CHECK(canvas.setLayer(scheme, 2, "cpp", "MainForm"));
+    CHECK(background().lightness() < 128);
+    canvas.setPreviewColorScheme(Qt::ColorScheme::Light);
+    CHECK(canvas.setLayer(scheme, 2, "cpp", "MainForm"));
+    CHECK(background().lightness() > 128);
+    return 0;
+}
+
+int checkDesignerWidgetPreviews() {
+    const auto scheme = readSchemeDiagram(QStringLiteral(R"(Make(cpp)
+Add(MainForm,1,0,0)
+{
+ Theme=2
+}
+Add(TableView,2,0,0)
+{
+ Items=#5:A	B	C|
+}
+Add(DateTimeEdit,3,0,0)
+{
+ Value="2025-02-03T04:05:06"
+}
+Add(OpenGLWidget,4,0,0)
+{
+ ClearColor=#ffffff
+ ClearColor.Dark=#112233
+}
+Add(ToolBox,5,0,0)
+{
+ Childrens=#4:Page|
+}
+BEGIN_SDK
+Add(EditPolyMulti,6,0,0)
+{
+}
+END_SDK
+BEGIN_SDK
+Add(EditPolyMulti,7,0,0)
+{
+}
+Add(PagePanel,8,0,0)
+{
+}
+Add(Dial,9,0,0)
+{
+}
+END_SDK
+)"));
+    CHECK(!scheme.errorLine);
+    FormCanvas canvas;
+    CHECK(canvas.setLayer(scheme, 0, "cpp", {}));
+    const auto *table = canvas.findChild<QTableView *>("control_2");
+    const auto *dateTime = canvas.findChild<QDateTimeEdit *>("control_3");
+    const auto *gl = canvas.findChild<QWidget *>("control_4");
+    const auto *toolbox = canvas.findChild<QToolBox *>("control_5");
+    CHECK(table && table->model()->index(0, 2).data().toString() == "C");
+    CHECK(dateTime && dateTime->time() == QTime(4, 5, 6));
+    CHECK(gl && gl->palette().color(QPalette::Window) == QColor("#112233"));
+    CHECK(toolbox && toolbox->count() == 1);
+    CHECK(canvas.setLayer(scheme, 2, "cpp", "PagePanel"));
+    CHECK(canvas.findChild<QWidget *>("control_9"));
+    return 0;
+}
+
+int checkFasm2FormTheme() {
+    const auto source = QStringLiteral(R"(Make(FASM2)
+Add(MainForm,1,0,0)
+{
+ Theme=2
+ Width=320
+ Height=200
+ Font=[Segoe UI,11,0,0,1]
+ Color=#e0d0a0
+ Color.Dark=#102030
+}
+Add(Button,2,20,20)
+{
+ Font=[Consolas,12,3,0,1]
+ Color=#a0d0e0
+ Color.Dark=#304050
+}
+Add(Edit,3,40,20)
+{
+ ParentFont=0
+ Color=#98a8b8
+}
+Add(Panel,4,50,20)
+{
+ Color.Dark=#203040
+}
+)");
+    const auto scheme = readSchemeDiagram(source);
+    CHECK(!scheme.errorLine);
+    FormCanvas canvas;
+    const auto color = [&](const char *name, QPalette::ColorRole role) {
+        const auto *widget = canvas.findChild<QWidget *>(name);
+        return widget ? widget->palette().color(role) : QColor{};
+    };
+    CHECK(canvas.setLayer(scheme, 0, "fasm2", {}));
+    const auto *client = canvas.findChild<QWidget *>("formClient");
+    const auto *button = canvas.findChild<QWidget *>("control_2");
+    const auto *edit = canvas.findChild<QWidget *>("control_3");
+    CHECK(client && client->size() == QSize(320, 200));
+    CHECK(button && button->font().family() == "Consolas" && button->font().pointSize() == 12 &&
+          button->font().bold() && button->font().italic());
+    CHECK(edit && edit->font().family() == "Segoe UI" && edit->font().pointSize() == 11);
+    CHECK(color("formClient", QPalette::Window) == QColor("#102030"));
+    CHECK(color("control_2", QPalette::Button) == QColor("#304050"));
+    CHECK(color("control_3", QPalette::Base) == QColor("#98a8b8"));
+    CHECK(color("control_4", QPalette::Window) == QColor("#203040"));
+    canvas.setPreviewColorScheme(Qt::ColorScheme::Light);
+    CHECK(canvas.setLayer(scheme, 0, "fasm2", {}));
+    CHECK(color("formClient", QPalette::Window) == QColor("#e0d0a0"));
+    CHECK(color("control_2", QPalette::Button) == QColor("#a0d0e0"));
+    CHECK(color("control_3", QPalette::Base) == QColor("#98a8b8"));
+    CHECK(color("control_4", QPalette::Window) == QColor("#e0d0a0"));
+
+    QTemporaryDir directory;
+    CHECK(directory.isValid());
+    QFile file(directory.filePath("Appearance.sha"));
+    CHECK(file.open(QIODevice::WriteOnly) && file.write(source.toUtf8()) > 0);
+    file.close();
+    HiasmQtMainWindow window;
+    CHECK(window.openScheme(file.fileName()));
+    auto *editor = qobject_cast<SchemeEditor *>(window.findChild<QTabWidget *>("tabs")->currentWidget());
+    CHECK(editor);
+    auto *diagram = editor->findChild<QGraphicsView *>("canvas")->scene();
+    for (auto *item : diagram->items())
+        if (item->flags().testFlag(QGraphicsItem::ItemIsSelectable) && item->data(0).isValid() && item->data(0).toInt() == 0)
+            item->setSelected(true);
+    QApplication::processEvents();
+    auto *properties = window.findChild<QTreeWidget *>("properties");
+    const auto property = [properties](const QString &key) -> QTreeWidgetItem * {
+        for (QTreeWidgetItemIterator item(properties); *item; ++item)
+            if ((*item)->data(0, Qt::UserRole + 1).toString() == key) return *item;
+        return nullptr;
+    };
+    auto *themeItem = property("Theme");
+    auto *darkItem = property("Color.Dark");
+    CHECK(themeItem && darkItem && darkItem->parent() == property("Color"));
+    auto *theme = qobject_cast<QComboBox *>(properties->itemWidget(themeItem, 1));
+    CHECK(theme && theme->count() == 3 && theme->currentIndex() == 2);
+    theme->activated(1);
+    QApplication::processEvents();
+    CHECK(editor->source().contains("Theme=1"));
+    return 0;
+}
 
 int checkCustomWidgetPreviews() {
     const auto scheme = readSchemeDiagram(QStringLiteral(R"(Make(cpp)
@@ -788,4 +984,7 @@ END_SDK
     CHECK(scroll && scroll->widget()->findChild<QPushButton *>("control_10") && scroll->verticalScrollBar()->maximum() > 0);
     if (argc >= 4) CHECK(framePreview.grab().save(app.arguments().at(3)));
     CHECK(checkCustomWidgetPreviews() == 0);
+    CHECK(checkDesignerWidgetPreviews() == 0);
+    CHECK(checkFasm2FormTheme() == 0);
+    CHECK(checkFormThemes() == 0);
 }

@@ -1,0 +1,9 @@
+Date input with a calendar popup=Поле ввода даты с календарём
+Control width=Ширина элемента
+Control height=Высота элемента
+Set the value=Установить значение
+Selection or value changed=Изменилось выделение или значение
+Current value=Текущее значение
+Initial date in ISO 8601 format=Начальная дата в формате ISO 8601
+Qt date and time display format=Формат отображения даты и времени Qt
+Open a calendar popup=Открывать выпадающий календарь

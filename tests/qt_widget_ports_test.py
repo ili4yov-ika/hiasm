@@ -8,9 +8,217 @@ from tempfile import TemporaryDirectory
 from zlib import compress
 
 
+def check_form_themes(run, app, work):
+    scheme = work / "forms.sha"
+    program = work / ("forms.exe" if os.name == "nt" else "forms")
+    handler = """
+auto windowNamed = [](const QString &name) -> QWidget * {
+    for (auto *window : QApplication::topLevelWidgets())
+        if (window->objectName() == name) return window;
+    return nullptr;
+};
+auto *main = windowNamed(QStringLiteral("MainForm1"));
+auto *light = windowNamed(QStringLiteral("MainForm5"));
+auto *system = windowNamed(QStringLiteral("MainForm8"));
+auto *darkButton = main ? main->findChild<QPushButton *>("Button2") : nullptr;
+auto *lightButton = light ? light->findChild<QPushButton *>("Button6") : nullptr;
+const bool ok = main && light && system && darkButton && lightButton &&
+    main->palette().color(QPalette::Window).lightness() < 128 &&
+    light->palette().color(QPalette::Window).lightness() > 128 &&
+    system->palette().color(QPalette::Window) == QApplication::palette().color(QPalette::Window) &&
+    darkButton->palette().color(QPalette::Button) == QColor("#102030") &&
+    lightButton->palette().color(QPalette::Button) == QColor("#F0E0A0");
+QCoreApplication::exit(ok ? 0 : 1);
+"""
+    encoded = "#" + "".join(f"{len(line)}:{line}|" for line in handler.strip().splitlines())
+    scheme.write_text("""Make(cpp)
+Add(MainForm,1,0,0)
+{
+ Theme=2
+ link(onCreate,9:doCheck,[])
+}
+Add(Button,2,20,20)
+{
+ Color=#F0E0A0
+ Color.Dark=#102030
+}
+Add(ChildForm,3,40,20)
+{
+ Theme=1
+}
+BEGIN_SDK
+Add(EditMulti,4,0,0)
+{
+}
+Add(MainForm,5,0,0)
+{
+}
+Add(Button,6,20,20)
+{
+ Color=#F0E0A0
+ Color.Dark=#102030
+}
+END_SDK
+Add(ChildForm,7,40,40)
+{
+ Theme=2
+}
+BEGIN_SDK
+Add(EditMulti,10,0,0)
+{
+}
+Add(MainForm,8,0,0)
+{
+ Theme=0
+}
+END_SDK
+Add(InlineCode,9,80,40)
+{
+ WorkPoints=#7:doCheck|
+ Code=""" + encoded + "\n}\n", encoding="utf-8")
+    run(app, "--build", scheme, program)
+    run(program)
+
+
+def check_designer_widgets(run, app, work):
+    scheme = work / "designer.sha"
+    program = work / ("designer.exe" if os.name == "nt" else "designer")
+    elements = ["Make(cpp)"]
+
+    def add(name, index, *properties):
+        elements.extend((f"Add({name},{index},0,0)", "{", *properties, "}"))
+
+    def lines(*values):
+        return "#" + "".join(f"{len(value)}:{value}|" for value in values)
+
+    def page_container(name, index):
+        selected = 'Selected="Second"' if name == "ToolBox" else 'Selected="First"'
+        add(name, index, "Childrens=" + lines("First", "Second"), selected)
+        for page in range(3):
+            elements.append("BEGIN_SDK")
+            add("EditPolyMulti", index + page + 1, "WorkCount=" + lines("##select"),
+                "VarCount=" + lines("##name"))
+            if page:
+                add("PagePanel", index + 3 + page, f'Caption="Page {page}"')
+            elements.append("END_SDK")
+
+    add("MainForm", 1, "link(onCreate,50:doEvent1,[])")
+    add("ToolButton", 2, 'Caption="Tools"', "Checkable=1", "Checked=1")
+    add("CommandLinkButton", 3, 'Description="Details"')
+    add("DialogButtonBox", 4, 'Buttons="Yes;No"')
+    add("ListView", 5, "Items=" + lines("One", "Two"))
+    add("ModelTreeView", 6, "Items=" + lines("Parent", "\tChild"))
+    add("TableView", 7, "Items=" + lines("First\tSecond", "Third\tFourth"))
+    add("ColumnView", 8, "Items=" + lines("Level 1", "\tLevel 2"))
+    add("UndoView", 9, "link(onUndo,70:doUndo,[])", "link(onRedo,70:doRedo,[])")
+    add("Frame", 10, "Shape=5")
+    add("MdiArea", 11)
+    add("DockWidget", 12, "Content=DockContents")
+    add("FontComboBox", 13, "Filter=2")
+    add("DoubleSpinBox", 14, "Value=1.25", "Decimals=3")
+    add("TimeEdit", 15, 'Value="12:34:56"')
+    add("DateEdit", 16, 'Value="2025-01-02"')
+    add("DateTimeEdit", 17, 'Value="2025-02-03T04:05:06"')
+    add("Dial", 18, "link(onChange,70:doDial,[])")
+    add("KeySequenceEdit", 19, 'Sequence="Ctrl+K, Ctrl+R"')
+    add("TextBrowser", 20, "Html=" + lines("<b>Hello</b>"))
+    add("GraphicsView", 21, "Items=" + lines("Scene text"))
+    add("CalendarWidget", 22, 'Value="2025-03-04"')
+    add("LCDNumber", 23, "Value=12.5")
+    add("OpenGLWidget", 24, "Visible=1")
+    add("Panel", 25, 'Name="DockContents"')
+    add("Panel", 26, 'Name="MdiContents"')
+    page_container("ToolBox", 30)
+    page_container("StackedWidget", 40)
+    actions = [
+        "51:doData", "52:doData", "53:doData", "9:doUndo", "9:doRedo",
+        "54:doData", "55:doData", "56:doData", "70:doCheck",
+    ]
+    add("Hub", 50, f"OutCount={len(actions)}",
+        *(f"link(onEvent{i},{target},[])" for i, target in enumerate(actions, 1)))
+    for index, value, target in (
+        (51, "String(MdiContents)", "11:doAddWindow"),
+        (52, "Integer(42)", "18:doValue"),
+        (53, "String(History action)", "9:doPush"),
+        (54, "String(0;0;20;20)", "21:doAddRect"),
+        (55, "Integer(1)", "40:##select"),
+        (56, "String(2025-06-07)", "16:doValue"),
+    ):
+        add("DoData", index, f"Data={value}", f"link(onEventData,{target},[])")
+
+    handler = """
+if (point != "doCheck") {
+    qApp->setProperty(point.toLatin1(), data);
+    return {};
+}
+auto *main = qobject_cast<QWidget *>(script->parent());
+int failures = 0;
+const auto expect = [&](bool ok, const char *check) {
+    if (!ok) { qWarning("%s", check); ++failures; }
+};
+auto *tool = main->findChild<QToolButton *>("ToolButton2");
+auto *command = main->findChild<QCommandLinkButton *>("CommandLinkButton3");
+auto *box = main->findChild<QDialogButtonBox *>("DialogButtonBox4");
+expect(tool && tool->isChecked() && command && command->description() == "Details" &&
+       box && box->standardButtons() == (QDialogButtonBox::Yes | QDialogButtonBox::No), "Buttons");
+auto *list = main->findChild<QListView *>("ListView5");
+auto *tree = main->findChild<QTreeView *>("ModelTreeView6");
+auto *table = main->findChild<QTableView *>("TableView7");
+auto *column = main->findChild<QColumnView *>("ColumnView8");
+expect(list && list->model()->rowCount() == 2, "List rows");
+expect(tree && tree->model()->index(0, 0, tree->model()->index(0, 0)).data().toString() == "Child", "Tree rows");
+expect(table && table->model()->index(1, 1).data().toString() == "Fourth", "Table columns");
+expect(column && column->model()->rowCount(column->model()->index(0, 0)) == 1, "Column hierarchy");
+auto *history = main->findChild<QUndoView *>("UndoView9");
+expect(history && history->stack()->index() == 1 && qApp->property("doUndo").toString() == "History action" &&
+       qApp->property("doRedo").toString() == "History action", "Undo/redo emits original label");
+auto *frame = main->findChild<QFrame *>("Frame10");
+auto *mdi = main->findChild<QMdiArea *>("MdiArea11");
+auto *dock = main->findChild<QDockWidget *>();
+expect(frame && frame->frameShape() == QFrame::HLine, "Horizontal line");
+expect(mdi && mdi->subWindowList().size() == 1 && mdi->subWindowList().first()->widget()->objectName() == "Panel26",
+       "Named MDI content");
+expect(dock && dock->widget() && dock->widget()->objectName() == "Panel25", "Named dock content");
+auto *fonts = main->findChild<QFontComboBox *>("FontComboBox13");
+auto *spin = main->findChild<QDoubleSpinBox *>("DoubleSpinBox14");
+auto *time = main->findChild<QTimeEdit *>("TimeEdit15");
+auto *date = main->findChild<QDateEdit *>("DateEdit16");
+auto *dateTime = main->findChild<QDateTimeEdit *>("DateTimeEdit17");
+expect(fonts && fonts->fontFilters() == QFontComboBox::MonospacedFonts && spin && spin->value() == 1.25,
+       "Font and decimal input");
+expect(time && time->time() == QTime(12, 34, 56) && date && date->date() == QDate(2025, 6, 7) &&
+       dateTime && dateTime->dateTime().time() == QTime(4, 5, 6), "Date and time input");
+expect(qApp->property("doDial").toInt() == 42 && readData("DialValue").toInt() == 42 &&
+       readData("DateValue").toString() == "2025-06-07", "Scheme event and data ports");
+auto *keys = main->findChild<QKeySequenceEdit *>("KeySequenceEdit19");
+auto *browser = main->findChild<QTextBrowser *>("TextBrowser20");
+auto *scene = main->findChild<QGraphicsView *>("GraphicsView21");
+auto *calendar = main->findChild<QCalendarWidget *>("CalendarWidget22");
+auto *lcd = main->findChild<QLCDNumber *>("LCDNumber23");
+expect(keys && keys->keySequence().count() == 2 && browser && browser->toPlainText() == "Hello" &&
+       scene && scene->scene()->items().size() == 2, "Shortcut, document and graphics scene");
+expect(calendar && calendar->selectedDate() == QDate(2025, 3, 4) && lcd && lcd->value() == 12.5 &&
+       main->findChild<QOpenGLWidget *>("OpenGLWidget24"), "Calendar, LCD and OpenGL widget");
+auto *toolbox = main->findChild<QToolBox *>("ToolBox30");
+auto *stack = main->findChild<QStackedWidget *>("StackedWidget40");
+expect(toolbox && toolbox->count() == 2 && toolbox->itemText(1) == "Page 2" &&
+       toolbox->currentIndex() == 1 && stack && stack->count() == 2 &&
+       stack->currentIndex() == 1 && readData("PageName").toString() == "Second", "Nested pages");
+if (stack) stack->setCurrentIndex(0);
+expect(readData("PageName").toString() == "First", "Page selected from the Qt widget");
+QCoreApplication::exit(failures ? 1 : 0);
+"""
+    add("InlineCode", 70, "WorkPoints=" + lines("doCheck", "doDial", "doUndo", "doRedo"),
+        "DataPoints=" + lines("DialValue", "DateValue", "PageName"), "link(DialValue,18:Value,[])",
+        "link(DateValue,16:Value,[])", "link(PageName,40:##name,[])", "Code=" + lines(*handler.strip().splitlines()))
+    scheme.write_text("\n".join(elements) + "\n", encoding="utf-8")
+    run(app, "--build", scheme, program)
+    run(program)
+
+
 def main():
     app, root = map(Path, sys.argv[1:])
-    env = dict(os.environ, QT_QPA_PLATFORM="offscreen")
+    env = dict(os.environ, QT_QPA_PLATFORM="offscreen", QT_FORCE_STDERR_LOGGING="1")
     env["PATH"] = env.get("PATH", "") + os.pathsep + str(app.parent)
 
     def run(*args):
@@ -278,6 +486,8 @@ END_SDK""".splitlines())
         assert re.search(r"th\{border:2px solid #365879;background:#(?:aecdf2|21486e);", html)
         assert "border:3px solid #7796ae" in html and "background:#f5f5e0" in html
         assert '<td style="background:#2468ac;">A &amp; &lt;B&gt;</td>' in html
+        check_form_themes(run, app, work)
+        check_designer_widgets(run, app, work)
 
 
 if __name__ == "__main__":

@@ -24,7 +24,7 @@ set(RTCG_FILE "${RTCG_PREFIX}CodeGen${RTCG_SUFFIX}")
 # Native packages load their own compiler/CodeGen.{dll,so}. The same RTCG
 # library serves every package that describes its language sections in
 # code/codegen.ini, so stage one copy per package directory.
-set(RTCG_PACKAGES cpp web modules)
+set(RTCG_PACKAGES cpp web modules fasm2)
 set(RTCG_OUTPUT_DIR "${CMAKE_BINARY_DIR}/packs/cpp/compiler")
 set_target_properties(rtcg_codegen PROPERTIES
     OUTPUT_NAME "CodeGen"

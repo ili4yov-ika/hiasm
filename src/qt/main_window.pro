@@ -1,6 +1,6 @@
 TEMPLATE = app
 TARGET = hiasm
-QT += widgets network sql
+QT += widgets network sql core-private
 DEFINES += HIASM_SOURCE_PACKS=\\\"$$clean_path($$PWD/../../packs)\\\"
 CONFIG += c++17 console embed_translations qtc_runnable
 win32: CONFIG -= console
@@ -30,6 +30,7 @@ else: DEFINES += HIASM_BUILD_CMAKE=\\\"cmake\\\" HIASM_BUILD_NINJA=\\\"ninja\\\"
 
 SOURCES += package_paths.cpp form_canvas.cpp element_config.cpp scheme_build.cpp scheme_codegen.cpp main_window_main.cpp main_window.cpp project_manager_dialog.cpp scheme_editor.cpp scheme_diagram.cpp scheme_edit.cpp
 SOURCES += core_editor_script.cpp core_ftp_dialog.cpp quick_panels.cpp
+SOURCES += package_manifest.cpp package_installer.cpp fasm_build.cpp
 SOURCES += workspace_panels.cpp legacy_build.cpp legacy_snapshot.cpp legacy_debug.cpp external_form_editor.cpp array_editor.cpp property_image_editor.cpp studio_tools.cpp element_editor.cpp
 HEADERS += package_paths.h form_canvas.h main_window.h project_manager_dialog.h scheme_editor.h scheme_diagram.h ../SchemeSyntax.h
 HEADERS += core_editor_script.h core_ftp_dialog.h
@@ -45,6 +46,8 @@ load(lrelease)
 rcc.depends += $$QM_FILES
 
 win32 {
+    SOURCES += example_build_windows.cpp
+    LIBS += -lole32 -lshell32 -luuid
     RC_ICONS = $$PWD/../../resources/icons/hiasm.ico
     qtBin = $$[QT_INSTALL_BINS]
     QMAKE_POST_LINK += $$shell_quote($$shell_path($$qtBin/windeployqt.exe)) --no-translations --include-plugins qoffscreen,qsqlite "$(DESTDIR_TARGET)"

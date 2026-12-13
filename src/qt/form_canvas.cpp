@@ -4,8 +4,11 @@
 #include "appearance.h"
 #include "element_config.h"
 #include "property_image_editor.h"
+#include "package_ports.h"
 #include "studio_tools.h"
+#include "../RTCG/CGTShare.h"
 #include "../../packs/cpp/qt/custom_widgets.h"
+#include "../../packs/cpp/qt/designer_widgets.h"
 #include "../../packs/cpp/qt/widget_theme_colors.h"
 #include "../../packs/cpp/qt/visual_shape.h"
 
@@ -43,6 +46,8 @@
 #include <QSpinBox>
 #include <QStorageInfo>
 #include <QTabWidget>
+#include <QToolBox>
+#include <QStackedWidget>
 #include <QTableWidget>
 #include <QTextEdit>
 #include <QHeaderView>
@@ -202,6 +207,15 @@ QList<QIcon> previewIcons(const QString &value) {
 }
 
 QWidget *previewCppControl(const SchemeElement &element, const ElementConfig &config, const Values &v, QWidget *parent) {
+    if (PackagePorts::designerWidgets.contains(element.name.toUtf8())) {
+        auto properties = v;
+        for (const auto &property : config.properties)
+            if (property.type == data_str || property.type == data_list) {
+                const auto name = QString::fromUtf8(property.name);
+                properties[name] = displayString(v.value(name));
+            }
+        return HiasmDesigner::create(element.name, properties, parent);
+    }
     const auto number = [&](const QString &name) { return v.value(name).toInt(); };
     const auto flag = [&](const QString &name) { return v.value(name) == "0"; };
     const auto &palette = parent->palette();
@@ -628,13 +642,25 @@ QWidget *previewControl(const QString &kind, const Values &v, QWidget *parent) {
         spin->setValue(v.value("Position").toInt());
         return spin;
     }
-    if (kind == "PageControl") {
-        auto *tabs = new QTabWidget(parent);
-        tabs->setDocumentMode(v.value("Buttons", "1") == "0");
+    if (PackagePorts::pageContainer(kind.toUtf8())) {
         QStringList pages;
         decodeSchemeLines(v.value("Childrens"), pages);
-        for (const auto &title : pages) tabs->addTab(new QWidget, title);
         const auto selected = pages.indexOf(displayString(v.value("Selected")));
+        if (kind == "ToolBox") {
+            auto *box = new QToolBox(parent);
+            for (const auto &title : pages) box->addItem(new QWidget, title);
+            if (selected >= 0) box->setCurrentIndex(selected);
+            return box;
+        }
+        if (kind == "StackedWidget") {
+            auto *stack = new QStackedWidget(parent);
+            for (qsizetype i = 0; i < pages.size(); ++i) stack->addWidget(new QWidget);
+            if (selected >= 0) stack->setCurrentIndex(selected);
+            return stack;
+        }
+        auto *tabs = new QTabWidget(parent);
+        tabs->setDocumentMode(v.value("Buttons", "1") == "0");
+        for (const auto &title : pages) tabs->addTab(new QWidget, title);
         if (selected >= 0) tabs->setCurrentIndex(selected);
         return tabs;
     }
@@ -875,7 +901,7 @@ FormCanvas::FormCanvas(QWidget *parent) : QWidget(parent), frame_(new QFrame(thi
             action->setChecked(previewScheme_ == scheme);
             connect(action, &QAction::triggered, this, [this, scheme] { setPreviewColorScheme(scheme); });
         };
-        addTheme(Qt::ColorScheme::Unknown, tr("Follow system"));
+        addTheme(Qt::ColorScheme::Unknown, pack_ == "cpp" ? tr("Use form theme") : tr("Follow system"));
         addTheme(Qt::ColorScheme::Light, tr("Light"));
         addTheme(Qt::ColorScheme::Dark, tr("Dark"));
         if (menu.exec(mapToGlobal(position)) != previewAction) return;
@@ -886,6 +912,7 @@ FormCanvas::FormCanvas(QWidget *parent) : QWidget(parent), frame_(new QFrame(thi
         connect(close, &QShortcut::activated, preview, &QWidget::close);
         preview->setWindowTitle(title_->windowTitle());
         preview->setWindowIcon(title_->windowIcon());
+        preview->setPalette(frame_->palette());
         preview->setWindowOpacity(previewOpacity_);
         preview->setAlignment(Qt::AlignTop | Qt::AlignLeft);
         preview->setPixmap(surface_->grab());
@@ -935,9 +962,24 @@ bool FormCanvas::setLayer(const SchemeDiagram &diagram, int layer, const QString
     const auto systemScheme = QGuiApplication::styleHints()->colorScheme();
     const auto &appearance = applicationAppearance();
     const auto native = systemScheme == appearance.scheme ? appearance.palette : previewStyle_->standardPalette();
-    const auto scheme = previewScheme_ == Qt::ColorScheme::Unknown ? systemScheme : previewScheme_;
+    const bool themedPack = pack == "cpp" || pack == "fasm2";
+    const bool themedForm = themedPack && host.name == "MainForm";
+    const auto selectedScheme = previewScheme_ == Qt::ColorScheme::Unknown && themedForm
+        ? HiasmColors::colorScheme(HiasmColors::formTheme(formThemeValue(diagram, layer, host).toInt()))
+        : previewScheme_;
+    const auto scheme = selectedScheme == Qt::ColorScheme::Unknown ? systemScheme : selectedScheme;
     const bool dark = scheme == Qt::ColorScheme::Dark || (scheme == Qt::ColorScheme::Unknown && HiasmColors::darkPalette(native));
-    auto windowPalette = previewScheme_ == Qt::ColorScheme::Unknown ? native : themePalette(native, dark);
+    auto windowPalette = selectedScheme == Qt::ColorScheme::Unknown ? native : themePalette(native, dark);
+    auto *controlStyle = previewStyle_;
+    if (selectedScheme != Qt::ColorScheme::Unknown) {
+        if (!fixedThemeStyle_) {
+            fixedThemeStyle_ = QStyleFactory::create(QStringLiteral("Fusion"));
+            if (fixedThemeStyle_) fixedThemeStyle_->setParent(this);
+        }
+        if (fixedThemeStyle_) controlStyle = fixedThemeStyle_;
+    }
+    frame_->setStyle(controlStyle);
+    surface_->setStyle(controlStyle);
     // An unresolved role would inherit the surrounding IDE palette.
     for (int group = 0; group < QPalette::NColorGroups; ++group) {
         const auto colorGroup = static_cast<QPalette::ColorGroup>(group);
@@ -947,7 +989,7 @@ bool FormCanvas::setLayer(const SchemeDiagram &diagram, int layer, const QString
                 windowPalette.setBrush(colorGroup, colorRole, windowPalette.brush(colorGroup, colorRole));
         }
     }
-    const auto values = formProperties(host, cfg, pack == "cpp" && dark);
+    const auto values = formProperties(host, cfg, themedPack && dark);
     const bool window = cfg.editClass == "Form" || cfg.editClass == "Dialog" || host.name == "MainForm" ||
         host.name == "hcTplDialog" || host.name == "hcTplForm";
     int border = window ? values.value("BorderStyle", "2").toInt() : 0;
@@ -978,7 +1020,7 @@ bool FormCanvas::setLayer(const SchemeDiagram &diagram, int layer, const QString
         probe.setFlags(flags);
         probe.create();
         margins_ = probe.frameMargins();
-        const int edge = qMax(1, previewStyle_->pixelMetric(QStyle::PM_DefaultFrameWidth));
+        const int edge = qMax(1, controlStyle->pixelMetric(QStyle::PM_DefaultFrameWidth));
         if (margins_.isNull()) margins_ = QMargins(edge, edge, edge, edge);
         if (titled && margins_.top() <= margins_.bottom())
             margins_.setTop(margins_.top() + title_->style()->pixelMetric(QStyle::PM_TitleBarHeight));
@@ -990,15 +1032,16 @@ bool FormCanvas::setLayer(const SchemeDiagram &diagram, int layer, const QString
     title_->setWindowTitle(displayString(values.value("Caption")));
     auto icon = previewIcon(values.value("Icon"));
     if (icon.isNull()) icon = QIcon(packageFormIconPath(root, pack));
-    if (icon.isNull()) icon = QIcon(":/hiasm/logo.png");
+    if (icon.isNull()) icon = QIcon(studioLogoPath());
     title_->setWindowIcon(icon);
     surface_->setFont(font());
     frame_->setPalette(windowPalette);
     title_->setPalette(windowPalette);
     auto surfacePalette = windowPalette;
-    const auto color = pack == "cpp" ? HiasmColors::resolve(values.value("Color"), surfacePalette) :
+    const auto color = themedPack ? HiasmColors::resolve(values.value("Color"), surfacePalette) :
         QColor::fromString(values.value("Color"));
-    if (color.isValid()) surfacePalette.setColor(QPalette::Window, color);
+    if (color.isValid() && (!themedForm || host.propertyIndex("Color") >= 0 || (dark && !host.value("Color.Dark").isEmpty())))
+        surfacePalette.setColor(QPalette::Window, color);
     surface_->setPalette(surfacePalette);
     static_cast<FormSurface *>(surface_)->picture = decodePropertyImage(values.value("Picture"));
     surface_->update();
@@ -1007,7 +1050,7 @@ bool FormCanvas::setLayer(const SchemeDiagram &diagram, int layer, const QString
         auto *preview = pack == "cpp" ? previewCppControl(host, cfg, values, surface_) : nullptr;
         if (!preview) preview = new PanelPreview(values, surface_);
         preview->setObjectName(QStringLiteral("panelSurface"));
-        preview->setStyle(previewStyle_);
+        preview->setStyle(controlStyle);
         preview->setEnabled(values.value("Enabled", "0").toInt() == 0);
         preview->show();
     }
@@ -1028,7 +1071,7 @@ bool FormCanvas::setLayer(const SchemeDiagram &diagram, int layer, const QString
             if (i == current.host) continue;
             const auto &e = items.at(i);
             auto cfg = configFor(e);
-            const bool pageControl = pack == "cpp" && e.name == "PageControl";
+            const bool pageControl = pack == "cpp" && PackagePorts::pageContainer(e.name.toUtf8());
             int propLayer = current.layer, propIndex = i;
             if (e.child >= 0 && current.layer == layer) childIndices_.append(i);
             if (e.child >= 0 && !pageControl) {
@@ -1043,19 +1086,19 @@ bool FormCanvas::setLayer(const SchemeDiagram &diagram, int layer, const QString
             if (target.linkOwner)
                 if (const auto *original = linkedOriginal(diagram.layers.at(propLayer), target))
                     resolved.properties = linkedProperties(target, *original);
-            const auto properties = formProperties(resolved, cfg, pack == "cpp" && dark);
+            const auto properties = formProperties(resolved, cfg, themedPack && dark);
             const auto kind = pageControl ? e.name : previewKind(target.name, cfg);
             if (kind == "Form" || kind == "Dialog" || target.name == "MainForm" ||
                 (cfg.editClass.isEmpty() && !cfg.className.startsWith("HCWE_"))) continue;
             auto *widget = pack == "cpp" ? previewCppControl(resolved, cfg, properties, current.parent) : nullptr;
             if (!widget) widget = previewControl(kind, properties, current.parent);
             if (!widget) continue;
-            widget->setStyle(previewStyle_);
-            for (auto *child : widget->findChildren<QWidget *>()) child->setStyle(previewStyle_);
+            widget->setStyle(controlStyle);
+            for (auto *child : widget->findChildren<QWidget *>()) child->setStyle(controlStyle);
             widget->setObjectName(QStringLiteral("control_%1").arg(e.id));
-            if (pack == "cpp" && target.name != "ProgressBarRush" &&
+            if (themedPack && target.name != "ProgressBarRush" &&
                 (!resolved.value("Color").isEmpty() ||
-                !resolved.value("Color" + QString::fromLatin1(HiasmColors::darkSuffix)).isEmpty()))
+                (dark && !resolved.value("Color" + QString::fromLatin1(HiasmColors::darkSuffix)).isEmpty())))
                 HiasmColors::applyBackground(widget, properties.value("Color"));
             applyFormFont(widget, properties);
             widget->setEnabled(properties.value("Enabled", "0").toInt() == 0);

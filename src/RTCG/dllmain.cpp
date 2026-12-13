@@ -6,6 +6,7 @@
 #include "FuncArgs.h"
 #include "IntFunc.h"
 #include "ElementData.h"
+#include "fasm_backend.h"
 
 PCodeGenTools cgt;
 
@@ -50,6 +51,17 @@ DLLIMPORT int buildProcessProc(TBuildProcessRec *params) {
 	static std::string result;
 	result.clear();
 	cgt = params->cgt;
+	int fasm = 0;
+	if(cgt->GetParam && cgt->GetParam(PARAM_FASM_BACKEND, &fasm) == 0 && fasm) {
+		try {
+			result = generateFasm2(*cgt, params->sdk);
+			params->result = const_cast<char *>(result.c_str());
+			return CG_SUCCESS;
+		} catch(const std::exception &error) {
+			cgt->error(error.what());
+			return CG_BUILD_FAILED;
+		}
+	}
 	cgSdk = params->sdk;
 	initObjects();
 	gvars = new TVarsList();

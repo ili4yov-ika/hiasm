@@ -1,0 +1,10 @@
+Standard dialog buttons=Стандартные кнопки диалога
+Control width=Ширина элемента
+Control height=Высота элемента
+Set the standard buttons=Задать стандартные кнопки
+Clicked=Нажатие
+An accept button was clicked=Нажата кнопка подтверждения
+A reject button was clicked=Нажата кнопка отмены
+Standard Qt button names separated by semicolons=Имена стандартных кнопок Qt через точку с запятой
+Button arrangement=Расположение кнопок
+Center the buttons=Выровнять кнопки по центру

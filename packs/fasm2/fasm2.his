@@ -1,0 +1,5 @@
+function run() {
+  sys.addpack("fasm2","FASM2","Приложения x86-64 на ассемблере, генератор RTCG","asm");
+  sys.addproject("fasm2","MainForm","Приложение с формой","Нативная сборка через FASM2","exe","");
+  sys.setcompiler("fasm2","FASM2");
+}

@@ -1,6 +1,10 @@
 <RCC>
  <qresource prefix="/hiasm">
+  <file alias="logo.svg">icons/hiasm.svg</file>
   <file alias="logo.png">icons/hiasm.png</file>
+  <file alias="fasm2/theme.inc">../packs/fasm2/compiler/windows-x64/include/hiasm_theme.inc</file>
+  <file alias="fasm2/layout.inc">../packs/fasm2/compiler/windows-x64/include/hiasm_layout.inc</file>
+  <file alias="fasm2/text.inc">../packs/fasm2/compiler/windows-x64/include/hiasm_text.inc</file>
   <file alias="actions/formedit.png">../packs/_base/icon/formedit.png</file>
   <file alias="actions/bindedges.png">../packs/_base/icon/bind_rect.png</file>
   <file alias="actions/bindcenter.png">../packs/_base/icon/bind_center.png</file>

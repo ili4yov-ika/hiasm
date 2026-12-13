@@ -3,11 +3,14 @@
 #include "appearance.h"
 #include "property_image_editor.h"
 #include "../RTCG/CGTShare.h"
+#include "../RTCG/fasm2_elements.h"
 #include "../../packs/cpp/qt/widget_theme_colors.h"
 #include <QPainter>
 #include "element_config.h"
+#include "example_build_windows.h"
 #include "form_canvas.h"
 #include "package_paths.h"
+#include "package_manifest.h"
 #include "package_ports.h"
 #include "legacy_build.h"
 #include "workspace_panels.h"
@@ -370,6 +373,19 @@ void HiasmQtMainWindow::createToolsMenu() {
     });
     connect(ui_.actionPackages, &QAction::triggered, this, [this, currentPack] {
         if (editPackageCompilers(this, currentPack())) updateBuildSettings();
+    });
+    auto *install = new QAction(trMain("Install package…"), this);
+    ui_.serviceMenu->insertAction(ui_.actionPackages, install);
+    connect(install, &QAction::triggered, this, [this] {
+        const auto file = QFileDialog::getOpenFileName(this, trMain("Install package…"), {},
+            trMain("HiAsm packages (*.his *.hiz)"));
+        if (file.isEmpty()) return;
+        try {
+            const auto path = installPackage(file);
+            QMessageBox::information(this, trMain("Install package…"), trMain("Package installed in %1").arg(path));
+        } catch (const std::exception &error) {
+            QMessageBox::warning(this, trMain("Install package…"), QString::fromUtf8(error.what()));
+        }
     });
     connect(ui_.actionElementEditor, &QAction::triggered, this, [this, currentPack] {
         const auto properties = currentEditor() ? currentEditor()->selectedProperties() : QList<QPair<QString, QString>>{};
@@ -1080,9 +1096,11 @@ void HiasmQtMainWindow::updatePalette() {
     if (!validPack) return;
     const auto root = editorPackRoot(pack);
     QString catalog;
+    if (pack == "fasm2")
+        catalog = packageDatabase(QCoreApplication::applicationDirPath() + "/packs/fasm2");
     for (const auto &nativeRoot : nativePackRoots()) {
-        catalog = packageDatabase(QDir(nativeRoot).filePath(pack));
         if (!catalog.isEmpty()) break;
+        catalog = packageDatabase(QDir(nativeRoot).filePath(pack));
     }
     if (catalog.isEmpty()) catalog = packageDatabase(packageDirectory(root, pack));
     if (catalog.isEmpty()) {
@@ -1108,9 +1126,13 @@ void HiasmQtMainWindow::updatePalette() {
             int lastGroup = -1;
             struct PaletteRow { int id; QString group, name, description; };
             QList<PaletteRow> rows;
-            while (query.next())
+            while (query.next()) {
+                const auto name = decodePackageText(query.value(2).toByteArray());
+                if (pack == "fasm2" && (!supportsFasm2Element(name.toStdString()) ||
+                    !elementConfig(root, pack, name).error.isEmpty())) continue;
                 rows.append({query.value(0).toInt(), decodePackageText(query.value(1).toByteArray()),
-                             decodePackageText(query.value(2).toByteArray()), decodePackageText(query.value(3).toByteArray())});
+                             name, decodePackageText(query.value(3).toByteArray())});
+            }
             if (pack == "cpp") {
                 const QDir directory(QDir(root).filePath("cpp/user-elements"));
                 for (const auto &file : directory.entryInfoList({"*.ini"}, QDir::Files, QDir::Name)) {
@@ -1125,8 +1147,9 @@ void HiasmQtMainWindow::updatePalette() {
                     const bool first = !group;
                     auto *header = new QToolButton(contents);
                     auto caption = groupName;
-                    if (pack == "cpp" && groupName == "CrossPlatform") caption = trMain("Cross-platform");
-                    if (pack == "cpp" && groupName == "Localization") caption = trMain("Localization");
+                    if ((pack == "cpp" || pack == "fasm2") && groupName == "CrossPlatform") caption = trMain("Cross-platform");
+                    if ((pack == "cpp" || pack == "fasm2") && groupName == "Localization") caption = trMain("Localization");
+                    if (pack == "fasm2" && groupName == "Ports") caption = trMain("Ports");
                     header->setText(caption);
                     header->setCheckable(true);
                     header->setChecked(first);
@@ -1426,7 +1449,11 @@ void HiasmQtMainWindow::updateProperties() {
         const auto translations = editor->selectedTranslations();
         const auto config = elementConfig(packRoot, pack, rows.first().second);
         const bool legacyColors = !nativePackRoots().contains(packRoot);
-        const bool themedColors = pack == "cpp" && !legacyColors;
+        const bool fasmTheme = pack == "fasm2" && fasm2ThemedControl(rows.first().second.toStdString());
+        const bool themedColors = !legacyColors && (pack == "cpp" || fasmTheme);
+        const auto supportsDarkColor = [=](const QString &name) {
+            return themedColors && (pack == "cpp" || name.compare("Color", Qt::CaseInsensitive) == 0);
+        };
         const auto darkSuffix = QString::fromLatin1(HiasmColors::darkSuffix);
         QHash<QString,ConfigProperty> properties;
         for (const auto &p : config.properties) properties.insert(QString::fromUtf8(p.name).toCaseFolded(), p);
@@ -1466,9 +1493,13 @@ void HiasmQtMainWindow::updateProperties() {
             };
             const auto addProperty = [&](const QString &name, const QString &value, const ConfigProperty &p,
                                          QTreeWidgetItem *parent = nullptr, bool dark = false, const QString &fallback = {}) {
-                const auto label = dark ? trMain("(for the dark theme)") : name.startsWith('@') ? name.mid(1) : name;
+                const bool formTheme = themedColors && name.compare("Theme", Qt::CaseInsensitive) == 0 &&
+                    (rows.first().second == "MainForm" || rows.first().second == "ChildForm");
+                const auto label = dark ? trMain("(for the dark theme)") : formTheme ? trMain("Form theme") :
+                    name.startsWith('@') ? name.mid(1) : name;
                 auto *item = parent ? new QTreeWidgetItem(parent, {label, value}) : new QTreeWidgetItem(ui_.properties, {label, value});
-                auto description = QString::fromUtf8(p.description);
+                auto description = formTheme ? trMain("Choose the system, light or dark color scheme for this window.") :
+                    QString::fromUtf8(p.description);
                 if (translations.contains(name, Qt::CaseInsensitive))
                     description += u'\n' + trMain("Translated at startup");
                 item->setToolTip(0, description.trimmed());
@@ -1514,10 +1545,15 @@ void HiasmQtMainWindow::updateProperties() {
                         auto *combo = new QComboBox(ui_.properties);
                         combo->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
                         combo->setAccessibleName(label);
-                        for (const auto &choice : p.choices) combo->addItem(QString::fromUtf8(choice));
+                        for (const auto &choice : p.choices) {
+                            const auto caption = !formTheme ? QString::fromUtf8(choice) : choice == "System" ?
+                                trMain("Follow system") : trMain(choice.constData());
+                            combo->addItem(caption);
+                        }
                         bool number = false;
                         const int index = value.toInt(&number);
-                        combo->setCurrentIndex(number ? index : combo->findText(value, Qt::MatchFixedString));
+                        const int named = formTheme ? p.choices.indexOf(value.toUtf8()) : combo->findText(value, Qt::MatchFixedString);
+                        combo->setCurrentIndex(number ? index : named);
                         if (combo->currentIndex() >= 0) item->setText(1, combo->currentText());
                         connect(combo, &QComboBox::activated, this, [commit, name](int i) { commit(name, QString::number(i)); });
                         ui_.properties->setItemWidget(item, 1, combo);
@@ -1627,7 +1663,7 @@ void HiasmQtMainWindow::updateProperties() {
                 auto *parent = p.group.isEmpty() ? nullptr : group(QString::fromUtf8(p.group.left(separator)),
                     separator < 0 ? QString() : QString::fromUtf8(p.group.mid(separator + 1)));
                 auto *item = addProperty(name, value, p, parent);
-                if (p.type == 8 && themedColors && !name.startsWith(u'@')) {
+                if (p.type == 8 && supportsDarkColor(name) && !name.startsWith(u'@')) {
                     const auto key = name + darkSuffix;
                     auto dark = p;
                     dark.setter = dark.primary = false;
@@ -1640,7 +1676,7 @@ void HiasmQtMainWindow::updateProperties() {
             }
             for (const auto &[name, value] : saved) {
                 if (name.startsWith('@') || properties.contains(name.toCaseFolded())) continue;
-                if (themedColors && name.endsWith(darkSuffix, Qt::CaseInsensitive) &&
+                if (name.endsWith(darkSuffix, Qt::CaseInsensitive) && supportsDarkColor(name.chopped(darkSuffix.size())) &&
                     properties.value(name.chopped(darkSuffix.size()).toCaseFolded()).type == 8) continue;
                 addProperty(name, value, {});
             }
@@ -1975,7 +2011,15 @@ void HiasmQtMainWindow::startBuild(LaunchMode mode) {
     if (!editor->runEditorScripts(QStringLiteral("CmdEvent"), QStringLiteral("build"))) return;
     const auto pack = editor->packName();
     const bool externalSource = isInLegacyInstallation(editor->fileName());
-    if (!editor->fileName().isEmpty() && !externalSource && editor->document()->isModified() && !saveCurrent()) return;
+    const bool modified = editor->document()->isModified();
+    bool protectedDraft = false;
+#ifdef Q_OS_WIN
+    const QFileInfo original(editor->fileName());
+    if (modified && !externalSource && !editor->fileName().isEmpty() &&
+        isInstalledExampleDirectory(original.absolutePath(), installedPacksDirectory()))
+        protectedDraft = buildAccessDenied(original.absoluteFilePath());
+#endif
+    if (!editor->fileName().isEmpty() && !externalSource && !protectedDraft && modified && !saveCurrent()) return;
     const auto fileName = editor->fileName();
     auto diagram = readSchemeDiagram(editor->source());
     if (diagram.errorLine) {
@@ -1992,7 +2036,7 @@ void HiasmQtMainWindow::startBuild(LaunchMode mode) {
     const bool legacyBuild = !legacy.directory.isEmpty();
     std::shared_ptr<QTemporaryDir> workspace;
     QString input = fileName;
-    if (input.isEmpty() || externalSource) {
+    if (input.isEmpty() || externalSource || protectedDraft) {
         workspace = draftWorkspaces_.value(editor);
         if (!workspace) {
             workspace = std::make_shared<QTemporaryDir>(QDir::temp().filePath("hiasm-project-XXXXXX"));
@@ -2002,14 +2046,16 @@ void HiasmQtMainWindow::startBuild(LaunchMode mode) {
             }
             draftWorkspaces_.insert(editor, workspace);
         }
-        input = workspace->filePath(externalSource ? QFileInfo(fileName).completeBaseName() + ".sha" : QStringLiteral("Project.sha"));
+        const auto temporaryName = fileName.isEmpty() ? QStringLiteral("Project.sha") :
+            externalSource ? QFileInfo(fileName).completeBaseName() + ".sha" : QFileInfo(fileName).fileName();
+        input = workspace->filePath(temporaryName);
         if (!writeSchemeFile(input, editor->encodedSource())) {
             showBuildError(fileName, trMain("Could not write the temporary scheme."));
             return;
         }
     }
     const QFileInfo scheme(input);
-    QDir directory = scheme.absoluteDir();
+    const auto sourceDir = protectedDraft ? QFileInfo(fileName).absoluteDir() : scheme.absoluteDir();
     if (pack == "cpp") PackagePorts::pruneInactivePlatformSchemes(diagram);
     const bool webWidgets = pack == "cpp" && schemeWebWidgets(diagram).needsWebEngine();
 #ifdef Q_OS_WIN
@@ -2020,7 +2066,12 @@ void HiasmQtMainWindow::startBuild(LaunchMode mode) {
     QString buildDir = legacyBuild ? QStringLiteral("build")
         : webWidgets ? webBuildDir : QStringLiteral("build/qt-native");
     if (tracing) buildDir += "-debug";
-    if (isInLegacyInstallation(directory.filePath(buildDir)) || !directory.mkpath(buildDir) || !directory.cd(buildDir)) {
+    const QDir directory(sourceDir.absoluteFilePath(buildDir));
+    bool createBuildDirectory = true;
+#ifdef Q_OS_WIN
+    createBuildDirectory = !installedExampleBuild(directory.filePath("output"), installedPacksDirectory()).has_value();
+#endif
+    if (isInLegacyInstallation(directory.absolutePath()) || (createBuildDirectory && !directory.mkpath("."))) {
         showBuildError(fileName, trMain("Could not create the build directory."));
         return;
     }
@@ -2050,6 +2101,8 @@ void HiasmQtMainWindow::startBuild(LaunchMode mode) {
     ui_.debugDock->raise();
     ui_.debugTabs->setCurrentWidget(ui_.debugLogPage);
     ui_.debugOutput->clear();
+    if (protectedDraft)
+        ui_.debugOutput->appendPlainText(trMain("Building with the changes in the editor. The example file stays unchanged."));
     ui_.debugTrace->clear();
     traceSequence_ = 0;
     if (debugEditor_) debugEditor_->clearTracedConnection();
@@ -2064,7 +2117,7 @@ void HiasmQtMainWindow::startBuild(LaunchMode mode) {
         runCommand.append(output);
     }
     startProcess(builder, {tracing ? "--build-debug" : "--build", scheme.absoluteFilePath(), output},
-                 legacyBuild ? directory.absolutePath() : scheme.absolutePath(), mode, fileName, runCommand, workspace);
+                 legacyBuild ? directory.absolutePath() : sourceDir.absolutePath(), mode, fileName, runCommand, workspace);
 }
 
 void HiasmQtMainWindow::startProcess(const QString &program, const QStringList &args,
@@ -2220,6 +2273,7 @@ void HiasmQtMainWindow::showAbout() {
     QDialog dialog(this);
     Ui::AboutDialog about;
     about.setupUi(&dialog);
+    about.logo->setPixmap(QIcon(studioLogoPath()).pixmap(QSize(32, 32), dialog.devicePixelRatioF()));
     about.programName->setText(QStringLiteral("HiAsm " HIASM_QT_VERSION));
     about.buttons->button(QDialogButtonBox::Close)->setText(trMain("Close"));
     QFile license(QStringLiteral(":/hiasm/license"));

@@ -2574,6 +2574,7 @@ func qtStart
     println('if (packageIcon.loadFromData(QByteArray::fromBase64(', cstr(get('qtFormIconData')), '), "ICO")) app.setWindowIcon(QIcon(packageIcon));')
   end
   println('HiasmForm form;')
+  println('HiasmColors::applyFormTheme(form, ', get('Theme'), ');')
   println('form.setObjectName(QStringLiteral("MainForm', _id_, '"));')
   println('QWidget *widgetParent = &form;')
   println('form.setWindowTitle(qt_text(', cstr(d('Caption')), '));')
@@ -3031,6 +3032,7 @@ func qtChildStart
 end
 
 func qtConfigureChild
+  println('HiasmColors::applyFormTheme(*child, ', get('Theme'), ');')
   println('child->setObjectName(QStringLiteral("MainForm', _id_, '"));')
   println('child->setWindowTitle(qt_text(', cstr(d('Caption')), '));')
   println('qt_form_icon(*child, qt_text(', cstr(get('Icon')), '));')

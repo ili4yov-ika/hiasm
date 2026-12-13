@@ -31,17 +31,18 @@ function Assert-Catalog([string]$Database, [string]$Name, [string[]]$Required) {
 }
 
 $catalogs = @(
-    @{Name = 'int/hiasm.db'; Sources = @('resources/hiasm.db','packs/cpp/cpp_package.sql');
+    @{Name = 'int/hiasm.db'; Sources = @('resources/hiasm.db','resources/hiasm.sql'); Options = @('--cpp-registration');
       Tables = @('localization','commands','menus','menu_commands','packs','projects','params','compilers','pack_compilers')}
 )
-foreach ($pack in '_base','cpp','web','modules') {
-    $catalogs += @{Name = "packs/$pack/elements.db"; Sources = @("packs/$pack/elements.sql"); Tables = @('groups','elements')}
+foreach ($pack in '_base','cpp','web','modules','fasm2') {
+    $catalogs += @{Name = "packs/$pack/elements.db"; Sources = @("packs/$pack/elements.sql"); Options = @(); Tables = @('groups','elements')}
 }
 foreach ($catalog in $catalogs) {
     $temp = [IO.Path]::GetTempFileName()
     try {
         $sources = @($catalog.Sources | ForEach-Object { Join-Path $Root $_ })
-        & $Python @pythonArgs "$PSScriptRoot/build_database.py" $temp @sources
+        $options = $catalog.Options
+        & $Python @pythonArgs "$PSScriptRoot/build_database.py" @options $temp @sources
         if ($LASTEXITCODE -ne 0) { throw "Could not stage $($catalog.Name)" }
         Assert-Catalog $temp $catalog.Name $catalog.Tables
         if ($catalog.Name -eq 'int/hiasm.db' -and

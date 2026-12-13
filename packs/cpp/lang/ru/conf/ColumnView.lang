@@ -1,0 +1,14 @@
+Hierarchy displayed in columns=Иерархия в виде колонок
+Control width=Ширина элемента
+Control height=Высота элемента
+Replace the items=Заменить содержимое
+Clear the contents=Очистить содержимое
+Select the row by its zero-based index=Выбрать строку по индексу с нуля
+Clicked=Нажатие
+Selection or value changed=Изменилось выделение или значение
+Current index=Текущий индекс
+Current text=Текущий текст
+Number of items=Количество записей
+Initial rows (one row per line)=Исходные записи по одной на строку
+Allow editing by double-click=Разрешить редактирование двойным щелчком
+Alternate row background colors=Чередовать цвет фона строк

@@ -1,31 +1,32 @@
 # Use the system Python SQLite module to regenerate catalogs from maintained SQL.
 find_package(Python3 3 REQUIRED COMPONENTS Interpreter)
-function(hiasm_database output)
+function(hiasm_database output options)
     add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/${output}"
         COMMAND Python3::Interpreter "${PROJECT_SOURCE_DIR}/tools/build_database.py"
-            "${CMAKE_BINARY_DIR}/${output}" ${ARGN}
+            ${options} "${CMAKE_BINARY_DIR}/${output}" ${ARGN}
         DEPENDS tools/build_database.py ${ARGN}
         VERBATIM)
     set_property(GLOBAL APPEND PROPERTY HIASM_DATABASES "${CMAKE_BINARY_DIR}/${output}")
 endfunction()
 
-hiasm_database(int/hiasm.db "${PROJECT_SOURCE_DIR}/resources/hiasm.db"
-    "${PROJECT_SOURCE_DIR}/packs/cpp/cpp_package.sql")
-foreach(pack _base cpp web modules)
-    hiasm_database("packs/${pack}/elements.db" "${PROJECT_SOURCE_DIR}/packs/${pack}/elements.sql")
+hiasm_database(int/hiasm.db --cpp-registration "${PROJECT_SOURCE_DIR}/resources/hiasm.db"
+    "${PROJECT_SOURCE_DIR}/resources/hiasm.sql")
+foreach(pack _base cpp web modules fasm2)
+    hiasm_database("packs/${pack}/elements.db" "" "${PROJECT_SOURCE_DIR}/packs/${pack}/elements.sql")
 endforeach()
 get_property(databases GLOBAL PROPERTY HIASM_DATABASES)
 add_custom_target(hiasm_catalogs ALL DEPENDS ${databases})
 add_dependencies(hiasm-qt-window hiasm_catalogs)
 
 install(DIRECTORY packs/ DESTINATION packs
-    PATTERN "build" EXCLUDE PATTERN "elements.db" EXCLUDE
+    PATTERN "build" EXCLUDE PATTERN "elements.db" EXCLUDE PATTERN "Elements.db" EXCLUDE
     PATTERN ".goutputstream*" EXCLUDE
-    REGEX "/(new|example|tutorial|plugs)/[^/]*[.](exe|o|obj|dll|so)$" EXCLUDE)
-foreach(pack _base cpp web modules)
+    REGEX "/(new|example|tutorial|plugs)/[^/]*[.](exe|o|obj|dll|so)$" EXCLUDE
+    REGEX "/fasm2/code/[^/]+[.](inc|res)$" EXCLUDE)
+foreach(pack _base cpp web modules fasm2)
     install(FILES "${CMAKE_BINARY_DIR}/packs/${pack}/elements.db" DESTINATION "packs/${pack}")
 endforeach()
-foreach(pack cpp web modules)
+foreach(pack cpp web modules fasm2)
     install(FILES "$<TARGET_FILE:rtcg_codegen>" DESTINATION "packs/${pack}/compiler")
 endforeach()
 install(FILES "${CMAKE_BINARY_DIR}/int/hiasm.db" resources/hiasm.sql DESTINATION int)

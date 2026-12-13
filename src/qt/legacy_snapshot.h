@@ -5,4 +5,4 @@
 struct LegacyProject;
 struct SchemeDiagram;
 QJsonObject legacySnapshot(const LegacyProject &project, const SchemeDiagram &diagram,
-                           const QString &name, const QString &work);
+                           const QString &name, const QString &work, bool nativeAssembler = false);

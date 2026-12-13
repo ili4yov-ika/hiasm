@@ -1,0 +1,14 @@
+Movable panel for a named control=Перемещаемая панель для именованного элемента
+Control width=Ширина элемента
+Control height=Высота элемента
+Set the caption=Установить заголовок
+Dock the control with this name=Поместить именованный элемент на панель
+Set the floating state=Установить плавающий режим
+Set the visibility=Установить видимость
+Floating state changed=Изменился плавающий режим
+Visibility changed=Изменилась видимость
+Current floating state=Текущий плавающий режим
+Panel title=Заголовок панели
+Initial docking edge=Начальная сторона закрепления панели
+Allow closing the panel=Разрешить закрытие панели
+Named control to place in the panel=Элемент по имени для размещения внутри панели

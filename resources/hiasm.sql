@@ -1694,7 +1694,8 @@ INSERT INTO sqlite_sequence VALUES('commands',166);
 INSERT INTO sqlite_sequence VALUES('params',131);
 CREATE UNIQUE INDEX params_name ON params(name);
 -- BEGIN CPP PACKAGE REGISTRATION
--- Idempotent registration of the RTCG C++17 project types.
+-- BEGIN NATIVE CPP REGISTRATION
+-- Idempotent registration of the RTCG C++ project types.
 INSERT INTO info_id_en(id,info) SELECT 900001,'C++ application' WHERE NOT EXISTS(SELECT 1 FROM info_id_en WHERE id=900001);
 INSERT INTO info_id_ru(id,info) SELECT 900001,'Приложение на C++' WHERE NOT EXISTS(SELECT 1 FROM info_id_ru WHERE id=900001);
 INSERT INTO info_id_en(id,info) SELECT 900002,'Console application' WHERE NOT EXISTS(SELECT 1 FROM info_id_en WHERE id=900002);
@@ -1788,6 +1789,7 @@ INSERT INTO compilers(name,cmd,path,ext)
 INSERT INTO pack_compilers(pack_id,cmp_id,active)
  SELECT p.id,c.id,1 FROM packs p,compilers c WHERE p.codename='cpp' AND c.name='GCC C++17'
  AND NOT EXISTS(SELECT 1 FROM pack_compilers WHERE pack_id=p.id AND cmp_id=c.id);
+-- END NATIVE CPP REGISTRATION
 -- Core project templates: dedicated labels instead of the shared PDA/VB ids.
 INSERT INTO info_id_en(id,info) SELECT 900020,'Form template' WHERE NOT EXISTS(SELECT 1 FROM info_id_en WHERE id=900020);
 INSERT INTO info_id_ru(id,info) SELECT 900020,'Шаблон формы' WHERE NOT EXISTS(SELECT 1 FROM info_id_ru WHERE id=900020);

@@ -9,6 +9,9 @@
     <message><source>Compilers</source><translation>Компиляторы</translation></message>
     <message><source>No compilers available</source><translation>Нет доступных компиляторов</translation></message>
     <message><source>Packages</source><translation>Пакеты</translation></message>
+    <message><source>Install package…</source><translation>Установить пакет…</translation></message>
+    <message><source>HiAsm packages (*.his *.hiz)</source><translation>Пакеты HiAsm (*.his *.hiz)</translation></message>
+    <message><source>Package installed in %1</source><translation>Пакет установлен в %1</translation></message>
     <message><source>Element editor</source><translation>Редактор элемента</translation></message>
     <message><source>Statistics</source><translation>Статистика</translation></message>
     <message><source>Screenshot</source><translation>Скриншот</translation></message>
@@ -50,10 +53,18 @@
     <message><source>Dark</source><translation>Тёмная</translation></message>
     <message><source>Light</source><translation>Светлая</translation></message>
     <message><source>Follow system</source><translation>Системная</translation></message>
+    <message><source>Form theme</source><translation>Тема формы</translation></message>
+    <message><source>Choose the system, light or dark color scheme for this window.</source><translation>Выберите системную, светлую или тёмную тему для этого окна.</translation></message>
     <message><source>Save as...</source><translation>Сохранить как...</translation></message>
     <message><source>Element catalog not found for %1.</source><translation>Каталог элементов пакета %1 не найден.</translation></message>
     <message><source>Could not create the build directory.</source><translation>Не удалось создать каталог сборки.</translation></message>
     <message><source>Could not create the temporary project directory.</source><translation>Не удалось создать временную папку проекта.</translation></message>
+    <message><source>Building with the changes in the editor. The example file stays unchanged.</source><translation>Сборка использует изменения из редактора. Исходный файл примера сохранён в прежнем виде.</translation></message>
+    <message><source>Could not create the temporary build directory.</source><translation>Не удалось создать временную папку сборки.</translation></message>
+    <message><source>Copying build files to %1.</source><translation>Копирование результатов сборки в %1.</translation></message>
+    <message><source>Copying the build files was canceled.</source><translation>Копирование результатов сборки отменено.</translation></message>
+    <message><source>Could not copy the build files (Windows error 0x%1).</source><translation>Не удалось скопировать результаты сборки. Код ошибки Windows — 0x%1.</translation></message>
+    <message><source>The build output file is missing: %1.</source><translation>Файл результата сборки отсутствует. Путь — %1.</translation></message>
     <message><source>Could not start the HiAsm 4 debugger connection.</source><translation>Не удалось открыть соединение отладчика HiAsm 4.</translation></message>
     <message><source>Could not read the HiAsm 4 debugger point map.</source><translation>Не удалось прочитать список точек отладчика HiAsm 4.</translation></message>
     <message><source>Could not write the temporary scheme.</source><translation>Не удалось записать временную копию схемы.</translation></message>
@@ -161,6 +172,7 @@
     <message><source>System</source><translation>Система</translation></message>
     <message><source>Cross-platform</source><translation>Кроссплатформенность</translation></message>
     <message><source>Localization</source><translation>Локализация</translation></message>
+    <message><source>Ports</source><translation>Порты</translation></message>
     <message><source>Element palette</source><translation>Элементы</translation></message>
     <message><source>Properties</source><translation>Свойства</translation></message>
     <message><source>Optional points</source><translation>Дополнительные точки</translation></message>
@@ -375,6 +387,8 @@ Artwork: Nic</source><translation>Руководитель проекта — Di
     <message><source>No nested schemes</source><translation>Нет вложенных схем</translation></message>
     <message><source>Base scheme</source><translation>Базовая схема</translation></message>
     <message><source>Add scheme class…</source><translation>Добавить класс схемы…</translation></message>
+    <message><source>Add page…</source><translation>Добавить страницу…</translation></message>
+    <message><source>Page name</source><translation>Имя страницы</translation></message>
     <message><source>Class name</source><translation>Имя класса</translation></message>
     <message><source>A scheme class with this name already exists.</source><translation>Класс схемы с таким именем уже существует.</translation></message>
     <message><source>VisualStrings</source><translation>Вставка текста</translation></message>
@@ -392,6 +406,7 @@ Double-click to open the nested scheme</source><translation>%1 (%2)
     <name>FormCanvas</name>
     <message><source>Preview in a native window</source><translation>Предпросмотр в системном окне</translation></message>
     <message><source>Preview theme</source><translation>Тема предпросмотра</translation></message>
+    <message><source>Use form theme</source><translation>По свойству формы</translation></message>
     <message><source>Follow system</source><translation>Системная</translation></message>
     <message><source>Light</source><translation>Светлая</translation></message>
     <message><source>Dark</source><translation>Тёмная</translation></message>

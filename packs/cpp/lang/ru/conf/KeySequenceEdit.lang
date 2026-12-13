@@ -1,0 +1,10 @@
+Keyboard-shortcut recorder=Поле записи сочетания клавиш
+Control width=Ширина элемента
+Control height=Высота элемента
+Set the shortcut=Установить сочетание клавиш
+Clear the contents=Очистить содержимое
+Selection or value changed=Изменилось выделение или значение
+Shortcut recording ended=Запись сочетания завершена
+Current shortcut=Текущее сочетание клавиш
+Initial shortcut in portable Qt notation=Начальное сочетание клавиш в формате Qt PortableText
+Maximum number of key combinations=Максимальное число комбинаций клавиш в сочетании

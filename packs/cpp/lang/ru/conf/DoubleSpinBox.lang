@@ -1,0 +1,11 @@
+Numeric input with decimal places=Поле ввода дробного числа со стрелками
+Control width=Ширина элемента
+Control height=Высота элемента
+Set the value=Установить значение
+Selection or value changed=Изменилось выделение или значение
+Current value=Текущее значение
+Minimum value=Минимальное значение
+Maximum value=Максимальное значение
+Increment=Шаг изменения
+Initial value=Начальное значение
+Number of decimal places=Число знаков после запятой

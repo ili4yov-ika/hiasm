@@ -3,6 +3,8 @@
 #include "element_config.h"
 #include "scheme_diagram.h"
 #include "../RTCG/CGTShare.h"
+#include "../RTCG/fasm2_elements.h"
+#include "../../packs/cpp/qt/widget_theme_colors.h"
 
 #include <QColor>
 #include <QFileInfo>
@@ -14,15 +16,15 @@
 namespace {
 [[noreturn]] void fail(const QString &error) { throw std::runtime_error(error.toStdString()); }
 
-int delphiColor(const QString &value) {
+int delphiColor(const QString &value, Qt::CaseSensitivity sensitivity = Qt::CaseSensitive) {
     static const QStringList systemColors = {
         "clScrollBar", "clBackground", "clActiveCaption", "clInactiveCaption", "clMenu", "clWindow",
         "clWindowFrame", "clMenuText", "clWindowText", "clCaptionText", "clActiveBorder", "clInactiveBorder",
         "clAppWorkSpace", "clHighlight", "clHighlightText", "clBtnFace", "clBtnShadow", "clGrayText",
         "clBtnText", "clInactiveCaptionText", "clBtnHighlight", "cl3DDkShadow", "cl3DLight", "clInfoText", "clInfoBk"
     };
-    const auto index = systemColors.indexOf(value);
-    if (index >= 0) return -16777216 + int(index);
+    for (qsizetype i = 0; i < systemColors.size(); ++i)
+        if (value.compare(systemColors.at(i), sensitivity) == 0) return -16777216 + int(i);
     if (value == "clNone") return 0x1fffffff;
     if (value == "clDefault") return 0x20000000;
     if (value.startsWith('$')) return int(value.mid(1).toUInt(nullptr, 16));
@@ -32,6 +34,19 @@ int delphiColor(const QString &value) {
     QColor color(value.startsWith("cl") ? value.mid(2) : value);
     if (color.isValid()) return color.red() | (color.green() << 8) | (color.blue() << 16);
     return int(value.toLongLong());
+}
+
+int fasmColor(QString value) {
+    value = value.trimmed();
+    if (value.startsWith(u'"') && value.endsWith(u'"')) value = value.mid(1, value.size() - 2);
+    if (value.isEmpty() || value.compare("clNone", Qt::CaseInsensitive) == 0 ||
+        value.compare("clDefault", Qt::CaseInsensitive) == 0) return 0x20000000;
+    // Keep Delphi system colors encoded so the executable can resolve them at run time.
+    const int native = delphiColor(value, Qt::CaseInsensitive);
+    if (native != 0 || value.startsWith(u'$') || value == "0") return native;
+    if (const auto color = HiasmColors::resolve(value, QPalette()); color.isValid())
+        return color.red() | (color.green() << 8) | (color.blue() << 16);
+    return 0x20000000;
 }
 
 QString textValue(QString value, bool list = false) {
@@ -68,7 +83,7 @@ QJsonObject propertyValue(const ConfigProperty &p, const QString &value, bool de
     }
     case data_data: {
         QJsonObject data{{"type", data_null}};
-        if (!value.isEmpty()) {
+        if (!value.isEmpty() && value != "Null()") {
             const auto open = value.indexOf('(');
             const auto content = value.mid(open + 1, value.size() - open - 2);
             const auto kind = value.left(open);
@@ -165,7 +180,7 @@ Endpoint realLink(const QList<Element> &elements, Endpoint endpoint) {
 }
 
 QJsonObject legacySnapshot(const LegacyProject &project, const SchemeDiagram &diagram,
-                           const QString &name, const QString &work) {
+                           const QString &name, const QString &work, bool nativeAssembler) {
     static const QHash<QByteArray, int> classes{{"Hub", CI_DPElement}, {"DPElement", CI_DPElement},
         {"DPLElement", CI_DPLElement}, {"MultiElement", CI_MultiElement}, {"MultiElementEx", CI_MultiElement},
         {"EditMulti", CI_EditMulti}, {"EditMultiEx", CI_EditMultiEx}, {"WinElement", CI_WinElement},
@@ -175,7 +190,8 @@ QJsonObject legacySnapshot(const LegacyProject &project, const SchemeDiagram &di
     QHash<QString, ElementConfig> configs;
     QList<Element> elements;
     QList<int> owners(diagram.layers.size(), -1), offsets;
-    QHash<int, int> ids;
+    QList<QHash<int, int>> ids(diagram.layers.size());
+    QSet<int> globalIds;
     for (int layer = 0; layer < diagram.layers.size(); ++layer) {
         offsets.append(int(elements.size()));
         const auto owner = owners.at(layer);
@@ -187,8 +203,10 @@ QJsonObject legacySnapshot(const LegacyProject &project, const SchemeDiagram &di
                 configs.insert(element.name, legacyElementConfig(package.absolutePath(), package.fileName(), element.name));
             auto config = configs.value(element.name);
             if (!config.error.isEmpty()) fail(config.error);
-            if (ids.contains(element.id)) fail(QStringLiteral("Duplicate element ID %1").arg(element.id));
-            ids.insert(element.id, int(elements.size()));
+            if (ids[layer].contains(element.id) || (!nativeAssembler && globalIds.contains(element.id)))
+                fail(QStringLiteral("Duplicate element ID %1").arg(element.id));
+            ids[layer].insert(element.id, int(elements.size()));
+            globalIds.insert(element.id);
             if (element.child >= 0) owners[element.child] = int(elements.size());
 
             const bool parent = !parentSet && !host.isEmpty() && element.name.compare(host, Qt::CaseInsensitive) == 0;
@@ -199,6 +217,7 @@ QJsonObject legacySnapshot(const LegacyProject &project, const SchemeDiagram &di
                 (element.child >= 0 ? 0x40 : 0) | (editorOnly ? 0x400 : 0);
             const int classIndex = classes.value(config.className, element.child >= 0 ? CI_MultiElement : 0);
             QJsonArray props;
+            const bool themed = nativeAssembler && fasm2ThemedControl(element.name.toStdString());
             for (const auto &p : config.properties) {
                 const auto initial = propertyValue(p, QString::fromUtf8(p.initial), true);
                 auto value = initial;
@@ -214,6 +233,18 @@ QJsonObject legacySnapshot(const LegacyProject &project, const SchemeDiagram &di
                 value.insert("default", value == initial);
                 value.insert("name", QString::fromUtf8(p.name));
                 value.insert("type", p.type);
+                if (themed && p.type == data_font && !element.value("Font").trimmed().isEmpty())
+                    value.insert("explicitFont", true);
+                if (themed && p.name == "Color") {
+                    // The native renderer supplies the appropriate default for each control class.
+                    const auto light = element.value("Color");
+                    const auto dark = element.value("Color.Dark");
+                    value.insert("int", fasmColor(light));
+                    if (!dark.trimmed().isEmpty())
+                        props.append(QJsonObject{{"name", "Color.Dark"}, {"type", data_color}, {"int", fasmColor(dark)}});
+                }
+                if (nativeAssembler && element.translatedProperties.contains(QString::fromUtf8(p.name), Qt::CaseInsensitive))
+                    value.insert("translate", true);
                 props.append(value);
             }
             QJsonObject json{{"class", element.name}, {"sub", QString::fromUtf8(config.sub)},
@@ -284,16 +315,22 @@ QJsonObject legacySnapshot(const LegacyProject &project, const SchemeDiagram &di
         sdks.append(QJsonObject{{"parent", owners.at(layer)}, {"elements", members}});
         for (const auto &wire : sdk.connections) {
             const int from = offsets.at(layer) + wire.source;
-            const int to = ids.value(wire.targetId, -1);
+            const int to = ids.at(layer).value(wire.targetId, -1);
             const int a = portIndex(elements.at(from), wire.sourcePoint.toUtf8());
             const int b = to < 0 ? -1 : portIndex(elements.at(to), wire.targetPoint.toUtf8());
             if (a < 0 || b < 0 || elements.at(to).json.value("parent").toInt() != layer)
                 fail(QStringLiteral("Cannot resolve HiAsm 4 link %1.%2 to %3.%4").arg(sdk.elements.at(wire.source).name,
                     wire.sourcePoint, QString::number(wire.targetId), wire.targetPoint));
-            if (elements[from].ports[a].link.element >= 0 || elements[to].ports[b].link.element >= 0)
+            const auto fromKind = elements[from].ports[a].kind;
+            const auto toKind = elements[to].ports[b].kind;
+            if (nativeAssembler && !((fromKind == pt_Event && toKind == pt_Work) ||
+                                     (fromKind == pt_Data && toKind == pt_Var)))
+                fail(QStringLiteral("Invalid assembler link: %1 -> %2").arg(wire.sourcePoint, wire.targetPoint));
+            if (elements[from].ports[a].link.element >= 0 ||
+                (!nativeAssembler && elements[to].ports[b].link.element >= 0))
                 fail(QStringLiteral("A HiAsm 4 point has multiple links"));
             elements[from].ports[a].link = {to, b};
-            elements[to].ports[b].link = {from, a};
+            if (elements[to].ports[b].link.element < 0) elements[to].ports[b].link = {from, a};
         }
     }
 

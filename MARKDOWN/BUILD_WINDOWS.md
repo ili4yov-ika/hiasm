@@ -6,13 +6,15 @@
 
 | Компонент | Каталог или файл по умолчанию | Переменная окружения |
 |---|---|---|
-| Qt Widgets, Sql и LinguistTools | `C:/Qt/6.9.3/llvm-mingw_64` | `HIASM_QT_DIR` |
+| Qt Widgets, Sql, Xml, Serial Port и LinguistTools | `C:/Qt/6.9.3/llvm-mingw_64` | `HIASM_QT_DIR` |
 | LLVM-MinGW x64 | `C:/Qt/Tools/llvm-mingw1706_64/bin` | `HIASM_QT_COMPILER_DIR` |
 | Ninja | `C:/Qt/Tools/Ninja/ninja.exe` | `HIASM_NINJA` |
 | CMake и CTest | `C:/Qt/Tools/CMake_64/bin/cmake.exe` | `HIASM_CMAKE` |
 | NSIS 3, только для упаковки | `makensis.exe` из PATH или Program Files (x86) | `HIASM_MAKENSIS` |
 
 ## Сборка и проверки
+
+При сборке примеров из установленной папки `packs/<пакет>/example/` HiAsm проверяет права на запись в каталог сборки. Если для записи нужны повышенные права, компилятор работает во временной папке, а Windows запрашивает UAC при копировании готовых файлов в `build/` рядом со схемой. При отмене копирования команда сборки завершается, и приложение не запускается. Изменения открытой схемы можно собрать из редактора, сохраняя исходный файл примера в прежнем виде.
 
 ```bat
 tools\build_windows.bat debug

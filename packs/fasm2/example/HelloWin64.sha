@@ -1,0 +1,29 @@
+Make(FASM2)
+Add(MainForm,1,21,35)
+{
+ Caption="FASM2"
+ Width=320
+ Height=160
+}
+Add(Button,2,91,35)
+{
+ Left=14
+ Top=48
+ Width=150
+ Height=28
+ Caption="Поздороваться"
+ link(onClick,3:doData,[])
+}
+Add(DoData,3,168,35)
+{
+ Data=String(Привет из FASM2!)
+ link(onEventData,4:doText,[])
+}
+Add(Label,4,245,35)
+{
+ Left=14
+ Top=14
+ Width=230
+ Height=24
+ Caption="Нажмите кнопку"
+}

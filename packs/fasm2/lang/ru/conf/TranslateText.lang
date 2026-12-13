@@ -1,0 +1,8 @@
+Translates text from the active Qt catalog=Перевод текста через активный каталог Qt
+Source text=Исходный текст
+Translation context=Контекст перевода
+Disambiguation comment=Комментарий для различения одинаковых строк
+Plural number or -1 for a plain message=Число для форм множественного числа или -1 для обычной строки
+Translates the supplied text=Переводит полученный текст
+Outputs the translated or source text=Выдаёт перевод или исходный текст
+Translated text=Переведённый текст

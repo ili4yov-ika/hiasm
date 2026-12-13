@@ -1,5 +1,6 @@
 #include "studio_tools.h"
 
+#include "appearance.h"
 #include "element_config.h"
 #include "package_paths.h"
 #include "project_manager_dialog.h"
@@ -257,7 +258,7 @@ public:
     ElementDialog(const QString &pack, const QString &element, QWidget *parent) : QDialog(parent) {
         setObjectName("elementDefinitionEditor");
         setWindowTitle(trElement("Element editor"));
-        setWindowIcon(QIcon(":/hiasm/logo.png"));
+        setWindowIcon(QIcon(studioLogoPath()));
         resize(910, 640);
         auto *layout = new QVBoxLayout(this);
         auto *columns = new QHBoxLayout;

@@ -20,7 +20,7 @@ mkdir -p "$PNAME/root"
 cp -R "$SCRIPT_DIR/hiasm-common-control/." "$PNAME/root/"
 
 mkdir -p "$DEST/hiasm/int" "$DEST/applications" "$DEST/pixmaps"
-python3 "$ROOT/tools/build_database.py" "$DEST/hiasm/int/hiasm.db" "$RES/hiasm.db" "$ROOT/packs/cpp/cpp_package.sql"
+python3 "$ROOT/tools/build_database.py" --cpp-registration "$DEST/hiasm/int/hiasm.db" "$RES/hiasm.db" "$RES/hiasm.sql"
 cp "$RES/hiasm.sql" "$DEST/hiasm/int/"
 cp "$RES/linux/applications/hiasm.desktop" "$DEST/applications/"
 cp "$RES/icons/hiasm.png" "$DEST/pixmaps/"

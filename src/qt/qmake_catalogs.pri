@@ -7,6 +7,7 @@ defineTest(hiasmCatalog) {
     catalogOutput = $$hiasmOutput/$$2
     catalogInputs = $$3
     catalogCommand = $$shell_quote($$shell_path($$catalogPython)) $$shell_quote($$shell_path($$catalogBuilder))
+    catalogCommand += $$4
     catalogCommand += $$shell_quote($$shell_path($$catalogOutput))
     for(catalogInput, catalogInputs): catalogCommand += $$shell_quote($$shell_path($$catalogInput))
 
@@ -23,7 +24,7 @@ defineTest(hiasmCatalog) {
     return(true)
 }
 
-hiasmCatalog(hiasmMainCatalog, int/hiasm.db, $$hiasmRoot/resources/hiasm.db $$hiasmRoot/packs/cpp/cpp_package.sql)
-for(pack, $$list(_base cpp web modules)) {
+hiasmCatalog(hiasmMainCatalog, int/hiasm.db, $$hiasmRoot/resources/hiasm.db $$hiasmRoot/resources/hiasm.sql, --cpp-registration)
+for(pack, $$list(_base cpp web modules fasm2)) {
     hiasmCatalog(hiasmCatalog_$$pack, packs/$$pack/elements.db, $$hiasmRoot/packs/$$pack/elements.sql)
 }

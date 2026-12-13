@@ -6,6 +6,7 @@
 #include "form_canvas.h"
 #include "legacy_build.h"
 #include "package_paths.h"
+#include "package_ports.h"
 #include "project_type.h"
 #include "property_image_editor.h"
 #include "../../packs/cpp/qt/widget_theme_colors.h"
@@ -495,7 +496,7 @@ QString SchemeEditor::packName() const {
         const auto line = block.text().trimmed();
         if (line.isEmpty() || line.startsWith(u'*') || line.startsWith("ver(") || line.startsWith("Pos(")) continue;
         if (line.startsWith("Make(") && line.endsWith(u')'))
-            return line.mid(5, line.size() - 6).trimmed().toLower();
+            return resolveSchemePack(line.mid(5, line.size() - 6).trimmed().toLower());
         break;
     }
     return {};
@@ -576,9 +577,11 @@ bool SchemeEditor::insertElement(const QString &name, std::optional<QPoint> at) 
     if (!cursor.atBlockStart()) entry += u'\n';
     const auto placement = formPosition ? QStringLiteral(" Left=%1\n Top=%2\n")
         .arg(formPosition->x()).arg(formPosition->y()) : QString();
-    const bool pageControl = packName() == "cpp" && name == "PageControl";
+    const bool pageControl = packName() == "cpp" && PackagePorts::pageContainer(name.toUtf8());
     const bool polymorph = packName() == "cpp" && name == "PolymorphMulti";
-    auto initial = config.sub.isEmpty() || pageControl ? placement : QString();
+    const bool directPlacement = config.sub.isEmpty() || pageControl ||
+        (packName() == "cpp" && PackagePorts::designerWidgets.contains(name.toUtf8()));
+    auto initial = directPlacement ? placement : QString();
     if (pageControl) initial += QStringLiteral(" Childrens=#4:Page|\n Selected=\"Page\"\n");
     if (polymorph) initial += QStringLiteral(" Childrens=#5:Class|\n Selected=\"base\"\n");
     if (name == "LineBreak") initial += QStringLiteral(" Primary=[%1,-70,0]\n").arg(allocateId());
@@ -649,7 +652,8 @@ QList<QPair<QString, QString>> SchemeEditor::selectedProperties() const {
         {QStringLiteral("X"), QString::number(element.position.x())},
         {QStringLiteral("Y"), QString::number(element.position.y())}
     };
-    const auto *original = linkedOriginal(inspectedLayer(), element);
+    const auto &layer = inspectedLayer();
+    const auto *original = linkedOriginal(layer, element);
     const auto values = original ? linkedProperties(element, *original) : element.properties;
     result.append(values);
     const auto pack = packName();
@@ -658,7 +662,13 @@ QList<QPair<QString, QString>> SchemeEditor::selectedProperties() const {
         const QString name = QString::fromUtf8(p.name);
         const auto saved = std::any_of(values.cbegin(), values.cend(),
             [&](const auto &entry) { return entry.first.compare(name, Qt::CaseInsensitive) == 0; });
-        if (!saved) result.append({name, QString::fromUtf8(p.initial)});
+        if (saved) continue;
+        auto value = QString::fromUtf8(p.initial);
+        if (pack == "cpp" && element.name == "MainForm" && name == "Theme") {
+            const auto theme = formThemeValue(diagram_, int(&layer - diagram_.layers.constData()), element);
+            if (!theme.isEmpty()) value = theme;
+        }
+        result.append({name, value});
     }
     return result;
 }
@@ -726,7 +736,7 @@ QStringList SchemeEditor::selectedTranslations() const {
 std::optional<bool> SchemeEditor::selectedTranslationState(const QString &name) const {
     const auto *element = inspectedElement();
     const auto pack = packName();
-    if (!element || diagramDirty_ || (pack != "cpp" && pack != "_base")) return std::nullopt;
+    if (!element || diagramDirty_ || (pack != "cpp" && pack != "fasm2" && pack != "_base")) return std::nullopt;
     const auto config = elementConfig(editorPackRoot(pack), pack, element->name);
     for (const auto &property : config.properties) {
         const auto key = QString::fromUtf8(property.name);
@@ -1187,7 +1197,8 @@ void SchemeEditor::populateChildLevels() {
             if (element.child < 0) continue;
             const auto title = QStringLiteral("%1 [%2]").arg(element.name).arg(element.id);
             const bool polymorph = element.name == "PolymorphMulti" && packName() == "cpp";
-            if (polymorph || ((element.name == "PageControl" || element.name == "ChildFormPoly" ||
+            const bool pagesSupported = packName() == "cpp" && PackagePorts::pageContainer(element.name.toUtf8());
+            if (polymorph || pagesSupported || ((element.name == "ChildFormPoly" ||
                               element.name == "ChildPanelPoly") && element.childLayers.size() > 1)) {
                 auto *pages = menu->addMenu(title);
                 QStringList names;
@@ -1196,9 +1207,10 @@ void SchemeEditor::populateChildLevels() {
                 pages->addAction(trEditor("Base scheme"), this, [this, i] { enterChild(i, 0); });
                 for (int child = 1; child < element.childLayers.size(); ++child)
                     pages->addAction(names.value(child - 1, QString::number(child)), this, [this, i, child] { enterChild(i, child); });
-                if (polymorph) {
+                if (polymorph || (pagesSupported && element.name != "PageControl")) {
                     pages->addSeparator();
-                    pages->addAction(trEditor("Add scheme class…"), this, [this, i] { addPolymorphicClass(i); });
+                    pages->addAction(pagesSupported ? trEditor("Add page…") : trEditor("Add scheme class…"),
+                                     this, [this, i] { addPolymorphicClass(i); });
                 }
             } else menu->addAction(title, this, [this, i] { enterChild(i); });
         }
@@ -1208,20 +1220,23 @@ void SchemeEditor::populateChildLevels() {
 
 void SchemeEditor::addPolymorphicClass(int elementIndex) {
     const auto &element = diagram_.layers.at(navigation_.last().layer).elements.at(elementIndex);
+    if (element.childLayers.isEmpty()) return;
+    const bool page = PackagePorts::pageContainer(element.name.toUtf8());
+    const auto title = page ? trEditor("Add page…") : trEditor("Add scheme class…");
     const auto &base = diagram_.layers.at(element.childLayers.first()).elements;
     if (base.isEmpty() || base.first().name != "EditPolyMulti") return;
     QStringList classes;
     decodeSchemeLines(element.value("Childrens"), classes);
     if (classes.size() + 1 != element.childLayers.size()) return;
     bool accepted = false;
-    const auto name = QInputDialog::getText(this, trEditor("Add scheme class…"), trEditor("Class name"),
+    const auto name = QInputDialog::getText(this, title, page ? trEditor("Page name") : trEditor("Class name"),
                                            QLineEdit::Normal, {}, &accepted).trimmed();
     if (!accepted || name.isEmpty()) return;
     if (name.compare(QStringLiteral("base"), Qt::CaseInsensitive) == 0 ||
         std::any_of(classes.cbegin(), classes.cend(), [&](const QString &existing) {
             return existing.compare(name, Qt::CaseInsensitive) == 0;
         })) {
-        QMessageBox::information(this, trEditor("Add scheme class…"), trEditor("A scheme class with this name already exists."));
+        QMessageBox::information(this, title, trEditor("A scheme class with this name already exists."));
         return;
     }
 
@@ -1238,7 +1253,13 @@ void SchemeEditor::addPolymorphicClass(int elementIndex) {
         const auto value = base.first().value(QString::fromLatin1(key));
         if (!value.isEmpty()) points += QStringLiteral("   %1=%2\n").arg(QString::fromLatin1(key), value);
     }
-    const auto addition = QStringLiteral("BEGIN_SDK\n  Add(EditPolyMulti,%1,14,14)\n  {\n%2  }\nEND_SDK\n").arg(id).arg(points);
+    auto addition = QStringLiteral("BEGIN_SDK\n  Add(EditPolyMulti,%1,14,14)\n  {\n%2  }\n").arg(id).arg(points);
+    if (page) {
+        do { ++id; } while (ids.contains(id));
+        addition += QStringLiteral("  Add(PagePanel,%1,56,56)\n  {\n   Caption=%2\n  }\n")
+            .arg(id).arg(encodeSchemeLines(QStringList{name}));
+    }
+    addition += "END_SDK\n";
     const auto end = element.declaration.start + element.declaration.length;
     const auto property = element.propertyIndex(QStringLiteral("Childrens"));
     classes.append(name);
@@ -1965,7 +1986,8 @@ void SchemeEditor::showCoreReport(const SchemeElement &element) {
     const auto compilerPath = QDir(packageDirectory(editorPackRoot(pack), pack)).filePath("compiler");
     const auto compilerFiles = QDir(compilerPath).entryInfoList({"*CodeGen*", "*codegen*"}, QDir::Files, QDir::Name);
     const auto compiler = pack == "_base" ? QStringLiteral("Qt") :
-        (pack == "cpp" || pack == "web" || pack == "modules") ? QStringLiteral("RTCG") : QStringLiteral("HiAsm 4");
+        (pack == "cpp" || pack == "web" || pack == "modules" || pack == "fasm2") ?
+            QStringLiteral("RTCG") : QStringLiteral("HiAsm 4");
     const QList<QPair<QString, QString>> entries{
         {"WinVer", QSysInfo::prettyProductName()},
         {"HiAsmVer", QCoreApplication::applicationVersion()},

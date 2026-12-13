@@ -161,6 +161,31 @@ const QSet<QByteArray> &windowElements() {
     return elements;
 }
 
+static void applyFormColors(Node &entry, std::deque<Node> &nodes) {
+    for (auto &element : nodes) {
+        auto *window = &entry;
+        for (auto *sdk = element.parent; sdk->owner; sdk = sdk->owner->parent) {
+            if (sdk->host && sdk->host->name == "MainForm") {
+                window = sdk->host;
+                break;
+            }
+        }
+        auto *theme = named(window->props, "Theme");
+        const int mode = theme ? int(HiasmColors::formTheme(theme->number)) : 0;
+        for (auto &property : element.props) {
+            if (property.type != data_color) continue;
+            if (property.darkColor.isEmpty() && !property.value.toLower().startsWith("cl") &&
+                !property.value.startsWith('$') && !property.value.startsWith('-')) continue;
+            const auto args = QJsonDocument(QJsonArray{QString::fromUtf8(property.value),
+                QString::fromUtf8(property.darkColor.isEmpty() ? property.value : property.darkColor)})
+                .toJson(QJsonDocument::Compact);
+            property.codeExpression = "HiasmColors::themedValue(" + args.mid(1, args.size() - 2);
+            if (mode) property.codeExpression += ',' + QByteArray::number(mode);
+            property.codeExpression += ')';
+        }
+    }
+}
+
 const QSet<QByteArray> &regionElements() {
     static const QSet<QByteArray> elements{
         "RGN_Rect", "RGN_RoundRect", "RGN_Elliptic", "RGN_OutlinePicture", "RGN_Text", "RGN_Script",
@@ -203,6 +228,7 @@ QByteArray graphicsLayout(const SchemeLayer &layer, const QString &packs, const 
 
 // These are the event/data endpoints implemented by the Qt branches in the package templates.
 bool supportedQtPort(const Node &n, const QByteArray &name) {
+    if (PackagePorts::designerWidgets.contains(n.name) || PackagePorts::pageContainer(n.name)) return true;
     if (PackagePorts::contains(n.name)) return true;
     if (graphicsElements().contains(n.name) || windowElements().contains(n.name) || regionElements().contains(n.name)) return true;
     if (n.name == "ChildPanelPoly" || n.name == "ChildFormPoly" || n.name == "PageControl" ||
@@ -546,7 +572,7 @@ TCodeGenTools callbacks() {
 
 // LineBreak saves the near end as a virtual ID. LineBreakEx matches named
 // endpoints within the same SDK.
-static void routeCoreHelpers(SchemeDiagram &diagram, bool coreProject) {
+void routeCoreHelpers(SchemeDiagram &diagram, bool coreProject) {
     using Endpoint = QPair<int, QString>;
     QSet<int> reserved, editorLayers;
     for (int i = 0; i < diagram.layers.size(); ++i) {
@@ -704,13 +730,13 @@ static QJsonArray collectCppTranslators(SchemeDiagram &diagram, const QString &p
     return definitions;
 }
 
-static QJsonArray collectLinguistMessages(const SchemeDiagram &diagram, const QString &packs) {
+QJsonArray collectLinguistMessages(const SchemeDiagram &diagram, const QString &packs, const QString &pack) {
     QJsonArray messages;
     for (const auto &layer : diagram.layers) {
         for (const auto &element : layer.elements) {
             const bool textElement = element.name == "TranslateText";
             if (!textElement && element.translatedProperties.isEmpty()) continue;
-            const auto config = elementConfig(packs, QStringLiteral("cpp"), element.name);
+            const auto config = elementConfig(packs, pack, element.name);
             const auto property = [&](const ConfigProperty &definition) {
                 const int index = element.propertyIndex(QString::fromUtf8(definition.name));
                 Property value{definition.name, definition.type, definition.initial,
@@ -904,18 +930,7 @@ static GeneratedScheme generateCoreScheme(const SchemeDiagram &diagram, const QS
     return result;
 }
 
-GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
-                                  const QString &library, const QString &projectName, bool trace) {
-    static const QRegularExpression make(QStringLiteral(R"(^\s*Make\((cpp|_base|web|modules)\)\s*$)"),
-                                         QRegularExpression::MultilineOption);
-    const auto pack = make.match(source).captured(1);
-    if (pack.isEmpty()) fail(QStringLiteral("Unknown scheme package"));
-    const bool coreProject = pack == "_base";
-    static const QRegularExpression externalElement(QStringLiteral(R"(^\s*MakeExt\()"),
-        QRegularExpression::MultilineOption);
-    if (externalElement.match(source).hasMatch()) fail(QStringLiteral("External elements are not supported yet."));
-    auto diagram = readSchemeDiagram(source);
-    if (diagram.errorLine) fail(QStringLiteral("Invalid scheme at line %1").arg(diagram.errorLine));
+void expandSchemeLinks(SchemeDiagram &diagram, bool coreProject) {
     const auto cloneLayer = [&](auto &&copy, int sourceLayer) -> int {
         auto clone = diagram.layers.at(sourceLayer);
         const int target = int(diagram.layers.size());
@@ -948,6 +963,21 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
             diagram.layers[layerIndex].elements[elementIndex] = std::move(element);
         }
     }
+}
+
+GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
+                                  const QString &library, const QString &projectName, bool trace) {
+    static const QRegularExpression make(QStringLiteral(R"(^\s*Make\((cpp|_base|web|modules)\)\s*$)"),
+                                         QRegularExpression::MultilineOption);
+    const auto pack = make.match(source).captured(1);
+    if (pack.isEmpty()) fail(QStringLiteral("Unknown scheme package"));
+    const bool coreProject = pack == "_base";
+    static const QRegularExpression externalElement(QStringLiteral(R"(^\s*MakeExt\()"),
+        QRegularExpression::MultilineOption);
+    if (externalElement.match(source).hasMatch()) fail(QStringLiteral("External elements are not supported yet."));
+    auto diagram = readSchemeDiagram(source);
+    if (diagram.errorLine) fail(QStringLiteral("Invalid scheme at line %1").arg(diagram.errorLine));
+    expandSchemeLinks(diagram, coreProject);
     const auto unfiltered = diagram;
     if (pack == "cpp") PackagePorts::pruneInactivePlatformSchemes(diagram);
     const auto &root = diagram.layers.first().elements;
@@ -1022,7 +1052,7 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
                 items = graphicsLayout(diagram.layers.at(e.child), packs, n.name);
             }
             n.props.push_back({"qtGraphicsItems", data_str, {}, items, {}});
-        } else if (n.name == "PageControl" || poly) {
+        } else if (PackagePorts::pageContainer(n.name) || poly) {
             const QString host = poly ? QString::fromUtf8(config.sub) : QStringLiteral("PagePanel");
             QStringList classes;
             for (const auto &[key, value] : e.properties)
@@ -1121,7 +1151,7 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
                     auto *owner = n.parent->owner;
                     const int kind = inverted;
                     owner->ports.push_back({p.name, owner, kind, p.type});
-                    if (owner->name == "PageControl") {
+                    if (PackagePorts::pageContainer(owner->name)) {
                         static const QHash<QByteArray, QByteArray> lifecycle{
                             {"##add", "pageAdd"}, {"##select", "pageSelect"}, {"##delete", "pageDelete"},
                             {"##clear", "pageClear"}, {"##nselect", "pageSelectName"}, {"##count", "pageCount"},
@@ -1198,6 +1228,10 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
             n.props.push_back({"qtDllDataCount", data_int, {}, QByteArray::number(inputs), {}});
         }
         for (auto &p : n.props) {
+            if (pack == "cpp" && n.name == "MainForm" && p.name == "Theme") {
+                const auto theme = formThemeValue(diagram, li, e);
+                if (!theme.isEmpty()) p.value = theme.toUtf8();
+            }
             p.decode();
             if (!nativeForm || (translators.isEmpty() && linguist.isEmpty()) ||
                 !e.translatedProperties.contains(QString::fromUtf8(p.name), Qt::CaseInsensitive) ||
@@ -1354,6 +1388,7 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
             n.name == "UseWinAnimation" || n.name == "RGN_Form";
         const bool mstClient = n.name.startsWith("MST_") && QFileInfo::exists(QDir(packs).filePath(QStringLiteral("cpp/code/hi%1.hws").arg(QString::fromUtf8(n.name))));
         const bool managedWidget = mstClient ||
+            PackagePorts::designerWidgets.contains(n.name) || PackagePorts::pageContainer(n.name) ||
             n.name == "ChildFormPoly" || n.name == "ChildPanelPoly" || n.name == "MTStrTbl" || n.name == "CommandCenter" || n.name == "CMD_State" || n.name == "CMD_PopupMenu" ||
             n.name == "CMD_ToolBar" || n.name == "TreeViewTrain" || n.name.startsWith("TVT_") || n.name == "PlotMarker" || n.name == "PlotStream" || n.name == "PlotSeriesMarker" || n.name == "PlotDiffSeries";
         if (!textArtifact(result.type) && !n.entry && !n.custom && !(result.gui ? gui : console).contains(n.name) &&
@@ -1363,6 +1398,27 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
             !(result.gui && (n.name == "ButtonRush" || n.name == "CheckBoxRush" || n.name == "RadioButtonRush" || n.name == "TrackBarRush" || n.name == "ChildPanelRush" || n.name == "PanelRush")) &&
             !(result.gui && (boxLayout(n) || n.name == "LayoutSpacer" || controlClient || n.name == "RichEdit" || n.name == "Splitter" || n.name == "Menu" || n.name == "GLabel" || n.name == "StatusBarEx" || n.name == "TransparentManager" || n.name == "HintManager" || n.name == "UserHintManager" || n.name == "IndexManager" || n.name == "IconsManager" || n.name == "WorkIconsManager" || n.name == "PageControl" || n.name == "PagePanel" || n.name == "EditPolyMulti")))
             fail(QStringLiteral("Unsupported element for this project: %1").arg(QString::fromUtf8(n.name)));
+        if (result.gui && PackagePorts::designerWidgets.contains(n.name)) {
+            QJsonObject properties;
+            for (const auto &p : n.props)
+                properties.insert(QString::fromUtf8(p.name), QString::fromUtf8(p.text));
+            const auto json = QJsonDocument(properties).toJson(QJsonDocument::Compact);
+            n.props.push_back({"qtDesignerProperties", data_str, {}, json, {}});
+            n.props.back().decode();
+            if (n.name == "MdiArea" || n.name == "DockWidget") {
+                QJsonObject targets;
+                for (auto *candidate : n.parent->elements) {
+                    if (candidate == &n || candidate->name == "MainForm" || !candidate->controlManager) continue;
+                    const auto *name = named(candidate->props, "Name");
+                    if (!name || name->text.isEmpty()) continue;
+                    const auto key = QString::fromUtf8(name->text);
+                    if (!targets.contains(key))
+                        targets.insert(key, QString::fromUtf8(candidate->name + QByteArray::number(candidate->id)));
+                }
+                n.props.push_back({"qtDesignerTargets", data_str, {}, QJsonDocument(targets).toJson(QJsonDocument::Compact), {}});
+                n.props.back().decode();
+            }
+        }
         const bool printClient = n.name.startsWith("PC_") && graphicsElements().contains(n.name);
         const bool bassClient = n.name.startsWith("BASS_Channel") && PackagePorts::bass.contains(n.name);
         const bool sqlClient = n.name.startsWith("DSC_") && PackagePorts::sql.contains(n.name);
@@ -1575,7 +1631,8 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         }
         const bool listView = n.name == "ComboBox" || n.name == "ListBox" || n.name == "MListBox" || n.name == "CtrlPalette";
         const bool boxDrawOnly = n.name == "DriveBox" || n.name == "ColorBox";
-        if (result.gui && (listView || boxDrawOnly || n.name == "WorkIconsManager" || n.name == "PageControl")) {
+        if (result.gui && (listView || boxDrawOnly || n.name == "WorkIconsManager" ||
+                           PackagePorts::pageContainer(n.name))) {
             for (const QByteArray &kind : {QByteArray("IconsManager"), QByteArray("IndexManager"), QByteArray("BoxDrawManager")}) {
                 if (!listView && kind != (boxDrawOnly ? "BoxDrawManager" : "IconsManager")) continue;
                 const auto *reference = named(n.props, kind);
@@ -1663,14 +1720,7 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         const auto catalogFiles = catalogs.isEmpty() ? QByteArray() : QJsonDocument(catalogs).toJson(QJsonDocument::Compact).toBase64();
         entry->props.push_back({"qtLinguistFiles", data_str, {}, catalogFiles, {}});
         entry->props.back().decode();
-        for (auto &element : model.nodes) for (auto &property : element.props) {
-            if (property.type != data_color) continue;
-            if (property.darkColor.isEmpty() && !property.value.toLower().startsWith("cl") &&
-                !property.value.startsWith('$') && !property.value.startsWith('-')) continue;
-            auto args = QJsonDocument(QJsonArray{QString::fromUtf8(property.value),
-                                                QString::fromUtf8(property.darkColor.isEmpty() ? property.value : property.darkColor)}).toJson(QJsonDocument::Compact);
-            property.codeExpression = "HiasmColors::themedValue(" + args.mid(1, args.size() - 2) + ')';
-        }
+        applyFormColors(*entry, model.nodes);
     }
     for (int li = 0; li < diagram.layers.size(); ++li) {
       if (graphicsChildren.contains(li)) continue;
@@ -1720,7 +1770,7 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         if (!translators.isEmpty()) translationSource += "#include \"project_translation.h\"\n";
         if (linguist.contains("TsExport")) {
             translationSource += "static const QJsonArray &hiasm_ts_messages() {\n    static const auto messages = ";
-            appendJsonArray(translationSource, collectLinguistMessages(unfiltered, packs));
+            appendJsonArray(translationSource, collectLinguistMessages(unfiltered, packs, "cpp"));
             translationSource += ";\n    return messages;\n}\n";
         }
         translationSource += "static std::string hiasm_project_translate(const char *source) {\n"
@@ -1804,6 +1854,11 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         if (used.contains("DataToFile")) result.source.prepend("#include \"typed_stream.h\"\n");
         if (used.intersects(PackagePorts::serial)) result.source.prepend("#include \"serial_ports.h\"\n");
         if (used.contains("PlatformInfo")) result.source.prepend("#include <QSysInfo>\n");
+        if (used.intersects(PackagePorts::designerWidgets))
+            result.source.prepend("#include \"designer_widgets.h\"\n");
+        if (used.contains("OpenGLWidget")) result.source.prepend("#define HIASM_DESIGNER_OPENGL\n");
+        if (used.contains("ToolBox")) result.source.prepend("#include <QToolBox>\n");
+        if (used.contains("StackedWidget")) result.source.prepend("#include <QStackedWidget>\n");
         if (used.intersects(PackagePorts::specialDevices)) result.source.prepend("#include \"special_devices.h\"\n");
         if (used.intersects(PackagePorts::specialLibraries)) result.source.prepend("#include \"special_dll.h\"\n");
         if (used.intersects(PackagePorts::multimedia)) result.source.prepend("#include \"media_ports.h\"\n");

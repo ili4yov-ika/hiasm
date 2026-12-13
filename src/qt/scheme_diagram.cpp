@@ -34,6 +34,18 @@ QList<QPair<QString, QString>> linkedProperties(const SchemeElement &element, co
     return result;
 }
 
+QString formThemeValue(const SchemeDiagram &diagram, int layer, const SchemeElement &form) {
+    if (form.propertyIndex("Theme") >= 0) return form.value("Theme");
+    for (int i = layer - 1; i >= 0; --i) {
+        const auto &parent = diagram.layers.at(i);
+        for (const auto &element : parent.elements) {
+            if (element.name == "ChildForm" && element.child == layer)
+                return element.value("Theme");
+        }
+    }
+    return {};
+}
+
 static QString cppElementName(const QString &name) {
     // Keep schemes saved before the Localization elements were renamed readable.
     if (name == "QtTsExport") return QStringLiteral("TsExport");
@@ -59,7 +71,7 @@ SchemeDiagram readSchemeDiagram(const QString &source, const QString &defaultPac
     qsizetype lineStart = 0;
     int lineNumber = 0;
     bool inProperties = false;
-    bool cpp = defaultPack == "cpp";
+    auto pack = defaultPack.toLower();
     for (const auto &line : source.split(u'\n')) {
         const qsizetype start = lineStart;
         const auto directive = line.trimmed();
@@ -68,7 +80,7 @@ SchemeDiagram readSchemeDiagram(const QString &source, const QString &defaultPac
         ++lineNumber;
         auto &layer = diagram.layers[stack.last()];
         if (directive.startsWith(QStringLiteral("Make("))) {
-            cpp = directive.mid(5, directive.size() - 6).trimmed().compare("cpp", Qt::CaseInsensitive) == 0;
+            pack = directive.mid(5, directive.size() - 6).trimmed().toLower();
         } else if (directive.startsWith(QStringLiteral("Add("))) {
             const auto match = add.match(directive);
             bool validId, validX, validY;
@@ -78,8 +90,10 @@ SchemeDiagram readSchemeDiagram(const QString &source, const QString &defaultPac
             constexpr double limit = std::numeric_limits<int>::max();
             if (!validId || !validX || !validY || qAbs(x) > limit || qAbs(y) > limit)
                 return {{}, lineNumber};
-            const auto name = match.captured(1).trimmed();
-            layer.elements.append({cpp ? cppElementName(name) : name, id, QPointF(x, y),
+            auto name = match.captured(1).trimmed();
+            if (pack == "cpp") name = cppElementName(name);
+            if (pack == "fasm2" && name == "MainForm64") name = QStringLiteral("MainForm");
+            layer.elements.append({name, id, QPointF(x, y),
                 {position + match.capturedStart(3), match.capturedLength(3)},
                 {position + match.capturedStart(4), match.capturedLength(4)}, {}, {}});
             auto &element = layer.elements.last();

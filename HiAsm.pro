@@ -9,3 +9,9 @@ rtcg.file = src/RTCG/rtcg.pro
 main_window.depends = rtcg
 main_window.file = src/qt/main_window.pro
 core_qt.file = src/qt/core_qt.pro
+
+win32 {
+    SUBDIRS += fasm2_runtime
+    fasm2_runtime.file = src/qt/fasm2_runtime.pro
+    main_window.depends += fasm2_runtime
+}

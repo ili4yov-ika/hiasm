@@ -1,0 +1,12 @@
+Seven-segment numeric display=Семисегментный цифровой индикатор
+Control width=Ширина элемента
+Control height=Высота элемента
+Set the value=Установить значение
+Display text=Отобразить текст
+The number does not fit on the display=Число не помещается на индикаторе
+Current value=Текущее значение
+Number of digits=Число разрядов
+Numeric base=Система счисления
+Appearance of segments=Оформление сегментов
+Use a compact decimal point=Использовать компактную десятичную точку
+Initial value=Начальное значение

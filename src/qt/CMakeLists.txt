@@ -1,9 +1,9 @@
-find_package(Qt6 6.9 REQUIRED COMPONENTS Widgets Network Sql LinguistTools)
+find_package(Qt6 6.9 REQUIRED COMPONENTS Widgets Network Sql LinguistTools CorePrivate)
 
 qt_wrap_ui(HIASM_PROJECT_MANAGER_UI "${PROJECT_SOURCE_DIR}/ui/ProjectManager.ui")
-add_library(hiasm-project-dialog STATIC package_paths.cpp project_manager_dialog.cpp ${HIASM_PROJECT_MANAGER_UI})
+add_library(hiasm-project-dialog STATIC package_paths.cpp package_manifest.cpp package_installer.cpp project_manager_dialog.cpp ${HIASM_PROJECT_MANAGER_UI})
 target_include_directories(hiasm-project-dialog PUBLIC "${CMAKE_CURRENT_BINARY_DIR}")
-target_link_libraries(hiasm-project-dialog PUBLIC Qt6::Widgets)
+target_link_libraries(hiasm-project-dialog PUBLIC Qt6::Widgets PRIVATE Qt6::CorePrivate)
 target_compile_definitions(hiasm-project-dialog PRIVATE HIASM_SOURCE_PACKS="${PROJECT_SOURCE_DIR}/packs")
 
 qt_wrap_ui(HIASM_MAIN_WINDOW_UI
@@ -24,8 +24,22 @@ target_link_libraries(hiasm-qt-window PUBLIC hiasm-project-dialog Qt6::Network Q
 target_compile_definitions(hiasm-qt-window PRIVATE HIASM_SOURCE_PACKS="${PROJECT_SOURCE_DIR}/packs")
 target_compile_definitions(hiasm-qt-window PRIVATE HIASM_QT_VERSION="${PROJECT_VERSION}")
 
-qt_add_executable(hiasm WIN32 main_window_main.cpp scheme_build.cpp scheme_codegen.cpp)
+qt_add_executable(hiasm WIN32 main_window_main.cpp scheme_build.cpp scheme_codegen.cpp fasm_build.cpp)
+add_dependencies(hiasm rtcg_codegen)
 if(WIN32)
+    target_sources(hiasm-qt-window PRIVATE example_build_windows.cpp)
+    target_link_libraries(hiasm-qt-window PUBLIC ole32 shell32 uuid)
+    find_package(Qt6 6.9 REQUIRED COMPONENTS Xml SerialPort)
+    add_library(hiasm-fasm2-runtime SHARED fasm2_runtime.cpp)
+    set_target_properties(hiasm-fasm2-runtime PROPERTIES PREFIX "")
+    target_link_libraries(hiasm-fasm2-runtime PRIVATE Qt6::Xml Qt6::SerialPort comdlg32)
+    add_dependencies(hiasm hiasm-fasm2-runtime)
+    add_custom_command(TARGET hiasm-fasm2-runtime POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "$<TARGET_FILE:Qt6::Xml>" "$<TARGET_FILE:Qt6::SerialPort>"
+            "$<TARGET_FILE_DIR:hiasm-fasm2-runtime>" VERBATIM)
+    install(TARGETS hiasm-fasm2-runtime RUNTIME DESTINATION .)
+    install(FILES "$<TARGET_FILE:Qt6::Xml>" "$<TARGET_FILE:Qt6::SerialPort>" DESTINATION .)
     enable_language(RC)
     set(hiasm_rc "${PROJECT_SOURCE_DIR}/resources/hiasm.rc")
     set_source_files_properties("${hiasm_rc}" PROPERTIES
@@ -95,6 +109,13 @@ if(WIN32)
 endif()
 
 if(BUILD_TESTING)
+    if(WIN32)
+        add_executable(qt_example_build_windows_test "${PROJECT_SOURCE_DIR}/tests/qt_example_build_windows_test.cpp"
+            example_build_windows.cpp)
+        target_include_directories(qt_example_build_windows_test PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+        target_link_libraries(qt_example_build_windows_test PRIVATE Qt6::Core ole32 shell32 uuid advapi32)
+        add_test(NAME qt_example_build_windows COMMAND qt_example_build_windows_test)
+    endif()
     qt_add_executable(qt_core_image_test "${PROJECT_SOURCE_DIR}/tests/qt_core_image_test.cpp")
     target_include_directories(qt_core_image_test PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(qt_core_image_test PRIVATE Qt6::Widgets)
