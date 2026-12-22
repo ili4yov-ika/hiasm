@@ -30,6 +30,7 @@
   - `code/<Имя>.hws` — шаблон RTCG, генерирует C++ (старое имя `hi<Имя>.hws` тоже читается);
   - `icon/<Имя>.ico` — иконка;
   - `lang/ru/conf/<Имя>.lang` — русские подписи;
+  - `lang/palette.json` — английский и русский текст разделов, подразделов и подсказок. Ключи совпадают с идентификаторами из `elements.sql` и имёнами входных элементов шаблонов в `new/`. Значения идут в порядке `[en, ru]`;
   - `example/` — учебные схемы, `new/` — шаблоны новых проектов;
   - `elements.sql` — источник базы элементов (`groups`, `elements`, `planned_elements`).
 - `packs/_base/` — Core: `conf/hc*.ini`, иконки `.png`, `elements.sql`. Код для `hc*` лежит в `packs/cpp/code/hihc*.hws`.

@@ -16,17 +16,20 @@ F7 сохраняет схему и вызывает `hiasm --build вход.sha
 
 ## Подраздел Qt Designer
 
-В `Widgets → Qt Designer` доступны 25 элементов с настройкой свойств в редакторе формы. [Палитра Qt Designer 6.9.3](https://raw.githubusercontent.com/qt/qttools/v6.9.3/src/designer/src/components/widgetbox/widgetbox.xml)
+В `Widgets → Qt Designer` доступен 21 элемент с настройкой свойств в редакторе формы. [Палитра Qt Designer 6.9.3](https://raw.githubusercontent.com/qt/qttools/v6.9.3/src/designer/src/components/widgetbox/widgetbox.xml)
 
-- `ToolButton`, `CommandLinkButton` и `DialogButtonBox` поддерживают стандартные кнопки Qt. В `DialogButtonBox.Buttons` указывайте имена через точку с запятой, например `Ok;Cancel`.
-- `ListView`, `ModelTreeView`, `TableView` и `ColumnView` читают по одной записи на строку из свойства `Items` или точки `doItems`. В таблице разделяйте столбцы табуляцией, а в дереве и колонках задавайте глубину табуляцией в начале строки. В `UndoView` точка `doPush` записывает название выполненного действия, а `onUndo` и `onRedo` передают его обработчикам в схеме.
-- `ToolBox` и `StackedWidget` хранят каждую страницу как вложенную схему. Создавайте страницы из меню вложенностей и переключайте их через `##select`. В `Frame.Shape` можно выбрать рамку или разделитель `HLine` либо `VLine`. Для `MdiArea.doAddWindow` и `DockWidget.Content` задайте `Name` видимого элемента на той же схеме, например у `Panel`.
-- `FontComboBox`, `DoubleSpinBox`, `TimeEdit`, `DateEdit`, `DateTimeEdit`, `Dial` и `KeySequenceEdit` предоставляют поля ввода и точки чтения выбранных значений. Дата и время передаются в ISO 8601, сочетания клавиш — в формате Qt PortableText, например `Ctrl+K, Ctrl+R`.
+- `CommandLinkButton` и `DialogButtonBox` поддерживают стандартные кнопки Qt. В `DialogButtonBox.Buttons` указывайте имена через точку с запятой, например `Ok;Cancel`.
+- `ListView`, `ModelTreeView`, `TableView` и `ColumnView` читают по одной записи на строку из свойства `Items` или точки `doItems`. `ListView` отображает плоский список. `ModelTreeView` задаёт глубину узла начальной табуляцией и поддерживает заголовок и встроенное редактирование. У `TreeView` отдельные точки для добавления и удаления узлов и загрузки из файла. В `TableView` табуляция разделяет столбцы, а в `ColumnView` задаёт глубину. В `UndoView` точка `doPush` записывает название выполненного действия, а `onUndo` и `onRedo` передают его обработчикам в схеме.
+- `ToolBox` и `StackedWidget` хранят каждую страницу как вложенную схему. Создавайте страницы из меню вложенностей и переключайте их через `##select`. В `Frame.Shape` можно выбрать рамку или разделитель `HLine` либо `VLine`. Для `MdiArea.doAddWindow` задайте `Name` элемента на той же схеме, например у `Panel`.
+- `DockWidget` содержит вложенную схему. Кликните по области дока при размещении элемента из палитры или откройте его двойным щелчком. В редакторе формы док закреплён у края, выбранного в `Area`, а его размеры задаются в инспекторе. При запуске доступны плавающий режим и закрытие. Старые схемы с `Content` продолжают открывать именованный элемент, пока вложенная схема пуста.
+- `FontComboBox`, `TimeEdit`, `Dial` и `KeySequenceEdit` предоставляют поля ввода и точки чтения выбранных значений. `TimeEdit` передаёт время в ISO 8601, `KeySequenceEdit` — сочетания в формате Qt PortableText, например `Ctrl+K, Ctrl+R`.
 - `TextBrowser` показывает HTML и локальные документы. `GraphicsView` отображает текст и фигуры на сцене. `CalendarWidget` и `LCDNumber` предоставляют календарь и семисегментный индикатор. `OpenGLWidget` подключает Qt OpenGL Widgets при сборке схемы. В редакторе формы виден цвет области, а при запуске схемы событие `onPaint` вызывается с активным контекстом OpenGL.
+
+`ToolButton`, `DoubleSpinBox`, `DateTimeEdit` и `DateEdit` убраны из палитры. Схемы с этими элементами можно открывать, редактировать и собирать.
 
 ## Локализация
 
-Раздел «Локализация» содержит выгрузку строк в Qt Linguist, загрузку каталогов `.ts` и `.qm` и перевод текста во время работы программы. [Схема и инструкция](example/Localization/README.md)
+В разделе «Локализация» элемент `TsExport` собирает тексты интерфейса для Qt Linguist. Целевой язык берётся из локали приложения, при английской локали используется русский. В этом же разделе доступны загрузка каталогов `.ts` и `.qm` и перевод текста во время работы программы. [Схема и инструкция](example/Localization/README.md)
 
 ## Кроссплатформенность
 

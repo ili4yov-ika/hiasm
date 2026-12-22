@@ -2,6 +2,7 @@
 #include "element_config.h"
 #include "package_paths.h"
 #include "project_type.h"
+#include "studio_tools.h"
 #include "../RTCG/CGTShare.h"
 
 #include <QApplication>
@@ -405,6 +406,9 @@ void SchemeEditor::deleteSelection() {
     }
     const auto indices = selectedIndices();
     if (indices.isEmpty() || !editState().remove) return;
+    if (studioSettings().value("appearance/confirmDelete", false).toBool() &&
+        QMessageBox::question(this, trEdit("Delete elements"), trEdit("Delete the selected elements?"),
+                              QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) return;
     const auto &layer = diagram_.layers.at(navigation_.last().layer);
     const auto ids = includeLineBreakEndpoints(selectionIds(), layer);
     TextEdits edits;
@@ -453,7 +457,7 @@ void SchemeEditor::pasteSelection() {
     QMessageBox::warning(this, trEdit("Paste elements"), trEdit("The clipboard does not contain elements that can be inserted in this scheme."));
 }
 
-bool SchemeEditor::pasteFragment(const QString &input, bool allowExternalLink) {
+bool SchemeEditor::pasteFragment(const QString &input, bool allowExternalLink, std::optional<QPointF> dropOffset) {
     if (editingSource() || diagramDirty_ || diagram_.errorLine) return false;
     QString text = input;
     text.replace(QStringLiteral("\r\n"), QStringLiteral("\n")).replace(u'\r', u'\n');
@@ -514,11 +518,11 @@ bool SchemeEditor::pasteFragment(const QString &input, bool allowExternalLink) {
     }
 
     TextEdits edits, destinationEdits;
-    QPointF offset(14, 14);
+    QPointF offset = dropOffset.value_or(QPointF(14, 14));
     QSet<QPoint> occupied;
     for (const auto &element : destination.elements) occupied.insert(element.position.toPoint());
     const auto &topLevel = fragment.layers.first().elements;
-    while (std::any_of(topLevel.cbegin(), topLevel.cend(), [&](const auto &element) {
+    while (!dropOffset && std::any_of(topLevel.cbegin(), topLevel.cend(), [&](const auto &element) {
         const auto position = element.position + offset;
         constexpr double limit = std::numeric_limits<int>::max();
         return qAbs(position.x()) <= limit && qAbs(position.y()) <= limit && occupied.contains(position.toPoint());
@@ -548,7 +552,7 @@ bool SchemeEditor::pasteFragment(const QString &input, bool allowExternalLink) {
             if (layerId != 0) continue;
             newIds.insert(ids.value(element.id));
             const auto shifted = element.position + offset;
-            if (shifted.x() > std::numeric_limits<int>::max() || shifted.y() > std::numeric_limits<int>::max())
+            if (qAbs(shifted.x()) > std::numeric_limits<int>::max() || qAbs(shifted.y()) > std::numeric_limits<int>::max())
                 return false;
             edits.append({element.xText, QString::number(shifted.x(), 'g', 16)});
             edits.append({element.yText, QString::number(shifted.y(), 'g', 16)});

@@ -1,6 +1,7 @@
 #include "studio_tools.h"
 
 #include "appearance.h"
+#include "form_canvas.h"
 #include "legacy_build.h"
 #include "package_paths.h"
 #include "project_manager_dialog.h"
@@ -9,6 +10,7 @@
 #include <QApplication>
 #include <QCheckBox>
 #include <QClipboard>
+#include <QColorDialog>
 #include <QComboBox>
 #include <QDialog>
 #include <QDialogButtonBox>
@@ -167,14 +169,22 @@ void saveCompilerProfile(const CompilerProfile &profile) {
 
 bool editStudioPreferences(QWidget *parent) {
     QDialog dialog(parent);
-    setupDialog(dialog, "studioPreferences", trTools("Environment settings"), {700, 440});
+    setupDialog(dialog, "studioPreferences", trTools("Environment settings"), {820, 630});
+    const auto settingsIcon = studioSettingsIcon();
+    dialog.setWindowIcon(settingsIcon);
     auto *layout = new QVBoxLayout(&dialog);
     auto *body = new QHBoxLayout;
     auto *categories = new QListWidget(&dialog);
     categories->setObjectName("settingsCategories");
     categories->setMaximumWidth(180);
-    categories->addItems({trTools("General"), trTools("Editor"), trTools("Code editor"), trTools("Interface"),
-                          trTools("Integration"), trTools("Debugging"), trTools("User")});
+    enum Category { General, Diagram, Source, Interface, Form, Integration, Debug, User };
+    categories->addItems({trTools("General"), trTools("Scheme editor"), trTools("Code editor"), trTools("Interface"),
+                          trTools("Form editor"), trTools("Integration"), trTools("Debugging"), trTools("User")});
+    const QIcon icons[] = {settingsIcon, QIcon(":/hiasm/actions/connectpoint.png"), QIcon(":/hiasm/actions/editor.png"),
+        QIcon(studioLogoPath()), QIcon(":/hiasm/actions/formedit.png"), QIcon(":/hiasm/actions/pack.png"),
+        QIcon(":/hiasm/actions/debug.png"), QIcon(":/hiasm/actions/about.png")};
+    categories->setIconSize(QSize(16, 16));
+    for (int i = 0; i < categories->count(); ++i) categories->item(i)->setIcon(icons[i]);
     body->addWidget(categories);
     auto *right = new QVBoxLayout;
     auto *tree = new QTreeWidget(&dialog);
@@ -183,7 +193,7 @@ bool editStudioPreferences(QWidget *parent) {
     tree->header()->setSectionResizeMode(0, QHeaderView::Stretch);
     tree->header()->setStretchLastSection(false);
     tree->header()->setSectionResizeMode(1, QHeaderView::Interactive);
-    tree->setColumnWidth(1, 175);
+    tree->setColumnWidth(1, 320);
     right->addWidget(tree, 1);
     auto *description = new QLabel(&dialog);
     description->setWordWrap(true);
@@ -192,24 +202,122 @@ bool editStudioPreferences(QWidget *parent) {
     body->addLayout(right, 1);
     layout->addLayout(body, 1);
 
-    struct Field { int category; QString key, label; QVariant initial; QString description; int min = 0, max = 100; };
+    using Choices = QList<QPair<QString, QVariant>>;
+    struct Field {
+        Category category;
+        QString key, label;
+        QVariant initial;
+        QString description;
+        int min = 0, max = 100;
+        QString group = {};
+        Choices choices = {};
+    };
+    const auto autosave = trTools("Autosave and session"), project = trTools("Project"), startup = trTools("Startup");
+    const auto saving = trTools("Saving");
+    const auto alignment = trTools("Alignment"), gridGroup = trTools("Grid"), hints = trTools("Tooltips");
+    const auto portHints = hints + '/' + trTools("Points"), elementHints = hints + '/' + trTools("Elements");
+    const auto wireHints = hints + '/' + trTools("Connections");
+    const auto wires = trTools("Connections"), syntax = trTools("Syntax"), colors = trTools("Colors");
+    const auto selection = trTools("Element selection"), linked = trTools("Linked hints"), other = trTools("Other");
+    const auto splitter = trTools("Panel splitter"), palette = trTools("Element palette");
+    const auto tabs = trTools("Tab manager"), properties = trTools("Property panel");
+    const auto bind = alignment + '/' + trTools("Bindings");
     const QList<Field> fields{
-        {0, "general/autosaveMinutes", trTools("Autosave interval (min)"), 0, trTools("Save modified named schemes periodically. Zero disables autosave."), 0, 120},
-        {0, "general/restoreDocuments", trTools("Restore open documents"), false, trTools("Reopen saved documents from the last session.")},
-        {0, "general/restoreActive", trTools("Restore active tab"), true, trTools("Select the last active document when restoring a session.")},
-        {1, "editor/initialZoom", trTools("Initial zoom (%)"), 100, trTools("Set the starting scale of newly opened diagrams."), 30, 400},
-        {1, "editor/grid", trTools("Show diagram grid"), true, trTools("Show dots behind the scheme elements.")},
-        {2, "source/wrap", trTools("Wrap long lines"), false, trTools("Wrap source lines at the right edge of the editor.")},
-        {2, "source/fontSize", trTools("Source font size"), 0, trTools("Zero uses the default font size."), 0, 40},
-        {3, "appearance/theme", trTools("Theme"), "system", trTools("Set the application colours.")},
-        {4, "integration/projectTerminal", trTools("Start terminal in project directory"), true, trTools("Use the active scheme folder when opening a shell.")},
-        {5, "debug/animationMs", trTools("Animation delay (ms)"), 180, trTools("Delay between highlighted transitions."), 20, 2000},
-        {6, "user/name", trTools("Author"), QString(), trTools("Default author for new element definitions.")},
-        {6, "user/email", trTools("E-mail"), QString(), trTools("Default e-mail for new element definitions.")}
+        {General, "general/autosaveActiveOnly", trTools("Active document only"), false, {}, 0, 0, autosave},
+        {General, "general/restoreDocuments", trTools("Restore open documents"), false, trTools("Reopen saved documents from the last session."), 0, 0, autosave},
+        {General, "general/restoreActive", trTools("Restore active tab"), true, trTools("Select the last active document when restoring a session."), 0, 0, autosave},
+        {General, "general/autosaveFolder", trTools("Autosave folder"), QString(), trTools("An empty path saves named schemes in place. A folder keeps recovery copies, including unsaved schemes."), 0, 0, autosave},
+        {General, "general/autosaveMinutes", trTools("Autosave interval (min)"), 0, trTools("Zero disables autosave."), 0, 120, autosave},
+        {General, "general/saveNamedChanges", trTools("Save changes on close"), false, trTools("Save named schemes when closing them. Unsaved schemes still ask for a file name."), 0, 0, saving},
+        {General, "general/startupLogo", trTools("Show startup logo"), true, {}, 0, 0, startup},
+        {General, "general/startupLog", trTools("Log startup"), false, {}, 0, 0, startup},
+        {General, "general/newOnStartup", trTools("New scheme on startup"), true, {}, 0, 0, startup},
+        {General, "general/projectName", trTools("Project name pattern"), QStringLiteral("Project%num%.sha"), trTools("%num% is replaced by the first available number."), 0, 0, project},
+        {General, "general/projectFolder", trTools("Project folder"), QString(), trTools("Default folder for opening and saving new schemes."), 0, 0, project},
+
+        {Diagram, "editor/snap", trTools("Snap scheme elements"), false, {}, 0, 0, alignment},
+        {Diagram, "editor/snapStep", trTools("Snap step"), 5, {}, 1, 100, alignment},
+        {Diagram, "editor/grid", trTools("Show diagram grid"), true, trTools("Show dots behind the scheme elements."), 0, 0, alignment + '/' + gridGroup},
+        {Diagram, "editor/gridStep", trTools("Grid step"), 10, {}, 3, 100, alignment + '/' + gridGroup},
+        {Diagram, "editor/pointHints", trTools("Show"), true, {}, 0, 0, portHints},
+        {Diagram, "editor/pointHintText", trTools("Text"), QString(), trTools("Placeholders %name%, %hint% and %args%. Empty uses the default tooltip."), 0, 0, portHints},
+        {Diagram, "editor/elementHints", trTools("Show"), true, {}, 0, 0, elementHints},
+        {Diagram, "editor/elementHintText", trTools("Text"), QString(), trTools("Placeholders %name%, %id%, %info% and %hint%. Empty uses the default tooltip."), 0, 0, elementHints},
+        {Diagram, "editor/wireHints", trTools("Show"), true, {}, 0, 0, wireHints},
+        {Diagram, "editor/wireHintText", trTools("Text"), QString(), trTools("Placeholders %from% and %to%. Empty uses the default tooltip."), 0, 0, wireHints},
+        {Diagram, "editor/selectionFrame", trTools("Frame"), true, {}, 0, 0, selection},
+        {Diagram, "editor/selectionColor", trTools("Highlight color"), false, {}, 0, 0, selection},
+        {Diagram, "editor/smoothWires", trTools("Antialias connections"), true, {}, 0, 0, wires},
+        {Diagram, "editor/simplifyWires", trTools("Remove redundant bends"), true, {}, 0, 0, wires},
+        {Diagram, "editor/markMissingElements", trTools("Mark missing elements"), true, {}, 0, 0, syntax},
+        {Diagram, "editor/markMissingPoints", trTools("Mark invalid connections"), true, {}, 0, 0, syntax},
+        {Diagram, "editor/markFrozen", trTools("Mark frozen elements"), true, {}, 0, 0, syntax},
+        {Diagram, "editor/colors/element", trTools("Element"), QString(), {}, 0, 0, colors},
+        {Diagram, "editor/colors/point", trTools("Point"), QString(), {}, 0, 0, colors},
+        {Diagram, "editor/colors/eventWire", trTools("Work–Event connection"), QString(), {}, 0, 0, colors},
+        {Diagram, "editor/colors/dataWire", trTools("Var–Data connection"), QString(), {}, 0, 0, colors},
+        {Diagram, "editor/colors/tooltip", trTools("Tooltips"), QString(), {}, 0, 0, colors},
+        {Diagram, "editor/colors/workPoint", trTools("Work point"), QString(), {}, 0, 0, colors + '/' + trTools("Point colors")},
+        {Diagram, "editor/colors/eventPoint", trTools("Event point"), QString(), {}, 0, 0, colors + '/' + trTools("Point colors")},
+        {Diagram, "editor/colors/varPoint", trTools("Variable point"), QString(), {}, 0, 0, colors + '/' + trTools("Point colors")},
+        {Diagram, "editor/colors/dataPoint", trTools("Data point"), QString(), {}, 0, 0, colors + '/' + trTools("Point colors")},
+        {Diagram, "editor/linkHints", trTools("Show in editor"), true, {}, 0, 0, linked},
+        {Diagram, "editor/colors/linkedHint", trTools("Hint background"), QString(), {}, 0, 0, linked},
+        {Diagram, "editor/colors/hintLine", trTools("Hint connection"), QString(), {}, 0, 0, linked},
+        {Diagram, "editor/initialZoom", trTools("Initial zoom (%)"), 100, trTools("Set the starting scale of newly opened diagrams."), 30, 400, other},
+        {Diagram, "editor/containerOffset", trTools("Container offset"), 21, trTools("Inset of elements placed in a new composite scheme."), 0, 100, other},
+        {Diagram, "editor/copyOnCtrlDrag", trTools("Copy when dragging with Ctrl"), false, {}, 0, 0, other},
+
+        {Source, "source/lineNumbers", trTools("Line numbers"), false, {}},
+        {Source, "source/leftMargin", trTools("Left margin"), 0, trTools("Space in pixels before the source text."), 0, 128},
+        {Source, "source/wrap", trTools("Wrap long lines"), false, trTools("Wrap source lines at the right edge of the editor.")},
+        {Source, "source/fontSize", trTools("Source font size"), 0, trTools("Zero uses the default font size."), 0, 40},
+
+        {Interface, "appearance/splitterWidth", trTools("Size"), 0, trTools("Zero uses the current theme's splitter size."), 0, 24, splitter},
+        {Interface, "appearance/paletteLabels", trTools("Show captions"), false, {}, 0, 0, palette},
+        {Interface, "appearance/paletteActivate", trTools("Place immediately"), false, trTools("Add at the default position when an element is clicked."), 0, 0, palette},
+        {Interface, "appearance/paletteCollapse", trTools("Automatically collapse other groups"), false, {}, 0, 0, palette},
+        {Interface, "appearance/paletteHints", trTools("Tooltips"), true, {}, 0, 0, palette},
+        {Interface, "appearance/paletteMode", trTools("Appearance"), "docked", {}, 0, 0, palette,
+            {{trTools("Docked"), "docked"}, {trTools("Floating"), "floating"}}},
+        {Interface, "appearance/paletteClose", trTools("Close after selection"), false, {}, 0, 0, palette},
+        {Interface, "appearance/tabHeaders", trTools("Show captions"), true, {}, 0, 0, tabs},
+        {Interface, "appearance/tabMode", trTools("Activation"), "click", {}, 0, 0, tabs,
+            {{trTools("On click"), "click"}, {trTools("On hover"), "hover"}}},
+        {Interface, "appearance/showMenu", trTools("Show menu"), true, trTools("Press Alt to show a hidden menu temporarily."), 0, 0, other},
+        {Interface, "appearance/showNavigation", trTools("Show navigation"), true, {}, 0, 0, other},
+        {Interface, "appearance/titleGradient", trTools("Gradient in panel titles"), false, {}, 0, 0, other},
+        {Interface, "appearance/confirmDelete", trTools("Confirm deletion"), false, {}, 0, 0, other},
+        {Interface, "appearance/theme", trTools("Theme"), "system", trTools("Set the application colours."), 0, 0, other,
+            {{trTools("Follow system"), "system"}, {trTools("Light"), "light"}, {trTools("Dark"), "dark"}}},
+        {Interface, "appearance/highlightProperties", trTools("Highlight modified properties"), true, {}, 0, 0, properties},
+        {Interface, "appearance/propertyPoints", trTools("Show property points"), true, {}, 0, 0, properties},
+        {Interface, "appearance/colors/defaultProperty", trTools("Default property"), QString(), {}, 0, 0, properties},
+        {Interface, "appearance/colors/managerProperty", trTools("Manager property"), QString(), {}, 0, 0, properties},
+        {Interface, "appearance/colors/methodProperty", trTools("Method property"), QString(), {}, 0, 0, properties},
+        {Interface, "appearance/propertyHintHeight", trTools("Hint height"), 42, {}, 0, 300, properties},
+        {Interface, "appearance/propertyNameWidth", trTools("Name column width"), 0, trTools("Zero fits the name column to the panel."), 0, 500, properties},
+
+        {Form, "form/editFormat", trTools("Editing format"), "fixed", {}, 0, 0, {},
+            {{trTools("Fixed window in the Form tab"), "fixed"}, {trTools("Freely movable window"), "floating"}}},
+        {Form, "form/alignment", trTools("Enable alignment"), true, {}, 0, 0, alignment},
+        {Form, "form/snapDistance", trTools("Snap distance"), 5, {}, 1, 30, alignment},
+        {Form, "form/snapPadding", trTools("Edge padding"), 5, {}, 0, 100, alignment},
+        {Form, "form/bindCenter", trTools("Snap to centers"), false, {}, 0, 0, bind},
+        {Form, "form/bindEdges", trTools("Snap to edges"), false, {}, 0, 0, bind},
+        {Form, "form/bindPadding", trTools("Snap with padding"), false, {}, 0, 0, bind},
+
+        {Integration, "integration/projectTerminal", trTools("Start terminal in project directory"), true, trTools("Use the active scheme folder when opening a shell.")},
+        {Debug, "debug/animationMs", trTools("Animation delay (ms)"), 180, trTools("Delay between highlighted transitions."), 20, 2000},
+        {User, "user/name", trTools("Author"), QString(), trTools("Default author for new element definitions.")},
+        {User, "user/email", trTools("E-mail"), QString(), trTools("Default e-mail for new element definitions.")}
     };
     auto settings = studioSettings();
+    const QHash<QString, FormCanvas::Binding> bindings{{"form/bindCenter", FormCanvas::BindCenter},
+        {"form/bindEdges", FormCanvas::BindEdges}, {"form/bindPadding", FormCanvas::BindPadding}};
     QVariantMap values;
-    for (const auto &field : fields) values.insert(field.key, settings.value(field.key, field.initial));
+    for (const auto &field : fields) values.insert(field.key, bindings.contains(field.key)
+        ? QVariant(FormCanvas::bindings().testFlag(bindings.value(field.key))) : settings.value(field.key, field.initial));
     auto *bottom = new QHBoxLayout;
     auto *language = new QComboBox(&dialog);
     language->setObjectName("studioLanguage");
@@ -232,18 +340,24 @@ bool editStudioPreferences(QWidget *parent) {
     const auto showCategory = [&] {
         tree->clear();
         description->clear();
-        QTreeWidgetItem *general = categories->currentRow() == 0 ? new QTreeWidgetItem(tree, {trTools("Autosave and session")}) : nullptr;
+        QHash<QString, QTreeWidgetItem *> groups;
         for (const auto &field : fields) {
             if (field.category != categories->currentRow()) continue;
-            auto *row = general ? new QTreeWidgetItem(general, {field.label}) : new QTreeWidgetItem(tree, {field.label});
+            QTreeWidgetItem *parent = tree->invisibleRootItem();
+            QString path;
+            for (const auto &title : field.group.split('/', Qt::SkipEmptyParts)) {
+                path += '/' + title;
+                auto *&group = groups[path];
+                if (!group) group = new QTreeWidgetItem(parent, {title});
+                parent = group;
+            }
+            auto *row = new QTreeWidgetItem(parent, {field.label});
             row->setData(0, Qt::UserRole, field.description);
             const auto value = values.value(field.key);
             QWidget *control;
-            if (field.key == "appearance/theme") {
+            if (!field.choices.isEmpty()) {
                 auto *combo = new QComboBox(tree);
-                combo->addItem(trTools("Follow system"), "system");
-                combo->addItem(trTools("Light"), "light");
-                combo->addItem(trTools("Dark"), "dark");
+                for (const auto &[label, choice] : field.choices) combo->addItem(label, choice);
                 combo->setCurrentIndex(qMax(0, combo->findData(value)));
                 QObject::connect(combo, &QComboBox::currentIndexChanged, &dialog, [&, combo, key = field.key] { values[key] = combo->currentData(); });
                 control = combo;
@@ -258,6 +372,33 @@ bool editStudioPreferences(QWidget *parent) {
                 number->setValue(value.toInt());
                 QObject::connect(number, &QSpinBox::valueChanged, &dialog, [&, key = field.key](int v) { values[key] = v; });
                 control = number;
+            } else if (field.key.contains("/colors/")) {
+                auto *color = new QPushButton(tree);
+                const auto display = [color](const QString &value) {
+                    color->setText(value.isEmpty() ? trTools("Theme default") : value);
+                    QPixmap icon(16, 16);
+                    icon.fill(value.isEmpty() ? QColor(Qt::transparent) : QColor::fromString(value));
+                    color->setIcon(value.isEmpty() ? QIcon() : QIcon(icon));
+                };
+                display(value.toString());
+                QObject::connect(color, &QPushButton::clicked, &dialog, [&, display, key = field.key] {
+                    QColorDialog picker(QColor::fromString(values.value(key).toString()), &dialog);
+                    picker.setOption(QColorDialog::DontUseNativeDialog);
+                    auto *buttons = picker.findChild<QDialogButtonBox *>();
+                    if (buttons) {
+                        auto *useDefault = buttons->addButton(trTools("Theme default"), QDialogButtonBox::ResetRole);
+                        QObject::connect(useDefault, &QPushButton::clicked, &picker, [&] {
+                            values[key] = QString();
+                            display({});
+                            picker.reject();
+                        });
+                    }
+                    if (picker.exec() != QDialog::Accepted) return;
+                    const auto name = picker.selectedColor().name();
+                    values[key] = name;
+                    display(name);
+                });
+                control = color;
             } else {
                 auto *text = new QLineEdit(value.toString(), tree);
                 QObject::connect(text, &QLineEdit::textChanged, &dialog, [&, key = field.key](const QString &v) { values[key] = v; });
@@ -268,8 +409,10 @@ bool editStudioPreferences(QWidget *parent) {
             control->setToolTip(field.description);
             tree->setItemWidget(row, 1, control);
         }
-        if (general) general->setExpanded(true);
-        tree->setCurrentItem(general ? general->child(0) : tree->topLevelItem(0));
+        tree->expandAll();
+        auto *first = tree->topLevelItem(0);
+        while (first && first->childCount()) first = first->child(0);
+        tree->setCurrentItem(first);
     };
     QObject::connect(categories, &QListWidget::currentRowChanged, &dialog, showCategory);
     QObject::connect(tree, &QTreeWidget::currentItemChanged, &dialog, [description](QTreeWidgetItem *item) {
@@ -292,7 +435,9 @@ bool editStudioPreferences(QWidget *parent) {
             auto value = imported->value(field.key);
             if (!value.isValid() || !value.convert(field.initial.metaType())) continue;
             if (value.metaType().id() == QMetaType::Int) value = qBound(field.min, value.toInt(), field.max);
-            if (field.key == "appearance/theme" && !QStringList{"dark", "light", "system"}.contains(value.toString())) continue;
+            if (!field.choices.isEmpty() && std::none_of(field.choices.cbegin(), field.choices.cend(),
+                [&value](const auto &choice) { return choice.second == value; })) continue;
+            if (field.key.contains("/colors/") && !value.toString().isEmpty() && !QColor::fromString(value.toString()).isValid()) continue;
             values[field.key] = value;
         }
         if (const int index = language->findData(imported->value("appearance/language")); index >= 0) language->setCurrentIndex(index);
@@ -300,7 +445,10 @@ bool editStudioPreferences(QWidget *parent) {
     });
     categories->setCurrentRow(0);
     if (dialog.exec() != QDialog::Accepted) return false;
-    for (auto it = values.cbegin(); it != values.cend(); ++it) settings.setValue(it.key(), it.value());
+    for (auto it = values.cbegin(); it != values.cend(); ++it) {
+        if (bindings.contains(it.key())) FormCanvas::setBinding(bindings.value(it.key()), it.value().toBool());
+        else settings.setValue(it.key(), it.value());
+    }
     settings.setValue("appearance/language", language->currentData());
     return true;
 }

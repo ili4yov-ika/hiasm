@@ -1,3 +1,7 @@
+#include <QtGlobal>
+#ifdef Q_OS_WIN
+#include <qt_windows.h>
+#endif
 #include "main_window.h"
 #include "scheme_editor.h"
 #include "form_canvas.h"
@@ -6,6 +10,7 @@
 #include <QApplication>
 #include <QComboBox>
 #include <QDragEnterEvent>
+#include <QDockWidget>
 #include <QGraphicsView>
 #include <QGraphicsItem>
 #include <QGraphicsScene>
@@ -29,6 +34,7 @@
 #include <QToolButton>
 #include <QTreeWidget>
 #include <QTreeWidgetItemIterator>
+#include <QWindow>
 #include <QFile>
 #include <QListWidget>
 #include <QTemporaryDir>
@@ -375,14 +381,442 @@ END_SDK
     return 0;
 }
 
+void sendMouse(QWidget *widget, QEvent::Type type, QPoint screen, Qt::MouseButton button = Qt::NoButton,
+               Qt::MouseButtons buttons = Qt::NoButton) {
+    QMouseEvent event(type, widget->mapFromGlobal(screen), screen, button, buttons, Qt::NoModifier);
+    QApplication::sendEvent(widget, &event);
+}
+
 void drag(QWidget *widget, QPoint from, QPoint to) {
-    auto send = [&](QEvent::Type type, QPoint p, Qt::MouseButton button, Qt::MouseButtons buttons) {
-        QMouseEvent event(type, p, widget->mapToGlobal(p), button, buttons, Qt::NoModifier);
-        QApplication::sendEvent(widget, &event);
+    const auto start = widget->mapToGlobal(from);
+    const auto end = widget->mapToGlobal(to);
+    sendMouse(widget, QEvent::MouseButtonPress, start, Qt::LeftButton, Qt::LeftButton);
+    sendMouse(widget, QEvent::MouseMove, end, Qt::NoButton, Qt::LeftButton);
+    sendMouse(widget, QEvent::MouseButtonRelease, end, Qt::LeftButton);
+}
+
+int checkFloatingForm() {
+    auto settings = studioSettings();
+    const auto source = QStringLiteral(R"(Make(cpp)
+Add(MainForm,1,0,0)
+{
+ BorderStyle=0
+ Width=320
+ Height=180
+}
+Add(Button,2,35,35)
+{
+ Left=35
+ Top=35
+}
+Add(ChildPanel,3,100,100)
+{
+}
+BEGIN_SDK
+Add(EditMulti,4,0,0)
+{
+}
+Add(Panel,5,50,50)
+{
+ Left=160
+ Top=75
+ Width=100
+ Height=90
+}
+END_SDK
+Add(ChildForm,6,150,150)
+{
+}
+BEGIN_SDK
+Add(EditMulti,7,0,0)
+{
+}
+Add(MainForm,8,50,50)
+{
+ Width=260
+ Height=150
+ BorderStyle=0
+}
+END_SDK
+Add(Panel,9,175,125)
+{
+ Left=170
+ Top=65
+ Width=100
+ Height=55
+}
+)");
+    QTabWidget documents;
+    auto *editor = new SchemeEditor(source, {}, {});
+    documents.addTab(editor, "First");
+    documents.addTab(new QWidget, "Second");
+    documents.resize(650, 400);
+    documents.show();
+    auto *views = editor->findChild<QTabWidget *>("editorViews");
+    const int formTab = views->indexOf(editor->findChild<QWidget *>("formPage"));
+    editor->setFormView(true);
+    auto *canvas = editor->findChild<FormCanvas *>("formDesigner");
+    auto *frame = canvas->findChild<QWidget *>("formFrame");
+    auto *move = canvas->findChild<QToolButton *>("formMoveHandle");
+    CHECK(canvas->isVisible() && move->isHidden() && canvas->window() == &documents && views->isTabVisible(formTab));
+    const auto checkResize = [&] {
+        const auto before = editor->source();
+        const auto panel = [&] { return canvas->findChild<QWidget *>("control_9"); };
+        CHECK(panel());
+        const auto initialSize = panel()->size();
+        const auto center = panel()->mapTo(canvas, panel()->rect().center());
+        drag(canvas, center, center);
+        const auto corner = panel()->mapTo(canvas, panel()->rect().bottomRight());
+        sendMouse(canvas, QEvent::MouseMove, canvas->mapToGlobal(corner));
+        CHECK(canvas->cursor().shape() == Qt::SizeFDiagCursor);
+        drag(canvas, corner, corner + QPoint(24, 16));
+        CHECK(panel()->size() == initialSize + QSize(24, 16));
+        sendMouse(canvas, QEvent::MouseMove, canvas->mapToGlobal(center));
+        CHECK(canvas->cursor().shape() == Qt::ArrowCursor);
+        editor->document()->undo();
+        CHECK(panel()->size() == initialSize && editor->source() == before);
+
+        auto *client = canvas->findChild<QWidget *>("formClient");
+        const auto oldSize = client->size();
+        const auto blank = client->mapTo(canvas, QPoint(19, 110));
+        drag(canvas, blank, blank);
+        const auto formCorner = client->mapTo(canvas, client->rect().bottomRight() - QPoint(2, 2));
+        auto *floating = editor->findChild<QWidget *>("floatingFormEditor");
+        const bool detached = floating && canvas->parentWidget() == floating;
+        if (detached) CHECK(floating->childAt(canvas->mapTo(floating, formCorner)) == canvas);
+        sendMouse(canvas, QEvent::MouseMove, canvas->mapToGlobal(formCorner));
+        CHECK(canvas->cursor().shape() == Qt::SizeFDiagCursor);
+        const auto start = canvas->mapToGlobal(formCorner);
+        sendMouse(canvas, QEvent::MouseButtonPress, start, Qt::LeftButton, Qt::LeftButton);
+        sendMouse(canvas, QEvent::MouseMove, start + QPoint(55, 33), Qt::NoButton, Qt::LeftButton);
+        QApplication::processEvents();
+        CHECK(client->size() == oldSize + QSize(55, 33) && editor->source() == before);
+        if (detached) CHECK(canvas->geometry() == floating->rect());
+        const auto end = start - QPoint(15, 20);
+        sendMouse(canvas, QEvent::MouseMove, end, Qt::NoButton, Qt::LeftButton);
+        QApplication::processEvents();
+        CHECK(client->size() == oldSize - QSize(15, 20) && editor->source() == before);
+        if (detached) CHECK(canvas->geometry() == floating->rect());
+        sendMouse(canvas, QEvent::MouseButtonRelease, end, Qt::LeftButton);
+        CHECK(client->size() == oldSize - QSize(15, 20) && editor->source() != before);
+        editor->document()->undo();
+        CHECK(client->size() == oldSize && editor->source() == before);
+        return 0;
     };
-    send(QEvent::MouseButtonPress, from, Qt::LeftButton, Qt::LeftButton);
-    send(QEvent::MouseMove, to, Qt::NoButton, Qt::LeftButton);
-    send(QEvent::MouseButtonRelease, to, Qt::LeftButton, Qt::NoButton);
+    CHECK(checkResize() == 0);
+    settings.setValue("form/editFormat", "floating");
+    editor->updateStudioPreferences();
+    auto *floating = editor->findChild<QWidget *>("floatingFormEditor");
+    CHECK(floating && floating->isWindow() && floating->isVisible() && canvas->parentWidget() == floating);
+    CHECK(!qobject_cast<QAbstractScrollArea *>(floating) && canvas->geometry() == floating->rect());
+    CHECK(floating->windowHandle()->transientParent() == documents.windowHandle());
+    CHECK(!views->isTabVisible(formTab) && views->currentWidget() == editor->findChild<QWidget *>("diagramPage"));
+    CHECK(move->isVisible() && move->x() - frame->geometry().right() - 1 == 10 && move->y() == frame->y());
+    CHECK(checkResize() == 0);
+    const auto originalPos = floating->pos();
+    const auto start = move->mapToGlobal(move->rect().center());
+    const QPoint delta(35, 18);
+    const auto send = [move](QEvent::Type type, QPoint screen, Qt::MouseButton button, Qt::MouseButtons buttons) {
+        QMouseEvent event(type, move->mapFromGlobal(screen), screen, button, buttons, Qt::NoModifier);
+        QApplication::sendEvent(move, &event);
+    };
+    send(QEvent::MouseButtonPress, start, Qt::LeftButton, Qt::LeftButton);
+    send(QEvent::MouseMove, start + delta, Qt::NoButton, Qt::LeftButton);
+    send(QEvent::MouseButtonRelease, start + delta, Qt::LeftButton, Qt::NoButton);
+    CHECK(floating->pos() == originalPos + delta && editor->source() == source);
+    const auto button = [&] { return canvas->findChild<QPushButton *>("control_2"); };
+    const auto center = button()->mapTo(canvas, button()->rect().center());
+    drag(canvas, center, center + QPoint(8, 9));
+    CHECK(button()->pos() == QPoint(43, 44));
+    documents.setCurrentIndex(1);
+    CHECK(floating->isHidden());
+    documents.setCurrentIndex(0);
+    CHECK(floating->isVisible() && floating->pos() == originalPos + delta);
+
+    auto *client = canvas->findChild<QWidget *>("formClient");
+    const auto selectForm = [&] { drag(canvas, frame->geometry().bottomRight() - QPoint(18, 18),
+                                              frame->geometry().bottomRight() - QPoint(18, 18)); };
+    selectForm();
+    CHECK(editor->changeSelectedProperty("ClientSize", "0"));
+    CHECK(editor->changeSelectedProperty("Caption", "Native form"));
+    CHECK(editor->changeSelectedProperty("BorderStyle", "2"));
+    QApplication::processEvents();
+    CHECK(floating->isVisible());
+    CHECK(floating->windowType() == Qt::Window);
+    CHECK(floating->windowHandle()->transientParent() == documents.windowHandle());
+    // Fractional display scaling can round a frame position by one logical pixel.
+    const auto drift = floating->pos() - (originalPos + delta);
+    const auto scale = floating->devicePixelRatioF();
+    const int tolerance = qFuzzyCompare(scale, qreal(qRound(scale))) ? 0 : 1;
+    CHECK(qAbs(drift.x()) <= tolerance && qAbs(drift.y()) <= tolerance);
+    CHECK(floating->windowTitle() == "Native form" && !floating->windowIcon().isNull());
+    CHECK(floating->windowFlags().testFlag(Qt::WindowTitleHint) && floating->windowFlags().testFlag(Qt::WindowMaximizeButtonHint));
+    CHECK(!canvas->findChild<QWidget *>("formTitle") && move->isHidden() && frame->pos().isNull() && client->geometry() == frame->rect());
+    CHECK(floating->size() == QSize(320, 180) && frame->size() == floating->size() && canvas->size() == floating->size());
+    floating->resize(350, 205);
+    CHECK(client->size() == QSize(350, 205));
+    QEventLoop waitForGeometry;
+    QTimer::singleShot(250, &waitForGeometry, &QEventLoop::quit);
+    waitForGeometry.exec();
+    CHECK(editor->source().contains(" Width=350\n Height=205\n"));
+
+    CHECK(editor->changeSelectedProperty("BorderStyle", "3"));
+    CHECK(floating->isVisible() && floating->windowType() == Qt::Dialog);
+    CHECK(floating->minimumSize() == floating->maximumSize() && !floating->windowFlags().testFlag(Qt::WindowMaximizeButtonHint));
+    CHECK(editor->changeSelectedProperty("BorderStyle", "5"));
+    CHECK(floating->windowType() == Qt::Tool && floating->windowFlags().testFlag(Qt::WindowTitleHint));
+    CHECK(floating->minimumSize() != floating->maximumSize());
+    CHECK(checkResize() == 0);
+    CHECK(editor->changeSelectedProperty("BorderStyle", "0"));
+    CHECK(floating->windowFlags().testFlag(Qt::FramelessWindowHint) && move->isVisible());
+    CHECK(editor->armPlacement("Label", {}));
+    drag(canvas, QPoint(112, 63), QPoint(112, 63));
+    CHECK(editor->source().contains("Add(Label,") && editor->source().contains(" Left=112\n Top=63\n"));
+    floating->close();
+    CHECK(!editor->isFormEditorOpen() && !views->isTabVisible(formTab) && floating->isHidden());
+    auto *menu = editor->findChild<QToolButton *>("childLevels")->menu();
+    CHECK(menu);
+    const auto enter = [menu](const QString &name) {
+        menu->aboutToShow();
+        for (auto *action : menu->actions()) {
+            if (!action->text().startsWith(name)) continue;
+            action->trigger();
+            return true;
+        }
+        return false;
+    };
+    CHECK(enter("ChildPanel"));
+    editor->setFormView(true);
+    CHECK(editor->currentLayerIndex() == 1 && floating->isVisible() && move->isVisible());
+    editor->goToParentComponent();
+    CHECK(enter("ChildForm"));
+    CHECK(editor->currentLayerIndex() == 2 && floating->isVisible() && move->isVisible());
+    settings.remove("form/editFormat");
+    editor->updateStudioPreferences();
+    CHECK(floating->isHidden() && move->isHidden() && editor->findChild<QScrollArea *>("formScroll")->widget() == canvas);
+    CHECK(views->isTabVisible(formTab) && views->currentIndex() == formTab && editor->isFormView());
+    return 0;
+}
+
+#ifdef Q_OS_WIN
+int checkInitialFixedFormSize() {
+    HiasmQtMainWindow window;
+    window.setAttribute(Qt::WA_DontShowOnScreen);
+    window.resize(1100, 700);
+    window.show();
+    QApplication::processEvents();
+    auto *tabs = window.findChild<QTabWidget *>("tabs");
+    CHECK(tabs);
+
+    const auto checkFormTab = [&](QSize requested, bool clientSize) {
+        auto *editor = qobject_cast<SchemeEditor *>(tabs->currentWidget());
+        CHECK(editor && !editor->isFormEditorOpen());
+        const auto source = editor->source();
+        editor->setFormView(true);
+        QApplication::processEvents();
+        auto *frame = editor->findChild<QWidget *>("formFrame");
+        auto *surface = editor->findChild<QWidget *>("formClient");
+        CHECK(frame && frame->isVisible() && surface && surface->isVisible());
+        const auto handle = reinterpret_cast<HWND>(frame->winId());
+        RECT client{}, outer{};
+        CHECK(GetClientRect(handle, &client) && GetWindowRect(handle, &outer));
+        const auto scale = frame->devicePixelRatioF();
+        const QSize expected(qRound(requested.width() * scale), qRound(requested.height() * scale));
+        const QSize actual = clientSize ? QSize(client.right, client.bottom)
+                                       : QSize(outer.right - outer.left, outer.bottom - outer.top);
+        // The native border and the Qt client area round separately at fractional scaling.
+        const int tolerance = !clientSize && !qFuzzyCompare(scale, qreal(qRound(scale))) ? 1 : 0;
+        const bool correctSize = qAbs(actual.width() - expected.width()) <= tolerance &&
+                                 qAbs(actual.height() - expected.height()) <= tolerance;
+        if (!correctSize)
+            std::fprintf(stderr, "Initial form size %dx%d, expected %dx%d\n",
+                         actual.width(), actual.height(), expected.width(), expected.height());
+        CHECK(correctSize);
+        CHECK(client.right == qRound(surface->width() * scale) && client.bottom == qRound(surface->height() * scale));
+        CHECK(editor->source() == source && !editor->document()->isModified());
+        return 0;
+    };
+    CHECK(checkFormTab(QSize(400, 300), false) == 0);
+
+    QTemporaryDir temp;
+    CHECK(temp.isValid());
+    QFile scheme(temp.filePath("Saved.sha"));
+    CHECK(scheme.open(QIODevice::WriteOnly));
+    CHECK(scheme.write("Make(cpp)\nAdd(MainForm,1,20,20)\n{\n Width=486\n Height=242\n ClientSize=0\n}\n") > 0);
+    scheme.close();
+    CHECK(window.openScheme(scheme.fileName()));
+    CHECK(checkFormTab(QSize(486, 242), true) == 0);
+    return 0;
+}
+
+int checkNativeWindowStyles() {
+    CHECK(QGuiApplication::platformName() == "windows");
+    CHECK(checkInitialFixedFormSize() == 0);
+    QWidget owner;
+    auto *canvas = new FormCanvas;
+    auto *native = canvas->createFloatingWindow(&owner);
+    canvas->setFloatingWindow(native);
+    const auto setBorder = [&](int style) {
+        const auto diagram = readSchemeDiagram(QStringLiteral(
+            "Make(cpp)\nAdd(MainForm,1,0,0)\n{\n Width=300\n Height=180\n BorderStyle=%1\n}\n").arg(style));
+        return canvas->setLayer(diagram, 0, "cpp", {});
+    };
+    const auto nativeHandle = [&] { return reinterpret_cast<HWND>(native->winId()); };
+    const auto nativeStyle = [&](int index) { return GetWindowLongPtrW(nativeHandle(), index); };
+    const auto ownerHandle = reinterpret_cast<HWND>(owner.winId());
+    CHECK(setBorder(2));
+    CHECK((nativeStyle(GWL_STYLE) & (WS_CAPTION | WS_THICKFRAME | WS_MAXIMIZEBOX)) ==
+          (WS_CAPTION | WS_THICKFRAME | WS_MAXIMIZEBOX));
+    CHECK(GetWindow(nativeHandle(), GW_OWNER) == ownerHandle && (nativeStyle(GWL_EXSTYLE) & WS_EX_TOPMOST) == 0);
+    CHECK(setBorder(3));
+    CHECK((nativeStyle(GWL_STYLE) & (WS_CAPTION | WS_THICKFRAME | WS_MAXIMIZEBOX)) == WS_CAPTION);
+    CHECK(setBorder(5));
+    CHECK((nativeStyle(GWL_EXSTYLE) & WS_EX_TOOLWINDOW) != 0);
+    CHECK(setBorder(9));
+    CHECK((nativeStyle(GWL_STYLE) & (WS_CAPTION | WS_THICKFRAME)) == WS_THICKFRAME);
+    CHECK((nativeStyle(GWL_EXSTYLE) & WS_EX_CLIENTEDGE) != 0);
+    CHECK(setBorder(7));
+    CHECK((nativeStyle(GWL_EXSTYLE) & WS_EX_CLIENTEDGE) == 0);
+    CHECK(setBorder(0));
+    CHECK((nativeStyle(GWL_STYLE) & (WS_CAPTION | WS_THICKFRAME)) == 0);
+    CHECK(GetWindow(nativeHandle(), GW_OWNER) == ownerHandle && native->isHidden());
+
+    CHECK(setBorder(5));
+    native->setAttribute(Qt::WA_DontShowOnScreen);
+    native->show();
+    QApplication::processEvents();
+    QList<QSize> committed;
+    QObject::connect(canvas, &FormCanvas::geometryEdited, canvas,
+                     [&](int, int, const QRect &, const QRect &after, bool) { committed.append(after.size()); });
+    const auto originalSize = native->size();
+    auto *floatingClient = canvas->findChild<QWidget *>("formClient");
+    CHECK(floatingClient && canvas->geometry() == native->rect() && floatingClient->size() == originalSize);
+    const auto waitForTimer = [] {
+        QEventLoop loop;
+        QTimer::singleShot(220, &loop, &QEventLoop::quit);
+        loop.exec();
+    };
+    SendMessageW(nativeHandle(), WM_ENTERSIZEMOVE, 0, 0);
+    native->resize(originalSize + QSize(19, 16));
+    waitForTimer();
+    CHECK(committed.isEmpty() && canvas->geometry() == native->rect() && floatingClient->size() == native->size());
+    native->resize(originalSize - QSize(27, 24));
+    CHECK(canvas->geometry() == native->rect() && floatingClient->size() == native->size());
+    SendMessageW(nativeHandle(), WM_EXITSIZEMOVE, 0, 0);
+    waitForTimer();
+    CHECK(committed == QList<QSize>{QSize(273, 156)});
+    native->hide();
+
+    FormCanvas fixed;
+    const auto setFixedBorder = [&](int style) {
+        const auto diagram = readSchemeDiagram(QStringLiteral(
+            "Make(cpp)\nAdd(MainForm,1,0,0)\n{\n Width=300\n Height=180\n ClientSize=0\n Caption=Embedded\n BorderStyle=%1\n}\n"
+            "Add(Panel,2,20,20)\n{\n Left=35\n Top=20\n Width=90\n Height=45\n}\n").arg(style));
+        return fixed.setLayer(diagram, 0, "cpp", {});
+    };
+    CHECK(setFixedBorder(2));
+    auto *frame = fixed.findChild<QWidget *>("formFrame");
+    const auto frameHandle = reinterpret_cast<HWND>(frame->winId());
+    CHECK(GetParent(frameHandle) == reinterpret_cast<HWND>(fixed.winId()));
+    CHECK((GetWindowLongPtrW(frameHandle, GWL_STYLE) & (WS_CHILD | WS_CAPTION | WS_THICKFRAME)) ==
+          (WS_CHILD | WS_CAPTION | WS_THICKFRAME));
+    wchar_t caption[20]{};
+    GetWindowTextW(frameHandle, caption, 20);
+    CHECK(QString::fromWCharArray(caption) == QStringLiteral("Embedded"));
+    RECT client{}, outer{};
+    CHECK(GetClientRect(frameHandle, &client) && GetWindowRect(frameHandle, &outer));
+    const auto scale = frame->devicePixelRatioF();
+    CHECK(client.right == qRound(300 * scale) && client.bottom == qRound(180 * scale));
+    auto *surface = fixed.findChild<QWidget *>("formClient");
+    CHECK(outer.bottom - outer.top > client.bottom && surface->size() == QSize(300, 180));
+    POINT frameOrigin{}, canvasOrigin{};
+    CHECK(ClientToScreen(frameHandle, &frameOrigin));
+    CHECK(ClientToScreen(reinterpret_cast<HWND>(fixed.winId()), &canvasOrigin));
+    CHECK(outer.left - canvasOrigin.x == qRound(10 * scale) && outer.top - canvasOrigin.y == qRound(10 * scale));
+    const QPoint nativeOffset(qRound((frameOrigin.x - canvasOrigin.x) / scale), qRound((frameOrigin.y - canvasOrigin.y) / scale));
+    const auto placement = fixed.positionFor("Label", nativeOffset + QPoint(40, 35));
+    CHECK(nativeOffset.y() > 10 && placement && placement->position == QPoint(40, 35));
+    CHECK(frame->hasMouseTracking());
+    fixed.selectElement(1);
+    const auto panelEdge = fixed.mapToGlobal(nativeOffset + QPoint(124, 42));
+    sendMouse(frame, QEvent::MouseMove, panelEdge);
+    CHECK(frame->cursor().shape() == Qt::SizeHorCursor);
+    QRect resized;
+    int resizedIndex = -1;
+    QObject::connect(&fixed, &FormCanvas::geometryEdited, &fixed,
+                     [&](int, int index, const QRect &, const QRect &after, bool) { resizedIndex = index; resized = after; });
+    sendMouse(frame, QEvent::MouseButtonPress, panelEdge, Qt::LeftButton, Qt::LeftButton);
+    sendMouse(frame, QEvent::MouseMove, panelEdge + QPoint(18, 30), Qt::NoButton, Qt::LeftButton);
+    sendMouse(frame, QEvent::MouseButtonRelease, panelEdge + QPoint(18, 30), Qt::LeftButton);
+    CHECK(resizedIndex == 1 && resized == QRect(35, 20, 108, 45));
+
+    const LPARAM corner = MAKELPARAM(outer.right - 2, outer.bottom - 2);
+    CHECK(SendMessageW(frameHandle, WM_NCHITTEST, 0, corner) == HTBOTTOMRIGHT);
+    SendMessageW(frameHandle, WM_NCLBUTTONDOWN, HTBOTTOMRIGHT, corner);
+    CHECK(fixed.cursor().shape() == Qt::SizeFDiagCursor);
+    const auto moved = fixed.mapToGlobal(QPoint(qRound((outer.right - 2 - canvasOrigin.x) / scale),
+                                              qRound((outer.bottom - 2 - canvasOrigin.y) / scale))) + QPoint(16, 19);
+    sendMouse(&fixed, QEvent::MouseMove, moved, Qt::NoButton, Qt::LeftButton);
+    sendMouse(&fixed, QEvent::MouseButtonRelease, moved, Qt::LeftButton);
+    CHECK(resizedIndex == 0 && resized.size() == QSize(316, 199) && surface->size() == resized.size());
+    CHECK(setFixedBorder(3));
+    CHECK((GetWindowLongPtrW(frameHandle, GWL_STYLE) & (WS_CHILD | WS_CAPTION | WS_THICKFRAME)) == (WS_CHILD | WS_CAPTION));
+    CHECK(setFixedBorder(0) && frame->isHidden() && !fixed.findChild<QWidget *>("formTitle"));
+    return 0;
+}
+#endif
+
+int checkDockEditor() {
+    SchemeEditor editor(QStringLiteral("Make(cpp)\nAdd(MainForm,1,0,0)\n{\n Width=540\n Height=260\n}\n"), {}, {});
+    CHECK(editor.insertElement("DockWidget"));
+    editor.resize(820, 480);
+    editor.show();
+    editor.setFormView(true);
+    QApplication::processEvents();
+    auto *canvas = editor.findChild<FormCanvas *>("formDesigner");
+    auto *dockHost = canvas->findChild<QWidget *>("control_2");
+    auto *dock = dockHost ? dockHost->findChild<QDockWidget *>() : nullptr;
+    CHECK(dock && dock->widget() && !dockHost->isWindow() && !dock->isFloating() &&
+          dock->features() == QDockWidget::NoDockWidgetFeatures);
+    const auto *client = canvas->findChild<QWidget *>("formClient");
+    CHECK(client && dockHost->geometry() == QRect(0, 0, 200, client->height()));
+    const auto source = editor.source();
+    const auto from = dock->mapTo(canvas, dock->rect().center());
+    drag(canvas, from, from + QPoint(40, 35));
+    CHECK(editor.source() == source);
+    const auto position = dock->widget()->mapTo(canvas, QPoint(27, 38));
+    CHECK(editor.armPlacement("Edit", {}));
+    drag(canvas, position, position);
+    CHECK(editor.currentLayerIndex() == 1);
+    const auto diagram = readSchemeDiagram(editor.source());
+    const auto &contents = diagram.layers.at(1).elements;
+    CHECK(!diagram.errorLine && contents.size() == 3 && contents.at(1).name == "DockContent");
+    const auto &child = contents.last();
+    CHECK(child.name == "Edit" && child.value("Left") == "27" && child.value("Top") == "38");
+    const auto *innerDock = canvas->findChild<QDockWidget *>("designerDock");
+    auto *edit = canvas->findChild<QLineEdit *>(QStringLiteral("control_%1").arg(child.id));
+    CHECK(innerDock && !innerDock->isFloating() && edit && edit->parentWidget() == innerDock->widget());
+    const auto childPosition = edit->mapTo(canvas, edit->rect().center());
+    drag(canvas, childPosition, childPosition + QPoint(10, 10));
+    CHECK(editor.source().contains(" Left=37\n Top=48\n"));
+    editor.goToParentComponent();
+    CHECK(editor.currentLayerIndex() == 0);
+    dock = canvas->findChild<QDockWidget *>("designerDock");
+    CHECK(dock && dock->widget()->findChild<QLineEdit *>());
+
+    SchemeEditor legacy(QStringLiteral("Make(cpp)\nAdd(MainForm,1,0,0)\n{\n}\n"
+                                      "Add(DockWidget,2,45,20)\n{\n Content=SomePanel\n}\n"), {}, {});
+    legacy.setFormView(true);
+    auto *legacyCanvas = legacy.findChild<FormCanvas *>("formDesigner");
+    const auto *legacyDock = legacyCanvas->findChild<QDockWidget *>("designerDock");
+    CHECK(legacyDock);
+    const auto legacyPoint = legacyDock->mapTo(legacyCanvas, legacyDock->rect().center());
+    QMouseEvent open(QEvent::MouseButtonDblClick, legacyPoint, legacyCanvas->mapToGlobal(legacyPoint),
+                     Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
+    QApplication::sendEvent(legacyCanvas, &open);
+    CHECK(legacy.currentLayerIndex() == 1 && legacy.source().contains(" Content=SomePanel\n") &&
+          legacy.source().contains("Add(DockContent,"));
+    return 0;
 }
 
 int checkToolbar() {
@@ -788,6 +1222,10 @@ int main(int argc,char **argv) {
     CHECK(settings.isValid() && argc >= 2);
     QSettings::setDefaultFormat(QSettings::IniFormat);
     QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,settings.path());
+#ifdef Q_OS_WIN
+    if (app.arguments().at(1) == "--native-frames") return checkNativeWindowStyles();
+#endif
+    if (app.arguments().at(1) == "--floating") return checkFloatingForm();
     if (app.arguments().at(1) == "--hierarchy" && argc >= 3)
         return checkFormHierarchy(app, app.arguments().at(2), app.arguments().mid(3));
     if (checkAlignment(app) || checkToolbar()) return 1;
@@ -850,8 +1288,8 @@ int main(int argc,char **argv) {
     core->findChild<QTabWidget *>("editorViews")->setCurrentWidget(core->findChild<QWidget *>("formPage"));
     auto *coreButton = core->findChild<QPushButton *>("control_2");
     CHECK(coreButton && coreButton->text() == "Core" && coreButton->size() == QSize(55,25));
-    auto *coreTitle = core->findChild<QWidget *>("formTitle");
-    CHECK(coreTitle && coreTitle->windowIcon().availableSizes() == QList<QSize>{QSize(16, 16)});
+    auto *coreFrame = core->findChild<QWidget *>("formFrame");
+    CHECK(coreFrame && coreFrame->windowIcon().availableSizes() == QList<QSize>{QSize(16, 16)});
     FormCanvas framePreview;
     framePreview.show();
     const auto preview = [&](int border, int clientSize) {
@@ -862,14 +1300,13 @@ int main(int argc,char **argv) {
     };
     CHECK(preview(2, 0));
     auto *frame = framePreview.findChild<QWidget *>("formFrame");
-    auto *title = framePreview.findChild<QWidget *>("formTitle");
     auto *clientArea = framePreview.findChild<QWidget *>("formClient");
-    CHECK(frame && title && clientArea && title->isVisible() && clientArea->size() == QSize(320,180));
-    CHECK(title->windowIcon().availableSizes() == QList<QSize>{QSize(24, 24)});
-    CHECK(frame->height() > clientArea->height() && clientArea->palette().color(QPalette::Window) == QColor("#123456"));
-    CHECK(preview(2, 1) && frame->size() == QSize(320,180) && title->isVisible());
-    CHECK(preview(0, 1) && title->isHidden() && clientArea->geometry() == frame->rect());
-    CHECK(preview(4, 0) && title->isVisible() && clientArea->size() == QSize(320,180));
+    CHECK(frame && !framePreview.findChild<QWidget *>("formTitle") && clientArea && clientArea->size() == QSize(320,180));
+    CHECK(frame->windowIcon().availableSizes() == QList<QSize>{QSize(24, 24)});
+    CHECK(clientArea->geometry() == frame->rect() && clientArea->palette().color(QPalette::Window) == QColor("#123456"));
+    CHECK(preview(2, 1) && frame->width() <= 320 && frame->height() <= 180);
+    CHECK(preview(0, 1) && clientArea->geometry() == frame->rect() && frame->size() == QSize(320,180));
+    CHECK(preview(4, 0) && clientArea->size() == QSize(320,180));
     for (const int border : {0, 4}) {
         CHECK(preview(border, 0));
         QTimer::singleShot(0, &framePreview, [&] {
@@ -884,7 +1321,7 @@ int main(int argc,char **argv) {
         framePreview.customContextMenuRequested(QPoint(20,20));
         auto *native = framePreview.findChild<QWidget *>("nativeFormPreview");
         CHECK(native && native->isWindow() && native->size() == QSize(320,180));
-        CHECK(native->windowIcon().cacheKey() == title->windowIcon().cacheKey());
+        CHECK(native->windowIcon().cacheKey() == frame->windowIcon().cacheKey());
         CHECK(native->windowFlags().testFlag(Qt::FramelessWindowHint) == (border == 0));
         CHECK(qAbs(native->windowOpacity() - 0.8) < 0.01);
         native->close();
@@ -984,6 +1421,7 @@ END_SDK
     CHECK(scroll && scroll->widget()->findChild<QPushButton *>("control_10") && scroll->verticalScrollBar()->maximum() > 0);
     if (argc >= 4) CHECK(framePreview.grab().save(app.arguments().at(3)));
     CHECK(checkCustomWidgetPreviews() == 0);
+    CHECK(checkDockEditor() == 0);
     CHECK(checkDesignerWidgetPreviews() == 0);
     CHECK(checkFasm2FormTheme() == 0);
     CHECK(checkFormThemes() == 0);

@@ -58,6 +58,21 @@ int fail(const char *message) {
     return 1;
 }
 
+bool hasLocalizedPalette(const HiasmQtMainWindow &window, const QString &group, const QString &section, const QString &hint) {
+    const auto *palette = window.findChild<QScrollArea *>("palette");
+    if (!palette) return false;
+    const auto hasHeading = [&](const char *name, const QString &caption) {
+        const auto headings = palette->findChildren<QToolButton *>(QString::fromLatin1(name));
+        return std::any_of(headings.cbegin(), headings.cend(), [&](auto *button) { return button->text() == caption; });
+    };
+    if (!hasHeading("paletteGroup", group) || !hasHeading("paletteSection", section)) return false;
+    for (const auto *grid : palette->findChildren<QListWidget *>()) {
+        for (const auto *item : grid->findItems("Label", Qt::MatchExactly))
+            if (item->toolTip() == QStringLiteral("Label\n") + hint) return true;
+    }
+    return false;
+}
+
 const char *testErrorSelection(QTreeWidget &errors) {
     errors.clear();
     for (int row = 0; row < 4; ++row)
@@ -231,7 +246,7 @@ int testToolsMenu(const QTemporaryDir &temp, const QString &snapshotFolder) {
     const auto action = [&](const char *name) { return window.findChild<QAction *>(QString::fromLatin1(name)); };
     QStringList ids;
     for (auto *item : menu->actions()) if (!item->isSeparator()) ids.append(item->objectName());
-    if (ids != QStringList{"actionStudioSettings", "actionCommandEditor", "actionCompilers", "actionPackages",
+    if (ids != QStringList{"actionStudioSettings", "actionCommandEditor", "actionCompilers", "actionInstallPackage", "actionPackages",
                            "actionElementEditor", "actionSchemeStatistics", "actionScreenshot"}) return fail("Tools menu order");
 
     const auto snapshot = [&](QWidget *widget, const QString &name) {
@@ -250,15 +265,30 @@ int testToolsMenu(const QTemporaryDir &temp, const QString &snapshotFolder) {
         action(command)->trigger();
         return passed;
     };
-    if (!run("actionStudioSettings", "studioPreferences", [](QDialog &dialog) {
+    if (!run("actionStudioSettings", "studioPreferences", [&](QDialog &dialog) {
         auto *categories = dialog.findChild<QListWidget *>("settingsCategories");
-        if (!categories || categories->count() != 7) return false;
+        if (!categories || categories->count() != 8 || categories->item(0)->icon().isNull()) return false;
         categories->setCurrentRow(1);
+        snapshot(&dialog, "preferencesScheme");
         auto *zoom = dialog.findChild<QSpinBox *>("editor/initialZoom");
         auto *grid = dialog.findChild<QCheckBox *>("editor/grid");
-        if (!zoom || !grid) return false;
+        if (!zoom || !grid || !dialog.findChild<QSpinBox *>("editor/gridStep")) return false;
         zoom->setValue(135);
         grid->setChecked(false);
+        categories->setCurrentRow(2);
+        snapshot(&dialog, "preferencesSource");
+        auto *numbers = dialog.findChild<QCheckBox *>("source/lineNumbers");
+        auto *margin = dialog.findChild<QSpinBox *>("source/leftMargin");
+        if (!numbers || !margin) return false;
+        numbers->setChecked(true);
+        margin->setValue(16);
+        categories->setCurrentRow(3);
+        snapshot(&dialog, "preferencesInterface");
+        categories->setCurrentRow(4);
+        snapshot(&dialog, "preferencesForm");
+        const auto *format = dialog.findChild<QComboBox *>("form/editFormat");
+        if (!format || format->currentData() != "fixed" || format->findData("floating") < 0 ||
+            !dialog.findChild<QCheckBox *>("form/alignment")) return false;
         return true;
     })) return fail("Environment settings dialog");
 
@@ -271,6 +301,12 @@ int testToolsMenu(const QTemporaryDir &temp, const QString &snapshotFolder) {
     if (editor->findChild<QSlider *>("zoomSlider")->value() != 135 ||
         editor->findChild<QGraphicsView *>("canvas")->scene()->backgroundBrush().style() != Qt::SolidPattern)
         return fail("Environment preferences applied to scheme");
+    auto *source = editor->findChild<QPlainTextEdit *>("sourceEditor");
+    editor->findChild<QTabWidget *>("editorViews")->setCurrentWidget(editor->findChild<QWidget *>("sourcePage"));
+    const auto *gutter = source->findChild<QWidget *>("sourceLineNumbers");
+    if (!gutter || !gutter->isVisible() || source->viewport()->x() - gutter->geometry().right() != 17)
+        return fail("Source editor line numbers and left margin");
+    editor->findChild<QTabWidget *>("editorViews")->setCurrentWidget(editor->findChild<QWidget *>("diagramPage"));
 
     if (!run("actionCommandEditor", "commandEditor", [](QDialog &dialog) {
         auto *target = dialog.findChild<QComboBox *>("commandLayoutTarget");
@@ -593,6 +629,16 @@ int main(int argc, char **argv) {
         return fail("Main window actions or tabs are missing");
     if (!currentEditorUsesTemplate(tabs, ":/hiasm/templates/cpp/MainForm.sha"))
         return fail("The initial tab must use the default package template");
+    if (!hasLocalizedPalette(window, QStringLiteral("Виджеты"), QStringLiteral("Rush-Контролы"), QStringLiteral("Надпись")))
+        return fail("Russian package palette");
+    if (!capture) {
+        auto settings = studioSettings();
+        settings.setValue("appearance/language", "en");
+        HiasmQtMainWindow english;
+        const bool localized = hasLocalizedPalette(english, "Widgets", "Rush Controls", "Label");
+        settings.remove("appearance/language");
+        if (!localized) return fail("English package palette");
+    }
 
     auto *editMenu = window.findChild<QMenu *>("editMenu");
     auto *undo = window.findChild<QAction *>("actionUndo");

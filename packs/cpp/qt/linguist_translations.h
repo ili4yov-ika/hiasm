@@ -71,10 +71,16 @@ inline QDomElement appendText(QDomElement parent, const QString &tag, const QStr
     return node;
 }
 
-inline QString exportTs(const QString &name, const QString &language, const QString &sourceLanguage,
+inline QString exportTs(const QString &name, QString language, QString sourceLanguage,
                         const QJsonArray &messages) {
     if (name.trimmed().isEmpty()) return QStringLiteral("Choose the output TS file.");
-    if (messages.isEmpty()) return QStringLiteral("The scheme contains no marked translation strings.");
+    if (messages.isEmpty()) return QStringLiteral("The scheme contains no translatable text.");
+    if (language.isEmpty()) {
+        const QLocale locale;
+        language = locale.language() == QLocale::English || locale.language() == QLocale::C
+            ? QStringLiteral("ru") : locale.name();
+    }
+    if (sourceLanguage.isEmpty()) sourceLanguage = QStringLiteral("en");
     const auto path = tsPath(name);
     if (QFileInfo(path).suffix().compare(QStringLiteral("ts"), Qt::CaseInsensitive) != 0)
         return QStringLiteral("The output file must have the .ts extension.");
@@ -90,11 +96,10 @@ inline QString exportTs(const QString &name, const QString &language, const QStr
         document.appendChild(root);
     }
     auto root = document.documentElement();
-    if (!language.isEmpty() && !root.attribute("language").isEmpty() && root.attribute("language") != language)
+    if (!root.attribute("language").isEmpty() && root.attribute("language") != language)
         return QStringLiteral("The existing TS file is for a different language (%1).").arg(root.attribute("language"));
-    if (!language.isEmpty()) root.setAttribute("language", language);
-    if (!sourceLanguage.isEmpty() && root.attribute("sourcelanguage").isEmpty())
-        root.setAttribute("sourcelanguage", sourceLanguage);
+    root.setAttribute("language", language);
+    if (root.attribute("sourcelanguage").isEmpty()) root.setAttribute("sourcelanguage", sourceLanguage);
 
     QHash<QString, QDomElement> contexts;
     QHash<QString, QSet<QPair<QString, QString>>> keys;

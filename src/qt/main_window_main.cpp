@@ -3,6 +3,7 @@
 #include <QDockWidget>
 #include <QIcon>
 #include <QMessageBox>
+#include <QSplashScreen>
 #include <QTabWidget>
 #include <QTranslator>
 #include <QListWidget>
@@ -86,6 +87,11 @@ int main(int argc, char **argv) {
     parser.process(app);
 
     const bool check = parser.isSet(QStringLiteral("check"));
+    QSplashScreen splash(app.windowIcon().pixmap(128, 128));
+    if (!check && studioSettings().value("general/startupLogo", true).toBool()) {
+        splash.show();
+        app.processEvents();
+    }
     HiasmQtMainWindow window(nullptr, !check);
     const auto *paletteDock = window.findChild<QDockWidget *>(QStringLiteral("paletteDock"));
     const auto *palette = paletteDock ? paletteDock->findChild<QListWidget *>() : nullptr;
@@ -97,6 +103,7 @@ int main(int argc, char **argv) {
             failed.append(path);
     }
     window.show();
+    if (splash.isVisible()) splash.finish(&window);
     if (check) {
         app.processEvents();
         return defaultCatalogLoaded && failed.isEmpty() && window.editorCount() == paths.size() + 1 && window.dockCount() == 8

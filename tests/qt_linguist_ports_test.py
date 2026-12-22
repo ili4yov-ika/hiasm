@@ -1,7 +1,9 @@
 """Verify export, update, startup translation and runtime loading of TS and QM catalogs."""
 
+import json
 import os
 from pathlib import Path
+import re
 import sqlite3
 import subprocess
 import sys
@@ -29,13 +31,23 @@ def fixture(work):
     add("Timer", 10, "Interval=25", "AutoStop=1", link("onTimer", 11, "doEvent1"))
     s.hub(11, (3, "doExport"), (9, "doData"), (5, "doTranslate"), (7, "doTranslate"),
           (12, "doData"), (6, "doTranslate"), (13, "doData"), (5, "doTranslate"),
-          (4, "doClear"), (5, "doTranslate"), (8, "doSave"), (1, "doClose"))
+          (4, "doClear"), (5, "doTranslate"), (8, "doSave"), (23, "doEvent1"), (1, "doClose"))
     add("DoData", 12, f"Data=String({qm.as_posix()})", link("onEventData", 4, "doLoad"))
     add("DoData", 13, f"Data=String({bad.as_posix()})", link("onEventData", 4, "doLoad"))
     add("DoData", 14, "Data=String(load error)", link("onEventData", 8, "doAdd"))
     add("MultiElement", 15)
     s.nodes.extend(["BEGIN_SDK", "Add(EditMulti,16,14,14)", "{", "}", "Add(Label,17,50,45)", "{",
-                    ' Caption="Nested"', " MakeTrans(Caption)", "}", "END_SDK"])
+                    ' Caption="Nested"', "}", "END_SDK"])
+    add("Edit", 18, 'Text="Search by name"')
+    add("ComboBox", 19, 'Strings=#5:Small|5:Large|')
+    add("InlineCode", 20, "WorkPoints=#7:English|6:German|",
+        'Code=QLocale::setDefault(QLocale(point == "German" ? "de_DE" : "en_US"));')
+    for node, name in [(21, "auto-ru.ts"), (22, "auto-de.ts")]:
+        add("TsExport", node, f'FileName="{(work / name).as_posix()}"')
+    s.hub(23, (20, "English"), (21, "doExport"), (20, "German"), (22, "doExport"))
+    add("ToolBar", 24, "Buttons=['^+!Open project=Open an existing project'=[],'-'=[]]")
+    add("ODialog", 25, 'Title="Select a document"', 'Filter="Text documents||*.txt||All files||*.*"')
+    add("Menu", 26, "Menu=#4:File|4:Open|")
     return s.text(), log, ts, qm
 
 
@@ -44,8 +56,31 @@ def entries(root):
             for context in root.findall("context") for message in context.findall("message")}
 
 
+def audit_palettes(root):
+    for name in ("_base", "cpp", "fasm2", "modules", "web"):
+        package = root / "packs" / name
+        texts = json.loads((package / "lang/palette.json").read_text(encoding="utf-8"))
+        with sqlite3.connect(":memory:") as db:
+            db.executescript((package / "elements.sql").read_text(encoding="utf-8-sig"))
+            groups = {name for name, in db.execute("SELECT name FROM groups WHERE name<>''")}
+            members = {name for name, in db.execute("SELECT e.name FROM elements e JOIN groups g ON e.tab=g.id WHERE g.name<>''")}
+        assert texts.keys() == {"groups", "sections", "hints"}, name
+        assert set(texts["groups"]) == groups, name
+        assert set(texts["sections"]) == {item for item in members if item.startswith("*")}, name
+        entry_points = set()
+        for template in (package / "new").glob("*.sha"):
+            entry = re.search(rb"^Add\(([^,]+),", template.read_bytes(), re.MULTILINE)
+            if entry:
+                entry_points.add(entry[1].decode("ascii"))
+        assert set(texts["hints"]) == entry_points | {item for item in members if not item.startswith("*")}, name
+        for category in texts.values():
+            for key, (english, russian) in category.items():
+                assert english.strip() and russian.strip() and not re.search("[А-Яа-яЁё]", english), (name, key)
+
+
 def main():
     app, root, lrelease = (Path(arg).resolve() for arg in sys.argv[1:4])
+    audit_palettes(root)
     with sqlite3.connect(":memory:") as db:
         db.executescript((root / "packs/cpp/elements.sql").read_text(encoding="utf-8-sig"))
         names = db.execute("SELECT e.name FROM elements e JOIN groups g ON e.tab=g.id "
@@ -75,7 +110,16 @@ def main():
         assert catalog.attrib == {"version": "2.1", "language": "de", "sourcelanguage": "en"}, catalog.attrib
         rows = entries(catalog)
         assert set(rows) == {("HiAsmProject", "Ready & <start>", ""), ("HiAsmProject", "Nested", ""),
+                             ("HiAsmProject", "Localization test", ""), ("HiAsmProject", "Search by name", ""),
+                             ("HiAsmProject", "Small\nLarge", ""), ("HiAsmProject", "ComboBox", ""),
+                             ("HiAsmProject", "Open project", ""), ("HiAsmProject", "Open an existing project", ""),
+                             ("HiAsmProject", "Select a document", ""), ("HiAsmProject", "Text documents", ""),
+                             ("HiAsmProject", "All files", ""), ("HiAsmProject", "File\nOpen", ""),
                              ("Items", "Open", "verb"), ("Items", "Draft", ""), ("Items", "%n file(s)", "")}, rows
+        for file_name, language in [("auto-ru.ts", "ru"), ("auto-de.ts", "de_DE")]:
+            automatic = ET.parse(work / file_name).getroot()
+            assert automatic.attrib == {"version": "2.1", "language": language, "sourcelanguage": "en"}, automatic.attrib
+            assert set(entries(automatic)) == set(rows)
         ready = ("HiAsmProject", "Ready & <start>", "")
         verb = ("Items", "Open", "verb")
         plural = rows[("Items", "%n file(s)", "")]

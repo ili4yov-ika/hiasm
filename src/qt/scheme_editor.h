@@ -59,11 +59,12 @@ public:
     void setContextCommands(const QList<QAction *> &commands) { contextCommands_ = commands; }
     QByteArray encodedSource() const;
     QString packName() const;
-    bool isFormView() const { return ui_.editorViews->currentWidget() == ui_.formPage; }
-    bool hasEditableForm() const { return isFormView() && !ui_.formScroll->isHidden(); }
+    bool isFormEditorOpen() const;
+    bool isFormView() const;
+    bool hasEditableForm() const { return isFormView() && formAvailable_; }
     bool externalFormAvailable() const;
     void openExternalForm();
-    void setFormView(bool enabled) { ui_.editorViews->setCurrentWidget(enabled ? ui_.formPage : ui_.diagramPage); }
+    void setFormView(bool enabled);
     bool canGoToParentComponent() const { return navigation_.size() > 1; }
     void goToParentComponent();
     bool canEditCompositeComponent() const { return selectedCompositeIndex() >= 0; }
@@ -129,6 +130,8 @@ signals:
 
 protected:
     void changeEvent(QEvent *event) override;
+    void showEvent(QShowEvent *event) override;
+    void hideEvent(QHideEvent *event) override;
     bool eventFilter(QObject *watched, QEvent *event) override;
 
 private:
@@ -148,7 +151,7 @@ private:
     void selectionChangedInScene();
     bool protectedElement(int index) const;
     QString clipboardScope() const;
-    bool pasteFragment(const QString &source, bool allowExternalLink = false);
+    bool pasteFragment(const QString &source, bool allowExternalLink = false, std::optional<QPointF> dropOffset = {});
     QList<ConnectionChoice> connectionChoices() const;
     void applySourceEdits(TextEdits edits);
     void refreshDiagram(bool resetNavigation);
@@ -163,7 +166,9 @@ private:
     void revealSourceLevel();
     void commitPositions();
     void refreshForm();
+    void updateFormPresentation();
     bool insertElement(const QString &name, std::optional<QPoint> position);
+    bool insertFormElement(const QString &name, const QPoint &position, int container);
     void cancelPlacement();
     const SchemeElement *inspectedElement() const;
     const SchemeLayer &inspectedLayer() const;
@@ -210,6 +215,8 @@ private:
     int resizeIndex_ = -1;
     std::optional<WireDrag> wireDrag_;
     std::optional<WireRouteDrag> wireRouteDrag_;
+    struct CopyDrag { QPoint start; int elementId; };
+    std::optional<CopyDrag> copyDrag_;
     QList<QGraphicsPathItem *> wires_;
     QList<QAction *> contextCommands_;
     QGraphicsPathItem *tracedWire_ = nullptr;
@@ -223,6 +230,8 @@ private:
     std::optional<QPointF> slideStart_;
     QList<QPair<QGraphicsRectItem *, QPointF>> sliding_;
     bool linkHintsVisible_ = true;
+    bool preferredLinkHintsVisible_ = true;
+    bool copyOnCtrlDrag_ = false;
     QNetworkAccessManager *pictureNetwork_ = nullptr;
     QHash<QString, QImage> corePictures_;
     QSet<QString> pictureRequests_;
@@ -233,11 +242,17 @@ private:
     Ui::SchemeEditor ui_;
     QGraphicsScene *scene_;
     FormCanvas *form_;
+    QWidget *floatingForm_ = nullptr;
+    bool formAvailable_ = false;
+    bool floatingFormEnabled_ = false;
+    bool floatingFormOpen_ = false;
+    bool floatingFormEditing_ = false;
+    bool floatingFormPositioned_ = false;
     QPointer<ExternalFormEditor> externalForm_;
     QString fileName_;
     SchemeFileFormat format_;
     SchemeDiagram diagram_;
-    struct Level { int layer; int ownerId; QString name; int childIndex = 0; };
+    struct Level { int layer; int ownerId; QString name; int childIndex = 0; QSize dockSize; };
     QList<Level> navigation_{{0, 0, QStringLiteral("ROOT")}};
     QStringList visiblePath_;
     QList<QGraphicsRectItem *> elementItems_;

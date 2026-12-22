@@ -1733,7 +1733,6 @@ INSERT INTO elements (name,info,tab,pos,hash) VALUES
 
 INSERT INTO elements (name,info,tab,pos,hash) VALUES
   ('*Widgets_QtDesigner','Qt Designer',1,1200,''),
-  ('ToolButton','Toolbar button',1,1201,''),
   ('CommandLinkButton','Command link with a description',1,1202,''),
   ('DialogButtonBox','Standard dialog buttons',1,1203,''),
   ('ListView','Model-backed list',1,1204,''),
@@ -1745,12 +1744,9 @@ INSERT INTO elements (name,info,tab,pos,hash) VALUES
   ('StackedWidget','Stack of pages with nested schemes',1,1210,''),
   ('Frame','Frame or horizontal and vertical line',1,1211,''),
   ('MdiArea','Workspace for multiple subwindows',1,1212,''),
-  ('DockWidget','Movable panel for a named control',1,1213,''),
+  ('DockWidget','Dock panel with a nested scheme',1,1213,''),
   ('FontComboBox','Qt font-family picker',1,1214,''),
-  ('DoubleSpinBox','Numeric input with decimal places',1,1215,''),
   ('TimeEdit','Time input',1,1216,''),
-  ('DateEdit','Date input with a calendar popup',1,1217,''),
-  ('DateTimeEdit','Combined date and time input',1,1218,''),
   ('Dial','Rotary numeric control',1,1219,''),
   ('KeySequenceEdit','Keyboard-shortcut recorder',1,1220,''),
   ('TextBrowser','Read-only HTML and text viewer',1,1221,''),

@@ -85,6 +85,7 @@ struct Port {
     int type = 0;
     Port *link = nullptr;
     QByteArray dynamicName;
+    Port *mirror = nullptr;
 };
 
 template<typename Item>
@@ -473,7 +474,8 @@ TCodeGenTools callbacks() {
     t.elGetParent = [](id_element e) -> id_sdk { return node(e)->parent; };
     t.elGetFlag = [](id_element e) {
         const auto *n = node(e);
-        if (n->name == "PagePanel" || n->name == "EditPolyMulti" || n->name == "HubEx" || n->name == "GetDataEx" ||
+        if (n->name == "PagePanel" || n->name == "DockContent" || n->name == "EditPolyMulti" ||
+            n->name == "HubEx" || n->name == "GetDataEx" ||
             (n->parent->polyContainer && n->parent->host == n) ||
             (n->parent->dynamicContainer && n->name == "EditMultiEx")) return ELEMENT_FLG_IS_SYSTEM;
         return (n->entry || n->parent->host == n) ? ELEMENT_FLG_IS_PARENT : 0;
@@ -541,10 +543,13 @@ TCodeGenTools callbacks() {
     t.ptGetRLinkPoint = [](id_point p) -> id_point {
         Port *next = port(p)->link;
         QSet<Port *> visited;
-        while (next && (next->owner->name == "HubEx" || next->owner->name == "GetDataEx")) {
+        while (next) {
+            auto *across = next->mirror;
+            if (!across && (next->owner->name == "HubEx" || next->owner->name == "GetDataEx"))
+                across = named(next->owner->ports, next->owner->name == "HubEx" ? "onEvent" : "Data");
+            else if (!across) break;
             if (visited.contains(next)) return nullptr;
             visited.insert(next);
-            auto *across = named(next->owner->ports, next->owner->name == "HubEx" ? "onEvent" : "Data");
             next = across && across != next ? across->link : nullptr;
         }
         return next;
@@ -730,24 +735,60 @@ static QJsonArray collectCppTranslators(SchemeDiagram &diagram, const QString &p
     return definitions;
 }
 
+static bool interfaceTextProperty(const SchemeElement &element, const ElementConfig &config, const ConfigProperty &property) {
+    static const QSet<QByteArray> widgetText{"caption", "text", "hint", "title", "description", "placeholdertext",
+        "tooltip", "statustip", "whatsthis", "accessiblename", "accessibledescription", "emptylabel", "label",
+        "strings", "items", "lines", "columns", "headers", "tabs", "html", "stringsstrlst"};
+    const auto name = property.name.toLower();
+    if (!config.editClass.isEmpty() && widgetText.contains(name)) return true;
+
+    // These elements display text without a representation in the form designer.
+    static const QHash<QString, QSet<QByteArray>> displayText{
+        {"Message", {"caption", "message"}}, {"RT_Message", {"caption", "message"}},
+        {"hcMessage", {"caption", "message"}}, {"InputBox", {"caption", "prompt", "text"}},
+        {"ODialog", {"title"}}, {"SDialog", {"title"}}, {"Browse", {"title"}},
+        {"hcOpenDialog", {"title"}}, {"hcSaveDialog", {"title"}}, {"Printer", {"title"}},
+        {"BaloonToolTips", {"title"}}, {"TrayIcon", {"title", "text", "hint"}},
+        {"StatusBar", {"text", "strings"}}, {"StatusBarEx", {"text", "strings", "hintpbar"}},
+        {"Menu", {"menu"}}, {"MenuEx", {"menu"}}, {"XPMenu", {"menu"}},
+        {"PopupMenu", {"menu"}}, {"PopupMenuEx", {"menu"}},
+        {"CMD_PopupMenu", {"menu"}}, {"CMD_ToolBar", {"menu"}},
+        {"Img_Text", {"text"}}, {"Img_TextInRect", {"text"}}, {"Gl_Text", {"text"}},
+        {"PlotMarker", {"text"}}, {"Print_Text", {"text"}}};
+    const auto found = displayText.constFind(element.name);
+    return found != displayText.constEnd() && found->contains(name);
+}
+
 QJsonArray collectLinguistMessages(const SchemeDiagram &diagram, const QString &packs, const QString &pack) {
     QJsonArray messages;
+    QHash<QString, ElementConfig> configs;
+    QSet<QList<QString>> seen;
     for (const auto &layer : diagram.layers) {
         for (const auto &element : layer.elements) {
             const bool textElement = element.name == "TranslateText";
-            if (!textElement && element.translatedProperties.isEmpty()) continue;
-            const auto config = elementConfig(packs, pack, element.name);
-            const auto property = [&](const ConfigProperty &definition) {
+            auto found = configs.constFind(element.name);
+            if (found == configs.constEnd())
+                found = configs.insert(element.name, elementConfig(packs, pack, element.name));
+            const auto &config = found.value();
+            const auto rawProperty = [&](const ConfigProperty &definition) {
                 const int index = element.propertyIndex(QString::fromUtf8(definition.name));
-                Property value{definition.name, definition.type, definition.initial,
-                    index < 0 ? definition.initial : element.properties.at(index).second.toUtf8(), definition.choices};
+                return index < 0 ? definition.initial : element.properties.at(index).second.toUtf8();
+            };
+            const auto property = [&](const ConfigProperty &definition) {
+                Property value{definition.name, definition.type, definition.initial, rawProperty(definition), definition.choices};
                 value.decode();
                 return value;
             };
             const auto append = [&](const QString &context, const QByteArray &text, const QByteArray &comment = {},
                                     bool plural = false) {
-                if (!text.isEmpty()) messages.append(QJsonObject{{"context", context}, {"source", QString::fromUtf8(text)},
-                    {"comment", QString::fromUtf8(comment)}, {"plural", plural}});
+                if (text.trimmed().isEmpty()) return;
+                const auto source = QString::fromUtf8(text);
+                const auto disambiguation = QString::fromUtf8(comment);
+                const QList<QString> key{context, source, disambiguation, plural ? QStringLiteral("plural") : QString()};
+                if (seen.contains(key)) return;
+                seen.insert(key);
+                messages.append(QJsonObject{{"context", context}, {"source", source},
+                    {"comment", disambiguation}, {"plural", plural}});
             };
             if (textElement) {
                 QHash<QByteArray, QByteArray> values;
@@ -756,11 +797,38 @@ QJsonArray collectLinguistMessages(const SchemeDiagram &diagram, const QString &
                        values.value("Number").toInt() >= 0);
                 continue;
             }
+            const auto context = QStringLiteral("HiAsmProject");
             for (const auto &p : config.properties) {
-                if ((p.type != data_str && p.type != data_list && p.type != data_data) ||
-                    !element.translatedProperties.contains(QString::fromUtf8(p.name), Qt::CaseInsensitive)) continue;
+                if (element.name == "ToolBar" && p.name == "Buttons" && p.type == data_array) {
+                    if (const auto buttons = decodeSchemeArray(QString::fromUtf8(rawProperty(p)).trimmed())) {
+                        for (const auto &button : *buttons) {
+                            auto caption = button.name.section(u'=', 0, 0);
+                            if (caption == "-") continue;
+                            if (caption.startsWith(u'^')) caption.remove(0, 1);
+                            if (caption.startsWith(u'+') || caption.startsWith(u'-')) {
+                                caption.remove(0, 1);
+                                if (caption.startsWith(u'!')) caption.remove(0, 1);
+                            }
+                            append(context, caption.toUtf8());
+                            append(context, button.name.section(u'=', 1).toUtf8());
+                        }
+                    }
+                    continue;
+                }
+                if (p.type != data_str && p.type != data_list && p.type != data_data) continue;
+                const bool filter = (element.name == "ODialog" || element.name == "SDialog") && p.name == "Filter";
+                const bool whole = interfaceTextProperty(element, config, p) ||
+                    element.translatedProperties.contains(QString::fromUtf8(p.name), Qt::CaseInsensitive);
+                if (!filter && !whole) continue;
                 const auto value = property(p);
-                if (p.type != data_data || value.dataType == data_str) append(QStringLiteral("HiAsmProject"), value.text);
+                if (filter) {
+                    static const QRegularExpression separators(QStringLiteral(R"(\|\|?|\r?\n)"));
+                    const auto fields = QString::fromUtf8(value.text).split(separators);
+                    for (qsizetype i = 0; i + 1 < fields.size(); i += 2)
+                        append(context, fields.at(i).toUtf8());
+                    if (value.text.isEmpty() && pack == "fasm2") append(context, "All files");
+                }
+                if (whole && (p.type != data_data || value.dataType == data_str)) append(context, value.text);
             }
         }
     }
@@ -1101,7 +1169,8 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
             if (n.parent->dynamicContainer) n.generatorName = "qtDynamicEditMultiEx";
             else n.classIndex = CI_EditMulti;
         }
-        if (config.className == "DPLElement" || config.className == "InlineCode" || PackagePorts::namedLibrary(n.name)) n.classIndex = CI_DPLElement;
+        if (config.className == "DPLElement" || config.className == "InlineCode" || n.name == "DockWidget" ||
+            PackagePorts::namedLibrary(n.name)) n.classIndex = CI_DPLElement;
         if (config.className == "DPElement") n.classIndex = CI_DPElement;
         for (const auto &interfaceName : config.interfaces.split(','))
             if (interfaceName.trimmed() == "ControlManager") n.controlManager = true;
@@ -1189,6 +1258,9 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
             } else if (n.name == "CallDLL") {
                 if (p.kind == pt_Work) n.ports.back().dynamicName = "doEvent";
                 if (p.kind == pt_Var) n.ports.back().dynamicName = "EVar";
+            } else if (n.name == "DockWidget") {
+                if (p.kind == pt_Work) n.ports.back().dynamicName = "designerWork";
+                if (p.kind == pt_Var) n.ports.back().dynamicName = "designerValue";
             } else if (n.classIndex == CI_DPLElement) {
                 n.ports.back().dynamicName = config.sub.split(',').value(p.kind - 1).split('|').value(0);
             }
@@ -1200,11 +1272,18 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
                 n.ports.back().dynamicName = "Part";
             if (n.classIndex == CI_EditMulti) {
                 const int mirror = p.kind % 2 ? p.kind + 1 : p.kind - 1;
-                n.parent->owner->ports.push_back({p.name, n.parent->owner, mirror, p.type});
-                if (config.className == "EditMultiEx") {
+                auto *owner = n.parent->owner;
+                if (owner->name == "DockWidget" && named(owner->ports, p.name))
+                    fail(QStringLiteral("DockWidget already has a point named %1").arg(QString::fromUtf8(p.name)));
+                owner->ports.push_back({p.name, owner, mirror, p.type});
+                if (owner->name == "DockWidget") {
+                    // Forward the frame points without going through the dock's own work handlers.
+                    n.ports.back().mirror = &owner->ports.back();
+                    owner->ports.back().mirror = &n.ports.back();
+                } else if (config.className == "EditMultiEx") {
                     static const QByteArray methods[] = {"", "doWork", "onEvent", "getVar", "_Data"};
                     n.ports.back().dynamicName = methods[p.kind];
-                    n.parent->owner->ports.back().dynamicName = methods[mirror];
+                    owner->ports.back().dynamicName = methods[mirror];
                 }
             }
         }
@@ -1351,7 +1430,9 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
             for (auto *member : sdk.elements) {
                 const auto *alignment = named(member->props, "Align");
                 if (alignment && !layoutParents.contains(member)) {
-                    const int side = qBound(0, alignment->number, 5);
+                    int side = qBound(0, alignment->number, 5);
+                    if (!side && member->name == "DockWidget" && member->child)
+                        side = PackagePorts::dockAlignment(named(member->props, "Area")->number);
                     if (member->name == "LayoutSpacer" && side != 0) {
                         member->props.push_back({"qtDockSpacer", data_int, {}, "1", {}});
                         member->props.back().decode();
@@ -1372,6 +1453,13 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         "Application", "BaloonToolTips", "ClipboardHook", "DragText", "DropFile", "HiAsmSDK", "IconAnimation",
         "IconGraph", "Message", "MinMaxSize", "MMTimer", "PopupMenu", "StyleXP", "TaskProgressBar", "Timer", "TrayIcon", "UseActiveX"};
     for (auto &n : model.nodes) {
+        if (result.gui && n.name == "DockWidget" && n.child && (!n.child->host || n.child->host->name != "DockContent"))
+            fail(QStringLiteral("DockWidget is missing its content area"));
+        if (result.gui && n.name == "DockContent") {
+            if (!n.parent->owner || n.parent->owner->name != "DockWidget" || n.parent->host != &n)
+                fail(QStringLiteral("Place DockContent inside DockWidget"));
+            continue;
+        }
         if (result.gui && (n.name == "ChildPanel" || n.name == "ChildForm" || n.name == "ChildGroupBox" || n.name == "ChildScrollBox" ||
                           n.name == "ChildPanelEx" || n.name == "ChildFormEx" || n.name == "ChildPanelRush") && (!n.child || !n.child->host))
             fail(QStringLiteral("%1 is missing its inner control").arg(QString::fromUtf8(n.name)));
@@ -1405,6 +1493,14 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
             const auto json = QJsonDocument(properties).toJson(QJsonDocument::Compact);
             n.props.push_back({"qtDesignerProperties", data_str, {}, json, {}});
             n.props.back().decode();
+            if (n.name == "DockWidget") {
+                const bool ownsContent = n.child && std::any_of(n.child->elements.cbegin(), n.child->elements.cend(),
+                    [](const Node *child) { return child->name != "DockContent" && child->classIndex != CI_EditMulti; });
+                n.props.push_back({"qtDockChildren", data_int, {}, n.child ? "1" : "0", {}});
+                n.props.back().decode();
+                n.props.push_back({"qtDockOwnContent", data_int, {}, ownsContent ? "1" : "0", {}});
+                n.props.back().decode();
+            }
             if (n.name == "MdiArea" || n.name == "DockWidget") {
                 QJsonObject targets;
                 for (auto *candidate : n.parent->elements) {

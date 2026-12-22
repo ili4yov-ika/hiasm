@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QIcon>
+#include <QSettings>
 #include "../../packs/cpp/qt/widget_theme_colors.h"
 
 inline QString studioLogoPath() {
@@ -11,4 +12,14 @@ inline QString studioLogoPath() {
     return path;
 }
 
+inline QIcon studioSettingsIcon() {
+    const QIcon svg(QStringLiteral(":/hiasm/actions/settings.svg"));
+    return svg.pixmap(20, 20).isNull() ? QIcon(QStringLiteral(":/hiasm/actions/settings.png")) : svg;
+}
+
 using HiasmColors::themePalette;
+
+inline QColor preferenceColor(const QSettings &settings, const QString &key, const QColor &fallback = {}) {
+    const auto color = QColor::fromString(settings.value(key).toString());
+    return color.isValid() ? color : fallback;
+}

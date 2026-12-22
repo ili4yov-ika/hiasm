@@ -3,6 +3,7 @@
 #include <QByteArray>
 #include <QList>
 #include <QIcon>
+#include <QJsonObject>
 #include <QString>
 #include <optional>
 
@@ -51,6 +52,18 @@ struct ElementConfig {
 
 ElementConfig elementConfig(const QString &packs, const QString &pack, const QString &element);
 ElementConfig legacyElementConfig(const QString &packs, const QString &pack, const QString &element);
+ElementConfig localizedElementConfig(const QString &packs, const QString &pack, const QString &element, const QString &language);
+
+class PackagePalette {
+public:
+    PackagePalette(const QString &directory, const QString &language);
+    QString text(const QString &category, const QString &key, const QString &fallback) const;
+
+private:
+    QJsonObject entries_;
+    int languageIndex_;
+};
+
 QList<ConfigPort> elementPorts(const ElementConfig &config, const QList<QPair<QString,QString>> &properties);
 struct SchemeDiagram;
 struct SchemeElement;

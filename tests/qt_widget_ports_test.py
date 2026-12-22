@@ -130,9 +130,17 @@ def check_designer_widgets(run, app, work):
     add("Panel", 26, 'Name="MdiContents"')
     page_container("ToolBox", 30)
     page_container("StackedWidget", 40)
+    add("DockWidget", 80, "Area=1", "Width=145", "Content=DockContents", "link(onEvent1,70:doDockClick,[])")
+    elements.append("BEGIN_SDK")
+    add("EditMulti", 81, "WorkCount=1", "EventCount=1", "VarCount=1",
+        "link(doWork1,83:doCaption,[])", "link(Var1,84:Text,[])")
+    add("DockContent", 82)
+    add("Button", 83, "Top=20", "link(onClick,81:onEvent1,[])")
+    add("Edit", 84, 'Text="Inside the dock"')
+    elements.append("END_SDK")
     actions = [
         "51:doData", "52:doData", "53:doData", "9:doUndo", "9:doRedo",
-        "54:doData", "55:doData", "56:doData", "70:doCheck",
+        "54:doData", "55:doData", "56:doData", "57:doData", "58:doData", "70:doCheck",
     ]
     add("Hub", 50, f"OutCount={len(actions)}",
         *(f"link(onEvent{i},{target},[])" for i, target in enumerate(actions, 1)))
@@ -143,10 +151,16 @@ def check_designer_widgets(run, app, work):
         (54, "String(0;0;20;20)", "21:doAddRect"),
         (55, "Integer(1)", "40:##select"),
         (56, "String(2025-06-07)", "16:doValue"),
+        (57, "String(Nested button)", "80:doWork1"),
+        (58, "String(Nested dock)", "80:doCaption"),
     ):
         add("DoData", index, f"Data={value}", f"link(onEventData,{target},[])")
 
     handler = """
+if (point == "doDockClick") {
+    qApp->setProperty("dockButtonClicked", true);
+    return {};
+}
 if (point != "doCheck") {
     qApp->setProperty(point.toLatin1(), data);
     return {};
@@ -174,11 +188,23 @@ expect(history && history->stack()->index() == 1 && qApp->property("doUndo").toS
        qApp->property("doRedo").toString() == "History action", "Undo/redo emits original label");
 auto *frame = main->findChild<QFrame *>("Frame10");
 auto *mdi = main->findChild<QMdiArea *>("MdiArea11");
-auto *dock = main->findChild<QDockWidget *>();
+auto *oldHost = main->findChild<QMainWindow *>("DockWidget12");
+auto *dock = oldHost ? oldHost->findChild<QDockWidget *>() : nullptr;
 expect(frame && frame->frameShape() == QFrame::HLine, "Horizontal line");
 expect(mdi && mdi->subWindowList().size() == 1 && mdi->subWindowList().first()->widget()->objectName() == "Panel26",
        "Named MDI content");
 expect(dock && dock->widget() && dock->widget()->objectName() == "Panel25", "Named dock content");
+auto *dockHost = main->findChild<QMainWindow *>("DockWidget80");
+auto *nestedDock = dockHost ? dockHost->findChild<QDockWidget *>() : nullptr;
+auto *nestedButton = nestedDock && nestedDock->widget() ? nestedDock->widget()->findChild<QPushButton *>("Button83") : nullptr;
+expect(nestedButton && nestedButton->text() == "Nested button" && nestedDock->windowTitle() == "Nested dock",
+       "Nested dock contents and work points");
+expect(dockHost && !dockHost->isWindow() && dockHost->geometry().right() == main->contentsRect().right() &&
+       dockHost->height() == main->contentsRect().height(), "Dock area");
+expect(nestedDock && nestedDock->features().testFlag(QDockWidget::DockWidgetFloatable), "Floating at runtime");
+if (nestedButton) nestedButton->click();
+expect(qApp->property("dockButtonClicked").toBool() && readData("DockText").toString() == "Inside the dock",
+       "Nested dock event and data points");
 auto *fonts = main->findChild<QFontComboBox *>("FontComboBox13");
 auto *spin = main->findChild<QDoubleSpinBox *>("DoubleSpinBox14");
 auto *time = main->findChild<QTimeEdit *>("TimeEdit15");
@@ -208,9 +234,10 @@ if (stack) stack->setCurrentIndex(0);
 expect(readData("PageName").toString() == "First", "Page selected from the Qt widget");
 QCoreApplication::exit(failures ? 1 : 0);
 """
-    add("InlineCode", 70, "WorkPoints=" + lines("doCheck", "doDial", "doUndo", "doRedo"),
-        "DataPoints=" + lines("DialValue", "DateValue", "PageName"), "link(DialValue,18:Value,[])",
-        "link(DateValue,16:Value,[])", "link(PageName,40:##name,[])", "Code=" + lines(*handler.strip().splitlines()))
+    add("InlineCode", 70, "WorkPoints=" + lines("doCheck", "doDial", "doUndo", "doRedo", "doDockClick"),
+        "DataPoints=" + lines("DialValue", "DateValue", "PageName", "DockText"), "link(DialValue,18:Value,[])",
+        "link(DateValue,16:Value,[])", "link(PageName,40:##name,[])", "link(DockText,80:Var1,[])",
+        "Code=" + lines(*handler.strip().splitlines()))
     scheme.write_text("\n".join(elements) + "\n", encoding="utf-8")
     run(app, "--build", scheme, program)
     run(program)

@@ -38,7 +38,7 @@
        <property name="rightMargin"><number>0</number></property>
        <property name="bottomMargin"><number>0</number></property>
        <item>
-        <widget class="QPlainTextEdit" name="sourceEditor">
+        <widget class="SourceEditor" name="sourceEditor">
          <property name="lineWrapMode"><enum>QPlainTextEdit::NoWrap</enum></property>
         </widget>
        </item>
@@ -115,6 +115,9 @@
    </item>
   </layout>
  </widget>
+ <customwidgets>
+  <customwidget><class>SourceEditor</class><extends>QPlainTextEdit</extends><header>source_editor.h</header></customwidget>
+ </customwidgets>
  <resources/>
  <connections/>
 </ui>

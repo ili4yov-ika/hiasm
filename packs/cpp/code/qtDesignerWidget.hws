@@ -5,7 +5,7 @@ func DesignerWidget()
 end
 
 func doStart
-  fvar(i, port)
+  fvar(i, port, sdk)
   println('{')
   println('auto *widget = HiasmDesigner::create(QStringLiteral("', this.name, '"), HiasmDesigner::properties(qt_text(',
     cstr(get('qtDesignerProperties')), ')), widgetParent);')
@@ -23,9 +23,18 @@ func doStart
     println('widget->setProperty("designerTargets", QVariant::fromValue(HiasmDesigner::properties(qt_text(',
       cstr(get('qtDesignerTargets')), '))));')
     if(this.name == 'DockWidget')
-      println('QTimer::singleShot(0, widget, [&form, widget] {')
-      println('  HiasmDesigner::attach(*widget, form, widget->property("designerContent").toString());')
-      println('});')
+      if(get('qtDockChildren') != 0)
+        println('{')
+        println('QWidget *widgetParent = HiasmDesigner::createDockContent(widget);')
+        sdk = this.get_sdk(0)
+        sdk.run_all('dostart')
+        println('}')
+      end
+      if(get('qtDockOwnContent') == 0)
+        println('QTimer::singleShot(0, widget, [&form, widget] {')
+        println('  HiasmDesigner::attach(*widget, form, widget->property("designerContent").toString());')
+        println('});')
+      end
     end
   end
   if(this.name == 'OpenGLWidget')
@@ -33,7 +42,7 @@ func doStart
   end
   for(i = 0; i < this.numevents; i++)
     port = this.pt_event(i).name
-    if(linked(port))
+    if(linked(port) and (this.name != 'DockWidget' or port == 'onFloat' or port == 'onVisible'))
       println('HiasmDesigner::observe(widget, qt_text(', cstr(port), '), [&form](const QVariant &payload) {')
       event(port, code('payload'))
       println('});')

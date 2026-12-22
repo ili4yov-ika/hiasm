@@ -45,7 +45,15 @@ def main():
     sections = catalog.execute("SELECT name FROM elements WHERE tab=1 AND name LIKE '*%' ORDER BY pos").fetchall()
     assert [name for (name,) in sections] == ["*Widgets_" + section for section in (
         "Rush", "Graphics", "Dynamic", "Extended", "Managers", "Layouts", "Experiments",
-        "TupleTree", "MTTable", "Plotting", "Commands")]
+        "TupleTree", "MTTable", "Plotting", "Commands", "QtDesigner")]
+    retired = catalog.execute(
+        "SELECT name FROM elements WHERE name IN ('ToolButton','DoubleSpinBox','DateTimeEdit','DateEdit')"
+    ).fetchall()
+    assert not retired, retired
+    views = catalog.execute(
+        "SELECT name FROM elements WHERE tab=1 AND name IN ('ListView','ModelTreeView','TreeView') ORDER BY name"
+    ).fetchall()
+    assert views == [("ListView",), ("ModelTreeView",), ("TreeView",)], views
     assert catalog.execute("SELECT tab, pos FROM elements WHERE name='MTStrTbl'").fetchone() == (1, 901)
     remaining_mst = ("MST_ArrayRows", "MST_ArrayCols", "MST_Virtual")
     assert catalog.execute("SELECT name, pos FROM elements WHERE tab=1 AND name IN (?,?,?) ORDER BY pos",

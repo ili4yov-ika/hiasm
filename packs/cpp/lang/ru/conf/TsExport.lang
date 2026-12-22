@@ -1,7 +1,7 @@
 Exports scheme strings for Qt Linguist=Экспорт строк схемы для Qt Linguist
 TS file path=Путь к файлу TS
-Target language=Язык перевода
+Target language (empty: application locale, Russian for English)=Язык перевода (пусто: локаль приложения, для английской — русский)
 Source language=Язык оригинала
-Writes marked strings to a TS file=Записывает отмеченные строки в файл TS
+Writes interface text and marked strings to a TS file=Записывает тексты интерфейса и отмеченные строки в файл TS
 Outputs the exported file path=Выдаёт путь к выгруженному файлу
 Reports the export error=Сообщает об ошибке экспорта

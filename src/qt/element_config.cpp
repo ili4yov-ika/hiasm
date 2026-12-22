@@ -6,6 +6,8 @@
 #include <QCursor>
 #include <QDir>
 #include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
 #include <QPainter>
 #include <QPalette>
 #include <QRegularExpression>
@@ -22,7 +24,7 @@ T &entryFor(QList<T> &entries, const QByteArray &key) {
 }
 
 void load(ElementConfig &config, const QDir &packs, const QString &pack, const QString &name, QSet<QString> &visited,
-          bool legacy = false) {
+          bool legacy = false, const QString &language = {}) {
     static const QRegularExpression identifier(QStringLiteral("^[A-Za-z0-9_]+$"));
     if (!identifier.match(name).hasMatch() || !identifier.match(pack).hasMatch()) {
         config.error = QStringLiteral("Invalid element or package name");
@@ -48,6 +50,23 @@ void load(ElementConfig &config, const QDir &packs, const QString &pack, const Q
     }
     if (visited.size() == 1) config.defined = true;
     const QString contents = decodePackageText(file.readAll());
+    QHash<QByteArray, QByteArray> messages;
+    if (language == "ru") {
+        const auto owner = QFileInfo(file).dir().absoluteFilePath("..");
+        const auto suffix = "/lang/ru/conf/" + fileStem + ".lang";
+        const auto read = [&](const QString &base) {
+            if (base.isEmpty()) return;
+            QFile translation(base + suffix);
+            if (!translation.open(QIODevice::ReadOnly)) return;
+            for (const auto &line : decodePackageText(translation.readAll()).toUtf8().split('\n')) {
+                const int split = line.indexOf('=');
+                if (split > 0) messages.insert(line.left(split).trimmed(), line.mid(split + 1).trimmed());
+            }
+        };
+        read(owner);
+        if (QDir::cleanPath(owner) != directory) read(directory);
+    }
+    const auto description = [&](const QByteArray &source) { return messages.value(source.trimmed(), source); };
     QByteArray section, ownClass, ownInterfaces, ownInherit, group;
     for (const auto &line : contents.toUtf8().split('\n')) {
         auto entry = line.trimmed();
@@ -62,7 +81,7 @@ void load(ElementConfig &config, const QDir &packs, const QString &pack, const Q
         const auto value = entry.mid(equals + 1);
         if (section == "[type]" && key.toLower() == "class") ownClass = value.trimmed();
         else if (section == "[type]" && key.toLower() == "info" && visited.size() == 1)
-            config.description = QString::fromUtf8(value.trimmed());
+            config.description = QString::fromUtf8(description(value.trimmed()));
         else if (section == "[edit]") {
             if (key.compare("Class", Qt::CaseInsensitive) == 0) config.editClass = value.trimmed();
             else {
@@ -78,7 +97,7 @@ void load(ElementConfig &config, const QDir &packs, const QString &pack, const Q
         else if (section == "[type]" && key.toLower() == "inherit") {
             ownInherit = value.trimmed();
             for (const auto &parent : value.split(','))
-                load(config, packs, pack, QString::fromUtf8(parent.trimmed()), visited, legacy);
+                load(config, packs, pack, QString::fromUtf8(parent.trimmed()), visited, legacy, language);
         } else if (section == "[property]" || section == "[methods]") {
             const bool optional = key.startsWith('*');
             bool setter = false;
@@ -97,10 +116,10 @@ void load(ElementConfig &config, const QDir &packs, const QString &pack, const Q
                     auto &port = entryFor(config.ports, "do" + key);
                     port.kind = 1;
                     port.optional = true;
-                    port.description = fields.value(0);
+                    port.description = description(fields.value(0));
                 }
                 auto &p = entryFor(config.properties, key);
-                p.description = fields.value(0);
+                p.description = description(fields.value(0));
                 p.group = group;
                 p.setter = p.setter || setter;
                 p.primary = p.primary || primary;
@@ -117,7 +136,7 @@ void load(ElementConfig &config, const QDir &packs, const QString &pack, const Q
                 p.kind = fields.value(1).toInt();
                 p.type = fields.value(2).toInt();
                 p.propertySuffix = property;
-                p.description = fields.value(0);
+                p.description = description(fields.value(0));
             }
         }
     }
@@ -140,6 +159,27 @@ ElementConfig legacyElementConfig(const QString &packs, const QString &pack, con
     QSet<QString> visited;
     load(result, QDir(packs), pack, element, visited, true);
     return result;
+}
+
+ElementConfig localizedElementConfig(const QString &packs, const QString &pack, const QString &element, const QString &language) {
+    if (packs.isEmpty() || language == "en") return elementConfig(packs, pack, element);
+    ElementConfig result;
+    QSet<QString> visited;
+    load(result, QDir(packs), pack, element, visited, false, language);
+    return result;
+}
+
+PackagePalette::PackagePalette(const QString &directory, const QString &language)
+    : languageIndex_(language == "ru" ? 1 : 0) {
+    if (directory.isEmpty()) return;
+    QFile file(QDir(directory).filePath("lang/palette.json"));
+    if (file.open(QIODevice::ReadOnly)) entries_ = QJsonDocument::fromJson(file.readAll()).object();
+}
+
+QString PackagePalette::text(const QString &category, const QString &key, const QString &fallback) const {
+    const auto values = entries_.value(category).toObject().value(key).toArray();
+    const auto translated = values.size() > languageIndex_ ? values.at(languageIndex_).toString() : QString();
+    return translated.isEmpty() ? fallback : translated;
 }
 
 namespace {
@@ -312,6 +352,14 @@ QList<ConfigPort> schemeElementPorts(const QString &packs, const QString &pack, 
             const bool polymorphic = config.className == "EditPoliMulti";
             for (auto &p : ports)
                 if (!polymorphic || !p.name.startsWith("##")) p.kind = p.kind % 2 ? p.kind + 1 : p.kind - 1;
+            if (pack == "cpp" && element.name == "DockWidget") {
+                auto native = elementPorts(owner, element.properties);
+                for (const auto &port : ports)
+                    if (std::none_of(native.cbegin(), native.cend(), [&](const ConfigPort &p) {
+                        return p.name.compare(port.name, Qt::CaseInsensitive) == 0;
+                    })) native.append(port);
+                return native;
+            }
             return ports;
         }
     }

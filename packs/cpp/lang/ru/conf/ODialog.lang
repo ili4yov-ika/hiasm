@@ -1,5 +1,5 @@
 Opening a file=Открытие файла
-Specifies the file selection filter. Format: <Filter Name>|<extension>|<Filter Name>|<extension>...=Задает фильтр выбора файлов. Формат: <Имя Фильтра>|<расширение>|<Имя Фильтра>|<расширение>...
+File filter names and wildcard patterns separated by double vertical bars=Названия фильтров и шаблоны имён файлов, разделённые двойной вертикальной чертой
 Dialogue title=Заголовок диалога
 First launch directory=Каталог первого запуска
 Initial file name in the selection dialog=Начальное имя файла в диалоге выбора

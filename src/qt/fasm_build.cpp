@@ -284,8 +284,13 @@ bool buildFasmScheme(const QString &source, const QString &name, const QString &
     project.directory = directory;
     project.entry = "MainForm";
     Model model(legacySnapshot(project, diagram, name, {}, true));
-    model.translationMessages = QJsonDocument(collectLinguistMessages(diagram, QFileInfo(directory).absolutePath(), "fasm2"))
-        .toJson(QJsonDocument::Compact);
+    for (const auto &layer : diagram.layers) {
+        if (std::none_of(layer.elements.cbegin(), layer.elements.cend(),
+                         [](const auto &element) { return element.name == "TsExport"; })) continue;
+        model.translationMessages = QJsonDocument(collectLinguistMessages(diagram, QFileInfo(directory).absolutePath(), "fasm2"))
+            .toJson(QJsonDocument::Compact);
+        break;
+    }
     QLibrary compiler(rtcgLibrary(package));
     using Build = int (*)(TBuildProcessRec *);
     const auto build = reinterpret_cast<Build>(compiler.resolve("buildProcessProc"));

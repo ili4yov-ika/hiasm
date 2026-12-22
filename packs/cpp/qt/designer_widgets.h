@@ -162,7 +162,7 @@ protected:
 };
 #endif
 
-inline QWidget *create(const QString &kind, const Properties &p, QWidget *parent) {
+inline QWidget *create(const QString &kind, const Properties &p, QWidget *parent, bool preview = false) {
     if (kind == "ToolButton") {
         auto *widget = new QToolButton(parent);
         widget->setText(p.value("Caption"));
@@ -214,12 +214,18 @@ inline QWidget *create(const QString &kind, const Properties &p, QWidget *parent
         return widget;
     }
     if (kind == "DockWidget") {
-        auto *host = new QMainWindow(parent, Qt::Widget);
+        auto *host = new QMainWindow(parent);
+        // QMainWindow adds Qt::Window in its constructor, even with a parent.
+        host->setWindowFlags(Qt::Widget);
         host->setProperty("designerContent", p.value("Content"));
         auto *dock = new QDockWidget(p.value("Caption"), host);
         dock->setObjectName("designerDock");
-        dock->setFeatures(QDockWidget::DockWidgetMovable | QDockWidget::DockWidgetFloatable |
-            (p.value("Closable").toInt() ? QDockWidget::DockWidgetClosable : QDockWidget::NoDockWidgetFeatures));
+        if (preview) {
+            dock->setFeatures(QDockWidget::NoDockWidgetFeatures);
+        } else {
+            dock->setFeatures(QDockWidget::DockWidgetMovable | QDockWidget::DockWidgetFloatable |
+                (p.value("Closable").toInt() ? QDockWidget::DockWidgetClosable : QDockWidget::NoDockWidgetFeatures));
+        }
         constexpr Qt::DockWidgetArea areas[]{Qt::LeftDockWidgetArea, Qt::RightDockWidgetArea,
                                              Qt::TopDockWidgetArea, Qt::BottomDockWidgetArea};
         host->addDockWidget(areas[qBound(0, p.value("Area").toInt(), 3)], dock);
@@ -313,6 +319,14 @@ inline QWidget *create(const QString &kind, const Properties &p, QWidget *parent
 inline QDockWidget *dockOf(QWidget *widget) {
     return widget && qobject_cast<QMainWindow *>(widget) ?
         widget->findChild<QDockWidget *>("designerDock", Qt::FindDirectChildrenOnly) : nullptr;
+}
+
+inline QWidget *createDockContent(QWidget *host) {
+    auto *dock = dockOf(host);
+    auto *content = new QWidget(dock);
+    content->setObjectName("designerDockContent");
+    dock->setWidget(content);
+    return content;
 }
 
 inline void attach(QWidget &host, QWidget &form, const QString &name) {

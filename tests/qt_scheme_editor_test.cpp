@@ -335,6 +335,22 @@ int checkDiagramSelection() {
     CHECK(selected({1}));
     click(canvas->mapFromScene(QPointF(230, 135)));
     CHECK(selected({}) && editor.source() == scheme);
+    auto settings = studioSettings();
+    settings.setValue("editor/copyOnCtrlDrag", true);
+    editor.updateStudioPreferences();
+    click(center(1));
+    click(center(2), Qt::ControlModifier);
+    CHECK(selected({1, 2}));
+    const auto copyFrom = center(1), copyTo = copyFrom + QPoint(34, 24);
+    mouse(viewport, QEvent::MouseButtonPress, copyFrom, Qt::LeftButton, Qt::LeftButton, Qt::ControlModifier);
+    mouse(viewport, QEvent::MouseMove, copyTo, Qt::NoButton, Qt::LeftButton, Qt::ControlModifier);
+    mouse(viewport, QEvent::MouseButtonRelease, copyTo, Qt::LeftButton, Qt::NoButton, Qt::ControlModifier);
+    CHECK(selected({6, 7}));
+    CHECK(element(scene, 1)->pos() == QPointF(110, 34) && element(scene, 6)->pos() == QPointF(144, 58));
+    CHECK(element(scene, 2)->pos() == QPointF(175, 65) && element(scene, 7)->pos() == QPointF(209, 89));
+    editor.document()->undo();
+    CHECK(editor.source() == scheme);
+    settings.remove("editor/copyOnCtrlDrag");
     return 0;
 }
 

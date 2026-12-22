@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../../packs/cpp/qt/align_geometry.h"
+
 #include "scheme_diagram.h"
 #include <QByteArray>
 #include <QHash>
@@ -63,6 +65,11 @@ inline const QSet<QByteArray> designerWidgets{
     "UndoView", "Frame", "MdiArea", "DockWidget", "FontComboBox", "DoubleSpinBox", "TimeEdit", "DateEdit",
     "DateTimeEdit", "Dial", "KeySequenceEdit", "TextBrowser", "GraphicsView", "CalendarWidget", "LCDNumber", "OpenGLWidget"
 };
+
+inline int dockAlignment(int area) {
+    constexpr int sides[]{HiasmAlign::Left, HiasmAlign::Right, HiasmAlign::Top, HiasmAlign::Bottom};
+    return sides[qBound(0, area, 3)];
+}
 inline bool pageContainer(QByteArrayView name) {
     return name == "PageControl" || name == "ToolBox" || name == "StackedWidget";
 }

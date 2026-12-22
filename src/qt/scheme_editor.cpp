@@ -1,4 +1,5 @@
 #include "scheme_editor.h"
+#include "appearance.h"
 #include "core_editor_script.h"
 #include "core_ftp_dialog.h"
 #include "studio_tools.h"
@@ -48,6 +49,16 @@
 namespace {
 QString trEditor(const char *text) {
     return QCoreApplication::translate("SchemeEditor", text);
+}
+
+QString hintTemplate(QString format, const QString &fallback, std::initializer_list<QPair<QString, QString>> entries) {
+    if (format.isEmpty()) return fallback;
+    for (const auto &[token, value] : entries) format.replace(token, value);
+    return format;
+}
+
+QPointF snapToStep(QPointF position, int step) {
+    return {qRound64(position.x() / step) * qreal(step), qRound64(position.y() / step) * qreal(step)};
 }
 
 enum ItemRole { FrameRole = 4, MinimumFrameSizeRole, ElementIdRole, HintIndexRole, PortOwnerRole };
@@ -120,12 +131,41 @@ QImage schemeThumbnail(const SchemeLayer &layer, const QString &root, const QStr
     return image;
 }
 
-class CoreAnnotationItem final : public QGraphicsRectItem {
+class SchemeElementItem : public QGraphicsRectItem {
+public:
+    using QGraphicsRectItem::QGraphicsRectItem;
+    bool selectionFrame = true, selectionColor = false;
+    QColor highlight;
+
+protected:
+    void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) override {
+        auto base = *option;
+        base.state.setFlag(QStyle::State_Selected, false);
+        QGraphicsRectItem::paint(painter, &base, widget);
+        paintSelection(painter);
+    }
+
+    void paintSelection(QPainter *painter) const {
+        if (!isSelected()) return;
+        if (selectionColor) {
+            auto fill = highlight;
+            fill.setAlpha(70);
+            painter->fillRect(rect(), fill);
+        }
+        if (selectionFrame) {
+            painter->setBrush(Qt::NoBrush);
+            painter->setPen(QPen(highlight, 0, Qt::DashLine));
+            painter->drawRect(rect());
+        }
+    }
+};
+
+class CoreAnnotationItem final : public SchemeElementItem {
 public:
     CoreAnnotationItem(const QString &name, const ElementConfig &config,
                        const QList<QPair<QString, QString>> &values, const QRectF &rect,
                        const QPalette &colors, const QFont &font, bool legacy, QImage picture)
-        : QGraphicsRectItem(rect), name_(name), colors_(colors), font_(font), legacy_(legacy) {
+        : SchemeElementItem(rect), name_(name), colors_(colors), font_(font), legacy_(legacy) {
         for (const auto &property : config.properties)
             properties_.insert(property.name, QString::fromUtf8(property.initial));
         for (const auto &[name, value] : values) properties_.insert(name.toUtf8(), value);
@@ -242,11 +282,7 @@ public:
             painter->drawText(area.adjusted(margin, 1, -margin, -1), horizontal[qBound(0,h,2)] |
                               vertical[qBound(0,v,2)] | Qt::TextWordWrap, text_);
         }
-        if (isSelected()) {
-            painter->setBrush(Qt::NoBrush);
-            painter->setPen(QPen(colors_.color(QPalette::Highlight), 1, Qt::DashLine));
-            painter->drawRect(area);
-        }
+        paintSelection(painter);
         painter->restore();
     }
 
@@ -288,9 +324,9 @@ private:
     }
 };
 
-class SdkFrameItem final : public QGraphicsRectItem {
+class SdkFrameItem final : public SchemeElementItem {
 public:
-    using QGraphicsRectItem::QGraphicsRectItem;
+    using SchemeElementItem::SchemeElementItem;
     QRectF boundingRect() const override { return rect().adjusted(-4,-4,4,4); }
     QPainterPath shape() const override {
         QPainterPath border;
@@ -394,9 +430,14 @@ SchemeEditor::SchemeEditor(const QString &source, const QString &fileName, const
     form_->setObjectName("formDesigner");
     ui_.formScroll->setWidget(form_);
     connect(form_, &FormCanvas::previewThemeChanged, this, [this] {
-        if (isFormView()) refreshForm();
+        if (isFormEditorOpen()) refreshForm();
     });
+    connect(form_, &FormCanvas::closeRequested, this, [this] { setFormView(false); });
     connect(form_, &FormCanvas::elementSelected, this, [this](int index) {
+        if (floatingFormOpen_) {
+            if (editingSource()) ui_.editorViews->setCurrentWidget(ui_.diagramPage);
+            floatingFormEditing_ = true;
+        }
         scene_->clearSelection();
         if (index >= 0 && index < elementItems_.size()) elementItems_.at(index)->setSelected(true);
     });
@@ -412,9 +453,7 @@ SchemeEditor::SchemeEditor(const QString &source, const QString &fileName, const
         }
         emit primaryPropertyRequested();
     });
-    connect(form_, &FormCanvas::placementRequested, this, [this](const QString &name, const QPoint &position) {
-        insertElement(name, position);
-    });
+    connect(form_, &FormCanvas::placementRequested, this, &SchemeEditor::insertFormElement);
     ui_.pathLayout->setAlignment(Qt::AlignLeft);
     auto *children = new QMenu(ui_.childLevels);
     children->addAction(trEditor("No nested schemes"))->setEnabled(false);
@@ -457,6 +496,7 @@ SchemeEditor::SchemeEditor(const QString &source, const QString &fileName, const
         cancelWireRouteDrag();
         cancelDiagramTool();
         const auto *view = ui_.editorViews->currentWidget();
+        if (view == ui_.sourcePage) floatingFormEditing_ = false;
         ui_.zoomValue->setVisible(view == ui_.diagramPage);
         ui_.zoomSlider->setVisible(view == ui_.diagramPage);
         ui_.selectionCount->setVisible(view != ui_.sourcePage);
@@ -464,13 +504,11 @@ SchemeEditor::SchemeEditor(const QString &source, const QString &fileName, const
             refreshDiagram(false);
         else {
             updateNavigation();
-            if (isFormView()) {
-                refreshForm();
-            } else {
-                if (view == ui_.sourcePage) revealSourceLevel();
-                emit selectionChanged();
-            }
+            if (view == ui_.sourcePage) revealSourceLevel();
+            if (isFormEditorOpen() && !diagramDirty_) refreshForm();
+            else emit selectionChanged();
         }
+        updateFormPresentation();
     });
     connect(document(), &QTextDocument::contentsChanged, this, [this] {
         searchLayer_ = -1;
@@ -507,6 +545,15 @@ bool SchemeEditor::insertElement(const QString &name) {
     if (isFormView() && !position) return false;
     cancelPlacement();
     cancelDiagramTool();
+    return position ? insertFormElement(name, position->position, position->container) : insertElement(name, std::nullopt);
+}
+
+bool SchemeEditor::insertFormElement(const QString &name, const QPoint &position, int container) {
+    if (container >= 0) {
+        const auto depth = navigation_.size();
+        enterChild(container);
+        if (depth == navigation_.size()) return false;
+    }
     return insertElement(name, position);
 }
 
@@ -515,7 +562,7 @@ bool SchemeEditor::armPlacement(const QString &name, const QIcon &icon) {
     cancelDiagramTool();
     if (diagramDirty_ || diagram_.errorLine || name.isEmpty()) return false;
     if (isFormView()) {
-        if (ui_.formScroll->isHidden() || !form_->positionFor(name)) return false;
+        if (!hasEditableForm() || !form_->positionFor(name)) return false;
         form_->armPlacement(name, icon);
     } else {
         if (ui_.editorViews->currentWidget() != ui_.diagramPage) return false;
@@ -535,15 +582,25 @@ void SchemeEditor::cancelPlacement() {
     if (form_->placementArmed()) form_->armPlacement({});
 }
 
-bool SchemeEditor::insertElement(const QString &name, std::optional<QPoint> at) {
-    if (ui_.editorViews->currentWidget() == ui_.sourcePage || diagramDirty_ || diagram_.errorLine) return false;
-    const auto &layer = diagram_.layers.at(navigation_.last().layer);
+static QSet<int> schemeIds(const SchemeDiagram &diagram) {
     QSet<int> ids;
-    for (const auto &sdk : diagram_.layers)
+    for (const auto &sdk : diagram.layers)
         for (const auto &e : sdk.elements) {
             ids.insert(e.id);
             if (const auto primary = lineBreakPrimary(e)) ids.insert(primary->first);
         }
+    return ids;
+}
+
+static QString dockSdk(int frame, int content) {
+    return QStringLiteral("BEGIN_SDK\n  Add(EditMulti,%1,14,14)\n  {\n  }\n"
+                          "  Add(DockContent,%2,56,56)\n  {\n  }\nEND_SDK\n").arg(frame).arg(content);
+}
+
+bool SchemeEditor::insertElement(const QString &name, std::optional<QPoint> at) {
+    if (ui_.editorViews->currentWidget() == ui_.sourcePage || diagramDirty_ || diagram_.errorLine) return false;
+    const auto &layer = diagram_.layers.at(navigation_.last().layer);
+    auto ids = schemeIds(diagram_);
     int id = 1;
     auto allocateId = [&] {
         while (ids.contains(id)) ++id;
@@ -553,6 +610,8 @@ bool SchemeEditor::insertElement(const QString &name, std::optional<QPoint> at) 
     const int ownerId = allocateId();
     const auto pack = packName();
     const auto config = elementConfig(editorPackRoot(pack), pack, name);
+    const auto settings = studioSettings();
+    const int containerInset = 2 * qBound(0, settings.value("editor/containerOffset", 21).toInt(), 100);
     const auto formPosition = isFormView() ? at : std::nullopt;
     QPoint position;
     if (at && !formPosition) {
@@ -562,15 +621,17 @@ bool SchemeEditor::insertElement(const QString &name, std::optional<QPoint> at) 
         for (const auto *item : elementItems_) {
             if (!item->data(FrameRole).toBool()) continue;
             const auto bounds = item->mapRectToScene(item->rect()).toRect();
-            position = bounds.topLeft() + QPoint(42,42);
+            position = bounds.topLeft() + QPoint(containerInset, containerInset);
             while (elementItem(scene_->itemAt(position + QPoint(12,12), QTransform()))) {
                 position.rx() += 56;
-                if (position.x() + 32 >= bounds.right()) { position.setX(bounds.left() + 42); position.ry() += 49; }
+                if (position.x() + 32 >= bounds.right()) { position.setX(bounds.left() + containerInset); position.ry() += 49; }
             }
             break;
         }
         while (elementItem(scene_->itemAt(position, QTransform()))) position += QPoint(14, 28);
     }
+    if (settings.value("editor/snap", false).toBool())
+        position = snapToStep(position, qBound(1, settings.value("editor/snapStep", 5).toInt(), 100)).toPoint();
     QTextCursor cursor(document());
     cursor.setPosition(int(layer.insertionOffset));
     QString entry;
@@ -587,7 +648,10 @@ bool SchemeEditor::insertElement(const QString &name, std::optional<QPoint> at) 
     if (name == "LineBreak") initial += QStringLiteral(" Primary=[%1,-70,0]\n").arg(allocateId());
     entry += QStringLiteral("Add(%1,%2,%3,%4)\n{\n%5}\n")
         .arg(name).arg(ownerId).arg(position.x()).arg(position.y()).arg(initial);
-    if (pageControl || polymorph) {
+    if (pack == "cpp" && name == "DockWidget") {
+        const int frame = allocateId();
+        entry += dockSdk(frame, allocateId());
+    } else if (pageControl || polymorph) {
         const auto frame = [&](int id) {
             return QStringLiteral("BEGIN_SDK\n  Add(EditPolyMulti,%1,14,14)\n  {\n   WorkCount=#5:##add|8:##select|8:##delete|7:##clear|\n   VarCount=#7:##count|7:##index|\n  }\n").arg(id);
         };
@@ -635,7 +699,7 @@ const SchemeElement *SchemeEditor::inspectedElement() const {
         return nullptr;
     const auto index = selected.first()->data(0).toInt();
     if (isFormView()) {
-        if (ui_.formScroll->isHidden()) return nullptr;
+        if (!hasEditableForm()) return nullptr;
         const auto target = form_->propertyTarget(index);
         return target ? &diagram_.layers.at(target->first).elements.at(target->second) : nullptr;
     }
@@ -830,7 +894,7 @@ void SchemeEditor::refreshDiagram(bool resetNavigation) {
         navigation_[i].name = owner->name;
     }
     drawLayer(!resetNavigation);
-    if (ui_.editorViews->currentWidget() == ui_.formPage) refreshForm();
+    if (isFormEditorOpen()) refreshForm();
 }
 
 void SchemeEditor::drawLayer(bool retainView) {
@@ -860,10 +924,12 @@ void SchemeEditor::drawLayer(bool retainView) {
     const auto &layer = diagram_.layers.at(navigation_.last().layer);
     const QFontMetrics metrics(font());
     const auto colors = palette();
+    const auto settings = studioSettings();
     const bool dark = colors.color(QPalette::Base).lightness() < 128;
     const QColor missingColor(dark ? "#ffb66d" : "#973e0b");
-    if (studioSettings().value("editor/grid", true).toBool()) {
-        QPixmap grid(10, 10);
+    if (settings.value("editor/grid", true).toBool()) {
+        const int step = qBound(3, settings.value("editor/gridStep", 10).toInt(), 100);
+        QPixmap grid(step, step);
         grid.fill(colors.color(QPalette::Base));
         QPainter painter(&grid);
         auto dot = colors.color(QPalette::Text);
@@ -877,6 +943,26 @@ void SchemeEditor::drawLayer(bool retainView) {
     }
 
     const auto pack = packName(), root = editorPackRoot(pack);
+    const auto language = settings.value("appearance/language", "ru").toString();
+    const PackagePalette localization(packageDirectory(root, pack), language);
+    const bool showElementHints = settings.value("editor/elementHints", true).toBool();
+    const bool showPointHints = settings.value("editor/pointHints", true).toBool();
+    const bool showWireHints = settings.value("editor/wireHints", true).toBool();
+    const auto elementHintText = settings.value("editor/elementHintText").toString();
+    const auto pointHintText = settings.value("editor/pointHintText").toString();
+    const auto wireHintText = settings.value("editor/wireHintText").toString();
+    const auto elementColor = preferenceColor(settings, "editor/colors/element");
+    const auto pointColor = preferenceColor(settings, "editor/colors/point", QColor("#79e65a"));
+    const QColor pointColors[] = {pointColor, preferenceColor(settings, "editor/colors/workPoint", pointColor),
+        preferenceColor(settings, "editor/colors/eventPoint", pointColor), preferenceColor(settings, "editor/colors/varPoint", pointColor),
+        preferenceColor(settings, "editor/colors/dataPoint", pointColor)};
+    const auto eventColor = preferenceColor(settings, "editor/colors/eventWire", QColor(dark ? "#89abff" : "#193991"));
+    const auto dataColor = preferenceColor(settings, "editor/colors/dataWire", QColor(dark ? "#ff8888" : "#a72324"));
+    const bool frameSelection = settings.value("editor/selectionFrame", true).toBool();
+    const bool colorSelection = settings.value("editor/selectionColor", false).toBool();
+    const bool markMissing = settings.value("editor/markMissingElements", true).toBool();
+    const bool markInvalid = settings.value("editor/markMissingPoints", true).toBool();
+    const bool markFrozen = settings.value("editor/markFrozen", true).toBool();
     QHash<int, QGraphicsRectItem *> itemsById;
     QHash<int, QSet<QString>> usedPorts;
     QHash<int, QHash<QString,QPointF>> anchors;
@@ -889,7 +975,7 @@ void SchemeEditor::drawLayer(bool retainView) {
         const auto &element = layer.elements.at(i);
         auto visible = usedPorts.value(element.id);
         for (const auto &name : element.explicitPorts) visible.insert(name.toCaseFolded());
-        const auto config = elementConfig(root, pack, element.name);
+        const auto config = localizedElementConfig(root, pack, element.name, language);
         const bool missing = !config.defined;
         const bool frame = config.isSdkFrame();
         const auto *original = linkedOriginal(layer, element);
@@ -910,7 +996,7 @@ void SchemeEditor::drawLayer(bool retainView) {
         const bool labelOnly = lineBreak || element.name == "Check" || sdkButton;
         QString caption = labelOnly ? propertyText(element.value("Caption")) : element.name;
         if (caption.isEmpty()) caption = lineBreak ? QStringLiteral("+") : sdkButton ? QStringLiteral("Button") : element.name;
-        if (missing)
+        if (missing && markMissing)
             caption = QStringLiteral("! ") + element.name;
         else if (element.name == "Check")
             caption.prepend(element.value("Check").toInt() == 0 ? QStringLiteral("☑ ") : QStringLiteral("☐ "));
@@ -929,7 +1015,7 @@ void SchemeEditor::drawLayer(bool retainView) {
             annotation || sdkButton ? qBound(minimum.width(), frameProperty(element, "Width", initialSize("Width", element.name == "LinkTip" ? 220 : 100)), 8192) : minimum.width();
         const int height = frame ? qMax(minimum.height(), frameProperty(element, "Height", 200)) :
             annotation || sdkButton ? qBound(minimum.height(), frameProperty(element, "Height", initialSize("Height", 32)), 8192) : minimum.height();
-        QGraphicsRectItem *item;
+        SchemeElementItem *item;
         if (frame) {
             item = new SdkFrameItem(0, 0, width, height);
             item->setData(FrameRole, true);
@@ -960,15 +1046,20 @@ void SchemeEditor::drawLayer(bool retainView) {
             bool custom = false;
             const auto bgr = element.value("@Color").toUInt(&custom);
             const QColor color((bgr & 255), (bgr >> 8) & 255, (bgr >> 16) & 255);
-            item = scene_->addRect(0, 0, width, height, QPen(colors.color(QPalette::Mid)),
-                custom && bgr <= 0xffffff ? QBrush(color) : brush);
+            item = new SchemeElementItem(0, 0, width, height);
+            item->setPen(QPen(colors.color(QPalette::Mid)));
+            item->setBrush(custom && bgr <= 0xffffff ? QBrush(color) : elementColor.isValid() ? QBrush(elementColor) : brush);
+            scene_->addItem(item);
         }
-        if (missing) {
+        item->selectionFrame = frameSelection;
+        item->selectionColor = colorSelection;
+        item->highlight = colors.color(QPalette::Highlight);
+        if (missing && markMissing) {
             item->setPen(QPen(missingColor, 1, Qt::DashLine));
             item->setBrush(colors.brush(QPalette::Button));
         }
         const bool frozen = element.value("@Freeze") == "1";
-        if (frozen) {
+        if (frozen && markFrozen) {
             auto pen = item->pen();
             pen.setStyle(Qt::DashLine);
             item->setPen(pen);
@@ -982,10 +1073,14 @@ void SchemeEditor::drawLayer(bool retainView) {
             ? trEditor("%1 (%2)\nDouble-click to open the nested scheme").arg(element.name).arg(element.id)
             : QStringLiteral("%1 (%2)").arg(element.name).arg(element.id);
         if (missing) tooltip += u'\n' + trEditor("Element unavailable in package %1.").arg(pack);
+        const auto description = localization.text("hints", element.name, config.description);
+        if (!description.isEmpty()) tooltip += u'\n' + description;
         QStringList comment;
         if (decodeSchemeLines(element.value("@Hint"), comment) && !comment.isEmpty())
             tooltip += "\n\n" + comment.join(u'\n');
-        item->setToolTip(tooltip);
+        if (showElementHints) item->setToolTip(hintTemplate(elementHintText, tooltip,
+            {{"%name%", element.name}, {"%id%", QString::number(element.id)}, {"%info%", description},
+             {"%hint%", comment.join(u'\n')}}));
         if (!frame && !annotation && (icon.isNull() || labelOnly)) {
             auto *text = new QGraphicsSimpleTextItem(metrics.elidedText(caption, Qt::ElideRight, width - 8), item);
             text->setFont(font());
@@ -1022,9 +1117,10 @@ void SchemeEditor::drawLayer(bool retainView) {
             auto *point = new QGraphicsEllipseItem(-2.5,-2.5,5,5,item);
             point->setPos(at);
             point->setPen(QPen(QColor("#435043"), 0));
-            point->setBrush(QColor("#79e65a"));
+            point->setBrush(pointColors[p.kind]);
             const auto description = QString::fromUtf8(p.description).trimmed();
-            point->setToolTip(description.isEmpty() ? name : name + u'\n' + description);
+            if (showPointHints) point->setToolTip(hintTemplate(pointHintText, description.isEmpty() ? name : name + u'\n' + description,
+                {{"%name%", name}, {"%hint%", description}, {"%args%", QString::fromUtf8(p.description).section("ARG(", 1).section(')', 0, 0)}}));
             point->setData(2, name);
             point->setData(3, p.kind);
             point->setData(PortOwnerRole, portOwner);
@@ -1057,8 +1153,8 @@ void SchemeEditor::drawLayer(bool retainView) {
             wireAnchor(targetRect, bends.isEmpty() ? sourceRect.center() : bends.last()));
         const bool data = dataSources.contains({id, sourcePoint});
         const bool missing = !sourceAnchors.contains(sourcePoint) || !targetAnchors.contains(targetPoint);
-        QPen wirePen(data ? QColor(dark ? "#ff8888" : "#a72324") : QColor(dark ? "#89abff" : "#193991"));
-        if (missing) {
+        QPen wirePen(data ? dataColor : eventColor);
+        if (missing && markInvalid) {
             wirePen.setColor(missingColor);
             wirePen.setStyle(Qt::DashLine);
         }
@@ -1069,7 +1165,8 @@ void SchemeEditor::drawLayer(bool retainView) {
         wires_[l] = pathItem;
         auto tooltip = trEditor("%1 → %2").arg(link.sourcePoint, link.targetPoint);
         if (missing) tooltip += u'\n' + trEditor("The connection uses a point unavailable in this package.");
-        pathItem->setToolTip(tooltip);
+        if (showWireHints) pathItem->setToolTip(hintTemplate(wireHintText, tooltip,
+            {{"%from%", link.sourcePoint}, {"%to%", link.targetPoint}}));
     }
     for (auto *item : elementItems_)
         item->setSelected(selected.contains(item->data(ElementIdRole).toInt()));
@@ -1082,7 +1179,24 @@ void SchemeEditor::drawLayer(bool retainView) {
 }
 
 void SchemeEditor::enterChild(int index, int childIndex) {
-    const auto &e = diagram_.layers.at(navigation_.last().layer).elements.at(index);
+    const auto layer = navigation_.last().layer;
+    const auto &original = diagram_.layers.at(layer).elements.at(index);
+    const bool dock = packName() == "cpp" && original.name == "DockWidget";
+    QSize dockSize = dock && isFormView() ? form_->dockSize(index) : QSize{};
+    if (dock && original.childLayers.isEmpty() && !original.linkOwner) {
+        // Schemes saved before docks became containers acquire their SDK on first use.
+        auto ids = schemeIds(diagram_);
+        int frame = 1;
+        while (ids.contains(frame)) ++frame;
+        int content = frame + 1;
+        while (ids.contains(content)) ++content;
+        const auto end = original.declaration.start + original.declaration.length;
+        auto addition = dockSdk(frame, content);
+        if (end && source().at(end - 1) != u'\n') addition.prepend(u'\n');
+        applySourceEdits({{{end, 0}, addition}});
+        if (isFormView()) dockSize = form_->dockSize(index);
+    }
+    const auto &e = diagram_.layers.at(layer).elements.at(index);
     if (e.childLayers.isEmpty()) return;
     if (childIndex < 0) {
         childIndex = int(e.childLayers.size()) - 1;
@@ -1096,7 +1210,7 @@ void SchemeEditor::enterChild(int index, int childIndex) {
         }
     }
     if (childIndex >= e.childLayers.size()) return;
-    navigation_.append({e.childLayers.at(childIndex), e.id, e.name, childIndex});
+    navigation_.append({e.childLayers.at(childIndex), e.id, e.name, childIndex, dockSize});
     showCurrentLevel();
 }
 
@@ -1104,7 +1218,9 @@ int SchemeEditor::selectedCompositeIndex() const {
     const auto selected = selectedIndices();
     if (selected.size() != 1) return -1;
     const int index = selected.first();
-    return diagram_.layers.at(navigation_.last().layer).elements.at(index).childLayers.isEmpty() ? -1 : index;
+    const auto &element = diagram_.layers.at(navigation_.last().layer).elements.at(index);
+    const bool dock = packName() == "cpp" && element.name == "DockWidget" && !element.linkOwner;
+    return element.childLayers.isEmpty() && !dock ? -1 : index;
 }
 
 void SchemeEditor::editCompositeComponent() {
@@ -1130,8 +1246,8 @@ void SchemeEditor::showCurrentLevel() {
     cancelPlacement();
     pendingPort_.clear();
     drawLayer();
-    if (isFormView()) refreshForm();
-    else if (ui_.editorViews->currentWidget() == ui_.sourcePage) revealSourceLevel();
+    if (isFormEditorOpen()) refreshForm();
+    if (ui_.editorViews->currentWidget() == ui_.sourcePage) revealSourceLevel();
 }
 
 void SchemeEditor::revealSourceLevel() {
@@ -1145,7 +1261,10 @@ void SchemeEditor::updateNavigation() {
     bool canEnter = ui_.editorViews->currentWidget() == ui_.sourcePage;
     if (!diagram_.errorLine) {
         const auto &elements = diagram_.layers.at(navigation_.last().layer).elements;
-        canEnter |= std::any_of(elements.cbegin(), elements.cend(), [](const auto &element) { return element.child >= 0; });
+        const bool cpp = packName() == "cpp";
+        canEnter |= std::any_of(elements.cbegin(), elements.cend(), [cpp](const auto &element) {
+            return element.child >= 0 || (cpp && element.name == "DockWidget" && !element.linkOwner);
+        });
     }
     ui_.childLevels->setEnabled(canEnter);
 
@@ -1194,7 +1313,7 @@ void SchemeEditor::populateChildLevels() {
         const auto &elements = diagram_.layers.at(navigation_.last().layer).elements;
         for (int i = 0; i < elements.size(); ++i) {
             const auto &element = elements.at(i);
-            if (element.child < 0) continue;
+            if (element.child < 0 && !(packName() == "cpp" && element.name == "DockWidget" && !element.linkOwner)) continue;
             const auto title = QStringLiteral("%1 [%2]").arg(element.name).arg(element.id);
             const bool polymorph = element.name == "PolymorphMulti" && packName() == "cpp";
             const bool pagesSupported = packName() == "cpp" && PackagePorts::pageContainer(element.name.toUtf8());
@@ -1277,14 +1396,72 @@ void SchemeEditor::refreshForm() {
     QString host;
     if (navigation_.size() > 1)
         host = QString::fromUtf8(elementConfig(editorPackRoot(pack), pack, navigation_.last().name).sub);
-    const bool available = !diagram_.errorLine && form_->setLayer(diagram_, layer, pack, host);
-    ui_.formScroll->setVisible(available);
-    ui_.formUnavailable->setVisible(!available);
-    if (available) {
+    formAvailable_ = !diagram_.errorLine && form_->setLayer(diagram_, layer, pack, host, navigation_.last().dockSize);
+    updateFormPresentation();
+    if (formAvailable_) {
         const auto selected = scene_->selectedItems();
         form_->selectElement(selected.size() == 1 ? selected.first()->data(0).toInt() : -1);
     }
     emit selectionChanged();
+}
+
+bool SchemeEditor::isFormEditorOpen() const {
+    return floatingFormEnabled_ ? floatingFormOpen_ : ui_.editorViews->currentWidget() == ui_.formPage;
+}
+
+bool SchemeEditor::isFormView() const {
+    return isFormEditorOpen() && (!floatingFormEnabled_ || floatingFormEditing_);
+}
+
+void SchemeEditor::setFormView(bool enabled) {
+    if (!floatingFormEnabled_) {
+        ui_.editorViews->setCurrentWidget(enabled ? ui_.formPage : ui_.diagramPage);
+        return;
+    }
+    floatingFormOpen_ = enabled;
+    floatingFormEditing_ = enabled;
+    cancelPlacement();
+    if (enabled && editingSource()) ui_.editorViews->setCurrentWidget(ui_.diagramPage);
+    else if (enabled && diagramDirty_) refreshDiagram(false);
+    else if (enabled) refreshForm();
+    else {
+        updateFormPresentation();
+        emit selectionChanged();
+    }
+    if (enabled && !formAvailable_) emit editorNotice(trEditor("This scheme has no editable form."));
+}
+
+void SchemeEditor::updateFormPresentation() {
+    if (floatingFormEnabled_ && !floatingForm_) {
+        floatingForm_ = form_->createFloatingWindow(this);
+        floatingForm_->setAttribute(Qt::WA_ShowWithoutActivating);
+        floatingForm_->setObjectName(QStringLiteral("floatingFormEditor"));
+        floatingForm_->setWindowTitle(trEditor("Form editor"));
+        floatingForm_->installEventFilter(this);
+    }
+    if (floatingFormEnabled_ && form_->parentWidget() != floatingForm_) {
+        ui_.formScroll->takeWidget();
+        form_->setFloatingWindow(floatingForm_);
+    } else if (!floatingFormEnabled_ && ui_.formScroll->widget() != form_) {
+        ui_.formScroll->setWidget(form_);
+        form_->setFloatingWindow(nullptr);
+    }
+    const bool showForm = isFormEditorOpen() && formAvailable_ && isVisible();
+    ui_.formScroll->setVisible(formAvailable_ && !floatingFormEnabled_);
+    ui_.formUnavailable->setVisible(!formAvailable_);
+    if (!floatingForm_) return;
+    const bool floating = showForm && floatingFormEnabled_;
+    if (floating) {
+        for (auto *action : actions())
+            if (!floatingForm_->actions().contains(action)) floatingForm_->addAction(action);
+    }
+    if (floating && !floatingFormPositioned_) {
+        floatingForm_->move(ui_.editorViews->currentWidget()->mapToGlobal(QPoint(12, 26)));
+        floatingFormPositioned_ = true;
+    }
+    if (floating && floatingForm_->isHidden() && floatingForm_->isMinimized())
+        floatingForm_->setWindowState(floatingForm_->windowState() & ~Qt::WindowMinimized);
+    floatingForm_->setVisible(floating);
 }
 
 void SchemeEditor::commitGeometry(int index, const QRect &rect, bool form, int layer, const QRect &before) {
@@ -1316,6 +1493,18 @@ void SchemeEditor::commitPositions() {
     if (ui_.editorViews->currentWidget() != ui_.diagramPage || diagram_.errorLine || diagramDirty_)
         return;
     const auto &elements = diagram_.layers.at(navigation_.last().layer).elements;
+    const auto settings = studioSettings();
+    const bool snap = settings.value("editor/snap", false).toBool();
+    const int step = qBound(1, settings.value("editor/snapStep", 5).toInt(), 100);
+    QPointF adjustment;
+    if (snap) {
+        for (auto *item : elementItems_) {
+            const auto &element = elements.at(item->data(0).toInt());
+            if (item->pos() == element.position) continue;
+            adjustment = snapToStep(item->pos(), step) - item->pos();
+            break;
+        }
+    }
     QTextCursor cursor(document());
     cursor.beginEditBlock();
     auto replace = [&cursor](const SchemeTextSpan &span, qreal value) {
@@ -1326,7 +1515,10 @@ void SchemeEditor::commitPositions() {
     // Work backwards so text replacements cannot shift the remaining offsets.
     for (qsizetype index = elements.size(); index-- > 0;) {
         const auto &element = elements.at(index);
-        const auto newPosition = elementItems_.at(index)->pos();
+        auto *item = elementItems_.at(index);
+        if (item->pos() == element.position) continue;
+        const auto newPosition = item->pos() + adjustment;
+        item->setPos(newPosition);
         if (!qFuzzyCompare(newPosition.y() + 1, element.position.y() + 1))
             replace(element.yText, newPosition.y());
         if (!qFuzzyCompare(newPosition.x() + 1, element.position.x() + 1))
@@ -1604,9 +1796,17 @@ QList<QPointF> SchemeEditor::wireRouteAt(const QPoint &position) const {
 
 void SchemeEditor::finishWireRouteDrag(const QPoint &position) {
     const int connection = wireRouteDrag_->connection;
-    const auto vertices = wireRouteAt(position);
+    auto vertices = wireRouteAt(position);
     const bool changed = vertices != wireRouteDrag_->vertices;
     cancelWireRouteDrag();
+    if (changed && studioSettings().value("editor/simplifyWires", true).toBool()) {
+        for (qsizetype i = vertices.size() - 2; i > 0; --i) {
+            const auto a = vertices.at(i - 1), b = vertices.at(i), c = vertices.at(i + 1);
+            const auto ab = b - a, bc = c - b;
+            if (a == b || b == c || (qFuzzyIsNull(ab.x() * bc.y() - ab.y() * bc.x()) && QPointF::dotProduct(ab, bc) > 0))
+                vertices.removeAt(i);
+        }
+    }
     if (changed) commitWireBends(connection, vertices.sliced(1, vertices.size() - 2));
 }
 
@@ -1892,14 +2092,14 @@ void SchemeEditor::canvasMenu(const QPoint &point) {
 
 QWidget *SchemeEditor::captureSurface() const {
     if (editingSource()) return ui_.sourceEditor->viewport();
-    if (isFormView()) return ui_.formScroll->isHidden() ? nullptr : ui_.formScroll->viewport();
+    if (isFormView()) return hasEditableForm() ? form_->parentWidget() : nullptr;
     return diagramActive() ? ui_.canvas->viewport() : nullptr;
 }
 
 void SchemeEditor::reloadElementDefinitions() {
     if (diagramDirty_) return;
     drawLayer(true);
-    if (isFormView()) refreshForm();
+    if (isFormEditorOpen()) refreshForm();
 }
 
 bool SchemeEditor::runEditorScripts(const QString &hook, const QString &argument, std::optional<int> button) {
@@ -2053,25 +2253,55 @@ void SchemeEditor::loadCorePicture(const QString &address, bool cache, int refre
 
 void SchemeEditor::updateStudioPreferences() {
     auto settings = studioSettings();
+    const bool floating = settings.value("form/editFormat", "fixed") == "floating";
+    if (floatingFormEnabled_ != floating) {
+        const bool wasOpen = isFormEditorOpen();
+        floatingFormEnabled_ = floating;
+        floatingFormOpen_ = floating && wasOpen;
+        floatingFormEditing_ = floatingFormOpen_;
+        if (floating && wasOpen) ui_.editorViews->setCurrentWidget(ui_.diagramPage);
+        ui_.editorViews->setTabVisible(ui_.editorViews->indexOf(ui_.formPage), !floating);
+        if (!floating && wasOpen) ui_.editorViews->setCurrentWidget(ui_.formPage);
+    }
+    ui_.canvas->setRenderHint(QPainter::Antialiasing, settings.value("editor/smoothWires", true).toBool());
+    const auto showHints = settings.value("editor/linkHints", true).toBool();
+    if (showHints != preferredLinkHintsVisible_) linkHintsVisible_ = showHints;
+    preferredLinkHintsVisible_ = showHints;
+    copyOnCtrlDrag_ = settings.value("editor/copyOnCtrlDrag", false).toBool();
+    const bool navigation = settings.value("appearance/showNavigation", true).toBool();
+    ui_.pathScroll->setVisible(navigation);
     ui_.sourceEditor->setLineWrapMode(settings.value("source/wrap", false).toBool() ?
                                     QPlainTextEdit::WidgetWidth : QPlainTextEdit::NoWrap);
     auto sourceFont = QApplication::font(ui_.sourceEditor);
     const auto pointSize = settings.value("source/fontSize", 0).toInt();
     if (pointSize > 0) sourceFont.setPointSize(pointSize);
     ui_.sourceEditor->setFont(sourceFont);
+    ui_.sourceEditor->setDisplayOptions(settings.value("source/lineNumbers", false).toBool(),
+                                       qBound(0, settings.value("source/leftMargin", 0).toInt(), 128));
     if (ui_.canvas->scene() && !diagramDirty_) reloadElementDefinitions();
+    updateFormPresentation();
+}
+
+void SchemeEditor::showEvent(QShowEvent *event) {
+    QWidget::showEvent(event);
+    if (isFormEditorOpen()) updateFormPresentation();
+}
+
+void SchemeEditor::hideEvent(QHideEvent *event) {
+    if (floatingForm_) floatingForm_->hide();
+    QWidget::hideEvent(event);
 }
 
 void SchemeEditor::changeEvent(QEvent *event) {
     QWidget::changeEvent(event);
     if (event->type() == QEvent::PaletteChange && !diagramDirty_) {
         drawLayer(true);
-        if (isFormView()) refreshForm();
+        if (isFormEditorOpen()) refreshForm();
     }
 }
 
 bool SchemeEditor::diagramActive() const {
-    return ui_.editorViews->currentWidget() == ui_.diagramPage && !diagramDirty_ && !diagram_.errorLine;
+    return ui_.editorViews->currentWidget() == ui_.diagramPage && !isFormView() && !diagramDirty_ && !diagram_.errorLine;
 }
 
 bool SchemeEditor::canZoom(bool in) const {
@@ -2098,6 +2328,11 @@ void SchemeEditor::setLinkHintsVisible(bool visible) {
 void SchemeEditor::drawLinkHints(QGraphicsRectItem *item, const SchemeElement &element,
                                  const QList<QPair<QString, QString>> &values, const ElementConfig &config) {
     const auto colors = palette();
+    const auto settings = studioSettings();
+    const auto background = preferenceColor(settings, "editor/colors/linkedHint");
+    const auto foreground = background.isValid() ? QColor(background.lightness() > 127 ? Qt::black : Qt::white) :
+                                                   colors.color(QPalette::ToolTipText);
+    const auto line = preferenceColor(settings, "editor/colors/hintLine", colors.color(QPalette::Mid));
     for (int index = 0; index < element.hints.size(); ++index) {
         const auto &hint = element.hints.at(index);
         const auto property = std::find_if(config.properties.cbegin(), config.properties.cend(), [&](const auto &p) {
@@ -2122,21 +2357,21 @@ void SchemeEditor::drawLinkHints(QGraphicsRectItem *item, const SchemeElement &e
 
         auto *box = new QGraphicsRectItem(item);
         box->setPos(QPointF(hint.offset) - QPointF(3, 3));
-        box->setBrush(colors.brush(QPalette::ToolTipBase));
+        box->setBrush(background.isValid() ? QBrush(background) : colors.brush(QPalette::ToolTipBase));
         box->setPen(QPen(colors.color(QPalette::Mid), 0));
         box->setZValue(1);
         box->setData(HintIndexRole, index);
         box->setAcceptedMouseButtons(Qt::NoButton);
         auto *label = new QGraphicsTextItem(value, box);
         label->setFont(font());
-        label->setDefaultTextColor(colors.color(QPalette::ToolTipText));
+        label->setDefaultTextColor(foreground);
         label->setAcceptedMouseButtons(Qt::NoButton);
         label->setTextWidth(qBound(36, hint.size.width(), 1200) + 6);
         auto area = label->boundingRect();
         area.setHeight(qMax(area.height(), qBound(0, hint.size.height(), 1200) + 6.0));
         box->setRect(area);
         auto *connector = new QGraphicsLineItem(QLineF(item->rect().center(), box->mapToParent(area.center())), item);
-        connector->setPen(QPen(colors.color(QPalette::Mid), 0, Qt::DashLine));
+        connector->setPen(QPen(line, 0, Qt::DashLine));
         connector->setFlag(QGraphicsItem::ItemStacksBehindParent);
         connector->setAcceptedMouseButtons(Qt::NoButton);
     }
@@ -2261,16 +2496,58 @@ bool SchemeEditor::handleDiagramTool(QMouseEvent *event) {
 }
 
 bool SchemeEditor::eventFilter(QObject *watched, QEvent *event) {
+    if (watched == floatingForm_ && event->type() == QEvent::Close) {
+        setFormView(false);
+        return true;
+    }
+    if (watched == floatingForm_ && event->type() == QEvent::WindowActivate && floatingFormOpen_ && !floatingFormEditing_) {
+        if (editingSource()) ui_.editorViews->setCurrentWidget(ui_.diagramPage);
+        floatingFormEditing_ = true;
+        emit selectionChanged();
+    }
     if (event->type() == QEvent::KeyPress && static_cast<QKeyEvent *>(event)->key() == Qt::Key_Escape &&
-        (!placement_.isEmpty() || form_->placementArmed() || wireDrag_ || wireRouteDrag_ ||
+        (!placement_.isEmpty() || form_->placementArmed() || wireDrag_ || wireRouteDrag_ || copyDrag_ ||
             diagramTool_ != DiagramTool::None)) {
         cancelPlacement();
         cancelWireDrag();
         cancelWireRouteDrag();
+        copyDrag_.reset();
+        ui_.canvas->viewport()->unsetCursor();
         cancelDiagramTool();
         return true;
     }
     if (watched == ui_.canvas->viewport()) {
+        if (event->type() == QEvent::MouseButtonPress && floatingFormEditing_) {
+            floatingFormEditing_ = false;
+            form_->armPlacement({});
+            emit selectionChanged();
+        }
+        if (copyDrag_) {
+            if (event->type() == QEvent::Hide) {
+                copyDrag_.reset();
+                ui_.canvas->viewport()->unsetCursor();
+            } else if (event->type() == QEvent::MouseMove) {
+                const auto *mouse = static_cast<QMouseEvent *>(event);
+                if ((mouse->position().toPoint() - copyDrag_->start).manhattanLength() >= QApplication::startDragDistance())
+                    ui_.canvas->viewport()->setCursor(Qt::DragCopyCursor);
+                return true;
+            } else if (event->type() == QEvent::MouseButtonRelease && static_cast<QMouseEvent *>(event)->button() == Qt::LeftButton) {
+                const auto mouse = static_cast<QMouseEvent *>(event)->position().toPoint();
+                const auto [start, id] = *copyDrag_;
+                copyDrag_.reset();
+                ui_.canvas->viewport()->unsetCursor();
+                auto ids = selectionIds();
+                if ((mouse - start).manhattanLength() < QApplication::startDragDistance()) {
+                    if (!ids.remove(id)) ids.insert(id);
+                    selectIds(ids);
+                } else {
+                    if (!ids.contains(id)) selectIds({id});
+                    const auto fragment = selectionFragment();
+                    if (!fragment.isEmpty()) pasteFragment(fragment, false, ui_.canvas->mapToScene(mouse) - ui_.canvas->mapToScene(start));
+                }
+                return true;
+            }
+        }
         if (wireRouteDrag_) {
             if (event->type() == QEvent::Hide) cancelWireRouteDrag();
             if (event->type() == QEvent::MouseMove) {
@@ -2314,7 +2591,9 @@ bool SchemeEditor::eventFilter(QObject *watched, QEvent *event) {
             auto *point = ui_.canvas->itemAt(mouse->position().toPoint());
             if (mouse->button() == Qt::LeftButton && mouse->modifiers().testFlag(Qt::ControlModifier)) {
                 if (auto *item = elementItem(point)) {
-                    item->setSelected(!item->isSelected());
+                    if (copyOnCtrlDrag_ && !protectedElement(item->data(0).toInt()))
+                        copyDrag_ = CopyDrag{mouse->position().toPoint(), item->data(ElementIdRole).toInt()};
+                    else item->setSelected(!item->isSelected());
                     return true;
                 }
             }

@@ -40,6 +40,7 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QInputDialog>
+#include <QKeyEvent>
 #include <QFormLayout>
 #include <QHeaderView>
 #include <QLineEdit>
@@ -56,6 +57,8 @@
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QTabWidget>
+#include <QTabBar>
+#include <QToolTip>
 #include <QDockWidget>
 #include <QDir>
 #include <QSaveFile>
@@ -138,19 +141,22 @@ public:
     using QStyledItemDelegate::QStyledItemDelegate;
     void initStyleOption(QStyleOptionViewItem *option, const QModelIndex &index) const override {
         QStyledItemDelegate::initStyleOption(option, index);
-        if (!option->icon.isNull()) option->text.clear();
-        else option->text = option->text.left(3);
+        if (!parent()->property("showCaptions").toBool()) {
+            if (!option->icon.isNull()) option->text.clear();
+            else option->text = option->text.left(3);
+        }
     }
 };
 
 class PaletteGrid final : public QListWidget {
 public:
-    explicit PaletteGrid(QWidget *parent) : QListWidget(parent) {
+    explicit PaletteGrid(QWidget *parent, bool captions = false) : QListWidget(parent) {
         setViewMode(QListView::IconMode);
         setMovement(QListView::Static);
         setResizeMode(QListView::Adjust);
         setIconSize(QSize(24, 24));
-        setGridSize(QSize(32, 32));
+        setProperty("showCaptions", captions);
+        setGridSize(captions ? QSize(95, 48) : QSize(32, 32));
         setFrameShape(QFrame::NoFrame);
         setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
         setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
@@ -222,20 +228,48 @@ HiasmQtMainWindow::HiasmQtMainWindow(QWidget *parent, bool restoreSession) : QMa
     });
 
     createMenus();
+    qApp->installEventFilter(this);
+    ui_.tabs->tabBar()->setMouseTracking(true);
     initializeCommandLayouts();
     autosave_ = new QTimer(this);
     connect(autosave_, &QTimer::timeout, this, [this] {
         if (process_) return;
+        const auto settings = studioSettings();
+        const auto folder = settings.value("general/autosaveFolder").toString().trimmed();
+        const bool activeOnly = settings.value("general/autosaveActiveOnly", false).toBool();
+        if (!folder.isEmpty() && (isInLegacyInstallation(folder) || !QDir().mkpath(folder))) {
+            statusBar()->showMessage(trMain("Could not create the autosave folder."), 5000);
+            return;
+        }
         for (int i = 0; i < ui_.tabs->count(); ++i) {
             auto *editor = qobject_cast<SchemeEditor *>(ui_.tabs->widget(i));
-            if (editor && editor->document()->isModified() && !editor->fileName().isEmpty() &&
-                !isInLegacyInstallation(editor->fileName())) saveEditor(editor, editor->fileName());
+            if (!editor || (activeOnly && editor != currentEditor()) || !editor->document()->isModified()) continue;
+            if (folder.isEmpty()) {
+                if (!editor->fileName().isEmpty() && !isInLegacyInstallation(editor->fileName()))
+                    saveEditor(editor, editor->fileName());
+                continue;
+            }
+            auto id = editor->property("autosaveId").toString();
+            if (id.isEmpty()) {
+                id = QUuid::createUuid().toString(QUuid::WithoutBraces);
+                editor->setProperty("autosaveId", id);
+            }
+            const auto name = QFileInfo(editor->fileName()).completeBaseName();
+            const auto path = QDir(folder).filePath((name.isEmpty() ? QStringLiteral("Project") : name) + '-' + id + ".sha");
+            if (!writeSchemeFile(path, editor->encodedSource()))
+                statusBar()->showMessage(trMain("Could not write an autosave copy."), 5000);
         }
     });
     updateStudioPreferences();
     statusBar()->showMessage(trMain("Ready"));
     if (restoreSession) restoreStudioSession();
-    if (!ui_.tabs->count()) createFromTemplate(QStringLiteral(":/hiasm/templates/cpp/MainForm.sha"));
+    const auto settings = studioSettings();
+    if (!ui_.tabs->count() && (!restoreSession || settings.value("general/newOnStartup", true).toBool()))
+        createFromTemplate(QStringLiteral(":/hiasm/templates/cpp/MainForm.sha"));
+    if (restoreSession && settings.value("general/startupLog", false).toBool()) {
+        ui_.debugOutput->appendPlainText(trMain("Startup restored %1 scheme(s).").arg(editorCount()));
+        ui_.debugOutput->appendPlainText(trMain("Package folders") + u'\n' + nativePackRoots().join(u'\n'));
+    }
 }
 
 void HiasmQtMainWindow::createActions() {
@@ -351,7 +385,7 @@ void HiasmQtMainWindow::createToolbarMenus() {
 }
 
 void HiasmQtMainWindow::createToolsMenu() {
-    ui_.actionStudioSettings->setIcon(QIcon(":/hiasm/actions/setup.png"));
+    ui_.actionStudioSettings->setIcon(studioSettingsIcon());
     ui_.actionPackages->setIcon(QIcon(":/hiasm/actions/pack.png"));
     ui_.actionSchemeStatistics->setIcon(QIcon(":/hiasm/actions/stinfo.png"));
     ui_.actionScreenshot->setIcon(QIcon(":/hiasm/actions/capture.png"));
@@ -375,6 +409,7 @@ void HiasmQtMainWindow::createToolsMenu() {
         if (editPackageCompilers(this, currentPack())) updateBuildSettings();
     });
     auto *install = new QAction(trMain("Install package…"), this);
+    install->setObjectName(QStringLiteral("actionInstallPackage"));
     ui_.serviceMenu->insertAction(ui_.actionPackages, install);
     connect(install, &QAction::triggered, this, [this] {
         const auto file = QFileDialog::getOpenFileName(this, trMain("Install package…"), {},
@@ -507,11 +542,46 @@ void HiasmQtMainWindow::updateStudioPreferences() {
     auto settings = studioSettings();
     const auto theme = settings.value("appearance/theme", "system").toString();
     if (auto *action = findChild<QAction *>("theme_" + theme); action && !action->isChecked()) action->trigger();
+    ui_.menuBar->setVisible(settings.value("appearance/showMenu", true).toBool());
+    ui_.tabs->tabBar()->setVisible(settings.value("appearance/tabHeaders", true).toBool());
+    const int splitterWidth = qBound(0, settings.value("appearance/splitterWidth", 0).toInt(), 24);
+    QString style;
+    if (splitterWidth) style += QStringLiteral("QMainWindow::separator { width: %1px; height: %1px; }").arg(splitterWidth);
+    if (settings.value("appearance/titleGradient", false).toBool())
+        style += QStringLiteral("QDockWidget::title { background: qlineargradient(x1:0, y1:0, x2:0, y2:1, "
+                                "stop:0 palette(button), stop:1 palette(window)); }");
+    if (style != styleSheet()) setStyleSheet(style);
+    const auto mode = settings.value("appearance/paletteMode", "docked").toString();
+    if (ui_.paletteDock->property("studioDockMode") != mode) {
+        if (mode == "floating" || ui_.paletteDock->property("studioDockMode").isValid()) ui_.paletteDock->setFloating(mode == "floating");
+        ui_.paletteDock->setProperty("studioDockMode", mode);
+    }
+    propertyDescription_->setMinimumHeight(qBound(0, settings.value("appearance/propertyHintHeight", 42).toInt(), 300));
+    const int nameWidth = qBound(0, settings.value("appearance/propertyNameWidth", 0).toInt(), 500);
+    ui_.properties->header()->setSectionResizeMode(0, nameWidth ? QHeaderView::Interactive : QHeaderView::Stretch);
+    if (nameWidth) ui_.properties->setColumnWidth(0, nameWidth);
+    auto tipPalette = QApplication::palette("QTipLabel");
+    if (const auto background = preferenceColor(settings, "editor/colors/tooltip"); background.isValid()) {
+        tipPalette.setColor(QPalette::ToolTipBase, background);
+        tipPalette.setColor(QPalette::ToolTipText, background.lightness() > 127 ? Qt::black : Qt::white);
+    }
+    QToolTip::setPalette(tipPalette);
+    const auto bindings = FormCanvas::bindings();
+    const QPair<QAction *, FormCanvas::Binding> bindingActions[]{{ui_.actionBindEdges, FormCanvas::BindEdges},
+        {ui_.actionBindCenter, FormCanvas::BindCenter}, {ui_.actionBindPadding, FormCanvas::BindPadding}};
+    for (const auto &[action, binding] : bindingActions) {
+        const QSignalBlocker blocker(action);
+        action->setChecked(bindings.testFlag(binding));
+    }
     for (int i = 0; i < ui_.tabs->count(); ++i)
         if (auto *editor = qobject_cast<SchemeEditor *>(ui_.tabs->widget(i))) editor->updateStudioPreferences();
     const auto minutes = qBound(0, settings.value("general/autosaveMinutes", 0).toInt(), 120);
     if (minutes) autosave_->start(minutes * 60000);
     else autosave_->stop();
+    palettePack_.clear();
+    updatePalette();
+    updateProperties();
+    updateEditActions();
     updateProjectPanels();
 }
 
@@ -615,7 +685,7 @@ void HiasmQtMainWindow::updateEditActions() {
     ui_.actionUndo->setEnabled(editor && editor->document()->isUndoAvailable());
     ui_.actionRedo->setEnabled(editor && editor->document()->isRedoAvailable());
     const auto state = editor ? editor->editState() : SchemeEditState{};
-    const bool hasForm = editor && editor->hasEditableForm();
+    const bool hasForm = editor && editor->hasEditableForm() && studioSettings().value("form/alignment", true).toBool();
     for (auto *action : {ui_.actionBindEdges, ui_.actionBindCenter, ui_.actionBindPadding}) action->setEnabled(hasForm);
     ui_.actionParentComponent->setEnabled(editor && editor->canGoToParentComponent());
     ui_.actionEditComponent->setEnabled(editor && editor->canEditCompositeComponent());
@@ -1113,6 +1183,13 @@ void HiasmQtMainWindow::updatePalette() {
         return result;
     };
     const auto connection = QUuid::createUuid().toString();
+    const auto settings = studioSettings();
+    const PackagePalette localization(packageDirectory(root, pack), settings.value("appearance/language", "ru").toString());
+    const bool captions = settings.value("appearance/paletteLabels", false).toBool();
+    const bool hints = settings.value("appearance/paletteHints", true).toBool();
+    const bool collapse = settings.value("appearance/paletteCollapse", false).toBool();
+    const bool activate = settings.value("appearance/paletteActivate", false).toBool();
+    const bool closeAfterSelection = settings.value("appearance/paletteClose", false).toBool();
     {
         auto db = QSqlDatabase::addDatabase("QSQLITE", connection);
         db.setDatabaseName(catalog);
@@ -1146,11 +1223,8 @@ void HiasmQtMainWindow::updatePalette() {
                 if (lastGroup != id) {
                     const bool first = !group;
                     auto *header = new QToolButton(contents);
-                    auto caption = groupName;
-                    if ((pack == "cpp" || pack == "fasm2") && groupName == "CrossPlatform") caption = trMain("Cross-platform");
-                    if ((pack == "cpp" || pack == "fasm2") && groupName == "Localization") caption = trMain("Localization");
-                    if (pack == "fasm2" && groupName == "Ports") caption = trMain("Ports");
-                    header->setText(caption);
+                    header->setText(localization.text("groups", groupName, groupName));
+                    header->setObjectName("paletteGroup");
                     header->setCheckable(true);
                     header->setChecked(first);
                     header->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
@@ -1167,6 +1241,11 @@ void HiasmQtMainWindow::updatePalette() {
                         header->setArrowType(open ? Qt::DownArrow : Qt::RightArrow);
                         group->setVisible(open);
                     });
+                    if (collapse) connect(header, &QToolButton::toggled, contents, [contents, header](bool open) {
+                        if (!open) return;
+                        for (auto *other : contents->findChildren<QToolButton *>("paletteGroup", Qt::FindDirectChildrenOnly))
+                            if (other != header) other->setChecked(false);
+                    });
                     header->setContextMenuPolicy(Qt::CustomContextMenu);
                     connect(header, &QWidget::customContextMenuRequested, this, [this, header, group, elementNames](const QPoint &pos) {
                         QStringList names;
@@ -1178,8 +1257,8 @@ void HiasmQtMainWindow::updatePalette() {
                     lastGroup = id;
                 }
                 if (name.startsWith('*')) {
-                    grid = new PaletteGrid(group);
-                    auto section = description.isEmpty() ? name.mid(name.indexOf(u'_') + 1) : description;
+                    grid = new PaletteGrid(group, captions);
+                    auto section = localization.text("sections", name, description.isEmpty() ? name.mid(name.indexOf(u'_') + 1) : description);
                     if (section.startsWith('*')) section.remove(0, 1);
                     auto *heading = new QToolButton(group);
                     heading->setObjectName("paletteSection");
@@ -1201,11 +1280,14 @@ void HiasmQtMainWindow::updatePalette() {
                     });
                 }
                 if (!grid || name.startsWith('*')) {
-                    if (!grid) grid = new PaletteGrid(group);
+                    if (!grid) grid = new PaletteGrid(group, captions);
                     sections->addWidget(grid);
                     grid->setVisible(!name.startsWith('*'));
-                    connect(grid, &QListWidget::itemClicked, this, [this](QListWidgetItem *item) {
-                        armPaletteElement(item->text(), item->icon());
+                    connect(grid, &QListWidget::itemClicked, this, [this, activate, closeAfterSelection](QListWidgetItem *item) {
+                        if (activate) {
+                            if (auto *editor = currentEditor()) editor->insertElement(item->text());
+                        } else armPaletteElement(item->text(), item->icon());
+                        if (closeAfterSelection) ui_.paletteDock->hide();
                     });
                     grid->setContextMenuPolicy(Qt::CustomContextMenu);
                     connect(grid, &QWidget::customContextMenuRequested, this, [this, grid](const QPoint &pos) {
@@ -1215,7 +1297,7 @@ void HiasmQtMainWindow::updatePalette() {
                     const auto insert = [this](QListWidgetItem *item) {
                         if (auto *editor = currentEditor()) editor->insertElement(item->text());
                     };
-                    connect(grid, &QListWidget::itemDoubleClicked, this, insert);
+                    if (!activate) connect(grid, &QListWidget::itemDoubleClicked, this, insert);
                     auto *enter = new QShortcut(QKeySequence(Qt::Key_Return), grid);
                     enter->setKeys({QKeySequence(Qt::Key_Return), QKeySequence(Qt::Key_Enter)});
                     enter->setContext(Qt::WidgetWithChildrenShortcut);
@@ -1225,7 +1307,7 @@ void HiasmQtMainWindow::updatePalette() {
                 }
                 if (name.startsWith('*')) continue;
                 auto *item = new QListWidgetItem(elementIcon(root, pack, name), name, grid);
-                item->setToolTip(name + "\n" + description);
+                if (hints) item->setToolTip(name + "\n" + localization.text("hints", name, description));
                 grid->show();
             }
         } else {
@@ -1438,7 +1520,7 @@ void HiasmQtMainWindow::updateProperties() {
     const auto selectedKey = ui_.properties->currentItem() ? ui_.properties->currentItem()->data(0, Qt::UserRole + 1).toString() : QString();
     const auto scroll = ui_.properties->verticalScrollBar()->value();
     ui_.actionFormEdit->setEnabled(currentEditor() != nullptr);
-    ui_.actionFormEdit->setChecked(currentEditor() && currentEditor()->isFormView());
+    ui_.actionFormEdit->setChecked(currentEditor() && currentEditor()->isFormEditorOpen());
     ui_.properties->clear();
     propertyDescription_->clear();
     if (const auto *editor = currentEditor()) {
@@ -1447,7 +1529,14 @@ void HiasmQtMainWindow::updateProperties() {
         const auto pack = editor->packName();
         const auto packRoot = editorPackRoot(pack);
         const auto translations = editor->selectedTranslations();
-        const auto config = elementConfig(packRoot, pack, rows.first().second);
+        const auto settings = studioSettings();
+        const auto config = localizedElementConfig(packRoot, pack, rows.first().second,
+                                                   settings.value("appearance/language", "ru").toString());
+        const bool highlightProperties = settings.value("appearance/highlightProperties", true).toBool();
+        const bool showPropertyPoints = settings.value("appearance/propertyPoints", true).toBool();
+        const auto defaultColor = preferenceColor(settings, "appearance/colors/defaultProperty");
+        const auto managerColor = preferenceColor(settings, "appearance/colors/managerProperty");
+        const auto methodColor = preferenceColor(settings, "appearance/colors/methodProperty");
         const bool legacyColors = !nativePackRoots().contains(packRoot);
         const bool fasmTheme = pack == "fasm2" && fasm2ThemedControl(rows.first().second.toStdString());
         const bool themedColors = !legacyColors && (pack == "cpp" || fasmTheme);
@@ -1514,7 +1603,7 @@ void HiasmQtMainWindow::updateProperties() {
                     font.setBold(true);
                     item->setFont(0, font);
                 }
-                if (p.setter) checkbox(item, QStringLiteral("do") + name);
+                if (p.setter && showPropertyPoints) checkbox(item, QStringLiteral("do") + name);
                 if (p.type == 3 || p.type == 5 || p.type == 19 || p.type == data_array || imageProperty(p.type)) {
                     const bool data = p.type == 3;
                     const bool array = p.type == data_array;
@@ -1663,6 +1752,15 @@ void HiasmQtMainWindow::updateProperties() {
                 auto *parent = p.group.isEmpty() ? nullptr : group(QString::fromUtf8(p.group.left(separator)),
                     separator < 0 ? QString() : QString::fromUtf8(p.group.mid(separator + 1)));
                 auto *item = addProperty(name, value, p, parent);
+                const auto color = p.setter && methodColor.isValid() ? methodColor :
+                    p.type == data_element && managerColor.isValid() ? managerColor :
+                    found == saved.cend() ? defaultColor : QColor();
+                if (color.isValid()) item->setForeground(0, color);
+                if (highlightProperties && found != saved.cend()) {
+                    auto font = item->font(0);
+                    font.setBold(true);
+                    item->setFont(0, font);
+                }
                 if (p.type == 8 && supportsDarkColor(name) && !name.startsWith(u'@')) {
                     const auto key = name + darkSuffix;
                     auto dark = p;
@@ -1781,7 +1879,7 @@ void HiasmQtMainWindow::addEditor(SchemeEditor *editor) {
 }
 
 void HiasmQtMainWindow::openSchemeDialog() {
-    const auto fileName = QFileDialog::getOpenFileName(this, trMain("Open scheme"), QString(),
+    const auto fileName = QFileDialog::getOpenFileName(this, trMain("Open scheme"), studioSettings().value("general/projectFolder").toString(),
         trMain("HiAsm schemes (*.sha);;All files (*)"));
     if (!fileName.isEmpty() && !openScheme(fileName))
         QMessageBox::warning(this, trMain("Open scheme"), trMain("The scheme could not be opened."));
@@ -1840,8 +1938,24 @@ bool HiasmQtMainWindow::saveCurrentAs() {
 }
 
 bool HiasmQtMainWindow::saveEditorAs(SchemeEditor *editor) {
-    const auto seed = editor->fileName().isEmpty() ? QStringLiteral("Project.sha") : QFileInfo(editor->fileName()).fileName();
-    const auto directory = isInLegacyInstallation(editor->fileName()) ? QDir::home() : QDir::current();
+    const auto settings = studioSettings();
+    const auto folder = settings.value("general/projectFolder").toString().trimmed();
+    const auto directory = !folder.isEmpty() && QDir(folder).exists() && !isInLegacyInstallation(folder) ? QDir(folder) :
+        isInLegacyInstallation(editor->fileName()) ? QDir::home() : QDir::current();
+    auto seed = QFileInfo(editor->fileName()).fileName();
+    if (seed.isEmpty()) {
+        const auto mask = QFileInfo(settings.value("general/projectName", "Project%num%.sha").toString().trimmed()).fileName();
+        seed = mask.isEmpty() ? QStringLiteral("Project%num%.sha") : mask;
+        if (seed.contains("%num%")) {
+            for (int number = 1; number <= 10000; ++number) {
+                auto candidate = seed;
+                candidate.replace("%num%", QString::number(number));
+                if (directory.exists(candidate)) continue;
+                seed = candidate;
+                break;
+            }
+        }
+    }
     const auto fileName = QFileDialog::getSaveFileName(this, trMain("Save scheme"), directory.filePath(seed),
         trMain("HiAsm schemes (*.sha);;All files (*)"));
     return !fileName.isEmpty() && saveEditor(editor, fileName);
@@ -1853,6 +1967,8 @@ void HiasmQtMainWindow::closeCurrent() { closeEditor(ui_.tabs->currentIndex()); 
 bool HiasmQtMainWindow::confirmClose(SchemeEditor *editor) {
     if (!editor->document()->isModified())
         return true;
+    if (studioSettings().value("general/saveNamedChanges", false).toBool() && !editor->fileName().isEmpty() &&
+        !isInLegacyInstallation(editor->fileName())) return saveEditor(editor, editor->fileName());
     const auto name = ui_.tabs->tabText(ui_.tabs->indexOf(editor));
     const auto answer = QMessageBox::question(this, trMain("Close scheme"),
         trMain("Save changes to %1 before closing?").arg(name),
@@ -1895,6 +2011,19 @@ void HiasmQtMainWindow::closeEvent(QCloseEvent *event) {
     }
     saveStudioSession();
     QMainWindow::closeEvent(event);
+}
+
+bool HiasmQtMainWindow::eventFilter(QObject *watched, QEvent *event) {
+    if (watched == ui_.tabs->tabBar() && event->type() == QEvent::MouseMove &&
+        studioSettings().value("appearance/tabMode", "click") == "hover") {
+        const auto *mouse = static_cast<QMouseEvent *>(event);
+        const int index = ui_.tabs->tabBar()->tabAt(mouse->position().toPoint());
+        if (index >= 0 && mouse->buttons() == Qt::NoButton) ui_.tabs->setCurrentIndex(index);
+    }
+    if (event->type() == QEvent::KeyRelease && static_cast<QKeyEvent *>(event)->key() == Qt::Key_Alt &&
+        QApplication::activeWindow() == this && !studioSettings().value("appearance/showMenu", true).toBool())
+        ui_.menuBar->setVisible(ui_.menuBar->isHidden());
+    return QMainWindow::eventFilter(watched, event);
 }
 
 void HiasmQtMainWindow::runCurrent() {

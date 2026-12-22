@@ -3,6 +3,10 @@
 <TS version="2.1" language="ru_RU" sourcelanguage="en">
 <context>
     <name>MainWindow</name>
+    <message><source>Could not create the autosave folder.</source><translation>Не удалось создать папку автосохранения.</translation></message>
+    <message><source>Could not write an autosave copy.</source><translation>Не удалось записать копию для восстановления.</translation></message>
+    <message><source>Startup restored %1 scheme(s).</source><translation>Схемы, открытые при запуске (%1).</translation></message>
+    <message><source>Package folders</source><translation>Папки пакетов</translation></message>
     <message><source>Tools</source><translation>Сервис</translation></message>
     <message><source>Settings</source><translation>Настройка</translation></message>
     <message><source>Command editor</source><translation>Редактор команд</translation></message>
@@ -339,6 +343,9 @@ Artwork: Nic</source><translation>Руководитель проекта — Di
 </context>
 <context>
     <name>SchemeEditor</name>
+    <message><source>Form editor</source><translation>Редактор формы</translation></message>
+    <message><source>Delete elements</source><translation>Удаление элементов</translation></message>
+    <message><source>Delete the selected elements?</source><translation>Удалить выделенные элементы?</translation></message>
     <message><source>Script refers to missing element %1.</source><translation>Скрипт ссылается на отсутствующий элемент %1.</translation></message>
     <message><source>Script cannot set property %1.</source><translation>Скрипт не может изменить свойство %1.</translation></message>
     <message><source>Scheme report</source><translation>Отчёт о схеме</translation></message>
@@ -404,6 +411,8 @@ Double-click to open the nested scheme</source><translation>%1 (%2)
 </context>
 <context>
     <name>FormCanvas</name>
+    <message><source>Form editor</source><translation>Редактор формы</translation></message>
+    <message><source>Move the form editor window</source><translation>Переместить окно редактора формы</translation></message>
     <message><source>Preview in a native window</source><translation>Предпросмотр в системном окне</translation></message>
     <message><source>Preview theme</source><translation>Тема предпросмотра</translation></message>
     <message><source>Use form theme</source><translation>По свойству формы</translation></message>
@@ -413,6 +422,109 @@ Double-click to open the nested scheme</source><translation>%1 (%2)
 </context>
 <context>
     <name>StudioTools</name>
+    <message><source>Saving</source><translation>Сохранение</translation></message>
+    <message><source>Save changes on close</source><translation>Сохранять изменения при закрытии</translation></message>
+    <message><source>Save named schemes when closing them. Unsaved schemes still ask for a file name.</source><translation>Именованные схемы сохраняются при закрытии. Для безымянной схемы по-прежнему запрашивается имя файла.</translation></message>
+    <message><source>Gradient in panel titles</source><translation>Градиент в заголовках панелей</translation></message>
+    <message><source>Copy when dragging with Ctrl</source><translation>Копирование при перетаскивании с Ctrl</translation></message>
+    <message><source>Scheme editor</source><translation>Редактор схемы</translation></message>
+    <message><source>Form editor</source><translation>Редактор формы</translation></message>
+    <message><source>Project</source><translation>Проект</translation></message>
+    <message><source>Startup</source><translation>Запуск среды</translation></message>
+    <message><source>Alignment</source><translation>Выравнивание</translation></message>
+    <message><source>Grid</source><translation>Сетка</translation></message>
+    <message><source>Tooltips</source><translation>Подсказки</translation></message>
+    <message><source>Points</source><translation>Точки</translation></message>
+    <message><source>Elements</source><translation>Элементы</translation></message>
+    <message><source>Connections</source><translation>Связи</translation></message>
+    <message><source>Syntax</source><translation>Синтаксис</translation></message>
+    <message><source>Colors</source><translation>Цвета</translation></message>
+    <message><source>Element selection</source><translation>Выделение элемента</translation></message>
+    <message><source>Linked hints</source><translation>Линкуемые подсказки</translation></message>
+    <message><source>Other</source><translation>Прочее</translation></message>
+    <message><source>Panel splitter</source><translation>Разделитель панелей</translation></message>
+    <message><source>Element palette</source><translation>Палитра элементов</translation></message>
+    <message><source>Tab manager</source><translation>Менеджер вкладок</translation></message>
+    <message><source>Property panel</source><translation>Панель свойств</translation></message>
+    <message><source>Bindings</source><translation>Привязки</translation></message>
+    <message><source>Active document only</source><translation>Только редактируемый файл</translation></message>
+    <message><source>Autosave folder</source><translation>Папка для автосохранения</translation></message>
+    <message><source>An empty path saves named schemes in place. A folder keeps recovery copies, including unsaved schemes.</source><translation>При пустом пути именованные схемы сохраняются на месте. В выбранной папке создаются копии для восстановления, в том числе для безымянных схем.</translation></message>
+    <message><source>Zero disables autosave.</source><translation>Ноль отключает автосохранение.</translation></message>
+    <message><source>Show startup logo</source><translation>Отображать логотип</translation></message>
+    <message><source>Log startup</source><translation>Лог загрузки</translation></message>
+    <message><source>New scheme on startup</source><translation>Новый проект при запуске</translation></message>
+    <message><source>Project name pattern</source><translation>Маска имени</translation></message>
+    <message><source>%num% is replaced by the first available number.</source><translation>Вместо %num% подставляется первый свободный номер.</translation></message>
+    <message><source>Project folder</source><translation>Папка проектов</translation></message>
+    <message><source>Default folder for opening and saving new schemes.</source><translation>Начальная папка при открытии и сохранении новых схем.</translation></message>
+    <message><source>Snap scheme elements</source><translation>Выравнивать элементы схемы</translation></message>
+    <message><source>Snap step</source><translation>Величина выравнивания</translation></message>
+    <message><source>Grid step</source><translation>Шаг сетки</translation></message>
+    <message><source>Show</source><translation>Отображать</translation></message>
+    <message><source>Text</source><translation>Текст</translation></message>
+    <message><source>Placeholders %name%, %hint% and %args%. Empty uses the default tooltip.</source><translation>Подстановки %name%, %hint% и %args%. Пустое поле оставляет стандартную подсказку.</translation></message>
+    <message><source>Placeholders %name%, %id%, %info% and %hint%. Empty uses the default tooltip.</source><translation>Подстановки %name%, %id%, %info% и %hint%. Пустое поле оставляет стандартную подсказку.</translation></message>
+    <message><source>Placeholders %from% and %to%. Empty uses the default tooltip.</source><translation>Подстановки %from% и %to%. Пустое поле оставляет стандартную подсказку.</translation></message>
+    <message><source>Frame</source><translation>Рамка</translation></message>
+    <message><source>Highlight color</source><translation>Выделять цветом</translation></message>
+    <message><source>Antialias connections</source><translation>Сглаживание связей</translation></message>
+    <message><source>Remove redundant bends</source><translation>Удалять лишние точки</translation></message>
+    <message><source>Mark missing elements</source><translation>Отмечать отсутствующие элементы</translation></message>
+    <message><source>Mark invalid connections</source><translation>Отмечать ошибочные связи</translation></message>
+    <message><source>Mark frozen elements</source><translation>Отмечать замороженные элементы</translation></message>
+    <message><source>Element</source><translation>Элемент</translation></message>
+    <message><source>Point</source><translation>Точка</translation></message>
+    <message><source>Work–Event connection</source><translation>Связь Work–Event</translation></message>
+    <message><source>Var–Data connection</source><translation>Связь Var–Data</translation></message>
+    <message><source>Work point</source><translation>Метод</translation></message>
+    <message><source>Event point</source><translation>Событие</translation></message>
+    <message><source>Variable point</source><translation>Переменная</translation></message>
+    <message><source>Data point</source><translation>Данные</translation></message>
+    <message><source>Point colors</source><translation>Цвета точек</translation></message>
+    <message><source>Show in editor</source><translation>Отображать в редакторе</translation></message>
+    <message><source>Hint background</source><translation>Цвет подсказки</translation></message>
+    <message><source>Hint connection</source><translation>Цвет линии</translation></message>
+    <message><source>Container offset</source><translation>Смещение контейнера</translation></message>
+    <message><source>Inset of elements placed in a new composite scheme.</source><translation>Отступ при размещении элементов внутри составного компонента.</translation></message>
+    <message><source>Line numbers</source><translation>Номера строк</translation></message>
+    <message><source>Left margin</source><translation>Смещение</translation></message>
+    <message><source>Space in pixels before the source text.</source><translation>Величина смещения текста слева в пикселях.</translation></message>
+    <message><source>Size</source><translation>Размер</translation></message>
+    <message><source>Zero uses the current theme's splitter size.</source><translation>Ноль использует размер разделителя из текущей темы.</translation></message>
+    <message><source>Show captions</source><translation>Показывать заголовки</translation></message>
+    <message><source>Place immediately</source><translation>Авто нажатие</translation></message>
+    <message><source>Add at the default position when an element is clicked.</source><translation>Щелчок по элементу сразу добавляет его на схему или форму.</translation></message>
+    <message><source>Automatically collapse other groups</source><translation>Авто сворачивание</translation></message>
+    <message><source>Appearance</source><translation>Внешний вид</translation></message>
+    <message><source>Docked</source><translation>Закреплённая</translation></message>
+    <message><source>Floating</source><translation>Плавающая</translation></message>
+    <message><source>Close after selection</source><translation>Закрыть после выбора</translation></message>
+    <message><source>Activation</source><translation>Режим отображения</translation></message>
+    <message><source>On click</source><translation>По щелчку</translation></message>
+    <message><source>On hover</source><translation>При наведении</translation></message>
+    <message><source>Show menu</source><translation>Отображать меню</translation></message>
+    <message><source>Press Alt to show a hidden menu temporarily.</source><translation>Клавиша Alt показывает или скрывает меню.</translation></message>
+    <message><source>Show navigation</source><translation>Отображать навигацию</translation></message>
+    <message><source>Confirm deletion</source><translation>Подтверждение удаления</translation></message>
+    <message><source>Highlight modified properties</source><translation>Выделение изменённых свойств</translation></message>
+    <message><source>Show property points</source><translation>Показ точек по свойствам</translation></message>
+    <message><source>Default property</source><translation>Свойство по умолчанию</translation></message>
+    <message><source>Manager property</source><translation>Свойство менеджера</translation></message>
+    <message><source>Method property</source><translation>Свойство-метод</translation></message>
+    <message><source>Hint height</source><translation>Высота подсказки</translation></message>
+    <message><source>Name column width</source><translation>Ширина колонки имён</translation></message>
+    <message><source>Zero fits the name column to the panel.</source><translation>Ноль подбирает ширину колонки по панели.</translation></message>
+    <message><source>Editing format</source><translation>Формат редактирования</translation></message>
+    <message><source>Fixed window in the Form tab</source><translation>Зафиксированное окно во вкладке «Форма»</translation></message>
+    <message><source>Freely movable window</source><translation>Свободно перемещаемое окно</translation></message>
+    <message><source>Enable alignment</source><translation>Включить выравнивание</translation></message>
+    <message><source>Snap distance</source><translation>Дальность привязки</translation></message>
+    <message><source>Edge padding</source><translation>Отступ от края</translation></message>
+    <message><source>Snap to centers</source><translation>По центру</translation></message>
+    <message><source>Snap to edges</source><translation>По габаритам</translation></message>
+    <message><source>Snap with padding</source><translation>По отступу</translation></message>
+    <message><source>Theme default</source><translation>Цвет по умолчанию</translation></message>
     <message><source>Choose a path outside HiAsm 4.</source><translation>Выберите путь вне установки HiAsm 4.</translation></message>
     <message><source>Autosave and session</source><translation>Автосохранение и сеанс</translation></message>
     <message><source>Projects</source><translation>Проекты</translation></message>

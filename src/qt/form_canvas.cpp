@@ -1,4 +1,7 @@
 #include "form_canvas.h"
+#ifdef Q_OS_WIN
+#include <qt_windows.h>
+#endif
 #include "../../packs/cpp/qt/align_geometry.h"
 #include "package_paths.h"
 #include "appearance.h"
@@ -31,16 +34,17 @@
 #include <QMenu>
 #include <QPainter>
 #include <QPlainTextEdit>
+#include <QPointer>
 #include <QPushButton>
 #include <QProgressBar>
 #include <QRadioButton>
 #include <QRegularExpression>
-#include <QStyleOptionTitleBar>
 #include <QStyleFactory>
 #include <QStyleHints>
 #include <QWindow>
 #include <QScrollArea>
 #include <QScrollBar>
+#include <QScopedValueRollback>
 #include <QShortcut>
 #include <QSlider>
 #include <QSpinBox>
@@ -53,10 +57,33 @@
 #include <QHeaderView>
 #include <QToolBar>
 #include <QToolButton>
+#include <QTimer>
 #include <QTreeWidget>
 #include <QVBoxLayout>
+#include <functional>
 
 namespace {
+class FormMoveHandle final : public QToolButton {
+public:
+    using QToolButton::QToolButton;
+
+protected:
+    void paintEvent(QPaintEvent *) override {
+        QPainter painter(this);
+        painter.setRenderHint(QPainter::Antialiasing);
+        painter.setPen(palette().color(QPalette::Mid));
+        painter.setBrush(palette().color(underMouse() ? QPalette::Highlight : QPalette::Button));
+        painter.drawEllipse(rect().adjusted(1, 1, -1, -1));
+        painter.translate(rect().center() + QPoint(1, 1));
+        painter.setPen(QPen(palette().color(underMouse() ? QPalette::HighlightedText : QPalette::ButtonText), 1.5,
+                            Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        for (int i = 0; i < 4; ++i) {
+            painter.drawLine(0, 0, 0, -6);
+            painter.drawPolyline(QPolygon{QPoint(-3, -3), QPoint(0, -6), QPoint(3, -3)});
+            painter.rotate(90);
+        }
+    }
+};
 using Values = QHash<QString,QString>;
 
 struct ApplicationAppearance {
@@ -214,7 +241,7 @@ QWidget *previewCppControl(const SchemeElement &element, const ElementConfig &co
                 const auto name = QString::fromUtf8(property.name);
                 properties[name] = displayString(v.value(name));
             }
-        return HiasmDesigner::create(element.name, properties, parent);
+        return HiasmDesigner::create(element.name, properties, parent, true);
     }
     const auto number = [&](const QString &name) { return v.value(name).toInt(); };
     const auto flag = [&](const QString &name) { return v.value(name) == "0"; };
@@ -816,76 +843,256 @@ QWidget *previewControl(const QString &kind, const Values &v, QWidget *parent) {
     return nullptr;
 }
 
-class FormTitle final : public QWidget {
+#ifdef Q_OS_WIN
+class EmbeddedFormFrame final : public QWidget {
 public:
-    using QWidget::QWidget;
-    Qt::WindowFlags frameFlags;
-    void paintEvent(QPaintEvent *) override {
-        QPainter painter(this);
-        QStyleOptionTitleBar opt;
-        opt.initFrom(this);
-        opt.rect = rect();
-        opt.text = windowTitle();
-        opt.icon = windowIcon();
-        opt.titleBarFlags = frameFlags;
-        opt.titleBarState = Qt::WindowActive;
-        opt.state |= QStyle::State_Active;
-        style()->drawComplexControl(QStyle::CC_TitleBar, &opt, &painter, this);
+    explicit EmbeddedFormFrame(FormCanvas *parent) : QWidget(parent), canvas_(parent) {
+        setAttribute(Qt::WA_NativeWindow);
+        setMouseTracking(true);
+    }
+
+    ~EmbeddedFormFrame() override {
+        if (icon_) DestroyIcon(icon_);
+    }
+
+    QMargins applyStyle(Qt::WindowFlags flags, int border, bool resizable, const QString &caption, const QIcon &icon) {
+        const auto window = reinterpret_cast<HWND>(winId());
+        const auto oldStyle = GetWindowLongPtrW(window, GWL_STYLE);
+        const auto oldExtended = GetWindowLongPtrW(window, GWL_EXSTYLE);
+        LONG_PTR style = oldStyle & ~LONG_PTR(WS_CAPTION | WS_THICKFRAME | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX);
+        LONG_PTR extended = oldExtended & ~LONG_PTR(WS_EX_CLIENTEDGE | WS_EX_DLGMODALFRAME | WS_EX_TOOLWINDOW | WS_EX_WINDOWEDGE);
+        if (flags.testFlag(Qt::WindowTitleHint)) style |= WS_CAPTION;
+        if (flags.testFlag(Qt::WindowSystemMenuHint)) style |= WS_SYSMENU;
+        if (flags.testFlag(Qt::WindowMinimizeButtonHint)) style |= WS_MINIMIZEBOX;
+        if (flags.testFlag(Qt::WindowMaximizeButtonHint)) style |= WS_MAXIMIZEBOX;
+        if (resizable) style |= WS_THICKFRAME;
+        if (border == 3) extended |= WS_EX_WINDOWEDGE;
+        if (border == 4 || border == 5 || border == 7) extended |= WS_EX_TOOLWINDOW;
+        if (border == 6 || border == 8) extended |= WS_EX_DLGMODALFRAME;
+        if (border == 8 || border == 9) extended |= WS_EX_CLIENTEDGE;
+        if (style != oldStyle || extended != oldExtended) {
+            SetWindowLongPtrW(window, GWL_STYLE, style);
+            SetWindowLongPtrW(window, GWL_EXSTYLE, extended);
+            SetWindowPos(window, nullptr, 0, 0, 0, 0,
+                         SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+        }
+        setWindowTitle(caption);
+        SetWindowTextW(window, reinterpret_cast<LPCWSTR>(caption.utf16()));
+        if (icon.cacheKey() != iconKey_) {
+            const auto nextIcon = icon.pixmap(QSize(16, 16), devicePixelRatioF()).toImage().toHICON();
+            SendMessageW(window, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(nextIcon));
+            if (icon_) DestroyIcon(icon_);
+            icon_ = nextIcon;
+            iconKey_ = icon.cacheKey();
+        }
+        RECT bounds{};
+        AdjustWindowRectExForDpi(&bounds, style, FALSE, extended, GetDpiForWindow(window));
+        frameMargins_ = QMargins(-bounds.left, -bounds.top, bounds.right, bounds.bottom);
+        const auto scale = devicePixelRatioF();
+        return {qRound(frameMargins_.left() / scale), qRound(frameMargins_.top() / scale),
+                qRound(frameMargins_.right() / scale), qRound(frameMargins_.bottom() / scale)};
+    }
+
+    void setClientSize(const QSize &size) {
+        clientSize_ = size;
+        const auto bounds = nativeBounds();
+        SetWindowPos(reinterpret_cast<HWND>(winId()), nullptr, bounds.x(), bounds.y(), bounds.width(), bounds.height(),
+                     SWP_NOZORDER | SWP_NOACTIVATE);
+    }
+
+    void setResizeEnabled(bool enabled) { resizeEnabled_ = enabled; }
+
+protected:
+    bool nativeEvent(const QByteArray &type, void *message, qintptr *result) override {
+        if (type == "windows_generic_MSG") {
+            const auto *event = static_cast<MSG *>(message);
+            if (event->message == WM_WINDOWPOSCHANGING && clientSize_.isValid()) {
+                // Qt may replay the child widget's initial geometry when the tab becomes visible.
+                const auto bounds = nativeBounds();
+                auto *position = reinterpret_cast<WINDOWPOS *>(event->lParam);
+                if (!(position->flags & SWP_NOMOVE)) {
+                    position->x = bounds.x();
+                    position->y = bounds.y();
+                }
+                if (!(position->flags & SWP_NOSIZE)) {
+                    position->cx = bounds.width();
+                    position->cy = bounds.height();
+                }
+            }
+            if (event->message == WM_NCHITTEST) {
+                const auto hit = DefWindowProcW(event->hwnd, event->message, event->wParam, event->lParam);
+                const bool sizing = hit >= HTLEFT && hit <= HTBOTTOMRIGHT;
+                const bool anchored = hit == HTRIGHT || hit == HTBOTTOM || hit == HTBOTTOMRIGHT;
+                if (sizing && (!resizeEnabled_ || !anchored)) {
+                    *result = HTBORDER;
+                    return true;
+                }
+            }
+            if (event->message == WM_NCLBUTTONDOWN) {
+                Qt::Edges edges;
+                if (event->wParam == HTRIGHT || event->wParam == HTBOTTOMRIGHT) edges |= Qt::RightEdge;
+                if (event->wParam == HTBOTTOM || event->wParam == HTBOTTOMRIGHT) edges |= Qt::BottomEdge;
+                if (edges) {
+                    POINT point{SHORT(LOWORD(event->lParam)), SHORT(HIWORD(event->lParam))};
+                    ScreenToClient(reinterpret_cast<HWND>(canvas_->winId()), &point);
+                    const auto scale = canvas_->devicePixelRatioF();
+                    canvas_->beginEmbeddedResize(edges, canvas_->mapToGlobal(QPoint(qRound(point.x / scale), qRound(point.y / scale))));
+                    *result = 0;
+                    return true;
+                }
+            }
+            if ((event->message == WM_NCLBUTTONDOWN || event->message == WM_NCLBUTTONDBLCLK) && event->wParam == HTCAPTION) {
+                canvas_->elementSelected(canvas_->hostElement());
+                *result = 0;
+                return true;
+            }
+            if (event->message == WM_SYSCOMMAND) {
+                const auto command = event->wParam & 0xFFF0;
+                if (command == SC_CLOSE || command == SC_MINIMIZE) {
+                    QTimer::singleShot(0, canvas_, &FormCanvas::closeRequested);
+                    *result = 0;
+                    return true;
+                }
+                if (command == SC_MOVE || command == SC_SIZE || command == SC_MAXIMIZE) {
+                    *result = 0;
+                    return true;
+                }
+            }
+        }
+        return QWidget::nativeEvent(type, message, result);
+    }
+
+private:
+    QRect nativeBounds() const {
+        const auto scale = devicePixelRatioF();
+        const int offset = qRound(10 * scale);
+        const int width = qRound(clientSize_.width() * scale) + frameMargins_.left() + frameMargins_.right();
+        const int height = qRound(clientSize_.height() * scale) + frameMargins_.top() + frameMargins_.bottom();
+        return {offset, offset, width, height};
+    }
+
+    FormCanvas *canvas_;
+    HICON icon_ = nullptr;
+    qint64 iconKey_ = 0;
+    QMargins frameMargins_;
+    QSize clientSize_;
+    bool resizeEnabled_ = true;
+};
+#endif
+
+class FloatingFormWindow final : public QWidget {
+public:
+    explicit FloatingFormWindow(QWidget *owner) : QWidget(owner, Qt::Tool | Qt::FramelessWindowHint) {}
+    std::function<void(bool)> nativeSizingChanged;
+
+protected:
+    bool nativeEvent(const QByteArray &type, void *message, qintptr *result) override {
+#ifdef Q_OS_WIN
+        if (type == "windows_generic_MSG") {
+            const auto code = static_cast<const MSG *>(message)->message;
+            if (nativeSizingChanged && (code == WM_ENTERSIZEMOVE || code == WM_EXITSIZEMOVE))
+                nativeSizingChanged(code == WM_ENTERSIZEMOVE);
+        }
+#endif
+        return QWidget::nativeEvent(type, message, result);
     }
 };
 
 class SelectionHandles final : public QWidget {
 public:
     using QWidget::QWidget;
-    Qt::Edges allowed;
+    struct Handle { QPoint center; Qt::Edges edges; };
+
+    void updateHandles(const QRect &selection, Qt::Edges allowed) {
+        box_ = selection;
+        handles_.clear();
+        const auto bounds = rect().adjusted(2, 2, -2, -2);
+        if (bounds.isValid()) {
+            for (const int x : {box_.left(), box_.center().x(), box_.right()}) {
+                for (const int y : {box_.top(), box_.center().y(), box_.bottom()}) {
+                    Qt::Edges edges;
+                    if (x != box_.center().x()) edges |= x == box_.left() ? Qt::LeftEdge : Qt::RightEdge;
+                    if (y != box_.center().y()) edges |= y == box_.top() ? Qt::TopEdge : Qt::BottomEdge;
+                    if (!edges || (edges & allowed) != edges || !rect().contains(QPoint(x, y))) continue;
+                    handles_.append({QPoint(qBound(bounds.left(), x, bounds.right()), qBound(bounds.top(), y, bounds.bottom())), edges});
+                }
+            }
+        }
+        update();
+    }
+
+    Qt::Edges edgesAt(const QPoint &point) const {
+        Qt::Edges edges;
+        int best = 51;
+        for (const auto &handle : handles_) {
+            const auto delta = handle.center - point;
+            if (qAbs(delta.x()) > 5 || qAbs(delta.y()) > 5) continue;
+            const int distance = QPoint::dotProduct(delta, delta);
+            if (distance < best) {
+                best = distance;
+                edges = handle.edges;
+            }
+        }
+        return edges;
+    }
+
+protected:
     void paintEvent(QPaintEvent *) override {
         QPainter p(this);
-        const auto box = rect().adjusted(3,3,-3,-3);
         p.setPen(QPen(palette().color(QPalette::Highlight), 1, Qt::DashLine));
-        p.drawRect(box);
+        p.drawRect(box_);
         p.setPen(palette().color(QPalette::WindowText));
         p.setBrush(palette().brush(QPalette::Window));
-        for (int x : {box.left(), box.center().x(), box.right()})
-            for (int y : {box.top(), box.center().y(), box.bottom()})
-                if ((x != box.center().x() || y != box.center().y()) &&
-                    (x != box.left() || allowed.testFlag(Qt::LeftEdge)) &&
-                    (x != box.right() || allowed.testFlag(Qt::RightEdge)) &&
-                    (y != box.top() || allowed.testFlag(Qt::TopEdge)) &&
-                    (y != box.bottom() || allowed.testFlag(Qt::BottomEdge))) p.drawRect(x-2,y-2,4,4);
+        for (const auto &handle : handles_) p.drawRect(QRect(handle.center - QPoint(2, 2), QSize(4, 4)));
     }
+
+private:
+    QRect box_;
+    QList<Handle> handles_;
 };
+
+Qt::CursorShape resizeCursor(Qt::Edges edges) {
+    const bool horizontal = edges & (Qt::LeftEdge | Qt::RightEdge);
+    const bool vertical = edges & (Qt::TopEdge | Qt::BottomEdge);
+    if (horizontal && vertical)
+        return edges.testFlag(Qt::LeftEdge) == edges.testFlag(Qt::TopEdge) ? Qt::SizeFDiagCursor : Qt::SizeBDiagCursor;
+    return horizontal ? Qt::SizeHorCursor : Qt::SizeVerCursor;
+}
 }
 
 void FormCanvas::rememberApplicationStyle() {
     applicationAppearance();
 }
 
-FormCanvas::FormCanvas(QWidget *parent) : QWidget(parent), frame_(new QFrame(this)), surface_(new FormSurface(frame_)),
-    title_(new FormTitle(frame_)), selection_(new SelectionHandles(this)), previewStyle_(QStyleFactory::create(applicationAppearance().style)) {
+FormCanvas::FormCanvas(QWidget *parent) : QWidget(parent), frame_(new QWidget(this)), plainFrame_(frame_),
+    surface_(new FormSurface(frame_)), selection_(new SelectionHandles(frame_)), moveHandle_(new FormMoveHandle(this)),
+    floatingResizeTimer_(new QTimer(this)), previewStyle_(QStyleFactory::create(applicationAppearance().style)) {
     if (!previewStyle_) previewStyle_ = QStyleFactory::create(QStringLiteral("Fusion"));
     previewStyle_->setParent(this);
     frame_->setStyle(previewStyle_);
     surface_->setStyle(previewStyle_);
-    title_->setStyle(previewStyle_);
     setFocusPolicy(Qt::StrongFocus);
     setAcceptDrops(true);
     setMouseTracking(true);
     frame_->setBackgroundRole(QPalette::Window);
     frame_->setObjectName(QStringLiteral("formFrame"));
-    title_->setObjectName(QStringLiteral("formTitle"));
     surface_->setObjectName(QStringLiteral("formClient"));
-#ifdef Q_OS_WIN
-    // The IDE theme must not change the simulated system caption controls.
-    if (auto *nativeStyle = QStyleFactory::create(QStringLiteral("windows"))) {
-        nativeStyle->setParent(title_);
-        title_->setStyle(nativeStyle);
-    }
-#endif
+    moveHandle_->setObjectName(QStringLiteral("formMoveHandle"));
+    moveHandle_->setFixedSize(24, 24);
+    moveHandle_->setCursor(Qt::SizeAllCursor);
+    moveHandle_->setToolTip(tr("Move the form editor window"));
+    moveHandle_->setAccessibleName(moveHandle_->toolTip());
+    moveHandle_->setFocusPolicy(Qt::NoFocus);
+    moveHandle_->installEventFilter(this);
+    moveHandle_->hide();
+    floatingResizeTimer_->setSingleShot(true);
+    floatingResizeTimer_->setInterval(160);
+    connect(floatingResizeTimer_, &QTimer::timeout, this, &FormCanvas::commitFloatingResize);
     surface_->setBackgroundRole(QPalette::Window);
-    static_cast<QFrame *>(frame_)->setFrameStyle(QFrame::StyledPanel | QFrame::Raised);
     frame_->setAutoFillBackground(true);
     frame_->setAttribute(Qt::WA_TransparentForMouseEvents);
     surface_->setAutoFillBackground(true);
+    surface_->setAttribute(Qt::WA_TransparentForMouseEvents);
     selection_->setAttribute(Qt::WA_TransparentForMouseEvents);
     setBackgroundRole(QPalette::Mid);
     setAutoFillBackground(true);
@@ -910,8 +1117,8 @@ FormCanvas::FormCanvas(QWidget *parent) : QWidget(parent), frame_(new QFrame(thi
         preview->setAttribute(Qt::WA_DeleteOnClose);
         auto *close = new QShortcut(QKeySequence(Qt::Key_Escape), preview);
         connect(close, &QShortcut::activated, preview, &QWidget::close);
-        preview->setWindowTitle(title_->windowTitle());
-        preview->setWindowIcon(title_->windowIcon());
+        preview->setWindowTitle(previewCaption_);
+        preview->setWindowIcon(previewIcon_);
         preview->setPalette(frame_->palette());
         preview->setWindowOpacity(previewOpacity_);
         preview->setAlignment(Qt::AlignTop | Qt::AlignLeft);
@@ -925,18 +1132,294 @@ FormCanvas::FormCanvas(QWidget *parent) : QWidget(parent), frame_(new QFrame(thi
     });
 }
 
+QWidget *FormCanvas::createFloatingWindow(QWidget *owner) {
+    auto *window = new FloatingFormWindow(owner);
+    const QPointer<FormCanvas> canvas(this);
+    window->nativeSizingChanged = [canvas, window](bool sizing) {
+        if (!canvas || canvas->floatingWindow_ != window) return;
+        canvas->nativeSizing_ = sizing;
+        canvas->floatingResizeTimer_->stop();
+        if (!sizing && canvas->floatingResizePending_)
+            QTimer::singleShot(0, canvas, &FormCanvas::commitFloatingResize);
+    };
+    return window;
+}
+
+void FormCanvas::setFloatingWindow(QWidget *window) {
+    cancelDrag();
+    if (floatingWindow_) floatingWindow_->removeEventFilter(this);
+    floatingWindow_ = window;
+    floatingFlags_.reset();
+    windowDragOffset_.reset();
+    floatingResizeTimer_->stop();
+    nativeSizing_ = floatingResizePending_ = false;
+    if (floatingWindow_) {
+        setMinimumSize(0, 0);
+        setParent(floatingWindow_);
+        setGeometry(floatingWindow_->rect());
+        floatingWindow_->installEventFilter(this);
+        show();
+    }
+    if (formIndex_ < 0) {
+        updateWorkspaceSize();
+        return;
+    }
+    configureFrame(controls_.front().requested.size());
+    arrange();
+    fitFloatingWindow();
+    selectElement(selected_);
+}
+
+void FormCanvas::configureFrame(const QSize &requestedSize) {
+    QMargins systemMargins;
+    const bool hasSystemBorder = windowPreviewAvailable_ && !previewFlags_.testFlag(Qt::FramelessWindowHint);
+    auto *nextFrame = plainFrame_;
+#ifdef Q_OS_WIN
+    if (!floatingWindow_ && hasSystemBorder && QGuiApplication::platformName() == "windows") {
+        if (!nativeFrame_) {
+            nativeFrame_ = new EmbeddedFormFrame(this);
+            nativeFrame_->installEventFilter(this);
+        }
+        nextFrame = nativeFrame_;
+    }
+#endif
+    if (nextFrame != frame_) {
+        nextFrame->setStyle(frame_->style());
+        nextFrame->setPalette(frame_->palette());
+        frame_->hide();
+        frame_->setObjectName({});
+        frame_ = nextFrame;
+        frame_->setObjectName(QStringLiteral("formFrame"));
+        surface_->setParent(frame_);
+        surface_->show();
+        selection_->setParent(frame_);
+        controls_.front().widget = frame_;
+    }
+    frame_->setWindowTitle(previewCaption_);
+    frame_->setWindowIcon(previewIcon_);
+    if (floatingWindow_) {
+        const QScopedValueRollback guard(adjustingFloatingWindow_, true);
+        const auto flags = windowPreviewAvailable_ ? previewFlags_ : Qt::Tool | Qt::FramelessWindowHint;
+        std::optional<QPoint> framePosition;
+        if (floatingFlags_ != flags) {
+            const bool wasVisible = floatingWindow_->isVisible();
+            if (wasVisible) framePosition = floatingWindow_->frameGeometry().topLeft();
+            floatingFlags_ = flags;
+            floatingWindow_->setWindowFlags(flags);
+            if (auto *parent = floatingWindow_->parentWidget()) {
+                auto *owner = parent->window();
+                owner->winId();
+                floatingWindow_->winId();
+                floatingWindow_->windowHandle()->setTransientParent(owner->windowHandle());
+            }
+            if (wasVisible) floatingWindow_->show();
+        }
+        floatingWindow_->setWindowTitle(windowPreviewAvailable_ ? previewCaption_ : tr("Form editor"));
+        floatingWindow_->setWindowIcon(previewIcon_);
+        if (!previewResizable_ && floatingWindow_->isMaximized())
+            floatingWindow_->setWindowState(floatingWindow_->windowState() & ~Qt::WindowMaximized);
+#ifdef Q_OS_WIN
+        if (QGuiApplication::platformName() == "windows") {
+            // The legacy BoxEdge styles add a native sunken edge to the captionless frame.
+            const auto handle = reinterpret_cast<HWND>(floatingWindow_->winId());
+            const auto style = GetWindowLongPtrW(handle, GWL_EXSTYLE);
+            const bool edge = windowPreviewAvailable_ && (previewBorderStyle_ == 8 || previewBorderStyle_ == 9);
+            const auto updated = edge ? style | WS_EX_CLIENTEDGE : style & ~LONG_PTR(WS_EX_CLIENTEDGE);
+            if (updated != style) {
+                SetWindowLongPtrW(handle, GWL_EXSTYLE, updated);
+                SetWindowPos(handle, nullptr, 0, 0, 0, 0,
+                             SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+            }
+        }
+#endif
+        if (hasSystemBorder) {
+            floatingWindow_->winId();
+            systemMargins = floatingWindow_->windowHandle()->frameMargins();
+        }
+        if (framePosition && floatingWindow_->windowHandle()) floatingWindow_->windowHandle()->setFramePosition(*framePosition);
+    }
+#ifdef Q_OS_WIN
+    else if (frame_ == nativeFrame_) {
+        auto *embedded = static_cast<EmbeddedFormFrame *>(frame_);
+        embedded->setResizeEnabled(!controls_.front().frozen);
+        systemMargins = embedded->applyStyle(previewFlags_, previewBorderStyle_, previewResizable_, previewCaption_, previewIcon_);
+    }
+#endif
+    else if (hasSystemBorder && !previewClientSize_) {
+        QWindow probe;
+        probe.setFlags(previewFlags_);
+        probe.create();
+        systemMargins = probe.frameMargins();
+    }
+    embeddedMargins_ = frame_ == nativeFrame_ ? systemMargins : QMargins{};
+    const QSize total(systemMargins.left() + systemMargins.right(), systemMargins.top() + systemMargins.bottom());
+    decoration_ = previewClientSize_ ? QSize(0, 0) : QSize(-total.width(), -total.height());
+    if (frame_ != nativeFrame_) frame_->move(floatingWindow_ ? QPoint() : QPoint(10, 10));
+    if (floatingWindow_ && floatingWindow_->isMaximized())
+        frame_->resize(floatingFrameSize(floatingWindow_->size()));
+    else setFrameSize(requestedSize);
+    frame_->show();
+}
+
+void FormCanvas::setFrameSize(const QSize &requestedSize) {
+    const auto size = (requestedSize + decoration_).expandedTo(QSize(1, 1));
+#ifdef Q_OS_WIN
+    if (frame_ == nativeFrame_) {
+        embeddedClientSize_ = size;
+        static_cast<EmbeddedFormFrame *>(frame_)->setClientSize(size);
+        return;
+    }
+#endif
+    frame_->resize(size);
+}
+
+void FormCanvas::updateWorkspaceSize() {
+    const bool showHandle = floatingWindow_ && formIndex_ >= 0 && floatingHandleSpace() > 0;
+    moveHandle_->setVisible(showHandle);
+    if (floatingWindow_) {
+        if (showHandle) {
+            moveHandle_->move(frame_->geometry().right() + 11, frame_->y());
+            moveHandle_->raise();
+        }
+        return;
+    }
+    if (formIndex_ < 0) {
+        setMinimumSize(0, 0);
+        return;
+    }
+    setMinimumSize(surface_->size() + QSize(20 + embeddedMargins_.left() + embeddedMargins_.right(),
+                                          20 + embeddedMargins_.top() + embeddedMargins_.bottom()));
+}
+
+int FormCanvas::floatingHandleSpace() const {
+    return previewHasCaption_ ? 0 : moveHandle_->width() + 20;
+}
+
+QSize FormCanvas::floatingFrameSize(const QSize &windowSize) const {
+    return (windowSize - QSize(floatingHandleSpace(), 0)).expandedTo(QSize(1, 1));
+}
+
+void FormCanvas::fitFloatingWindow() {
+    if (!floatingWindow_) return;
+    const QScopedValueRollback guard(adjustingFloatingWindow_, true);
+    if (!floatingWindow_->isMaximized()) {
+        const int handleSpace = floatingHandleSpace();
+        const int handleHeight = handleSpace ? moveHandle_->height() + 10 : 0;
+        const auto size = (surface_->size() + QSize(handleSpace, 0)).expandedTo(QSize(1, handleHeight));
+        if (previewResizable_ && !controls_.front().frozen) {
+            floatingWindow_->setMinimumSize(handleSpace + 1, qMax(1, handleHeight));
+            floatingWindow_->setMaximumSize(QWIDGETSIZE_MAX, QWIDGETSIZE_MAX);
+            floatingWindow_->resize(size);
+        } else floatingWindow_->setFixedSize(size);
+    }
+    setGeometry(floatingWindow_->rect());
+}
+
+void FormCanvas::commitFloatingResize() {
+    if (!floatingResizePending_ || nativeSizing_) return;
+    floatingResizePending_ = false;
+    if (!floatingWindow_ || floatingWindow_->isMaximized() || floatingWindow_->isMinimized() || formIndex_ < 0)
+        return;
+    const auto host = controls_.front();
+    const auto size = surface_->size() - decoration_;
+    const QRect after(host.requested.topLeft(), size.expandedTo(QSize(1, 1)));
+    if (after != host.requested) emit geometryEdited(host.layer, host.index, host.requested, after, true);
+}
+
+bool FormCanvas::moveFloatingWindow(QMouseEvent *event) {
+    if (!floatingWindow_) return false;
+    if (event->type() == QEvent::MouseButtonPress && event->button() == Qt::LeftButton) {
+        auto *handle = floatingWindow_->windowHandle();
+        if (!handle || !handle->startSystemMove())
+            windowDragOffset_ = event->globalPosition().toPoint() - floatingWindow_->pos();
+    } else if (windowDragOffset_ && event->type() == QEvent::MouseMove && event->buttons().testFlag(Qt::LeftButton)) {
+        floatingWindow_->move(event->globalPosition().toPoint() - *windowDragOffset_);
+    } else if (windowDragOffset_ && event->type() == QEvent::MouseButtonRelease && event->button() == Qt::LeftButton) {
+        floatingWindow_->move(event->globalPosition().toPoint() - *windowDragOffset_);
+        windowDragOffset_.reset();
+    } else return false;
+    event->accept();
+    return true;
+}
+
+bool FormCanvas::event(QEvent *event) {
+    if (dragging_ && (event->type() == QEvent::Hide || event->type() == QEvent::UngrabMouse))
+        cancelDrag();
+    return QWidget::event(event);
+}
+
+bool FormCanvas::eventFilter(QObject *watched, QEvent *event) {
+    if (watched == moveHandle_ && (event->type() == QEvent::MouseButtonPress || event->type() == QEvent::MouseMove ||
+                                  event->type() == QEvent::MouseButtonRelease))
+        return moveFloatingWindow(static_cast<QMouseEvent *>(event));
+    if (watched == nativeFrame_) {
+        switch (event->type()) {
+        case QEvent::MouseMove:
+            mouseMoveEvent(static_cast<QMouseEvent *>(event));
+            return true;
+        case QEvent::MouseButtonPress: {
+            auto *mouse = static_cast<QMouseEvent *>(event);
+            if (mouse->button() != Qt::LeftButton && !(mouse->button() == Qt::RightButton && placementArmed())) break;
+            mousePressEvent(mouse);
+            return true;
+        }
+        case QEvent::MouseButtonRelease:
+            if (static_cast<QMouseEvent *>(event)->button() != Qt::LeftButton) break;
+            mouseReleaseEvent(static_cast<QMouseEvent *>(event));
+            return true;
+        case QEvent::MouseButtonDblClick:
+            if (static_cast<QMouseEvent *>(event)->button() != Qt::LeftButton) break;
+            mouseDoubleClickEvent(static_cast<QMouseEvent *>(event));
+            return true;
+        case QEvent::Enter:
+            updateResizeCursor(mapFromGlobal(static_cast<QEnterEvent *>(event)->globalPosition().toPoint()));
+            break;
+        case QEvent::Leave:
+            if (!dragging_ && !placementArmed()) setEditorCursor({});
+            break;
+        default:
+            break;
+        }
+    }
+    if (watched == floatingWindow_ && event->type() == QEvent::Resize)
+        setGeometry(QRect(QPoint(), static_cast<QResizeEvent *>(event)->size()));
+    if (watched == floatingWindow_ && !adjustingFloatingWindow_ && formIndex_ >= 0) {
+        if (event->type() == QEvent::Show && windowPreviewAvailable_ && !previewFlags_.testFlag(Qt::FramelessWindowHint)) {
+            QTimer::singleShot(0, this, [this] {
+                if (!floatingWindow_ || !floatingWindow_->isVisible() || formIndex_ < 0 || dragging_ || nativeSizing_ || floatingResizePending_) return;
+                configureFrame(controls_.front().requested.size());
+                arrange();
+                fitFloatingWindow();
+                selectElement(selected_);
+            });
+        } else if (event->type() == QEvent::Resize && floatingWindow_->isVisible() && previewResizable_ &&
+                   !controls_.front().frozen && windowPreviewAvailable_ && !previewFlags_.testFlag(Qt::FramelessWindowHint)) {
+            frame_->resize(floatingFrameSize(static_cast<QResizeEvent *>(event)->size()));
+            arrange();
+            selectElement(selected_);
+            floatingResizePending_ = !floatingWindow_->isMaximized() && !floatingWindow_->isMinimized();
+            if (floatingResizePending_ && !nativeSizing_) floatingResizeTimer_->start();
+        }
+    }
+    return QWidget::eventFilter(watched, event);
+}
+
 void FormCanvas::setPreviewColorScheme(Qt::ColorScheme scheme) {
     if (previewScheme_ == scheme) return;
     previewScheme_ = scheme;
     emit previewThemeChanged();
 }
 
-bool FormCanvas::setLayer(const SchemeDiagram &diagram, int layer, const QString &pack, const QString &hostName) {
+bool FormCanvas::setLayer(const SchemeDiagram &diagram, int layer, const QString &pack, const QString &hostName,
+                          const QSize &dockSize) {
     const int previous = selected_;
-    dragging_ = false;
+    floatingResizeTimer_->stop();
+    floatingResizePending_ = false;
+    finishDrag();
     windowPreviewAvailable_ = false;
     if (pack != pack_) armPlacement({});
     pack_ = pack;
+    dockPreview_ = nullptr;
     for (auto *widget : surface_->findChildren<QWidget *>(Qt::FindDirectChildrenOnly)) delete widget;
     controls_.clear();
     groups_.clear();
@@ -948,7 +1431,7 @@ bool FormCanvas::setLayer(const SchemeDiagram &diagram, int layer, const QString
     selected_ = -1;
     frame_->setVisible(formIndex_ >= 0);
     selection_->hide();
-    if (formIndex_ < 0) { setMinimumSize({0,0}); return false; }
+    if (formIndex_ < 0) { updateWorkspaceSize(); return false; }
     QHash<QString, ElementConfig> configs;
     const auto configFor = [&](const SchemeElement &e) {
         auto found = configs.constFind(e.name);
@@ -957,7 +1440,22 @@ bool FormCanvas::setLayer(const SchemeDiagram &diagram, int layer, const QString
         configs.insert(e.name, config);
         return config;
     };
-    const auto &host = elements.at(formIndex_);
+    int frameLayer = layer;
+    int frameIndex = formIndex_;
+    if (pack == "cpp" && hostName == "DockContent") {
+        for (int i = layer - 1; i >= 0; --i) {
+            const auto &siblings = diagram.layers.at(i).elements;
+            const auto owner = std::find_if(siblings.cbegin(), siblings.cend(), [layer](const SchemeElement &e) {
+                return e.name == "DockWidget" && e.child == layer;
+            });
+            if (owner == siblings.cend()) continue;
+            frameLayer = i;
+            frameIndex = int(owner - siblings.cbegin());
+            break;
+        }
+    }
+    const auto &host = diagram.layers.at(frameLayer).elements.at(frameIndex);
+    const bool dockLayer = frameLayer != layer;
     const auto cfg = configFor(host);
     const auto systemScheme = QGuiApplication::styleHints()->colorScheme();
     const auto &appearance = applicationAppearance();
@@ -1011,32 +1509,17 @@ bool FormCanvas::setLayer(const SchemeDiagram &diagram, int layer, const QString
     if (!resizable) flags |= Qt::MSWindowsFixedSizeDialogHint;
     windowPreviewAvailable_ = window;
     previewFlags_ = flags;
+    previewBorderStyle_ = border;
+    previewHasCaption_ = titled;
+    previewClientSize_ = values.value("ClientSize", pack == "cpp" ? "1" : "0") == "0";
     previewResizable_ = resizable;
     previewOpacity_ = qBound(0, values.value("AlphaBlendValue", "255").toInt(), 255) / 255.0;
-    static_cast<FormTitle *>(title_)->frameFlags = flags;
-    margins_ = {};
-    if (window && border) {
-        QWindow probe;
-        probe.setFlags(flags);
-        probe.create();
-        margins_ = probe.frameMargins();
-        const int edge = qMax(1, controlStyle->pixelMetric(QStyle::PM_DefaultFrameWidth));
-        if (margins_.isNull()) margins_ = QMargins(edge, edge, edge, edge);
-        if (titled && margins_.top() <= margins_.bottom())
-            margins_.setTop(margins_.top() + title_->style()->pixelMetric(QStyle::PM_TitleBarHeight));
-    }
-    decoration_ = (values.value("ClientSize", pack == "cpp" ? "1" : "0") == "0")
-        ? QSize(margins_.left() + margins_.right(), margins_.top() + margins_.bottom()) : QSize(0,0);
-    static_cast<QFrame *>(frame_)->setFrameStyle(margins_.isNull() ? QFrame::NoFrame : QFrame::StyledPanel | QFrame::Raised);
-    title_->setVisible(titled);
-    title_->setWindowTitle(displayString(values.value("Caption")));
-    auto icon = previewIcon(values.value("Icon"));
-    if (icon.isNull()) icon = QIcon(packageFormIconPath(root, pack));
-    if (icon.isNull()) icon = QIcon(studioLogoPath());
-    title_->setWindowIcon(icon);
+    previewCaption_ = displayString(values.value("Caption"));
+    previewIcon_ = previewIcon(values.value("Icon"));
+    if (previewIcon_.isNull()) previewIcon_ = QIcon(packageFormIconPath(root, pack));
+    if (previewIcon_.isNull()) previewIcon_ = QIcon(studioLogoPath());
     surface_->setFont(font());
     frame_->setPalette(windowPalette);
-    title_->setPalette(windowPalette);
     auto surfacePalette = windowPalette;
     const auto color = themedPack ? HiasmColors::resolve(values.value("Color"), surfacePalette) :
         QColor::fromString(values.value("Color"));
@@ -1046,7 +1529,14 @@ bool FormCanvas::setLayer(const SchemeDiagram &diagram, int layer, const QString
     static_cast<FormSurface *>(surface_)->picture = decodePropertyImage(values.value("Picture"));
     surface_->update();
     applyFormFont(surface_, values, true);
-    if (previewKind(host.name, cfg) == "Panel") {
+    auto *client = surface_;
+    if (dockLayer) {
+        dockPreview_ = previewCppControl(host, cfg, values, surface_);
+        dockPreview_->setStyle(controlStyle);
+        client = HiasmDesigner::createDockContent(dockPreview_);
+        for (auto *child : dockPreview_->findChildren<QWidget *>()) child->setStyle(controlStyle);
+        dockPreview_->show();
+    } else if (previewKind(host.name, cfg) == "Panel") {
         auto *preview = pack == "cpp" ? previewCppControl(host, cfg, values, surface_) : nullptr;
         if (!preview) preview = new PanelPreview(values, surface_);
         preview->setObjectName(QStringLiteral("panelSurface"));
@@ -1054,15 +1544,20 @@ bool FormCanvas::setLayer(const SchemeDiagram &diagram, int layer, const QString
         preview->setEnabled(values.value("Enabled", "0").toInt() == 0);
         preview->show();
     }
-    const auto requested = geometryFor(values);
-    frame_->setGeometry(QRect(QPoint(10,10), (requested.size() + decoration_).expandedTo(
-        QSize(margins_.left() + margins_.right() + 1, margins_.top() + margins_.bottom() + 1))));
-    controls_.append({frame_, layer, formIndex_, 0, requested, host.value("@Freeze") == "1"});
+    auto requested = geometryFor(values);
+    if (dockLayer && dockSize.isValid()) {
+        const auto side = values.value("Align").toInt();
+        if (HiasmAlign::vertical(side ? side : PackagePorts::dockAlignment(values.value("Area").toInt())))
+            requested.setWidth(dockSize.width());
+        else requested.setHeight(dockSize.height());
+    }
+    controls_.append({frame_, frameLayer, frameIndex, 0, requested, dockLayer || host.value("@Freeze") == "1"});
     activeControls_[formIndex_] = 0;
+    configureFrame(requested.size());
 
     // Parent groups precede their children so docking can be recalculated after a resize.
     struct Pending { int layer, host; QWidget *parent; QScrollArea *scroll; };
-    QList<Pending> pending{{layer, formIndex_, surface_, nullptr}};
+    QList<Pending> pending{{layer, formIndex_, client, nullptr}};
     for (qsizetype g = 0; g < pending.size(); ++g) {
         const auto current = pending.at(g);
         const auto &items = diagram.layers.at(current.layer).elements;
@@ -1072,9 +1567,10 @@ bool FormCanvas::setLayer(const SchemeDiagram &diagram, int layer, const QString
             const auto &e = items.at(i);
             auto cfg = configFor(e);
             const bool pageControl = pack == "cpp" && PackagePorts::pageContainer(e.name.toUtf8());
+            const bool dock = pack == "cpp" && e.name == "DockWidget";
             int propLayer = current.layer, propIndex = i;
-            if (e.child >= 0 && current.layer == layer) childIndices_.append(i);
-            if (e.child >= 0 && !pageControl) {
+            if ((e.child >= 0 || dock) && current.layer == layer) childIndices_.append(i);
+            if (e.child >= 0 && !pageControl && !dock) {
                 if (cfg.sub.isEmpty()) continue;
                 propLayer = e.child;
                 propIndex = hostIndex(diagram.layers.at(propLayer), QString::fromUtf8(cfg.sub), root, pack);
@@ -1093,6 +1589,7 @@ bool FormCanvas::setLayer(const SchemeDiagram &diagram, int layer, const QString
             auto *widget = pack == "cpp" ? previewCppControl(resolved, cfg, properties, current.parent) : nullptr;
             if (!widget) widget = previewControl(kind, properties, current.parent);
             if (!widget) continue;
+            auto *dockContent = dock ? HiasmDesigner::createDockContent(widget) : nullptr;
             widget->setStyle(controlStyle);
             for (auto *child : widget->findChildren<QWidget *>()) child->setStyle(controlStyle);
             widget->setObjectName(QStringLiteral("control_%1").arg(e.id));
@@ -1104,11 +1601,16 @@ bool FormCanvas::setLayer(const SchemeDiagram &diagram, int layer, const QString
             widget->setEnabled(properties.value("Enabled", "0").toInt() == 0);
             widget->show();
             const int index = controls_.size();
-            controls_.append({widget, propLayer, propIndex, properties.value("Align").toInt(), geometryFor(properties),
-                              e.value("@Freeze") == "1" || target.linkOwner.has_value()});
+            int align = properties.value("Align").toInt();
+            if (!align && dock && e.child >= 0) align = PackagePorts::dockAlignment(properties.value("Area").toInt());
+            controls_.append({widget, propLayer, propIndex, align, geometryFor(properties),
+                              dock || e.value("@Freeze") == "1" || target.linkOwner.has_value(), dockContent});
             group.controls.append(index);
             if (current.layer == layer) activeControls_[i] = index;
-            if (e.child >= 0 && !pageControl) {
+            if (dockContent && e.child >= 0) {
+                const int host = hostIndex(diagram.layers.at(e.child), QStringLiteral("DockContent"), root, pack);
+                pending.append({e.child, host, dockContent, nullptr});
+            } else if (e.child >= 0 && !pageControl) {
                 auto *scroll = qobject_cast<QScrollArea *>(widget);
                 pending.append({e.child, propIndex, scroll && scroll->widget() ? scroll->widget() : widget, scroll});
             }
@@ -1116,13 +1618,17 @@ bool FormCanvas::setLayer(const SchemeDiagram &diagram, int layer, const QString
         groups_.append(group);
     }
     arrange();
+    fitFloatingWindow();
     selectElement(previous);
     return true;
 }
 
 void FormCanvas::arrange() {
-    title_->setGeometry(2, 1, frame_->width()-4, qMax(0, margins_.top()-2));
-    surface_->setGeometry(frame_->rect().marginsRemoved(margins_));
+    surface_->resize(frame_ == nativeFrame_ ? embeddedClientSize_ : frame_->size());
+    if (dockPreview_) {
+        dockPreview_->setGeometry(surface_->rect());
+        dockPreview_->layout()->activate();
+    }
     if (auto *preview = surface_->findChild<QWidget *>(QStringLiteral("panelSurface"), Qt::FindDirectChildrenOnly))
         preview->setGeometry(surface_->rect());
     for (const auto &group : groups_) {
@@ -1138,61 +1644,79 @@ void FormCanvas::arrange() {
                 const auto &c = controls_[i];
                 const int side = c.align;
                 if (side == HiasmAlign::None) {
-                    if (pass == 0) c.widget->setGeometry(c.requested);
+                    if (pass == 0) {
+                        c.widget->setGeometry(c.requested);
+                        if (c.dockContent) c.widget->layout()->activate();
+                    }
                     continue;
                 }
                 const int order = pack_ == "cpp" || side == HiasmAlign::Client ? HiasmAlign::pass(side) : 0;
                 if (order != pass) continue;
                 const int extent = HiasmAlign::vertical(side) ? c.requested.height() : c.requested.width();
                 c.widget->setGeometry(HiasmAlign::take(free, side, extent));
+                if (c.dockContent) c.widget->layout()->activate();
             }
         }
     }
-    setMinimumSize(frame_->size() + QSize(20,20));
+    updateWorkspaceSize();
 }
 
 QRect FormCanvas::selectedRect() const {
-    const auto *w = controls_.at(activeControls_.at(selected_)).widget;
-    return {w->mapTo(this, QPoint()), w->size()};
+    const auto *widget = selected_ == formIndex_ ? surface_ : controls_.at(activeControls_.at(selected_)).widget;
+    return {canvasPoint(widget, QPoint()), widget->size()};
+}
+
+QPoint FormCanvas::canvasPoint(const QWidget *widget, const QPoint &point) const {
+    // Qt's geometry for a native child omits the non-client area added by Win32.
+    if (frame_ == nativeFrame_)
+        return widget->mapTo(frame_, point) + QPoint(10 + embeddedMargins_.left(), 10 + embeddedMargins_.top());
+    return widget->mapTo(this, point);
+}
+
+QPoint FormCanvas::widgetPoint(const QWidget *widget, const QPoint &point) const {
+    return point - canvasPoint(widget, QPoint());
 }
 
 void FormCanvas::selectElement(int index) {
-    selected_ = index >= 0 && index < activeControls_.size() && activeControls_.at(index) >= 0 ? index : -1;
+    if (index < 0 || index >= activeControls_.size() || activeControls_.at(index) < 0) index = -1;
+    if (index != selected_) cancelDrag();
+    selected_ = index;
     selection_->setVisible(selected_ >= 0);
     if (selected_ < 0) return;
-    static_cast<SelectionHandles *>(selection_)->allowed = resizeEdges();
-    selection_->update();
-    selection_->setGeometry(selectedRect().adjusted(-3,-3,3,3));
+    selection_->setGeometry(surface_->rect());
+    auto rect = selectedRect();
+    rect.moveTopLeft(widgetPoint(frame_, rect.topLeft()));
+    static_cast<SelectionHandles *>(selection_)->updateHandles(rect, resizeEdges());
     selection_->raise();
 }
 
 int FormCanvas::hitControl(const QPoint &position) const {
-    if (!frame_->geometry().contains(position)) return -1;
-    if (!surface_->rect().contains(surface_->mapFrom(this, position))) return formIndex_;
+    if (!surface_->rect().contains(widgetPoint(surface_, position))) return -1;
     for (int i = activeControls_.size()-1; i >= 0; --i) {
         if (i == formIndex_ || activeControls_[i] < 0) continue;
         const auto *w = controls_[activeControls_[i]].widget;
-        if (w->rect().contains(w->mapFrom(this, position))) return i;
+        if (w->rect().contains(widgetPoint(w, position))) return i;
     }
     return formIndex_;
 }
 
 void FormCanvas::armPlacement(const QString &name, const QIcon &icon) {
+    cancelDrag();
     placement_ = name;
-    if (name.isEmpty()) unsetCursor();
+    if (name.isEmpty()) setEditorCursor({});
     else {
-        setCursor(elementPlacementCursor(icon, palette()));
+        setEditorCursor(elementPlacementCursor(icon, palette()));
         setFocus();
     }
 }
 
-std::optional<QPoint> FormCanvas::positionFor(const QString &name, std::optional<QPoint> at) const {
+std::optional<FormCanvas::Placement> FormCanvas::positionFor(const QString &name, std::optional<QPoint> at) const {
     if (formIndex_ < 0) return {};
     static const QRegularExpression identifier(QStringLiteral("^[A-Za-z_][A-Za-z0-9_]*$"));
     if (!identifier.match(name).hasMatch()) return {};
     const auto root = editorPackRoot(pack_);
     auto config = elementConfig(root, pack_, name);
-    if (!config.sub.isEmpty()) {
+    if (!config.sub.isEmpty() && !(pack_ == "cpp" && PackagePorts::designerWidgets.contains(name.toUtf8()))) {
         if (!config.createsSdkOnInsertion()) return {};
         config = elementConfig(root, pack_, QString::fromUtf8(config.sub));
     }
@@ -1200,9 +1724,24 @@ std::optional<QPoint> FormCanvas::positionFor(const QString &name, std::optional
         (config.editClass.isEmpty() && !config.className.startsWith("HCWE_"))) return {};
     const auto properties = formProperties({}, config);
     if (!properties.contains("Width") || !properties.contains("Height")) return {};
-    const auto pos = at ? surface_->mapFrom(this, *at) : surface_->rect().center();
-    if (!surface_->rect().contains(pos)) return {};
-    return pos;
+    const int hit = at ? hitControl(*at) : selected_;
+    if (hit >= 0 && hit != formIndex_ && activeControls_.at(hit) >= 0) {
+        if (auto *content = controls_.at(activeControls_.at(hit)).dockContent) {
+            const auto pos = at ? widgetPoint(content, *at) : content->rect().center();
+            if (content->rect().contains(pos)) return Placement{pos, hit};
+            return {};
+        }
+    }
+    auto *client = dockPreview_ ? HiasmDesigner::dockOf(dockPreview_)->widget() : surface_;
+    const auto pos = at ? widgetPoint(client, *at) : client->rect().center();
+    if (!client->rect().contains(pos)) return {};
+    return Placement{pos};
+}
+
+QSize FormCanvas::dockSize(int index) const {
+    if (index < 0 || index >= activeControls_.size() || activeControls_.at(index) < 0) return {};
+    const auto &control = controls_.at(activeControls_.at(index));
+    return control.dockContent ? control.widget->size() : QSize{};
 }
 
 std::optional<QPair<int, int>> FormCanvas::propertyTarget(int index) const {
@@ -1213,22 +1752,15 @@ std::optional<QPair<int, int>> FormCanvas::propertyTarget(int index) const {
 
 Qt::Edges FormCanvas::handleAt(const QPoint &pos) const {
     if (selected_ < 0) return {};
-    const auto r = selectedRect();
-    if (!r.adjusted(-4,-4,4,4).contains(pos)) return {};
-    const auto near = [](int a, int b) { return qAbs(a-b) <= 4; };
-    Qt::Edges edges;
-    if (near(pos.x(),r.left())) edges |= Qt::LeftEdge;
-    else if (near(pos.x(),r.right())) edges |= Qt::RightEdge;
-    if (near(pos.y(),r.top())) edges |= Qt::TopEdge;
-    else if (near(pos.y(),r.bottom())) edges |= Qt::BottomEdge;
-    if (!(edges & (Qt::LeftEdge|Qt::RightEdge)) && !near(pos.x(),r.center().x())) return {};
-    if (!(edges & (Qt::TopEdge|Qt::BottomEdge)) && !near(pos.y(),r.center().y())) return {};
-    return edges & resizeEdges();
+    return static_cast<const SelectionHandles *>(selection_)->edgesAt(widgetPoint(frame_, pos));
 }
 
 Qt::Edges FormCanvas::resizeEdges() const {
+    if (selected_ < 0) return {};
+    const auto &control = controls_[activeControls_[selected_]];
+    if (control.frozen || control.dockContent || (selected_ == formIndex_ && dockPreview_)) return {};
     if (selected_ == formIndex_) return Qt::RightEdge | Qt::BottomEdge;
-    switch (controls_[activeControls_[selected_]].align) {
+    switch (control.align) {
     case 1: return Qt::RightEdge;
     case 2: return Qt::BottomEdge;
     case 3: return Qt::LeftEdge;
@@ -1262,8 +1794,7 @@ QPoint FormCanvas::snapDrag(const Control &control, QPoint delta) const {
         const int motion = horizontal ? delta.x() : delta.y();
         const qreal first = from(initialWidgetGeometry_) + (moveFirst ? motion : 0);
         const qreal last = to(initialWidgetGeometry_) + (moveLast ? motion : 0);
-        constexpr int padding = 5;
-        int correction = 0, distance = 6;
+        int correction = 0, distance = dragSnapDistance_ + 1;
         const auto tryGuide = [&](qreal moving, qreal guide, int scale = 1) {
             const auto gap = (guide - moving) * scale;
             if (qAbs(gap) >= distance) return;
@@ -1281,8 +1812,8 @@ QPoint FormCanvas::snapDrag(const Control &control, QPoint delta) const {
             if (dragBindings_.testFlag(BindCenter))
                 tryGuide((first + last) / 2, (start + end) / 2, edges_ ? 2 : 1);
             if (dragBindings_.testFlag(BindPadding)) {
-                if (moveFirst) tryGuide(first, (container ? start : end) + padding);
-                if (moveLast) tryGuide(last, (container ? end : start) - padding);
+                if (moveFirst) tryGuide(first, (container ? start : end) + dragSnapPadding_);
+                if (moveLast) tryGuide(last, (container ? end : start) - dragSnapPadding_);
             }
         };
         for (const auto &candidate : controls_)
@@ -1300,75 +1831,136 @@ void FormCanvas::mousePressEvent(QMouseEvent *event) {
         return;
     }
     if (event->button() != Qt::LeftButton || formIndex_ < 0) return;
-    press_ = event->position().toPoint();
+    const auto screenPosition = event->globalPosition().toPoint();
+    const auto position = mapFromGlobal(screenPosition);
     if (!placement_.isEmpty()) {
         const auto name = placement_;
-        if (const auto position = positionFor(name, press_)) {
+        if (const auto placement = positionFor(name, position)) {
             armPlacement({});
-            emit placementRequested(name, *position);
+            emit placementRequested(name, placement->position, placement->container);
         }
         return;
     }
-    edges_ = handleAt(press_);
-    if (!edges_) {
-        const int hit = hitControl(press_);
+    auto edges = handleAt(position);
+    if (!edges) {
+        const int hit = hitControl(position);
         selectElement(hit);
         emit elementSelected(hit);
-        edges_ = handleAt(press_);
+        edges = handleAt(position);
     }
-    if (selected_ < 0) return;
+    startDrag(screenPosition, edges);
+    updateResizeCursor(position);
+}
+
+void FormCanvas::beginEmbeddedResize(Qt::Edges edges, const QPoint &screenPosition) {
+    if (placementArmed() || formIndex_ < 0 || controls_.front().frozen) return;
+    selectElement(formIndex_);
+    emit elementSelected(formIndex_);
+    edges &= resizeEdges();
+    if (edges) startDrag(screenPosition, edges);
+}
+
+void FormCanvas::startDrag(const QPoint &screenPosition, Qt::Edges edges) {
+    if (selected_ < 0 || dragging_) return;
     const auto &c = controls_[activeControls_[selected_]];
+    if (c.frozen || (!edges && (c.align || selected_ == formIndex_))) return;
+    dragStart_ = screenPosition;
     initial_ = c.requested;
     initialWidgetGeometry_ = c.widget->geometry();
-    dragging_ = !c.frozen && (edges_ || (!c.align && selected_ != formIndex_));
-    if (dragging_) dragBindings_ = bindings();
+    edges_ = edges;
+    const auto settings = studioSettings();
+    dragBindings_ = settings.value("form/alignment", true).toBool() ? bindings() : Bindings{};
+    dragSnapDistance_ = qBound(1, settings.value("form/snapDistance", 5).toInt(), 30);
+    dragSnapPadding_ = qBound(0, settings.value("form/snapPadding", 5).toInt(), 100);
+    dragging_ = true;
+    if (edges_) setEditorCursor(QCursor(resizeCursor(edges_)));
+    if (isVisible()) grabMouse();
+}
+
+void FormCanvas::setEditorCursor(const std::optional<QCursor> &cursor) {
+    for (auto *target : {static_cast<QWidget *>(this), nativeFrame_}) {
+        if (!target) continue;
+        if (cursor) {
+            if (!target->testAttribute(Qt::WA_SetCursor) || target->cursor() != *cursor) target->setCursor(*cursor);
+        } else if (target->testAttribute(Qt::WA_SetCursor)) {
+            target->unsetCursor();
+        }
+    }
+}
+
+void FormCanvas::updateResizeCursor(const QPoint &position) {
+    if (placementArmed()) return;
+    const auto edges = dragging_ ? edges_ : handleAt(position);
+    setEditorCursor(edges ? std::optional<QCursor>(resizeCursor(edges)) : std::nullopt);
+}
+
+void FormCanvas::leaveEvent(QEvent *event) {
+    if (!dragging_ && !placementArmed()) setEditorCursor({});
+    QWidget::leaveEvent(event);
 }
 
 void FormCanvas::mouseMoveEvent(QMouseEvent *event) {
-    if (!placement_.isEmpty()) return;
+    const auto screenPosition = event->globalPosition().toPoint();
     if (!dragging_) {
-        const auto edges = handleAt(event->position().toPoint());
-        const bool horizontal = edges & (Qt::LeftEdge | Qt::RightEdge);
-        const bool vertical = edges & (Qt::TopEdge | Qt::BottomEdge);
-        if (horizontal && vertical)
-            setCursor(edges.testFlag(Qt::LeftEdge) == edges.testFlag(Qt::TopEdge) ? Qt::SizeFDiagCursor : Qt::SizeBDiagCursor);
-        else if (horizontal) setCursor(Qt::SizeHorCursor);
-        else if (vertical) setCursor(Qt::SizeVerCursor);
-        else unsetCursor();
+        updateResizeCursor(mapFromGlobal(screenPosition));
         return;
     }
-    if (selected_ < 0) return;
     auto &c = controls_[activeControls_[selected_]];
-    const auto delta = snapDrag(c, event->position().toPoint() - press_);
+    const auto delta = snapDrag(c, screenPosition - dragStart_);
     auto rect = initial_;
     if (!edges_) rect.translate(delta);
     else {
-        if (edges_.testFlag(Qt::LeftEdge)) rect.setLeft(qBound(rect.right()-16383,rect.left()+delta.x(),rect.right()-7));
-        if (edges_.testFlag(Qt::RightEdge)) rect.setWidth(qBound(8,rect.width()+delta.x(),16384));
-        if (edges_.testFlag(Qt::TopEdge)) rect.setTop(qBound(rect.bottom()-16383,rect.top()+delta.y(),rect.bottom()-7));
-        if (edges_.testFlag(Qt::BottomEdge)) rect.setHeight(qBound(8,rect.height()+delta.y(),16384));
+        const auto minimum = selected_ == formIndex_ ? QSize(8, 8) - decoration_ : QSize(8, 8);
+        if (edges_.testFlag(Qt::LeftEdge)) rect.setLeft(qBound(rect.right() - 16383, rect.left() + delta.x(), rect.right() - minimum.width() + 1));
+        if (edges_.testFlag(Qt::RightEdge)) rect.setWidth(qBound(minimum.width(), rect.width() + delta.x(), 16384));
+        if (edges_.testFlag(Qt::TopEdge)) rect.setTop(qBound(rect.bottom() - 16383, rect.top() + delta.y(), rect.bottom() - minimum.height() + 1));
+        if (edges_.testFlag(Qt::BottomEdge)) rect.setHeight(qBound(minimum.height(), rect.height() + delta.y(), 16384));
     }
     if (c.align) rect.moveTopLeft(initial_.topLeft());
     c.requested = rect;
-    if (selected_ == formIndex_) frame_->resize((rect.size() + decoration_).expandedTo(
-        QSize(margins_.left() + margins_.right() + 1, margins_.top() + margins_.bottom() + 1)));
+    if (selected_ == formIndex_) setFrameSize(rect.size());
     arrange();
+    if (selected_ == formIndex_) fitFloatingWindow();
     selectElement(selected_);
 }
 
 void FormCanvas::mouseReleaseEvent(QMouseEvent *event) {
-    if (!dragging_ || event->button() != Qt::LeftButton || selected_ < 0) return;
+    if (!dragging_ || event->button() != Qt::LeftButton) return;
     mouseMoveEvent(event);
-    dragging_ = false;
     const auto c = controls_.at(activeControls_.at(selected_));
-    if (c.requested != initial_) emit geometryEdited(c.layer, c.index, initial_, c.requested, selected_ == formIndex_);
+    const auto before = initial_;
+    const bool form = selected_ == formIndex_;
+    finishDrag();
+    if (c.requested != before) emit geometryEdited(c.layer, c.index, before, c.requested, form);
+    updateResizeCursor(mapFromGlobal(event->globalPosition().toPoint()));
+}
+
+void FormCanvas::finishDrag() {
+    if (!dragging_) return;
+    dragging_ = false;
+    edges_ = {};
+    if (QWidget::mouseGrabber() == this) releaseMouse();
+    setEditorCursor({});
+}
+
+void FormCanvas::cancelDrag() {
+    if (!dragging_) return;
+    finishDrag();
+    auto &control = controls_[activeControls_[selected_]];
+    if (control.requested == initial_) return;
+    control.requested = initial_;
+    if (selected_ == formIndex_) setFrameSize(initial_.size());
+    arrange();
+    if (selected_ == formIndex_) fitFloatingWindow();
+    selectElement(selected_);
 }
 
 void FormCanvas::mouseDoubleClickEvent(QMouseEvent *event) {
     if (event->button() != Qt::LeftButton || formIndex_ < 0) return;
-    const int hit = hitControl(event->position().toPoint());
-    if (childIndices_.contains(hit)) { dragging_ = false; emit childActivated(hit); }
-    else if (hit >= 0) { dragging_ = false; emit controlActivated(hit); }
+    cancelDrag();
+    const int hit = hitControl(mapFromGlobal(event->globalPosition().toPoint()));
+    if (childIndices_.contains(hit)) emit childActivated(hit);
+    else if (hit >= 0) emit controlActivated(hit);
 }
 
 void FormCanvas::dragEnterEvent(QDragEnterEvent *event) {
@@ -1385,6 +1977,6 @@ void FormCanvas::dropEvent(QDropEvent *event) {
     if (const auto position = positionFor(name, event->position().toPoint())) {
         event->acceptProposedAction();
         armPlacement({});
-        emit placementRequested(name, *position);
+        emit placementRequested(name, position->position, position->container);
     }
 }

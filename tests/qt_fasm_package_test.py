@@ -548,8 +548,7 @@ Add(DoData,10,218,210)
 }
 Add(Label,11,245,165)
 {
- Caption="New & marked 🚀"
- MakeTrans(Caption)
+ Caption="New & exported 🚀"
 }
 Add(SerialPort,12,215,252)
 {
@@ -581,7 +580,6 @@ BEGIN_SDK
   Add(Label,2,70,44)
   {
    Caption="Also export inactive branches"
-   MakeTrans(Caption)
   }
 END_SDK
 """ + stop
@@ -593,7 +591,8 @@ END_SDK
     messages = ET.parse(work / "Exported.ts").findall("context/message")
     assert {m.findtext("source"): m.findtext("translation") for m in messages} == {
         "Welcome to HiAsm!": "Willkommen bei HiAsm!",
-        "New & marked 🚀": "",
+        "Form": "",
+        "New & exported 🚀": "",
         "Also export inactive branches": "",
     }
     subprocess.run([lrelease, work / "Welcome.de.ts", "-qm", work / "Welcome.de.qm"],
