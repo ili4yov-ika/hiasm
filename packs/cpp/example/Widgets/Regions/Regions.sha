@@ -1,4 +1,4 @@
-*Пример использования регионов для изменения внешнего вида формы
+*Example of using regions to change appearance
 Make(cpp)
 Add(MainForm,2953706,91,119)
 {

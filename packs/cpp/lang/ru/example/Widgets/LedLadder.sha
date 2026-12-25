@@ -6,7 +6,7 @@ Add(Label,9563787,196,-9)
  Top=70
  Width=60
  Height=17
- Caption="Spacing"
+ Caption="Промежуток"
  AutoSize=1
  Alignment=1
 }
@@ -16,7 +16,7 @@ Add(Label,9555713,175,-9)
  Top=170
  Width=60
  Height=17
- Caption="Max"
+ Caption="Макс."
  AutoSize=1
  Alignment=1
 }
@@ -63,7 +63,7 @@ Add(Button,866037,119,89)
  Top=240
  Width=80
  TabOrder=-1
- Caption="Start"
+ Caption="Запустить"
  link(onClick,6337162:doTimer,[])
 }
 Add(Random,6387514,217,89)
@@ -169,7 +169,7 @@ Add(Label,6442513,154,-9)
  Top=95
  Width=60
  Height=17
- Caption="Count"
+ Caption="Количество"
  AutoSize=1
  Alignment=1
 }
@@ -460,7 +460,7 @@ Add(Button,5811445,119,684)
  Top=240
  Width=95
  TabOrder=-1
- Caption="Gradient"
+ Caption="Слабость"
  link(onClick,14337967:doSwitch,[])
 }
 Add(Switch,14337967,168,684)

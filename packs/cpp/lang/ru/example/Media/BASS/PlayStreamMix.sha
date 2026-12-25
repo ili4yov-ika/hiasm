@@ -5,21 +5,21 @@ Add(BASS_Version,10183901,175,287)
 }
 Add(Message,11232751,175,336)
 {
- Message="Error BASS initialization"
- Caption="Error"
+ Message="Ошибка инициализации BASS"
+ Caption="Ошибка"
  Icon=1
 }
 Add(Message,109118,231,336)
 {
- Message="Incorrect version of BASS library "
- Caption="Error"
+ Message="Неверная версия библиотеки BASS "
+ Caption="Ошибка"
  Icon=1
 }
 Add(MainForm,16358250,42,273)
 {
  Width=393
  Height=346
- Caption="BASS play stream sound"
+ Caption="Звук BASS"
  Point(Handle)
  link(onCreate,4252681:doInit,[])
 }
@@ -172,7 +172,7 @@ Add(Hub,4502827,490,49)
 }
 Add(StrCat,64790,336,49)
 {
- Str2="��"
+ Str2="Гц"
  link(onStrCat,75448:doText,[])
 }
 Add(Math,68167,539,49)

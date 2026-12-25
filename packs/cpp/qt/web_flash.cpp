@@ -29,7 +29,12 @@ void HiasmFlash::registerScheme() {
 #endif
 }
 
-HiasmFlash::HiasmFlash(QWidget *parent) : HiasmWebBrowser(parent) {
+HiasmFlash::HiasmFlash(QWidget *parent)
+#ifdef Q_OS_WIN
+    : HiasmWebBrowser(parent, false) {
+#else
+    : HiasmWebBrowser(parent) {
+#endif
     const auto host = QUuid::createUuid().toString(QUuid::WithoutBraces);
 #ifdef Q_OS_WIN
     origin_.setScheme("https");

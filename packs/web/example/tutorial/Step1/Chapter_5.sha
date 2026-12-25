@@ -1,8 +1,8 @@
-*Chapter 5: HTML приложение с картинками
+*Chapter 5: HTML image application
 Make(web)
 Add(InfoTip,9564197,21,259)
 {
- Info=#6:Важно!|
+ Info=#11:It matters!|
  Font=[MS Sans Serif,12,1,255,1]
  Transparent=1
  Width=365
@@ -10,7 +10,7 @@ Add(InfoTip,9564197,21,259)
 }
 Add(InfoTip,5292217,28,280)
 {
- Info=#442:  HTML документ не поддерживает вставку внутрь себя каких бы то ни было внешних документов. Поэтому при использование графики в ваших приложениях не следует забывать про то, что картинки не переносятся автоматически вместе с документом. Кроме того не следует указывать абсолютные пути(в этом примере путь до логотипа задан относительно папки с примерами), поскольку при переносе документа на сервер в internet эти пути заведомо будут другими.|
+ Info=#454:  The XML document does not support any external documents inside the box. Therefore, when using graphics in your application, you should not forget that the images are not automatically transferred with the document. Furthermore, the absolute paths (in this example the path to the logo is given relative to the folder with examples) should not be indicated, because if the document is moved to an Internet server, these paths are known to be different.|
  Frame=1
  HAlign=0
  Width=351
@@ -43,13 +43,13 @@ Add(HTM_Title,10304836,301,105)
 }
 Add(VisualText,3973328,357,105)
 {
- Lines=#39:Chapter 5: HTML приложение с картинками|
+ Lines=#33:Chapter 5: HTML image application|
  Width=235
  Point(doPrint)
 }
 Add(VisualText,13714669,301,203)
 {
- Lines=#95:Попробуем добавить в наш документ вывод внешней картинки. Отобразим логотип HiAsm из папки Int.|
+ Lines=#97:Let's try to add an external image to our document. Let's see the HiAsm logo from the Int folder.|
  Width=291
  Height=32
  Point(doPrint)

@@ -1,4 +1,4 @@
-﻿*Запуск 50 блокнотов(кнопка Execute) и их закрытие(кнопка Close)
+*Запуск 50 блокнотов(кнопка Execute) и их закрытие(кнопка Close)
 Make(cpp)
 Add(DoData,61074,154,189)
 {
@@ -14,7 +14,7 @@ Add(Button,64409,35,189)
  Top=15
  Width=75
  Font=[Arial,8,0,0,1]
- Caption="Execute"
+ Caption="Выполнить"
  link(onClick,22408:doFor,[])
 }
 Add(If_else,47740,147,49)
@@ -28,7 +28,7 @@ Add(Button,43711,42,49)
  Top=45
  Width=75
  Font=[Arial,8,0,0,1]
- Caption="Close"
+ Caption="Закрыть"
  link(onClick,81892:doEnum,[])
 }
 Add(WinEnum,81892,98,49)
@@ -51,6 +51,6 @@ Add(MainForm,89572,259,224)
  Top=284
  Width=131
  Height=111
- Caption="Notepad"
+ Caption="Примечание"
  BorderStyle=3
 }

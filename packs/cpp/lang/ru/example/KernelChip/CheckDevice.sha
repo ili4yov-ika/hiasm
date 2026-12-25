@@ -3,7 +3,7 @@ Add(MainForm,2953706,21,56)
 {
  Width=404
  Height=250
- Caption="Read serial"
+ Caption="Читать серийное"
  BorderStyle=3
  link(onCreate,2669301:doSearch,[(83,76)(83,62)])
 }
@@ -19,7 +19,7 @@ Add(Button,13116887,112,252)
  Left=10
  Top=15
  Width=70
- Caption="Connect"
+ Caption="Подключиться"
  link(onClick,2822398:doConnect,[])
 }
 Add(Edit,6842903,168,203)
@@ -64,7 +64,7 @@ Add(Button,5398867,112,294)
  Left=10
  Top=45
  Width=70
- Caption="Disconnect"
+ Caption="Разъединить"
  link(onClick,2822398:doDisconnect,[(156,300)(156,265)])
 }
 Add(KE_SerialNumber,1208277,168,357)
@@ -77,7 +77,7 @@ Add(Button,12717045,112,357)
  Left=10
  Top=95
  Width=70
- Caption="Read serial"
+ Caption="Читать серийное"
  link(onClick,1208277:doGetSerial,[])
 }
 Add(Label,16172088,224,357)
@@ -95,8 +95,8 @@ Add(KE_DetectDevices,2669301,112,56)
 }
 Add(Message,14620155,287,112)
 {
- Message="Not found"
- Caption="KernelChip devices not found in you system!"
+ Message="Не найден"
+ Caption="Устройства Кернелчипа не найдены в вашей системе!"
  Icon=3
 }
 Add(If_else,16599267,168,112)

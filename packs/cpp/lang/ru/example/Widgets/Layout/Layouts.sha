@@ -2,7 +2,7 @@ Make(cpp)
 Add(MainForm,2953706,21,105)
 {
  Height=279
- Caption="Layout demo"
+ Caption="Демозапись модели"
 }
 Add(Edit,5021945,182,77)
 {

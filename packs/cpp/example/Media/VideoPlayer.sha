@@ -1,0 +1,65 @@
+Make(cpp)
+Add(MainForm,1,25,30)
+{
+ Caption="LibVLC video player"
+ Width=640
+ Height=470
+}
+Add(VideoPlayer,2,305,94)
+{
+ Left=12
+ Top=51
+ Width=600
+ Height=331
+ link(onError,8:doText,[])
+}
+Add(Button,3,33,93)
+{
+ Caption="Open video"
+ Left=12
+ Top=10
+ Width=145
+ Height=30
+ link(onClick,4:doExecute,[])
+}
+Add(ODialog,4,125,93)
+{
+ Title="Open video"
+ Filter="Video files||*.mp4 *.mkv *.webm *.avi *.mov||All files||*.*"
+ link(onExecute,2:doPlay,[])
+}
+Add(Button,5,111,135)
+{
+ Caption="Pause"
+ Left=162
+ Top=10
+ Width=110
+ Height=30
+ link(onClick,2:doPause,[])
+}
+Add(Button,6,111,180)
+{
+ Caption="Resume"
+ Left=277
+ Top=10
+ Width=110
+ Height=30
+ link(onClick,2:doResume,[])
+}
+Add(Button,7,111,225)
+{
+ Caption="Stop"
+ Left=392
+ Top=10
+ Width=110
+ Height=30
+ link(onClick,2:doStop,[])
+}
+Add(Label,8,425,131)
+{
+ Caption=""
+ Left=12
+ Top=391
+ Width=600
+ Height=24
+}

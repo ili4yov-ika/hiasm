@@ -32,7 +32,7 @@ Add(Button,81531,119,217)
  Left=5
  Top=70
  Font=[Arial,8,0,0,1]
- Caption="Refresh"
+ Caption="Обновить"
  link(onClick,53168:doEvent2,[])
 }
 Add(Button,99133,98,70)
@@ -40,7 +40,7 @@ Add(Button,99133,98,70)
  Left=5
  Top=10
  Font=[Arial,8,0,0,1]
- Caption="Open"
+ Caption="Открыть"
  link(onClick,61892:doOpen,[(223,76)(223,125)])
 }
 Add(DoData,89786,168,140)
@@ -62,7 +62,7 @@ Add(Button,71023,56,140)
  Left=5
  Top=40
  Font=[Arial,8,0,0,1]
- Caption="Query"
+ Caption="Запрос"
  link(onClick,29256:doEvent1,[])
 }
 Add(MSSQL,61892,238,119)

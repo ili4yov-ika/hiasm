@@ -1,4 +1,4 @@
-*В этом примере показано каким образом выводить отладочную информацию из скрипта, а так же как задавать текст скрипта во время выполнения.
+*This example shows how to remove the debugging information from the script, and how to ask the script text at the time of execution.
 Pos(0,0)
 Add(MainForm,14705082,21,105)
 {

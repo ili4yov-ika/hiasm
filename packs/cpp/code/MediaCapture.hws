@@ -1,0 +1,61 @@
+include('qtPackageArgs')
+
+func CaptureState()
+  return(PortState('HiasmMedia::Capture'))
+end
+
+func doStart
+  PortStart('HiasmMedia::Capture')
+  println(CaptureState(), '->source = static_cast<HiasmMedia::Capture::Source>(', get('Source'), ');')
+  println(CaptureState(), '->framesPerSecond = ', get('FrameRate'), ';')
+  if(linked(onFrame))
+    println(CaptureState(), '->frame = [&form](const QImage &frame) {')
+    event(onFrame, 'frame')
+    println('};')
+  end
+  if(linked(onNeedFrame))
+    println(CaptureState(), '->nextFrame = [&form] {')
+    event(onNeedFrame)
+    println('};')
+  end
+  if(linked(onRecorded))
+    println(CaptureState(), '->recorded = [&form](const QString &fileName) {')
+    event(onRecorded, 'fileName')
+    println('};')
+  end
+  if(linked(onError))
+    println(CaptureState(), '->error = [&form](const QString &message) {')
+    event(onError, 'message')
+    println('};')
+  end
+end
+
+func doPreview(_data)
+  println(CaptureState(), '->preview(', PortNumber('CameraIndex', PortPayload(_data, get('CameraIndex'))), ');')
+end
+
+func doRecord(_data)
+  println('{ const auto path = qt_text(', PortPayload(_data, 'QVariant()'), ');')
+  println(CaptureState(), '->record(path.isEmpty() ? ', PortText('FileName', cstr(get('FileName'))), ' : path, ',
+    PortNumber('CameraIndex', get('CameraIndex')), ', ', PortNumber('AudioIndex', get('AudioIndex')), '); }')
+end
+
+func doFrame(_data)
+  println(CaptureState(), '->sendFrame(qt_mst_value(', PortInput('Frame', PortPayload(_data, 'QVariant()')), '));')
+end
+
+func doStop(_data)
+  println(CaptureState(), '->stop();')
+end
+
+func Cameras()
+  return('HiasmMedia::Capture::cameras()')
+end
+
+func Microphones()
+  return('HiasmMedia::Capture::microphones()')
+end
+
+func Stream()
+  return(CaptureState() && '->stream()')
+end

@@ -1,4 +1,4 @@
-*программа для расчета битрейта при конверте видео файла исходя из желаемых размеров длинне и битрейта звуковой дарожки#13#10вывод результата зделан специально так чтобы его можно было скопировать и вставить в настройки кодека#13#10ползунки специально для подгонки#13#10версия 0.2 добавлен расчет аспекта#13#10надеюсь программа будет полезна ешё кому то.
+*program for calculating bitrate when converting a video file based on desired length and audio track bitrate#13#10result output is specifically designed to be copied and pasted into codec settings#13#10sliders specifically for adjustment#13#10version 0.2 added aspect ratio calculation#13#10hope the program will be useful to someone else.
 Make(cpp)
 Add(MainForm,95768,49,224)
 {
@@ -6,7 +6,7 @@ Add(MainForm,95768,49,224)
  Top=261
  Width=401
  Height=223
- Caption="программа на HIASM"
+ Caption="program in HIASM"
  BorderStyle=3
  TaskBar=1
 }
@@ -22,7 +22,7 @@ Add(Label,86150,49,462)
  Top=130
  Width=60
  Font=[Arial,8,0,0,1]
- Caption="Ширина"
+ Caption="Width"
 }
 Add(ScrollBar,94204,266,462)
 {
@@ -48,7 +48,7 @@ Add(Label,61448,49,532)
  Top=150
  Width=60
  Font=[Arial,8,0,0,1]
- Caption="Высота"
+ Caption="Height"
 }
 Add(Case,26473,350,21)
 {
@@ -119,7 +119,7 @@ Add(Label,79920,98,378)
  Top=170
  Width=65
  Font=[Arial,8,0,0,1]
- Caption="Нуж. ширина"
+ Caption="Required width"
 }
 Add(Label,86293,91,280)
 {
@@ -127,7 +127,7 @@ Add(Label,86293,91,280)
  Top=55
  Width=170
  Font=[Arial,8,0,0,1]
- Caption="Битрейт звука"
+ Caption="Audio bitrate"
 }
 Add(Math,99578,427,343)
 {
@@ -151,7 +151,7 @@ Add(Label,55263,91,210)
  Top=15
  Width=170
  Font=[Arial,8,0,0,1]
- Caption="Желаемый размер Avi"
+ Caption="Desired Avi size"
 }
 Add(Case,17130,427,21)
 {
@@ -182,7 +182,7 @@ Add(Label,2019,49,350)
  Top=105
  Width=100
  Font=[Arial,8,0,0,1]
- Caption="Аспект"
+ Caption="Aspect"
 }
 Add(Memory,2034,273,413)
 {
@@ -220,7 +220,7 @@ Add(Label,85226,91,315)
  Top=80
  Width=160
  Font=[Arial,8,0,0,1]
- Caption="максимально Kbit\s видео"
+ Caption="max Kbit\s video"
 }
 Add(Math,46950,217,147)
 {
@@ -261,7 +261,7 @@ Add(Label,78830,49,497)
  Top=130
  Width=75
  Font=[Arial,8,0,0,1]
- Caption="Ширина расч."
+ Caption="Calculated width"
 }
 Add(Label,48374,49,574)
 {
@@ -269,7 +269,7 @@ Add(Label,48374,49,574)
  Top=150
  Width=75
  Font=[Arial,8,0,0,1]
- Caption="Высота расч."
+ Caption="Calculated height"
 }
 Add(Label,1412,49,315)
 {
@@ -277,7 +277,7 @@ Add(Label,1412,49,315)
  Top=35
  Width=170
  Font=[Arial,8,0,0,1]
- Caption="Длинна фильма"
+ Caption="Film length"
 }
 Add(Case,52859,217,21)
 {
@@ -336,7 +336,7 @@ Add(Label,38136,49,420)
  Left=5
  Width=75
  Font=[Arial,8,0,0,1]
- Caption="битрейт"
+ Caption="bitrate"
 }
 Add(Math,96269,420,511)
 {

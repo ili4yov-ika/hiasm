@@ -67,7 +67,7 @@ Add(ComboBox,1666988,392,147)
  Top=5
  Width=300
  Height=21
- Strings=#8:Оригинал|14:Маштаб 1.5:0.7|16:Сдвиг по Х = 0.2|16:Сдвиг по Y = 0.5|24:Зеркально по горизонтали|22:Зеркально по вертикали|36:Зеркально по горизонтали и вертикали|12:Произвольное|
+ Strings=#8:Original|11:Cap 1.5:0.7|7:X = 0.2|7:Y = 0.5|12:Horizontally|12:Mirrorically|27:Horizontally and vertically|9:Arbitrary|
  Point(doSelect)
  Point(onSelect)
  link(onClick,229192:doWork1,[(431,160)])
@@ -205,7 +205,7 @@ BEGIN_SDK
    Top=30
    Width=114
    Height=330
-   Caption="Произвольное"
+   Caption="Arbitrary"
   }
   Add(MT_AddData,6137880,266,294)
   {
@@ -281,7 +281,7 @@ BEGIN_SDK
    Left=10
    Top=180
    Width=90
-   Caption="Применить"
+   Caption="Apply"
    link(onClick,2303921:doWork3,[(249,314)])
   }
   Add(HubEx,2303921,245,294)

@@ -1,0 +1,35 @@
+Make(cpp)
+Add(MainForm,1,30,30)
+{
+ Caption="Рисование в OpenGL"
+ Width=530
+ Height=385
+}
+Add(OpenGLWidget,2,105,106)
+{
+ ClearColor=#192536
+ link(onPaint,3:doPaint,[])
+ Left=12
+ Top=12
+ Width=484
+ Height=297
+}
+Add(InlineCode,3,222,106)
+{
+ WorkPoints=#7:doPaint|
+ Code=#49:auto *context = QOpenGLContext::currentContext();|24:if (!context) return {};|32:auto *gl = context->functions();|23:GLint viewport[4] = {};|41:gl->glGetIntegerv(GL_VIEWPORT, viewport);|52:const int side = qMin(viewport[2], viewport[3]) / 2;|30:gl->glEnable(GL_SCISSOR_TEST);|78:gl->glScissor((viewport[2] - side) / 2, (viewport[3] - side) / 2, side, side);|44:gl->glClearColor(0.26f, 0.72f, 0.83f, 1.0f);|33:gl->glClear(GL_COLOR_BUFFER_BIT);|31:gl->glDisable(GL_SCISSOR_TEST);|10:return {};|
+}
+Add(Button,4,35,185)
+{
+ Caption="Сменить фон"
+ link(onClick,5:doData,[])
+ Left=12
+ Top=317
+ Width=173
+ Height=28
+}
+Add(DoData,5,110,184)
+{
+ Data=String(#413251)
+ link(onEventData,2:doClearColor,[])
+}

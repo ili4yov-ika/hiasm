@@ -1,4 +1,4 @@
-*Запуск программы MSPaint из Панели Управления
+*Launch MSPaint program from Control Panel
 Make(cpp)
 Pos(0,0)
 Add(WinExec,85043,77,105)

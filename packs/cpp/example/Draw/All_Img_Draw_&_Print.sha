@@ -449,7 +449,7 @@ Add(Img_Text,15355933,719,266)
  Y=72
  DrawSource=2
  Font=[MS Sans Serif,18,1,0,1]
- Text="Привет"
+ Text="Hello"
  Point(doDrawSource)
  Point(doFont)
  link(onDraw,15108760:doDraw,[(803,272)(803,54)(670,54)(670,167)])
@@ -934,7 +934,7 @@ Add(LineBreakEx,15827688,376,189)
 }
 Add(InfoTip,6282046,-205,28)
 {
- Info=#0:|19:Селектор контекстов|
+ Info=#0:|16:Context selector|
  Font=[MS Sans Serif,8,1,128,1]
  Frame=3
  Width=414
@@ -942,7 +942,7 @@ Add(InfoTip,6282046,-205,28)
 }
 Add(InfoTip,7188545,215,28)
 {
- Info=#0:|28:Модуль отрисовки изображений|
+ Info=#0:|22:Image rendering module|
  Font=[MS Sans Serif,8,1,32768,1]
  Frame=3
  Width=603
@@ -950,7 +950,7 @@ Add(InfoTip,7188545,215,28)
 }
 Add(InfoTip,15249908,-205,357)
 {
- Info=#0:|27:Коммандный модуль отрисовки|
+ Info=#0:|24:Rendering command module|
  Font=[MS Sans Serif,8,1,8388608,1]
  Frame=3
  Width=512
@@ -958,7 +958,7 @@ Add(InfoTip,15249908,-205,357)
 }
 Add(InfoTip,3245480,313,357)
 {
- Info=#0:|26:Модуль матричной отрисовки|
+ Info=#0:|23:Matrix rendering module|
  Font=[MS Sans Serif,8,1,8421376,1]
  Frame=3
  Width=295
@@ -966,7 +966,7 @@ Add(InfoTip,3245480,313,357)
 }
 Add(InfoTip,7172144,614,357)
 {
- Info=#0:|21:Модуль цветовой пробы|
+ Info=#0:|19:Color swatch module|
  Font=[MS Sans Serif,8,1,8388736,1]
  Frame=3
  Width=204

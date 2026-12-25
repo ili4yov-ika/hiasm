@@ -1,0 +1,187 @@
+Make(cpp)
+Add(MainForm,1,30,30)
+{
+ Caption="Pages, subwindows and a dock"
+ Width=765
+ Height=508
+ link(onCreate,30:doData,[])
+}
+Add(MdiArea,2,260,70)
+{
+ Left=12
+ Top=230
+ Width=520
+ Height=218
+}
+Add(Panel,3,151,110)
+{
+ Name="DocumentPanel"
+ Caption="Document"
+ Left=28
+ Top=265
+ Width=300
+ Height=155
+}
+Add(DockWidget,4,260,197)
+{
+ Caption="Inspector"
+ Area=1
+ Width=180
+}
+BEGIN_SDK
+Add(EditMulti,5,18,30)
+{
+}
+Add(DockContent,6,80,30)
+{
+}
+Add(Label,7,142,30)
+{
+ Caption="Contents of the dock"
+ Left=8
+ Top=12
+ Width=161
+ Height=24
+}
+END_SDK
+Add(ToolBox,10,165,202)
+{
+ Childrens=#5:Page1|5:Page2|
+ Selected="Page1"
+ Left=12
+ Top=13
+ Width=249
+ Height=179
+}
+BEGIN_SDK
+Add(EditPolyMulti,11,18,30)
+{
+ WorkCount=#8:##select|
+ VarCount=#6:##name|
+}
+END_SDK
+BEGIN_SDK
+Add(EditPolyMulti,12,18,30)
+{
+ WorkCount=#8:##select|
+ VarCount=#6:##name|
+}
+Add(PagePanel,14,90,30)
+{
+ Caption="Page 1"
+}
+Add(Label,16,143,30)
+{
+ Caption="First expandable page"
+ Left=10
+ Top=20
+ Width=220
+ Height=25
+}
+END_SDK
+BEGIN_SDK
+Add(EditPolyMulti,13,18,30)
+{
+ WorkCount=#8:##select|
+ VarCount=#6:##name|
+}
+Add(PagePanel,15,90,30)
+{
+ Caption="Page 2"
+}
+Add(Label,17,143,30)
+{
+ Caption="Second expandable page"
+ Left=10
+ Top=20
+ Width=220
+ Height=25
+}
+END_SDK
+Add(StackedWidget,20,165,246)
+{
+ Childrens=#5:Page1|5:Page2|
+ Selected="Page1"
+ Left=281
+ Top=13
+ Width=249
+ Height=179
+}
+BEGIN_SDK
+Add(EditPolyMulti,21,18,30)
+{
+ WorkCount=#8:##select|
+ VarCount=#6:##name|
+}
+END_SDK
+BEGIN_SDK
+Add(EditPolyMulti,22,18,30)
+{
+ WorkCount=#8:##select|
+ VarCount=#6:##name|
+}
+Add(PagePanel,24,90,30)
+{
+ Caption="Page 1"
+}
+Add(Label,26,143,30)
+{
+ Caption="First stacked page"
+ Left=10
+ Top=20
+ Width=220
+ Height=25
+}
+END_SDK
+BEGIN_SDK
+Add(EditPolyMulti,23,18,30)
+{
+ WorkCount=#8:##select|
+ VarCount=#6:##name|
+}
+Add(PagePanel,25,90,30)
+{
+ Caption="Page 2"
+}
+Add(Label,27,143,30)
+{
+ Caption="Second stacked page"
+ Left=10
+ Top=20
+ Width=220
+ Height=25
+}
+END_SDK
+Add(DoData,30,145,70)
+{
+ Data=String(DocumentPanel)
+ link(onEventData,2:doAddWindow,[])
+}
+Add(Button,31,34,194)
+{
+ Caption="Show page 2"
+ link(onClick,32:doData,[])
+ Left=281
+ Top=195
+ Width=117
+ Height=30
+}
+Add(DoData,32,94,194)
+{
+ Data=Integer(1)
+ link(onEventData,20:##select,[])
+}
+Add(Button,33,34,242)
+{
+ Caption="Show page 1"
+ link(onClick,34:doData,[])
+ Left=413
+ Top=195
+ Width=117
+ Height=30
+}
+Add(DoData,34,94,242)
+{
+ Data=Integer(0)
+ link(onEventData,20:##select,[])
+}

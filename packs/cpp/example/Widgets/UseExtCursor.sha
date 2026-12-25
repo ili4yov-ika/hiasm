@@ -1,4 +1,4 @@
-*Пример использования компонента UseExtCursor
+*Example of UseExtCursor Component
 Make(cpp)
 Add(MainForm,2953706,140,147)
 {
@@ -13,7 +13,7 @@ Add(MainForm,2953706,140,147)
 }
 Add(ChildPanelEx,7680342,196,161)
 {
- @Hint=#39:Подготовка файлов и присвоение курсоров|
+ @Hint=#37:File preparation and index assignment|
  link(onSetCursor,8614489:##add,[])
  AddHint(84,51,191,26,@Hint)
 }
@@ -36,8 +36,8 @@ BEGIN_SDK
    Height=347
    Align=1
    HintIcon=1
-   HintTitle="Описание действий"
-   Hint="Выберите картинку в левом поле\r\nи кликните по ней левой кнопкой мыши,\r\nпоявится курсор с изображением выбранной\r\nкартинки. Переведите курсор на правое\r\nполе и кликните еще раз левой кнопкой мыши,\r\nна экране останется картинка. Если\r\nзахватить картинку левой кнопкой мыши, то\r\nее можно будет потаскать по полю. "
+   HintTitle="Description of action"
+   Hint="Select an image in the left pane\r\nand click it with the left mouse button.\r\nThe pointer will show the selected image.\r\nMove the pointer to the right pane\r\nand click again with the left mouse button\r\nto place the image. Hold the left mouse button\r\non the placed image to pick it up\r\nand drag it around the pane."
    HintManager="hint_1"
    BevelInner=1
   }
@@ -239,7 +239,7 @@ BEGIN_SDK
 END_SDK
 Add(ChildPanelEx,8614489,259,161)
 {
- @Hint=#28:Создание картинки по курсору|
+ @Hint=#26:Create a picture by course|
  link(X,7680342:X,[(265,149)(250,149)(250,209)(202,209)])
  link(Y,7680342:Y,[(272,139)(240,139)(240,199)(209,199)])
  link(Left,2953706:Left,[(279,129)(190,129)(190,199)(146,199)])

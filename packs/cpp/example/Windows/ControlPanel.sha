@@ -1,4 +1,4 @@
-﻿*Пример показывает, как можно открыть некоторые стандартные окна настройки Windows. Все эти программы с расширением *.cpl можно найти в системной папке Windows.
+*The example shows how to open some standard Windows windows. All these extension programs are found in the Windows system folder.
 Make(cpp)
 Add(MainForm,71566,14,105)
 {
@@ -19,7 +19,7 @@ Add(Button,87932,77,154)
  Left=60
  Top=60
  Width=250
- Caption="IExplorer - настройка браузера IE"
+ Caption="IExplorer - IE browser settings"
  Data=String(inetcpl.cpl)
  link(onClick,14118714:doWork2,[])
 }
@@ -28,7 +28,7 @@ Add(Button,49647,77,112)
  Left=60
  Top=35
  Width=250
- Caption="Desktop - настройка рабочего стола"
+ Caption="Desktop - Settings of the desktop"
  Data=String(desk.cpl)
  link(onClick,3089681:doWork2,[])
 }
@@ -42,7 +42,7 @@ Add(Button,45683,77,70)
  Left=60
  Top=10
  Width=250
- Caption="Mouse - настройка мыши"
+ Caption="Mouse - Mouse Setup"
  Data=String(main.cpl)
  link(onClick,6122659:doWork2,[])
 }
@@ -51,7 +51,7 @@ Add(Button,99410,77,196)
  Left=60
  Top=85
  Width=250
- Caption="User - менеджер пользователей в XP"
+ Caption="User is the user manager in XP"
  Data=String(nusrmgr.cpl)
  link(onClick,14118714:doWork3,[(137,202)])
 }

@@ -1,4 +1,4 @@
-*Построение 24 сфер вокруг одной сферы в 4х мерном пространстве и его проекция в 3D#13#10_____________#13#10Автор: Леонид#13#10E-mail:
+*РџРѕСЃС‚СЂРѕРµРЅРёРµ 24 СЃС„РµСЂ РІРѕРєСЂСѓРі РѕРґРЅРѕР№ СЃС„РµСЂС‹ РІ 4С… РјРµСЂРЅРѕРј РїСЂРѕСЃС‚СЂР°РЅСЃС‚РІРµ Рё РµРіРѕ РїСЂРѕРµРєС†РёСЏ РІ 3D#13#10_____________#13#10РђРІС‚РѕСЂ: Р›РµРѕРЅРёРґ#13#10E-mail:
 Make(cpp)
 Add(MainForm,15261923,35,189)
 {
@@ -6,7 +6,7 @@ Add(MainForm,15261923,35,189)
  Top=10
  Width=508
  Height=576
- Caption="3-х мерная проекция 4-х мерных плотно упакованных шариков (икра)"
+ Caption="3-С… РјРµСЂРЅР°СЏ РїСЂРѕРµРєС†РёСЏ 4-С… РјРµСЂРЅС‹С… РїР»РѕС‚РЅРѕ СѓРїР°РєРѕРІР°РЅРЅС‹С… С€Р°СЂРёРєРѕРІ (РёРєСЂР°)"
  Point(MouseX)
  Point(MouseY)
  link(onCreate,16299401:doEvent1,[])
@@ -199,7 +199,7 @@ Add(Edit,14980788,854,28)
 }
 Add(Memory,7222320,525,42)
 {
- Default=String(Пуск)
+ Default=String(РџСѓСЃРє)
  link(onData,11125554:doValue,[(567,48)(567,79)(515,79)(515,90)])
 }
 Add(RealArray,9600804,1099,182)
@@ -266,7 +266,7 @@ Add(For,10479725,525,154)
 }
 Add(Math,10146881,1757,462)
 {
- @Hint=#39:W=X*Sin_y + ( Z*Sin_x + W*Cos_x )*Cos_y|
+ @Hint=#40:W=X* Sin_y + (Z*Sin_x + W* Cos_x)* Cos_y|
  link(Op2,6180858:Result,[(1770,363)(1595,363)])
 }
 Add(InfoTip,10569325,1609,497)
@@ -435,7 +435,7 @@ Add(GetData,16499144,1001,77)
 }
 Add(Math,12931565,1463,315)
 {
- @Hint=#17:Z*Sin_x + W*Cos_x|
+ @Hint=#19:Z* Sin_x + W* Cos_x|
  link(onResult,1438637:doEvent1,[])
  link(Op2,13631528:Result,[(1476,302)(1770,302)])
 }
@@ -446,19 +446,19 @@ Add(Hub,1438637,1505,315)
 }
 Add(Math,8178980,1547,322)
 {
- @Hint=#27:( Z*Sin_x + W*Cos_x )*Sin_y|
+ @Hint=#27:(Z*Sin_x + W* Cos_x)* Sin_y|
  OpType=2
  link(Op2,15665231:Data2,[(1560,140)(1210,140)])
 }
 Add(Math,6180858,1589,315)
 {
- @Hint=#27:( Z*Sin_x + W*Cos_x )*Cos_y|
+ @Hint=#27:(Z*Sin_x + W* Cos_x)* Cos_y|
  OpType=2
  link(Op2,16078142:Data2,[(1602,134)(1259,134)])
 }
 Add(Math,1195963,1463,420)
 {
- @Hint=#17:Z*Cos_x - W*Sin_x|
+ @Hint=#19:Z* Cos_x - W* Sin_x|
  OpType=1
  link(onResult,16366013:doEvent1,[])
  link(Op2,5591713:Result,[(1476,402)(1721,402)])
@@ -470,7 +470,7 @@ Add(GetDataEx,13461486,1575,574)
 }
 Add(Math,14044960,1547,427)
 {
- @Hint=#27:( Z*Cos_x - W*Sin_x )*Sin_w|
+ @Hint=#28:( Z*Cos_x - W* Sin_x)* Sin_w|
  OpType=2
  link(Op2,1746118:Var2,[])
 }
@@ -482,14 +482,14 @@ Add(InfoTip,5503753,1735,448)
 }
 Add(Math,8392504,1050,385)
 {
- @Hint=#37:X*Cos_y - ( Z*Sin_x + W*Cos_x )*Sin_y|
+ @Hint=#36:X*Cos_y вЂ” (Z*Sin_x + W*Cos_x)* Sin_y|
  OpType=1
  link(onResult,13466937:doEvent1,[])
  link(Op2,8178980:Result,[(1063,370)(1553,370)])
 }
 Add(Math,7282309,1141,392)
 {
- @Hint=#47:( X*Cos_y - ( Z*Sin_x + W*Cos_x )*Sin_y )*Cos_z|
+ @Hint=#46:( X*Cos_y - (Z*Sin_x + W* Cos_x)* Sin_y* Cos_z|
  OpType=2
  link(onResult,12746640:doOperation,[(1182,398)(1182,517)])
  link(Op2,15814139:Data2,[(1154,130)(1518,130)])
@@ -501,7 +501,7 @@ Add(Hub,13466937,1092,385)
 }
 Add(Math,2589124,1190,385)
 {
- @Hint=#47:( X*Cos_y - ( Z*Sin_x + W*Cos_x )*Sin_y )*Sin_z|
+ @Hint=#46:( X*Cos_y - (Z*Sin_x + W* Cos_x)* Sin_y* Sin_z|
  OpType=2
  link(onResult,10848776:doOperation,[])
  link(Op2,896423:Data2,[(1203,364)(1287,364)(1287,124)(1469,124)])
@@ -543,7 +543,7 @@ Add(Hub,283700,735,0)
 }
 Add(Math,10848776,1260,385)
 {
- @Hint=#57:( X*Cos_y - ( Z*Sin_x + W*Cos_x )*Sin_y )*Sin_z + Y*Cos_z|
+ @Hint=#56:(X*Cos_y - (Z*Sin_x + W* Cos_x)* Sin_y* Sin_z + Y* Cos_z|
  link(onResult,5854147:doEvent1,[])
  link(Op2,3075338:Result,[(1273,335)(1252,335)])
 }
@@ -554,14 +554,14 @@ Add(Hub,5854147,1302,385)
 }
 Add(Math,8209228,1351,392)
 {
- @Hint=#66:(( X*Cos_y - ( Z*Sin_x + W*Cos_x )*Sin_y )*Sin_z + Y*Cos_z )*Sin_w|
+ @Hint=#63:((X*Cos_y - (Z*Sin_x + W*Cos_x)* Sin_y* Sin_z + Y* Cos_z* Sin_w|
  OpType=2
  link(onResult,540045:doOperation,[(1388,398)(1388,476)(1563,476)(1563,517)])
  link(Op2,1746118:Var1,[(1364,373)])
 }
 Add(Math,14908269,1393,385)
 {
- @Hint=#66:(( X*Cos_y - ( Z*Sin_x + W*Cos_x )*Sin_y )*Sin_z + Y*Cos_z )*Cos_w|
+ @Hint=#64:((X*Cos_y -) (Z*Sin_x + W*Cos_x)* Sin_y* Sin_z + Y* Cos_z* Cos_w|
  OpType=2
  link(onResult,6934615:doOperation,[(1438,391)(1438,517)])
  link(Op2,8575814:Var1,[(1406,380)])
@@ -641,7 +641,7 @@ Add(Hub,16366013,1505,420)
 }
 Add(Math,12064264,1589,420)
 {
- @Hint=#27:( Z*Cos_x - W*Sin_x )*Cos_w|
+ @Hint=#26:(Z*Cos_x - W* Sin_x* Cos_w|
  OpType=2
  link(Op2,8575814:Var2,[])
 }
@@ -723,7 +723,7 @@ Add(GL_Material,10644220,665,420)
 }
 Add(Memory,11125554,525,84)
 {
- Default=String(Стоп)
+ Default=String(РЎС‚РѕРї)
  link(onData,13892305:doCaption,[])
 }
 Add(If_else,8187456,742,133)
@@ -752,7 +752,7 @@ Add(Button,13892305,574,84)
  Width=65
  Height=25
  Font=[Times New Roman,12,1,0,1]
- Caption="Стоп"
+ Caption="РЎС‚РѕРї"
  Point(doCaption)
  link(onClick,15024986:doNext,[])
 }
@@ -766,7 +766,7 @@ Add(Label,14811544,287,28)
  Width=414
  Height=19
  Font=[Times New Roman,10,1,0,1]
- Caption="Скорость вращения по оси град/кадр             X             Y             Z              W"
+ Caption="РЎРєРѕСЂРѕСЃС‚СЊ РІСЂР°С‰РµРЅРёСЏ РїРѕ РѕСЃРё РіСЂР°Рґ/РєР°РґСЂ             X             Y             Z              W"
 }
 Add(GL_Material,12290773,511,497)
 {

@@ -1,4 +1,4 @@
-*Пример работы компонента IconGraph в различных режимах отображения с возможностью упраления режимами в реальном времени
+*Example of IconGraph component operating in different display modes with real-time mode options
 Make(cpp)
 Add(MainForm,6448791,147,126)
 {
@@ -63,7 +63,7 @@ Add(Timer,10654413,77,35)
 }
 Add(PopupMenuEx,2234454,560,49)
 {
- Menu=#16:Картинка графика|1:-|5:Стиль|1:(|11:-!Histogram|7:-!Graph|9:-!Numeric|5:+!Bar|1:)|15:Параметры Bar'a|1:(|16:Ориентация Bar'a|1:(|10:+!Vertical|12:-!Horisontal|1:)|11:Рамка Bar'a|1:(|11:-!Выключена|10:+!Включена|1:)|12:Каналы Bar'a|1:(|6:-!Один|5:+!Два|1:)|1:)|4:Цвет|1:(|3:Фон|9:Замешение|6:График|5:Текст|11:Рамка Bar'a|9:Min Bar'a|9:Mid Bar'a|9:Max Bar'a|1:)|12:Прозрачность|1:(|10:-!Включена|11:+!Выключена|1:)|1:-|5:Выход|
+ Menu=#11:Graph image|1:-|5:Style|1:(|11:-!Histogram|7:-!Graph|9:-!Numeric|5:+!Bar|1:)|12:Bar settings|1:(|15:Bar orientation|1:(|10:+!Vertical|12:-!Horizontal|1:)|10:Bar border|1:(|10:-!Disabled|9:+!Enabled|1:)|12:Bar channels|1:(|5:-!One|5:+!Two|1:)|1:)|5:Color|1:(|10:Background|5:Blend|5:Graph|4:Text|10:Bar border|11:Bar minimum|12:Bar midpoint|11:Bar maximum|1:)|12:Transparency|1:(|9:-!Enabled|10:+!Disabled|1:)|1:-|4:Exit|
  Font=[MS Sans Serif,8,1,0,1]
  SelColorLight=15780518
  SelColorDark=15780518

@@ -1,4 +1,4 @@
-*HiAsm 3D - построение SHA схем в 3D пространстве
+*HiAsm 3D - constructing SHA schemes in 3D space
 Make(cpp)
 Pos(0,0)
 Add(MainForm,15261923,28,63)
@@ -54,7 +54,7 @@ Add(Hub,16299401,98,203)
 }
 Add(MultiElement,10714674,231,154)
 {
- @Hint=#13:Поворот сцены|
+ @Hint=#14:Scene rotation|
  link(onEvent1,10036663:doDraw,[])
  link(Data1,15261923:MouseX,[(237,138)(41,138)])
  link(Data2,15261923:MouseY,[(244,132)(48,132)])
@@ -88,7 +88,7 @@ Add(GL_Light,14989894,476,203)
 }
 Add(MultiElementEx,7940219,525,203)
 {
- @Hint=#40:Разбор текстовога файла с описание схемы|
+ @Hint=#41:Parsing a text file describing the scheme|
 }
 BEGIN_SDK
   Add(EditMultiEx,3012564,3,3)
@@ -138,7 +138,7 @@ BEGIN_SDK
   }
   Add(MultiElementEx,8422889,399,175)
   {
-   @Hint=#23:Отрисовка тела элемента|
+   @Hint=#26:Rendering the element body|
    link(Str,11129088:Var2,[])
   }
   BEGIN_SDK
@@ -248,7 +248,7 @@ BEGIN_SDK
   }
   Add(MultiElementEx,1134145,462,175)
   {
-   @Hint=#24:Отрисовка точек элемента|
+   @Hint=#24:Rendering element points|
    link(Str,15663745:Var2,[])
   }
   BEGIN_SDK
@@ -345,7 +345,7 @@ BEGIN_SDK
   }
   Add(MultiElementEx,4353870,525,175)
   {
-   @Hint=#16:Отрисовка связей|
+   @Hint=#21:Rendering connections|
    link(Str,15663745:Var3,[(531,163)])
   }
   BEGIN_SDK
@@ -477,23 +477,23 @@ BEGIN_SDK
   }
   Add(LinkTip,8740169,294,21)
   {
-   Link="Отрисовка тела элемента=multi://8422889"
+   Link="Draw the element body=multi://8422889"
    Font=[MS Sans Serif,8,4,16711680,1]
   }
   Add(LinkTip,10449757,294,42)
   {
-   Link="Отрисовка точек элемента=multi://1134145"
+   Link="Draw the element ports=multi://1134145"
    Font=[MS Sans Serif,8,4,16711680,1]
   }
   Add(LinkTip,2270564,294,63)
   {
-   Link="Отрисовка связей=multi://4353870"
+   Link="Draw the links=multi://4353870"
    Font=[MS Sans Serif,8,4,16711680,1]
   }
 END_SDK
 Add(MultiElementEx,575588,329,154)
 {
- @Hint=#20:Движение по стрелкам|
+ @Hint=#21:Movement along arrows|
  link(onTrans,307811:doCallList,[])
 }
 BEGIN_SDK
@@ -621,7 +621,7 @@ Add(HubEx,14551396,154,203)
 }
 Add(InfoTip,7127373,119,21)
 {
- Info=#48:HiAsm 3D - построение SHA схем в 3D пространстве|
+ Info=#47:HiAsm 3D - constructing SHA schemes in 3D space|
  Font=[MS Sans Serif,18,1,0,1]
  Frame=1
  Transparent=1
@@ -630,22 +630,22 @@ Add(InfoTip,7127373,119,21)
 }
 Add(LinkTip,8740169,252,63)
 {
- Link="Поворот сцены=multi://10714674"
+ Link="Rotate the scene=multi://10714674"
  Font=[MS Sans Serif,8,4,16711680,1]
 }
 Add(LinkTip,12384399,252,84)
 {
- Link="Движение по стрелкам=multi://575588"
+ Link="Move with the arrow keys=multi://575588"
  Font=[MS Sans Serif,8,4,16711680,1]
 }
 Add(LinkTip,1847794,252,105)
 {
- Link="Разбор текстовога файла с описание схемы=multi://7940219"
+ Link="Read the scheme description file=multi://7940219"
  Font=[MS Sans Serif,8,4,16711680,1]
 }
 Add(InfoTip,13391347,280,252)
 {
- Info=#194: Для работы примера необходимо наличие файла test.txt в папке с программой. Кроме того, вы можете самостоятельно сделать такой файл из любой схемы SHA выполнив команду make3d в открытом проекте.|
+ Info=#196: For the example to work, the file test.txt must be present in the program folder. Additionally, you can create such a file from any SHA scheme by executing the make3d command in the open project.|
  Transparent=1
  Width=274
  Height=74

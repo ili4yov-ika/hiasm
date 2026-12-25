@@ -3,7 +3,7 @@ Add(InfoTip,900,24,18)
 {
  @Width=680
  @Height=145
- Info=#17:Пояснения и вывод|0:|120:InfoTip оформляет схему в редакторе и не генерирует исполняемый код. Print выводит информационное сообщение при запуске.|
+ Info=#32:Explanatory notes and conclusion|0:|138:InfoTip forms the chart in the editor and does not generate the code to be executed. The Print releases the information message on launch.|
  HAlign=0
  Margin=12
 }

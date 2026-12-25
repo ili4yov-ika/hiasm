@@ -1,11 +1,11 @@
-*Пример работы компонента StatusBarEx в режиме отображения ProgressBara
+*РџСЂРёРјРµСЂ СЂР°Р±РѕС‚С‹ РєРѕРјРїРѕРЅРµРЅС‚Р° StatusBarEx РІ СЂРµР¶РёРјРµ РѕС‚РѕР±СЂР°Р¶РµРЅРёСЏ ProgressBara
 Make(cpp)
 Add(MainForm,1165713,168,189)
 {
  Left=20
  Top=105
  Height=77
- Caption="ProgressBar in StatusBar"
+ Caption="РҐРѕРґ РІС‹РїРѕР»РЅРµРЅРёСЏ"
  Position=1
  Point(onResize)
  Point(onMouseDown)
@@ -91,7 +91,7 @@ Add(Button,11238449,168,238)
  Top=10
  Enabled=1
  TabOrder=-1
- Caption="Start"
+ Caption="Р—Р°РїСѓСЃС‚РёС‚СЊ"
  Data=String(aerfere)
  Point(doEnabled)
  link(onClick,13499075:doTimer,[])
@@ -132,7 +132,7 @@ Add(Button,134273,168,371)
  Top=10
  Width=65
  TabOrder=-1
- Caption="Visible"
+ Caption="Р’РёРґРёРјРѕСЃС‚СЊ"
  Data=String(aerfere)
  link(onClick,7039529:doSwitch,[])
 }

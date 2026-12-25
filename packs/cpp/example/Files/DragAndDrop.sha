@@ -1,4 +1,4 @@
-*Пример использования компонента DropFile для выполнения операций перетаскивания объектов файлов системы.
+*Example usage of the DropFile component to perform file system object drag-and-drop operations.
 Make(delphi)
 ver(4.04 build 185)
 Add(MainForm,2953706,42,70)

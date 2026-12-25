@@ -1,4 +1,4 @@
-*Расширение контекстного меню Explorer#13#10( об использование и установки см. Справка -> COM -> Дополнительная справка
+*Explorer context menu extension#13#10( for usage and installation see Help -> COM -> Additional Help
 Pos(0,0)
 Add(DoData,74478,287,184)
 {

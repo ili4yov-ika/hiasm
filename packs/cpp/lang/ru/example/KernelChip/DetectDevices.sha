@@ -3,14 +3,14 @@ Add(MainForm,2953706,21,105)
 {
  Width=235
  Height=208
- Caption="Detect devices"
+ Caption="Детективные устройства"
  BorderStyle=3
 }
 Add(Button,8010849,112,105)
 {
  Left=10
  Top=10
- Caption="Search"
+ Caption="Поиск"
  link(onClick,2669301:doSearch,[])
 }
 Add(KE_DetectDevices,2669301,161,105)

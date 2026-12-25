@@ -1,5 +1,5 @@
 Make(cpp)
-*Пример использование компонента Таблица Строк.
+*Example of the use of the component Table String.
 Pos(0,0)
 Add(Button,53310,175,280)
 {
@@ -7,7 +7,7 @@ Add(Button,53310,175,280)
  Top=60
  Width=80
  Font=[Arial,8,0,0]
- Caption="Сохранить"
+ Caption="Save"
  link(onClick,17962:doExecute,[])
 }
 Add(FormatStr,74316,252,189)
@@ -24,7 +24,7 @@ Add(Label,85963,105,63)
  Left=10
  Top=10
  Font=[Arial,8,0,0]
- Caption="Фамилия"
+ Caption="Last Name"
 }
 Add(Edit,70870,203,63)
 {
@@ -33,14 +33,14 @@ Add(Edit,70870,203,63)
  Width=195
  Height=21
  Font=[Arial,8,0,0]
- Text="Простатин"
+ Text="Prostatine"
 }
 Add(Label,64905,105,147)
 {
  Left=10
  Top=60
  Font=[Arial,8,0,0]
- Caption="Отчество"
+ Caption="Fatherhood"
 }
 Add(Edit,65912,259,91)
 {
@@ -49,14 +49,14 @@ Add(Edit,65912,259,91)
  Width=195
  Height=21
  Font=[Arial,8,0,0]
- Text="Никита"
+ Text="Nikita"
 }
 Add(Label,21476,105,105)
 {
  Left=10
  Top=35
  Font=[Arial,8,0,0]
- Caption="Имя"
+ Caption="First Name"
 }
 Add(Button,55985,175,238)
 {
@@ -64,7 +64,7 @@ Add(Button,55985,175,238)
  Top=35
  Width=80
  Font=[Arial,8,0,0]
- Caption="Открыть"
+ Caption="Open"
  link(onClick,74772:doExecute,[])
 }
 Add(Edit,21182,301,126)
@@ -74,7 +74,7 @@ Add(Edit,21182,301,126)
  Width=195
  Height=21
  Font=[Arial,8,0,0]
- Text="Иванович"
+ Text="Ivanovic"
 }
 Add(StringTable,87160,343,189)
 {
@@ -83,7 +83,7 @@ Add(StringTable,87160,343,189)
  Width=320
  Height=185
  Font=[Arial,8,0,0]
- Columns=#7:Фамилия|3:Имя|8:Отчество|
+ Columns=#9:Last name|10:First name|11:Middle name|
  StrDelimiter="\9"
 }
 Add(SDialog,17962,245,280)
@@ -102,7 +102,7 @@ Add(Button,91075,175,189)
  Top=10
  Width=80
  Font=[Arial,8,0,0]
- Caption="Добавить"
+ Caption="Add"
  link(onClick,74316:doString,[])
 }
 Add(MainForm,96227,28,231)

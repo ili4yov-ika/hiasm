@@ -29,7 +29,7 @@ Add(Button,4259725,98,245)
  Left=175
  Top=295
  TabOrder=-1
- Caption="Load"
+ Caption="Загрузка"
  link(onClick,6607378:doExecute,[])
 }
 Add(PC_Image,4025833,245,245)

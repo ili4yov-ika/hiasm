@@ -1,4 +1,4 @@
-﻿*Запуск 100 блокнотов(кнопка Запуск) и их закрытие(кнопка Закрыть)#13#10Версия для русских Windows
+*Start 100 pads and close them.#13#10Russian Windows version
 Make(cpp)
 Pos(0,0)
 Add(If_else,47740,170,50)
@@ -12,7 +12,7 @@ Add(MainForm,89572,265,230)
  Top=284
  Width=131
  Height=111
- Caption="Блокнот"
+ Caption="Block"
  BorderStyle=3
  TaskBar=1
 }
@@ -21,7 +21,7 @@ Add(Button,64409,35,189)
  Left=20
  Top=15
  Width=75
- Caption="Запуск"
+ Caption="Launch"
  link(onClick,22408:doFor,[])
 }
 Add(DoData,96158,100,134)
@@ -51,6 +51,6 @@ Add(Button,43711,45,50)
  Left=20
  Top=45
  Width=75
- Caption="Закрыть"
+ Caption="Close"
  link(onClick,81892:doEnum,[])
 }

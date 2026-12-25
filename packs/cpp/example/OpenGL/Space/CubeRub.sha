@@ -1,4 +1,4 @@
-*Кубик Рубика#13#10_____________#13#10Автор: Леонид#13#10E-mail: alina3@com2com.ru
+*Rubik's Cube#13#10_____________#13#10Author: Leonid#13#10E-mail: alina3@com2com.ru
 Make(cpp)
 Add(MainForm,11996042,203,182)
 {
@@ -6,7 +6,7 @@ Add(MainForm,11996042,203,182)
  Top=105
  Width=526
  Height=400
- Caption="Кубик Рубика"
+ Caption="Rubik's Cube"
  Point(onResize)
  Point(Close)
  link(onCreate,5111529:doWork1,[])
@@ -15,7 +15,7 @@ Add(MainForm,11996042,203,182)
 }
 Add(MultiElement,10714674,329,203)
 {
- @Hint=#39:Поворот картинки по положению указателя|
+ @Hint=#38:Rotate image based on pointer position|
  link(onEvent1,402330:doDraw,[(461,209)(461,153)])
  link(Data1,9973085:Var1,[])
  link(Data2,9973085:Var2,[])
@@ -45,7 +45,7 @@ BEGIN_SDK
 END_SDK
 Add(MultiElement,5111529,259,196)
 {
- @Hint=#9:Запуск GL|36:doWork3 Длительность кадра в милисек|
+ @Hint=#9:Launch GL|38:doWork3 Frame duration in milliseconds|
  link(onEvent1,1049587:doEvent1,[])
  link(Data1,13747798:Handle,[])
 }
@@ -544,7 +544,7 @@ BEGIN_SDK
   }
   Add(MultiElementEx,6713896,385,546)
   {
-   @Hint=#29:Расчёт положений при повороте|
+   @Hint=#35:Calculate positions during rotation|
    link(onNewAngleX,15988594:doWork3,[(1425,552)])
    link(onNewAngleY,1501039:doWork3,[(1516,559)])
    link(onNewAngleZ,3245798:doWork3,[(1607,566)])
@@ -586,9 +586,9 @@ BEGIN_SDK
   BEGIN_SDK
     Add(EditMultiEx,12934306,49,21)
     {
-     WorkCount=#51:doAngleAdd=Дополнительный угол поворота вокруг осей|28:doCalc=Произвести вычисления|
-     EventCount=#32:onNewAngleX=Поворот вокруг оси X|32:onNewAngleY=Поворот вокруг оси Y|32:onNewAngleZ=Поворот вокруг оси Z|32:onNewX=Новая координата по оси X|32:onNewY=Новая координата по оси Y|32:onNewZ=Новая координата по оси Z|53:onNewShiftXColor1=Новый сдвиг по оси X для 1-го цвета|53:onNewShiftYColor1=Новый сдвиг по оси Y для 1-го цвета|53:onNewShiftZColor1=Новый сдвиг по оси Z для 1-го цвета|53:onNewShiftXColor2=Новый сдвиг по оси X для 2-го цвета|53:onNewShiftYColor2=Новый сдвиг по оси Y для 2-го цвета|53:onNewShiftZColor2=Новый сдвиг по оси Z для 2-го цвета|53:onNewShiftXColor3=Новый сдвиг по оси X для 3-го цвета|53:onNewShiftYColor3=Новый сдвиг по оси Y для 3-го цвета|53:onNewShiftZColor3=Новый сдвиг по оси Z для 3-го цвета|42:onNewShiftX=Новая коррекця сдвига по оси X|42:onNewShiftY=Новая коррекця сдвига по оси Y|42:onNewShiftZ=Новая коррекця сдвига по оси Z|7:onError|
-     DataCount=#48:Rotat_If=Условие поворота вокруг осей X, Y или Z|45:OldShiftXColor1=Сдвиг по оси X для 1-го цвета|45:OldShiftYColor1=Сдвиг по оси Y для 1-го цвета|45:OldShiftZColor1=Сдвиг по оси Z для 1-го цвета|45:OldShiftXColor2=Сдвиг по оси X для 2-го цвета|45:OldShiftYColor2=Сдвиг по оси Y для 2-го цвета|45:OldShiftZColor2=Сдвиг по оси Z для 2-го цвета|45:OldShiftXColor3=Сдвиг по оси X для 3-го цвета|45:OldShiftYColor3=Сдвиг по оси Y для 3-го цвета|45:OldShiftZColor3=Сдвиг по оси Z для 3-го цвета|35:OldShiftX=Коррекция сдвига по оси X|35:OldShiftY=Коррекция сдвига по оси Y|35:OldShiftZ=Коррекция сдвига по оси Z|32:OldX=Текущая координата по оси X|32:OldY=Текущая координата по оси Y|32:OldZ=Текущая координата по оси Z|44:OldAngleX=Текущий угол поворота вокруг оси X|44:OldAngleY=Текущий угол поворота вокруг оси Y|44:OldAngleZ=Текущий угол поворота вокруг оси Z|
+     WorkCount=#48:doAngleAdd=Additional rotation angle around axes|27:doCalc=Perform calculations|
+     EventCount=#32:onNewAngleX=Rotate around X axis|32:onNewAngleY=Rotate around Y axis|32:onNewAngleZ=Rotate around Z axis|23:onNewX=New X coordinate|23:onNewY=New Y coordinate|23:onNewZ=New Z coordinate|42:onNewShiftXColor1=New X offset for color 1|42:onNewShiftYColor1=New Y offset for color 1|42:onNewShiftZColor1=New Z offset for color 1|42:onNewShiftXColor2=New X offset for color 2|42:onNewShiftYColor2=New Y offset for color 2|42:onNewShiftZColor2=New Z offset for color 2|42:onNewShiftXColor3=New X offset for color 3|42:onNewShiftYColor3=New Y offset for color 3|42:onNewShiftZColor3=New Z offset for color 3|35:onNewShiftX=New X offset correction|35:onNewShiftY=New Y offset correction|35:onNewShiftZ=New Z offset correction|7:onError|
+     DataCount=#50:Rotat_If=Rotation condition around X, Y, or Z axes|36:OldShiftXColor1=X offset for color 1|36:OldShiftYColor1=Y offset for color 1|36:OldShiftZColor1=Z offset for color 1|36:OldShiftXColor2=X offset for color 2|36:OldShiftYColor2=Y offset for color 2|36:OldShiftZColor2=Z offset for color 2|36:OldShiftXColor3=X offset for color 3|36:OldShiftYColor3=Y offset for color 3|36:OldShiftZColor3=Z offset for color 3|29:OldShiftX=X offset correction|29:OldShiftY=Y offset correction|29:OldShiftZ=Z offset correction|25:OldX=Current X coordinate|25:OldY=Current Y coordinate|25:OldZ=Current Z coordinate|46:OldAngleX=Current rotation angle around X axis|46:OldAngleY=Current rotation angle around Y axis|46:OldAngleZ=Current rotation angle around Z axis|
      Width=804
      Height=459
      link(doAngleAdd,2471607:doValue,[(164,27)(164,48)])
@@ -1588,7 +1588,7 @@ BEGIN_SDK
 END_SDK
 Add(MultiElement,9973085,329,140)
 {
- @Hint=#74:Расчёт поворота картинки и приведение к ближайшему из 16 удобных положений|54:onEvent1 Положение кубика для синхронизации с кнопками|
+ @Hint=#71:Calculate image rotation and snap to nearest of 16 convenient positions|55:onEvent1 Cube position for synchronization with buttons|
  link(onEvent1,16698432:doWork1,[])
  link(Data1,13747798:MouseX,[(335,128)(298,128)(298,180)(272,180)])
  link(Data2,13747798:MouseY,[(342,122)(291,122)(291,173)(279,173)])
@@ -1789,7 +1789,7 @@ BEGIN_SDK
 END_SDK
 Add(ChildPanel,16698432,399,140)
 {
- @Hint=#28:Панель управления с кнопками|50:doWork1  Синхронизация  кнопок с положением кубика|48:doWork2  Сигнал об окончания отрисовки  поворота|27:onEvent1 Код нажатой кнопки|27:onEvent2 Длительность кадра|14:onEvent3 Сброс|23:onEvent4 Сохранить игру|33:onEvent5 Открыть сохранённую игру|
+ @Hint=#26:Control panel with buttons|46:doWork1 Synchronize buttons with cube position|52:doWork2 Signal upon completion of rendering rotation|31:onEvent1 Code of pressed button|23:onEvent2 Frame duration|14:onEvent3 Reset|18:onEvent4 Save game|24:onEvent5 Open saved game|
  link(onEvent1,402330:doBotton,[])
  link(onEvent2,5111529:doWork3,[(442,153)(442,241)(244,241)(244,216)])
  link(onEvent3,402330:doBegin,[])
@@ -2319,7 +2319,7 @@ BEGIN_SDK
    Left=5
    Top=5
    Width=130
-   Caption="Перемешать кубик за"
+   Caption="Shuffle cube in"
    link(onClick,5957534:doEvent1,[])
   }
   Add(Label,328184,49,21)
@@ -2328,7 +2328,7 @@ BEGIN_SDK
    Top=28
    Width=89
    Height=17
-   Caption="случайных ходов"
+   Caption="random moves"
   }
   Add(Hub,5439061,679,42)
   {
@@ -2341,7 +2341,7 @@ BEGIN_SDK
    Top=328
    Width=129
    Height=25
-   Caption="Сброс"
+   Caption="Reset"
    link(onClick,5356838:doEvent1,[])
   }
   Add(Button,10169754,840,329)
@@ -2350,7 +2350,7 @@ BEGIN_SDK
    Top=275
    Width=129
    Height=30
-   Caption="Открыть сохранённую игру"
+   Caption="Open saved game"
    link(onClick,6281121:onEvent4,[(923,335)(923,34)])
   }
   Add(Label,11517008,224,427)
@@ -2359,7 +2359,7 @@ BEGIN_SDK
    Top=230
    Width=124
    Height=20
-   Caption="Сделано 0 ходов"
+   Caption="0 moves made"
    AutoSize=1
    Alignment=2
   }
@@ -2376,15 +2376,15 @@ BEGIN_SDK
   Add(Convertor,3667011,126,427)
   {
    Mode=16
-   Word_1="ход"
-   Word_2="хода"
-   Word_5="ходов"
+   Word_1="С…РѕРґ"
+   Word_2="С…РѕРґР°"
+   Word_5="С…РѕРґРѕРІ"
    link(onResult,1363764:doStrCat,[])
    link(Data,6923335:Count,[(132,415)(102,415)(102,467)(69,467)])
   }
   Add(StrCat,1363764,175,427)
   {
-   Str1="Сделано "
+   Str1="РЎРґРµР»Р°РЅРѕ "
    link(onStrCat,11517008:doText,[])
   }
   Add(Hub,9120780,651,119)
@@ -2444,8 +2444,8 @@ BEGIN_SDK
   }
   Add(Message,13192084,112,56)
   {
-   Message="Сохранить текущую игру?"
-   Caption="Сохранение игры"
+   Message="Save current game?"
+   Caption="Save game"
    Type=2
    link(onMessage,9550252:doCompare,[])
   }

@@ -1,0 +1,44 @@
+Make(cpp)
+Add(MainForm,1,30,30)
+{
+ Caption="Движущийся спрайт"
+ Width=545
+ Height=385
+ link(onCreate,3:doAdd,[])
+}
+Add(GraphicsView,2,308,62)
+{
+ Items=#15:Двумерная сцена|
+ Left=12
+ Top=12
+ Width=500
+ Height=300
+}
+Add(InlineCode,3,211,63)
+{
+ WorkPoints=#5:doAdd|6:doTick|7:doPause|8:doResume|
+ Code=#30:QGraphicsView *view = nullptr;|54:for (auto *window : QApplication::topLevelWidgets()) {|63:    view = window->findChild<QGraphicsView *>("GraphicsView2");|20:    if (view) break;|1:}|21:if (!view) return {};|28:auto *scene = view->scene();|43:static QGraphicsRectItem *sprite = nullptr;|30:static QPointF velocity(3, 2);|27:static bool paused = false;|23:if (point == "doAdd") {|40:    scene->setSceneRect(0, 0, 480, 275);|86:    sprite = scene->addRect(0, 0, 28, 28, QPen(Qt::NoPen), QBrush(QColor("#377bd6")));|27:    sprite->setPos(40, 35);|32:} else if (point == "doPause") {|18:    paused = true;|33:} else if (point == "doResume") {|19:    paused = false;|31:} else if (sprite && !paused) {|47:    const auto next = sprite->pos() + velocity;|70:    if (next.x() < 0 || next.x() > 452) velocity.rx() = -velocity.x();|71:    if (next.y() < 26 || next.y() > 247) velocity.ry() = -velocity.y();|47:    sprite->moveBy(velocity.x(), velocity.y());|1:}|10:return {};|
+}
+Add(Timer,4,105,114)
+{
+ Interval=16
+ link(onTimer,3:doTick,[])
+}
+Add(Button,5,38,160)
+{
+ Caption="Пауза"
+ link(onClick,3:doPause,[])
+ Left=12
+ Top=318
+ Width=107
+ Height=27
+}
+Add(Button,6,38,203)
+{
+ Caption="Продолжить"
+ link(onClick,3:doResume,[])
+ Left=130
+ Top=318
+ Width=107
+ Height=27
+}

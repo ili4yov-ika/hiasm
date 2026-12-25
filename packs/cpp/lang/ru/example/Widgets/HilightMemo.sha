@@ -1,7 +1,7 @@
 Make(cpp)
 Add(MenuEx,15132713,238,315)
 {
- Menu=#4:File|1:(|3:New|4:Open|4:Save|1:-|4:Exit|1:)|4:Edit|1:(|8:ReadOnly|1:)|4:Help|1:(|5:About|1:)|
+ Menu=#4:Файл|1:(|7:Создать|7:Открыть|9:Сохранить|1:-|5:Выход|1:)|6:Правка|1:(|8:ReadOnly|1:)|7:Справка|1:(|11:О программе|1:)|
  adWidth=30
  BumpText=0
  Font=[MS Sans Serif,8,1,0,1]
@@ -26,7 +26,7 @@ Add(HilightMemo,15597929,546,126)
  Height=374
  Align=5
  Font=[Courier New,11,1,0,204]
- Strings=#42:���� HiAsm'a     --   http://www.hiasm.com|59:������ HiAsm'a   --   http://www.dev.hiasm.com/xf/index.php|42:��������� ������ --   http://www.yandex.ru|
+ Strings=#42:Сайт HiAsm'a     --   http://www.hiasm.com|59:Форумы HiAsm'a   --   http://www.dev.hiasm.com/xf/index.php|42:Поисковик Яндекс --   http://www.yandex.ru|
  HilightStrings=#11:HiAsm=Green|11:www.=Blue=U|14:http://=Blue=U|12:mail@=Blue=U|10:url=Blue=U|14:baseurl=Blue=U|8:[=Maroon|8:]=Maroon|
  HilightFont=[MS Sans Serif,8,1,128,204]
  ReplaceAll=0
@@ -248,7 +248,7 @@ Add(Hub,7527951,189,217)
 }
 Add(PopupMenuEx,2376737,700,147)
 {
- Menu=#3:Cut|4:Copy|5:Paste|4:Undo|4:Redo|
+ Menu=#8:Вырезать|10:Копировать|8:Вставить|8:Отменить|9:Повторить|
  adWidth=30
  BumpText=0
  Font=[MS Sans Serif,8,1,0,1]

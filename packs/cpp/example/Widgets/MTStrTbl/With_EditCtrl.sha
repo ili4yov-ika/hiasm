@@ -1,4 +1,4 @@
-*Пример работы таблицы MTStrTbl совместно с внешними контролами в режиме TabGrid
+*Example of the MTStrTbl table working in conjunction with external tabGrid controls
 Make(cpp)
 Add(MainForm,2953706,63,329)
 {
@@ -33,7 +33,7 @@ Add(Edit,8944797,434,371)
 }
 Add(MultiElementEx,10463855,378,378)
 {
- @Hint=#20:Дешифратор MT-потока|
+ @Hint=#16:MT Flow Decipher|
  PColor(SetTableFocus,16711680)
  PColor(SetData,16512)
  link(OutData,8944797:doText2,[])
@@ -175,7 +175,7 @@ Add(MST_SelectRow,5031208,210,350)
 }
 Add(InfoTip,6538180,210,14)
 {
- Info=#0:|317:В режиме TabGrid с EditControl-ами работают стрелки клавиатуры или выбор пункта мышью. Вход в режим редактирования -- либо F2, либо двойной клик мышью. Выход -- либо ESC, либо любой Scroll, либо выбор любой другой ячейки мышью без применения редакции. В режиме Edit, для применения изменений, необходимо нажать Enter.|
+ Info=#0:|324:In TabGrid mode, the EditControl is used to use keyboard arrows or to select a mouse point. The entry into the editing mode is either F2 or a double mouse click. The exit is either ESC or any Scroll or any other mouse cell is selected without the use of the wording. In Edit mode, the Enter is required to apply the changes.|
  Font=[MS Sans Serif,12,1,32768,1]
  Frame=3
  Width=358
@@ -217,7 +217,7 @@ Add(ComboBox,3501412,588,336)
 }
 Add(MultiElementEx,10646790,525,378)
 {
- @Hint=#20:Дешифратор MT-потока|
+ @Hint=#16:MT Flow Decipher|
  PColor(SetTableFocus,16711680)
  PColor(SetData,16512)
  PColor(Cell,4227327)

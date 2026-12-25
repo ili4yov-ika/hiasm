@@ -1,4 +1,4 @@
-﻿*Запуск одной копии приложения с передачей параметров запуска первой копии.
+*Launch one copy of the application with startup parameters passed to the first copy.
 Make(cpp)
 Add(MainForm,22692,21,105)
 {

@@ -1,4 +1,4 @@
-*Построение фрактала на основе множества Мандельброта
+*Fractal construction based on the Mandelbrot set
 Make(cpp)
 Add(FTCG_Tools,15576339,287,168)
 {

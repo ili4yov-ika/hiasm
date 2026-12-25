@@ -86,7 +86,7 @@ Add(ListBox,4963528,175,133)
 {
  Width=165
  Height=117
- Strings=#17:Без трансформации|14:Маштаб (1.5:1)|11:Сдвиг (0.4)|12:Поворот (45)|9:Отражение|20:Смещение (x:50 y:50)|32:Поворот (-15) и маштаб (1.2:1.5)|
+ Strings=#17:No transformation|13:Scale (1.5:1)|11:Shift (0.4)|13:Rotation (45)|10:Reflection|18:Offset (x:50 y:50)|34:Rotation (-15) and scale (1.2:1.5)|
  Point(doSelect)
  link(onClick,2593399:doWork3,[(214,146)])
 }

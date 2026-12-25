@@ -102,7 +102,7 @@ Add(HubEx,12021884,343,266)
 Add(FormatStr,8100601,301,133)
 {
  DataCount=4
- Mask="%1 (%2Ãדצ), L2 = %3x%4"
+ Mask="%1 (%2 GHz), L2 = %3x%4"
  link(onFString,999432:doWork2,[])
  link(Str1,6578321:ExtendedCpuName,[])
  link(Str2,6578321:Frequency,[])

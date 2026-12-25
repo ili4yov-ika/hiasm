@@ -22,7 +22,7 @@ Add(Hub,12031692,77,105)
 }
 Add(InfoTip,15641174,21,56)
 {
- Info=#45: Пример сборки библиотеки make пакета Modules|
+ Info=#59: Example of building a model library for the Models package|
  Transparent=1
  Width=204
  Margin=4

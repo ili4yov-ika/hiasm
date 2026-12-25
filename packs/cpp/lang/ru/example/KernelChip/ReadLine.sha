@@ -3,7 +3,7 @@ Add(MainForm,2953706,21,42)
 {
  Width=309
  Height=240
- Caption="Read line value"
+ Caption="Читать значение строки"
  BorderStyle=3
  link(onCreate,2669301:doSearch,[])
 }
@@ -19,7 +19,7 @@ Add(Button,13116887,140,329)
  Left=10
  Top=15
  Width=70
- Caption="Connect"
+ Caption="Подключиться"
  link(onClick,2822398:doConnect,[])
 }
 Add(Edit,6842903,196,280)
@@ -65,7 +65,7 @@ Add(Button,5398867,140,371)
  Left=10
  Top=45
  Width=70
- Caption="Disconnect"
+ Caption="Разъединить"
  link(onClick,2822398:doDisconnect,[(184,377)(184,342)])
 }
 Add(Button,12717045,140,476)
@@ -73,7 +73,7 @@ Add(Button,12717045,140,476)
  Left=10
  Top=95
  Width=70
- Caption="Read"
+ Caption="Читать"
  link(onClick,7803850:doReadLine,[])
 }
 Add(Label,1639803,196,378)
@@ -82,7 +82,7 @@ Add(Label,1639803,196,378)
  Top=100
  Width=24
  Height=17
- Caption="Line"
+ Caption="Линия"
 }
 Add(Edit,1863203,196,427)
 {
@@ -122,8 +122,8 @@ Add(KE_DetectDevices,2669301,133,56)
 }
 Add(Message,14620155,308,112)
 {
- Message="Not found"
- Caption="KernelChip devices not found in you system!"
+ Message="Не найден"
+ Caption="Устройства Кернелчипа не найдены в вашей системе!"
  Icon=3
 }
 Add(If_else,16599267,189,112)

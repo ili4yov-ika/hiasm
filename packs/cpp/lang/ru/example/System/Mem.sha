@@ -1,4 +1,4 @@
-*Монитор виртуальной и физической памяти памяти
+*РњРѕРЅРёС‚РѕСЂ РІРёСЂС‚СѓР°Р»СЊРЅРѕР№ Рё С„РёР·РёС‡РµСЃРєРѕР№ РїР°РјСЏС‚Рё РїР°РјСЏС‚Рё
 Make(cpp)
 Add(ProgressBar,23810,301,126)
 {
@@ -67,7 +67,7 @@ Add(MainForm,47176,20,105)
  Left=195
  Top=359
  Height=57
- Caption="Memory monitor"
+ Caption="РњРѕРЅРёС‚РѕСЂ РїР°РјСЏС‚Рё"
  BorderStyle=5
  TaskBar=1
  DragForm=0
@@ -83,7 +83,7 @@ Add(Label,16647483,329,49)
  Width=33
  Height=17
  Layout="main"
- Caption="Virtual"
+ Caption="Р’РёСЂС‚СѓР°Р»СЊРЅР°СЏ"
 }
 Add(Label,16440486,329,161)
 {
@@ -91,7 +91,7 @@ Add(Label,16440486,329,161)
  Width=43
  Height=17
  Layout="main"
- Caption="Physical"
+ Caption="Р¤РёР·РёС‡РµСЃРєРѕРµ"
 }
 Add(GridLayout,4072497,399,119)
 {

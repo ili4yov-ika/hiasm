@@ -3,7 +3,7 @@ Add(InfoTip,900,24,18)
 {
  @Width=680
  @Height=145
- Info=#17:Данные по запросу|0:|128:Обработчик вычисляет данные именно при запросе, а не хранит заранее готовое значение. Счётчик показывает два независимых вызова.|
+ Info=#15:Data on request|0:|135:The processor calculates the data at the request rather than keeping the value ready in advance. The meter shows two independent calls.|
  HAlign=0
  Margin=12
 }

@@ -1,4 +1,4 @@
-﻿*Управление окнами Windows
+*Windows window management
 Make(cpp)
 Add(MainForm,18141,56,91)
 {

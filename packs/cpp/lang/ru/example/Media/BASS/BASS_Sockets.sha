@@ -3,14 +3,14 @@ Add(Button,13708268,63,70)
 {
  Left=10
  Top=10
- Caption="Record"
+ Caption="Запись"
  link(onClick,5066922:doStart,[])
 }
 Add(Button,14140950,63,119)
 {
  Left=75
  Top=10
- Caption="Stop"
+ Caption="Остановить"
  link(onClick,5066922:doStop,[(179,125)(179,83)])
 }
 Add(BASS_RecordStart,5066922,210,70)
@@ -27,21 +27,21 @@ Add(BASS_Version,10183901,196,224)
 }
 Add(Message,11232751,196,273)
 {
- Message="Error BASS initialization"
- Caption="Error"
+ Message="Ошибка инициализации BASS"
+ Caption="Ошибка"
  Icon=1
 }
 Add(Message,109118,252,273)
 {
- Message="Incorrect version of BASS library "
- Caption="Error"
+ Message="Неверная версия библиотеки BASS "
+ Caption="Ошибка"
  Icon=1
 }
 Add(MainForm,16358250,63,210)
 {
  Width=511
  Height=274
- Caption="BASS sockets demo"
+ Caption="Демо-демонстрация розеток BASS"
  Point(Handle)
  link(onCreate,4252681:doInit,[])
 }
@@ -58,8 +58,8 @@ Add(BASS_RecordCenter,12302345,252,224)
 }
 Add(Message,11713735,308,273)
 {
- Message="InitRecord failed!"
- Caption="Error"
+ Message="Ошибка записи!"
+ Caption="Ошибка"
  Icon=1
 }
 Add(TCP_Server,10295078,413,224)
@@ -135,5 +135,5 @@ Add(Label,6671871,749,336)
  Top=10
  Width=67
  Height=17
- Caption="Buffer usage:"
+ Caption="Использование буффера:"
 }

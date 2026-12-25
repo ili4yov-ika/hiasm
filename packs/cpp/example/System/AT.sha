@@ -1,4 +1,4 @@
-*Пример отсылки АТ команд в порт.#13#10________#13#10Автор: Stenton
+*Example of sending AT commands to a port.#13#10________#13#10Author: Stenton
 Make(cpp)
 Pos(0,62)
 Add(MainForm,68149,63,43)
@@ -69,7 +69,7 @@ Add(FormatStr,12648551,77,302)
 }
 Add(Menu,15822,14,64)
 {
- Menu=#5:Выход|
+ Menu=#4:Exit|
  link(onSelectStr,68149:doClose,[])
 }
 Add(Button,68561,21,302)

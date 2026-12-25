@@ -1,10 +1,10 @@
-*���������� ���������� ��� ��������� ��������� ���������
+*Простейший органайзер для небольших текстовых сообщений
 Make(cpp)
 Add(MainForm,2953706,161,98)
 {
  Width=481
  Height=319
- Caption="Notes"
+ Caption="Примечания"
 }
 Add(TVT_DataSource,9063052,798,343)
 {
@@ -115,13 +115,13 @@ Add(HubEx,16332223,469,210)
 Add(ODialog,7148402,609,301)
 {
  Filter="Data base(*.db)|*db|All|*.*"
- Title="Open my data base"
+ Title="Откройте мою базу данных"
  FileName=""
  link(onExecute,1277274:doEvent1,[])
 }
 Add(ChildForm,12086823,672,217)
 {
- @Hint=#9:New group|
+ @Hint=#12:Новая группа|
  FirstUsage=0
  link(Data1,10621616:Var2,[])
  link(Data2,3083161:Var2,[])
@@ -143,7 +143,7 @@ BEGIN_SDK
    Width=320
    Height=111
    Visible=1
-   Caption="New group"
+   Caption="Новая группа"
    Point(doShowModal)
    Point(onKeyDown)
    link(onKeyDown,9658204:doCase,[])
@@ -163,7 +163,7 @@ BEGIN_SDK
    Width=88
    Height=17
    Layout="vert"
-   Caption="Enter group name"
+   Caption="Введите название группы"
   }
   Add(Button,5951651,147,175)
   {
@@ -178,7 +178,7 @@ BEGIN_SDK
    Left=180
    Top=55
    Layout="horz"
-   Caption="Cancel"
+   Caption="Отмена"
    link(onClick,13221756:doWork2,[])
   }
   Add(LayoutSpacer,6316143,364,56)
@@ -273,7 +273,7 @@ BEGIN_SDK
 END_SDK
 Add(ChildForm,1854496,714,231)
 {
- @Hint=#8:New item|
+ @Hint=#11:Новый пункт|
  FirstUsage=0
  link(Data1,10621616:Var3,[(720,198)])
  link(Data2,3083161:Var3,[(727,205)])
@@ -295,7 +295,7 @@ BEGIN_SDK
    Width=320
    Height=111
    Visible=1
-   Caption="New item"
+   Caption="Новый пункт"
    Point(doShowModal)
    Point(onKeyDown)
    link(onKeyDown,9658204:doCase,[])
@@ -315,7 +315,7 @@ BEGIN_SDK
    Width=80
    Height=17
    Layout="vert"
-   Caption="Enter item name"
+   Caption="Введите имя объекта"
   }
   Add(Button,5951651,147,168)
   {
@@ -330,7 +330,7 @@ BEGIN_SDK
    Left=180
    Top=55
    Layout="horz"
-   Caption="Cancel"
+   Caption="Отмена"
    link(onClick,13221756:doWork2,[])
   }
   Add(LayoutSpacer,6316143,98,168)
@@ -411,7 +411,7 @@ Add(GetDataEx,10621616,665,189)
 }
 Add(MultiElementEx,14550988,392,280)
 {
- @Hint=#11:Change text|
+ @Hint=#14:Изменить текст|
  link(ID,7215305:Var2,[])
  AddHint(44,47,72,13,@Hint)
 }
@@ -461,7 +461,7 @@ Add(Memory,8824546,693,301)
 }
 Add(MultiElementEx,14674938,693,364)
 {
- @Hint=#14:Save data base|
+ @Hint=#21:Сохранить базу данных|
  link(onOpenSave,10751464:doWork3,[(740,370)(740,341)(683,341)])
  link(onSave,9063052:doSave,[(780,377)(780,356)])
  link(FileName,8824546:Value,[])
@@ -486,7 +486,7 @@ BEGIN_SDK
   Add(SDialog,11518817,105,77)
   {
    Filter="Data base(*.db)|*db|All|*.*"
-   Title="Save my data base"
+   Title="Сохранить мою базу данных"
    FileName="mybase.db"
    link(onExecute,4647372:doEvent1,[])
   }
@@ -533,7 +533,7 @@ Add(DoData,10291642,588,224)
 }
 Add(TVT_DeleteNode,16630134,630,245)
 {
- @Hint=#11:Remove item|
+ @Hint=#15:Удалить элемент|
  TreeView="maintree"
  link(Data,161182:Var2,[])
  AddHint(63,28,77,13,@Hint)

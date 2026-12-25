@@ -3,7 +3,7 @@ Add(InfoTip,900,24,18)
 {
  @Width=680
  @Height=145
- Info=#21:Именованные поля типа|0:|129:Тип из HiAsm 4 представляет набор именованных полей. C++-пример создаёт, изменяет, добавляет и удаляет поля и проверяет имя типа.|
+ Info=#20:Named fields of type|0:|130:The HyAsm 4 type represents a set of known fields. C++-example creates, changes, adds and removes fields and checks the type name.|
  HAlign=0
  Margin=12
 }

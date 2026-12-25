@@ -1,0 +1,78 @@
+include('qtPackageArgs')
+
+func VideoWidget()
+  return('qt_widget<HiasmVlc::VideoPlayer>(form, "VideoPlayer' && _id_ && '")')
+end
+
+func doStart
+  println('{ auto *video = new HiasmVlc::VideoPlayer(widgetParent);')
+  println('video->setObjectName(QStringLiteral("VideoPlayer', _id_, '"));')
+  println('video->setGeometry(', Left, ', ', Top, ', ', Width, ', ', Height, ');')
+  println('video->setToolTip(qt_text(', cstr(get('Hint')), '));')
+  println('video->setEnabled(', get('Enabled') == 'True', ');')
+  println('video->setVisible(', get('Visible') == 'True', ');')
+  println('video->setVolume(', get('Volume'), ');')
+  if(linked(onReady))
+    println('video->ready = [&form](qint64 duration) {')
+    event(onReady, 'duration')
+    println('};')
+  end
+  if(linked(onPosition))
+    println('video->positionChanged = [&form](qint64 position) {')
+    event(onPosition, 'position')
+    println('};')
+  end
+  if(linked(onEndPlay))
+    println('video->ended = [&form] {')
+    event(onEndPlay)
+    println('};')
+  end
+  if(linked(onError))
+    println('video->error = [&form](const QString &message) {')
+    event(onError, 'message')
+    println('};')
+  end
+  if(get('AutoPlay') == 'True')
+    println('QTimer::singleShot(0, video, [&form, video] {')
+    println('video->play(', PortText('FileName', cstr(get('FileName'))), ');')
+    println('});')
+  end
+  println('}')
+end
+
+func doPlay(_data)
+  println('{ const auto source = qt_text(', PortPayload(_data, 'QVariant()'), ');')
+  println(VideoWidget(), '->play(source.isEmpty() ? ', PortText('FileName', cstr(get('FileName'))), ' : source); }')
+end
+
+func doPause(_data)
+  println(VideoWidget(), '->pause(true);')
+end
+
+func doResume(_data)
+  println(VideoWidget(), '->pause(false);')
+end
+
+func doStop(_data)
+  println(VideoWidget(), '->stop();')
+end
+
+func doPosition(_data)
+  println(VideoWidget(), '->seek(', PortNumber('', PortPayload(_data, 0)), ');')
+end
+
+func doVolume(_data)
+  println(VideoWidget(), '->setVolume(', PortNumber('', PortPayload(_data, get('Volume'))), ');')
+end
+
+func Position()
+  return(VideoWidget() && '->position()')
+end
+
+func Length()
+  return(VideoWidget() && '->duration()')
+end
+
+func Handle()
+  return('qint64(' && VideoWidget() && '->winId())')
+end

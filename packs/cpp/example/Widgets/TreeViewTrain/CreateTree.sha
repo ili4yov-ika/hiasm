@@ -1,4 +1,4 @@
-*Пример построения дерева с иконками и демонстрация основных функций
+*Example of tree construction with icons and demonstration of basic functions
 Make(cpp)
 Add(MainForm,2953706,21,105)
 {

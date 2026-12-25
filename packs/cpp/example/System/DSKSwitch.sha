@@ -1,4 +1,4 @@
-*Переключатель рабочих столов
+*Workspaces switcher
 Make(cpp)
 Add(MainForm,16048403,105,273)
 {
@@ -11,7 +11,7 @@ Add(MainForm,16048403,105,273)
 }
 Add(Message,12931239,378,196)
 {
- Caption="Ошибка!"
+ Caption="Error!"
  Icon=1
 }
 Add(DSKSwitch,10435443,245,231)
@@ -32,7 +32,7 @@ Add(TrayIcon,10190543,560,315)
 {
  FormHook=0
  ShowWORemoveIcon=0
- Text="Переключатель рабочих столов"
+ Text="Workspaces switcher"
  Title="DSKSwitch"
  Point(doShowBallonTip)
  Point(doAddTrayIcon)
@@ -58,7 +58,7 @@ Add(IndexToChanel,816907,602,315)
 }
 Add(PopupMenu,7879993,658,322)
 {
- Menu=#8:Включить|9:Выключить|1:-|5:Выход|
+ Menu=#6:Enable|7:Disable|1:-|4:Exit|
  link(onClick,3857571:doEvent,[])
 }
 Add(IndexToChanel,3857571,700,322)
@@ -75,7 +75,7 @@ Add(Hub,11717705,196,266)
 }
 Add(StrList,16326540,294,189)
 {
- Strings=#0:|36:Невозможно создать класс обработчика|35:Невозможно создать окно обработчика|35:Невозможно зарегистрировать HotKeys|
+ Strings=#0:|34:Could not create the handler class|35:Could not create the handler window|41:Could not register the keyboard shortcuts|
  Point(doGetString)
  Point(onGetString)
  link(onGetString,6978162:doCase,[])
@@ -123,14 +123,14 @@ Add(HubEx,14719360,224,385)
 }
 Add(Message,15140653,154,350)
 {
- Message="Приложение DSKSwitch уже запущено"
- Caption="Внимание!"
+ Message="DSKSwitch application is already running"
+ Caption="Attention!"
  Icon=3
 }
 Add(FormatStr,7885320,497,350)
 {
  DataCount=1
- Mask=" -= DSKSwitch =-   Текущий рабочий стол: %1 "
+ Mask=" -= DSKSwitch =-   Current desktop: %1 "
  link(onFString,1495564:doWork2,[])
 }
 Add(Hub,15423340,378,329)
@@ -145,13 +145,13 @@ Add(Memory,3772056,294,329)
 }
 Add(DoData,5904421,497,196)
 {
- Data=String(Перключатель рабочих столов)
+ Data=String(Desktop switcher)
  link(onEventData,3919846:doValue,[])
 }
 Add(Case,2496351,455,350)
 {
  Value=Integer(0)
- DataOnTrue=String( -= DSKSwitch =-   Выключен )
+ DataOnTrue=String( -= DSKSwitch =-   Р’С‹РєР»СЋС‡РµРЅ )
  link(onNextCase,7885320:doString,[])
  link(onTrue,1495564:doWork3,[(543,363)])
 }
@@ -180,7 +180,7 @@ Add(Counter,10417317,700,259)
 }
 Add(InfoTip,6656452,322,42)
 {
- Info=#0:|15:-= DSKSwitch =-|28:Переключатель рабочих столов|38:Выборочное переключение - [Ctrl]-1..5;|26:Переключение вперед - ЛКМ;|25:Переключение назад - СКМ;|10:Меню - ПКМ|
+ Info=#0:|15:-= DSKSwitch =-|19:Workspaces switcher|34:Selective switching - [Ctrl]-1..5;|21:Switch forward - LMB;|22:Switch backward - RMB;|10:Menu - RMB|
  Font=[MS Sans Serif,8,1,32768,1]
  Frame=3
  Width=267

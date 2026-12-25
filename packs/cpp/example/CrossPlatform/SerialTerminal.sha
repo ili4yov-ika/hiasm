@@ -6,7 +6,7 @@ Add(MainForm,1,28,42)
  Height=300
  ClientSize=0
  Resizable=1
- Caption="Кроссплатформенная программа для работы с серийным портом"
+ Caption="Cross-platform program for working with the serial port"
  link(onCreate,10:doEvent1,[])
 }
 Add(Label,2,28,133)
@@ -15,7 +15,7 @@ Add(Label,2,28,133)
  Top=9
  Width=36
  Height=21
- Caption="Порт"
+ Caption="Port"
 }
 Add(ComboBox,3,378,42)
 {
@@ -24,7 +24,7 @@ Add(ComboBox,3,378,42)
  Width=110
  Height=24
  Text=""
- Hint="Выберите порт или введите имя устройства"
+ Hint="Select a port or enter device name"
  Point(EditText)
  Point(doSelect)
  link(onChange,11:doData,[])
@@ -35,7 +35,7 @@ Add(Button,4,126,133)
  Top=7
  Width=117
  Height=24
- Caption="Подключиться"
+ Caption="Connect"
  Point(doCaption)
  link(onClick,12:doToggle,[])
 }
@@ -45,7 +45,7 @@ Add(Button,5,28,84)
  Top=7
  Width=82
  Height=24
- Caption="Обновить"
+ Caption="Refresh"
  link(onClick,12:doEnumPorts,[])
 }
 Add(LED,6,490,196)
@@ -57,7 +57,7 @@ Add(LED,6,490,196)
  ColorOn=#26944C
  ColorOff=#800000
  Value=1
- Hint="Состояние подключения"
+ Hint="Connection status"
 }
 Add(Memo,7,490,130)
 {
@@ -77,7 +77,7 @@ Add(Edit,8,126,245)
  Height=23
  Text=""
  ClearAfterEnter=0
- Hint="Введите текст для отправки"
+ Hint="Enter text to send"
  link(onEnter,12:doSendText,[])
 }
 Add(Button,9,126,196)
@@ -86,7 +86,7 @@ Add(Button,9,126,196)
  Top=269
  Width=92
  Height=24
- Caption="Отправить"
+ Caption="Send"
  Enabled=1
  Point(doEnabled)
  link(onClick,12:doSendText,[])
@@ -139,11 +139,11 @@ Add(DoData,16,490,294)
 }
 Add(DoData,17,490,346)
 {
- Data=String(Отключиться)
+ Data=String(Disconnect)
  link(onEventData,4:doCaption,[])
 }
 Add(DoData,18,490,388)
 {
- Data=String(Подключиться)
+ Data=String(Connect)
  link(onEventData,4:doCaption,[])
 }

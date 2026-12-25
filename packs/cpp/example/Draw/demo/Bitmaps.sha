@@ -1,4 +1,4 @@
-*¬ывод картинок в произвольных координатах
+*Output pictures in arbitrary coordinates
 Make(cpp)
 Add(MainForm,85260,56,196)
 {

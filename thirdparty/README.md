@@ -1,5 +1,6 @@
-﻿# Сторонние исходники
-## [7zip/](https://github.com/ip7z/7zip)
-## [ruffle/](https://github.com/ruffle-rs/ruffle/)
-## [MicrosoftEdgeWebview2Setup.exe](https://developer.microsoft.com/ru-ru/microsoft-edge/webview2/)
-Установщик Microsoft Edge WebView2 для установщика под Windows
+﻿# Сторонние компоненты HiAsm
+
+- `7zip/` содержит копию исходников для самой IDE. [7-Zip](https://github.com/ip7z/7zip)
+- `MicrosoftEdgeWebview2Setup.exe` входит в установщик HiAsm для Windows. [Microsoft Edge WebView2](https://developer.microsoft.com/ru-ru/microsoft-edge/webview2/)
+
+Исходники, относящиеся к элементам пакета C++, хранятся отдельно. [Сторонние компоненты пакета C++](../packs/cpp/thirdparty/README.md)

@@ -2,7 +2,7 @@ Make(cpp)
 Pos(0,0)
 Add(InfoTip,5089478,714,259)
 {
- Info=#26:Контрольный вывод картинки|
+ Info=#26:РљРѕРЅС‚СЂРѕР»СЊРЅС‹Р№ РІС‹РІРѕРґ РєР°СЂС‚РёРЅРєРё|
  Font=[MS Sans Serif,8,0,16711680,1]
  VAlign=2
  Width=169
@@ -14,7 +14,7 @@ Add(MainForm,10850303,21,14)
  Top=105
  Width=478
  Height=268
- Caption="Image and DB"
+ Caption="РР·РѕР±СЂР°Р¶РµРЅРёРµ Рё DB"
 }
 Add(ODBC,13700821,133,91)
 {
@@ -26,13 +26,13 @@ Add(Button,5801463,28,91)
  Left=155
  Top=60
  Width=145
- Caption="Change picture cycle"
+ Caption="РР·РјРµРЅРёС‚СЊ С†РёРєР» РёР·РѕР±СЂР°Р¶РµРЅРёСЏ"
  Data=String(Select imageField From ALL_TYPES_FIELD WHERE intField LIKE'2147483647')
  link(onClick,3220067:doEvent1,[])
 }
 Add(Message,7140478,658,350)
 {
- Caption="Number of changed fields "
+ Caption="РљРѕР»РёС‡РµСЃС‚РІРѕ РёР·РјРµРЅРµРЅРЅС‹С… РїРѕР»РµР№ "
 }
 Add(Image,3313990,441,147)
 {
@@ -56,7 +56,7 @@ Add(Bitmap,12269043,441,105)
 }
 Add(InfoTip,16701188,63,259)
 {
- Info=#13:Установка DSN|
+ Info=#13:РЈСЃС‚Р°РЅРѕРІРєР° DSN|
  Font=[MS Sans Serif,8,0,16711680,1]
  Width=106
  Height=67
@@ -125,7 +125,7 @@ Add(Button,6678815,245,357)
  Left=155
  Top=120
  Width=145
- Caption="Save to DB"
+ Caption="РЎРѕС…СЂР°РЅРёС‚СЊ РІ DB"
  Data=String(SELECT imageField FROM ALL_TYPES_FIELD WHERE charField LIKE 'a')
  link(onClick,16743303:doData,[])
 }
@@ -151,7 +151,7 @@ Add(Jpeg,12751317,595,196)
 }
 Add(InfoTip,2981795,238,7)
 {
- Info=#537:Пример использования Базы Данных для хранения изображений в Jpeg формате и работы с ним в HiAsm'e как с BMP картинкой. Для доступа к файлу Базы Данных (ALL_TYPES.mdb) используется ODBC драйвер. Установка драйвера встроена в пример (кнопка "Setup DSN"). Если встроенная в пример установка  не сработает, то можно попытаться установить драйвер вручную с помощью создания нового источника данных с именем "HiAsmDSN", связав этот источник данных через драйвер "Microsoft Access Driver (*.mdb)" с файлом "ALL_TYPES.mdb" прилагаемым к примеру.|
+ Info=#537:РџСЂРёРјРµСЂ РёСЃРїРѕР»СЊР·РѕРІР°РЅРёСЏ Р‘Р°Р·С‹ Р”Р°РЅРЅС‹С… РґР»СЏ С…СЂР°РЅРµРЅРёСЏ РёР·РѕР±СЂР°Р¶РµРЅРёР№ РІ Jpeg С„РѕСЂРјР°С‚Рµ Рё СЂР°Р±РѕС‚С‹ СЃ РЅРёРј РІ HiAsm'e РєР°Рє СЃ BMP РєР°СЂС‚РёРЅРєРѕР№. Р”Р»СЏ РґРѕСЃС‚СѓРїР° Рє С„Р°Р№Р»Сѓ Р‘Р°Р·С‹ Р”Р°РЅРЅС‹С… (ALL_TYPES.mdb) РёСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ ODBC РґСЂР°Р№РІРµСЂ. РЈСЃС‚Р°РЅРѕРІРєР° РґСЂР°Р№РІРµСЂР° РІСЃС‚СЂРѕРµРЅР° РІ РїСЂРёРјРµСЂ (РєРЅРѕРїРєР° "Setup DSN"). Р•СЃР»Рё РІСЃС‚СЂРѕРµРЅРЅР°СЏ РІ РїСЂРёРјРµСЂ СѓСЃС‚Р°РЅРѕРІРєР°  РЅРµ СЃСЂР°Р±РѕС‚Р°РµС‚, С‚Рѕ РјРѕР¶РЅРѕ РїРѕРїС‹С‚Р°С‚СЊСЃСЏ СѓСЃС‚Р°РЅРѕРІРёС‚СЊ РґСЂР°Р№РІРµСЂ РІСЂСѓС‡РЅСѓСЋ СЃ РїРѕРјРѕС‰СЊСЋ СЃРѕР·РґР°РЅРёСЏ РЅРѕРІРѕРіРѕ РёСЃС‚РѕС‡РЅРёРєР° РґР°РЅРЅС‹С… СЃ РёРјРµРЅРµРј "HiAsmDSN", СЃРІСЏР·Р°РІ СЌС‚РѕС‚ РёСЃС‚РѕС‡РЅРёРє РґР°РЅРЅС‹С… С‡РµСЂРµР· РґСЂР°Р№РІРµСЂ "Microsoft Access Driver (*.mdb)" СЃ С„Р°Р№Р»РѕРј "ALL_TYPES.mdb" РїСЂРёР»Р°РіР°РµРјС‹Рј Рє РїСЂРёРјРµСЂСѓ.|
  Font=[MS Sans Serif,8,0,255,1]
  Frame=1
  Transparent=1
@@ -203,7 +203,7 @@ Add(Button,3441983,77,280)
  Top=215
  Width=145
  Font=[MS Sans Serif,9,1,255,1]
- Caption="Setup DSN"
+ Caption="РќР°СЃС‚СЂРѕРёС‚СЊ DSN"
  link(onClick,1090106:doWork1,[])
 }
 Add(DoData,16743303,308,357)
@@ -230,7 +230,7 @@ Add(Random,7755064,455,322)
 }
 Add(InfoTip,8549564,364,280)
 {
- Info=#28:Нарисовать на картинке точку|
+ Info=#28:РќР°СЂРёСЃРѕРІР°С‚СЊ РЅР° РєР°СЂС‚РёРЅРєРµ С‚РѕС‡РєСѓ|
  Font=[MS Sans Serif,8,0,16711680,1]
  VAlign=2
  Width=169
@@ -238,7 +238,7 @@ Add(InfoTip,8549564,364,280)
 }
 Add(InfoTip,3385821,546,322)
 {
- Info=#24:Сохранение картинки в DB|
+ Info=#24:РЎРѕС…СЂР°РЅРµРЅРёРµ РєР°СЂС‚РёРЅРєРё РІ DB|
  Font=[MS Sans Serif,8,0,16711680,1]
  VAlign=2
  Width=162
@@ -246,7 +246,7 @@ Add(InfoTip,3385821,546,322)
 }
 Add(InfoTip,14495681,364,91)
 {
- Info=#19:Ковертер Jpeg в BMP|
+ Info=#19:РљРѕРІРµСЂС‚РµСЂ Jpeg РІ BMP|
  Font=[MS Sans Serif,8,0,16711680,1]
  Width=134
  Height=95
@@ -267,7 +267,7 @@ BEGIN_SDK
    Top=105
    Width=494
    Height=433
-   Caption="Setup DSN"
+   Caption="РќР°СЃС‚СЂРѕРёС‚СЊ DSN"
    Visible=1
    Point(doVisible)
   }
@@ -296,14 +296,14 @@ BEGIN_SDK
    Left=200
    Top=5
    Width=80
-   Caption="Create"
+   Caption="РЎРѕР·РґР°С‚СЊ"
    Data=Integer(0)
    link(onClick,13052100:doEvent1,[])
   }
   Add(ODialog,10231129,140,98)
   {
    Filter="*.mdb|*.mdb|*.dbf|*.dbf|*.xls|*.xls|*.db|*.db|All|*.*"
-   Title="Select DataBase file"
+   Title="Р’С‹Р±СЂР°С‚СЊ С„Р°Р№Р» Database"
    link(onExecute,4289557:doSetup,[(180,104)(180,146)])
   }
   Add(Hub,7642554,77,49)
@@ -368,7 +368,7 @@ BEGIN_SDK
 END_SDK
 Add(InfoTip,1079666,21,77)
 {
- Info=#23:Загрузка картинки из DB|
+ Info=#23:Р—Р°РіСЂСѓР·РєР° РєР°СЂС‚РёРЅРєРё РёР· DB|
  Font=[MS Sans Serif,8,0,16711680,1]
  VAlign=2
  Width=211
@@ -376,14 +376,14 @@ Add(InfoTip,1079666,21,77)
 }
 Add(InfoTip,6022121,511,126)
 {
- Info=#20:Конвертер BMP в Jpeg|
+ Info=#20:РљРѕРЅРІРµСЂС‚РµСЂ BMP РІ Jpeg|
  Font=[MS Sans Serif,8,0,16711680,1]
  Width=127
  Height=123
 }
 Add(InfoTip,14406513,322,189)
 {
- Info=#22:Конвертер BMP в Stream|
+ Info=#22:РљРѕРЅРІРµСЂС‚РµСЂ BMP РІ Stream|
  Font=[MS Sans Serif,8,0,16711680,1]
  VAlign=2
  Width=141
@@ -395,7 +395,7 @@ Add(Label,2398493,70,14)
  Top=120
  Width=45
  Height=17
- Caption="From DB"
+ Caption="РћС‚ Р”РёР‘Рё"
 }
 Add(Label,16776586,77,21)
 {
@@ -403,7 +403,7 @@ Add(Label,16776586,77,21)
  Top=120
  Width=35
  Height=17
- Caption="To DB"
+ Caption="Р’ DB"
 }
 Add(Label,4254735,77,21)
 {
@@ -411,11 +411,11 @@ Add(Label,4254735,77,21)
  Top=40
  Width=170
  Height=17
- Caption="Push to Bottom and look on picture"
+ Caption="Р’РЅРёР· Рё РїРѕСЃРјРѕС‚СЂРёС‚Рµ РЅР° РєР°СЂС‚РёРЅРєСѓ."
 }
 Add(InfoTip,2429288,21,168)
 {
- Info=#26:Загрузка картинки из файла|
+ Info=#26:Р—Р°РіСЂСѓР·РєР° РєР°СЂС‚РёРЅРєРё РёР· С„Р°Р№Р»Р°|
  Font=[MS Sans Serif,8,0,16711680,1]
  VAlign=2
  Width=211
@@ -426,12 +426,12 @@ Add(Button,10239260,28,175)
  Left=155
  Top=175
  Width=145
- Caption="Load from jpeg file to DB"
+ Caption="Р—Р°РіСЂСѓР·РєР° РёР· С„Р°Р№Р»Р° jpeg РІ DB"
  link(onClick,12840568:doExecute,[])
 }
 Add(ODialog,12840568,77,175)
 {
- Title="Select Jpeg file"
+ Title="Р’С‹Р±РµСЂРёС‚Рµ С„Р°Р№Р» Jpeg"
  link(onExecute,13071151:doEvent1,[])
 }
 Add(Hub,8424746,252,203)
@@ -462,7 +462,7 @@ Add(Jpeg,2543961,182,175)
 }
 Add(InfoTip,5382215,217,448)
 {
- Info=#66:Пример строки запрос для добавления бинарных данных в Базу Данных:|0:|53:INSERT INTO ALL_TYPES_FIELD( imageField ) VALUES( ? )|0:|65:Пример строки запрос для изменения бинарных данных в Базе Данных:|0:|78:UPDATE ALL_TYPES_FIELD SET imageField = ? WHERE ( intField LIKE '2147483647' )|
+ Info=#66:РџСЂРёРјРµСЂ СЃС‚СЂРѕРєРё Р·Р°РїСЂРѕСЃ РґР»СЏ РґРѕР±Р°РІР»РµРЅРёСЏ Р±РёРЅР°СЂРЅС‹С… РґР°РЅРЅС‹С… РІ Р‘Р°Р·Сѓ Р”Р°РЅРЅС‹С…:|0:|59:РРЅСЃРµСЂС‚ РІРѕ РІСЃРµ_TYPES_FIELD( РёР·РѕР±СЂР°Р¶РµРЅРёРµ РІ РїРѕР»Рµ ) VALUES( ? )|0:|65:РџСЂРёРјРµСЂ СЃС‚СЂРѕРєРё Р·Р°РїСЂРѕСЃ РґР»СЏ РёР·РјРµРЅРµРЅРёСЏ Р±РёРЅР°СЂРЅС‹С… РґР°РЅРЅС‹С… РІ Р‘Р°Р·Рµ Р”Р°РЅРЅС‹С…:|0:|74:РћР±РЅРѕРІРёС‚СЊ РІСЃРµ_TYPES_FIELD SET Phole = ? Р“РґРµ (РІРЅРµС€РЅРµРµ РїРѕР»Рµ РєР°Рє '2147483647')|
  Font=[MS Sans Serif,8,0,16711680,1]
  Frame=1
  Transparent=1
@@ -483,7 +483,7 @@ Add(Label,9466809,84,28)
  Top=100
  Width=210
  Height=17
- Caption="Push to Bottom for store the picture into DB"
+ Caption="РЎРґРІРёРЅСѓС‚СЊСЃСЏ РІРЅРёР·, С‡С‚РѕР±С‹ СЃРѕС…СЂР°РЅРёС‚СЊ РєР°СЂС‚РёРЅРєСѓ РІ DB"
 }
 Add(Label,14795949,91,35)
 {
@@ -491,5 +491,5 @@ Add(Label,14795949,91,35)
  Top=155
  Width=206
  Height=17
- Caption="Push to Bottom for load the picture from file"
+ Caption="Р—Р°РіСЂСѓР·РёС‚СЊ РєР°СЂС‚РёРЅРєСѓ РёР· С„Р°Р№Р»Р°"
 }

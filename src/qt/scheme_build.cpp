@@ -88,7 +88,7 @@ QString ruffleBundle(const QString &packs) {
     const QDir cpp(packs + "/cpp");
     const QStringList candidates = configured.isEmpty()
         ? QStringList{cpp.absoluteFilePath("qt/ruffle"),
-                      cpp.absoluteFilePath("../../thirdparty/ruffle/web/packages/selfhosted/dist")}
+                      cpp.absoluteFilePath("thirdparty/ruffle/web/packages/selfhosted/dist")}
         : QStringList{QDir(configured).absolutePath()};
     for (const auto &candidate : candidates) {
         const QDir bundle(candidate);
@@ -96,7 +96,7 @@ QString ruffleBundle(const QString &packs) {
             !bundle.entryList({"*.wasm"}, QDir::Files).isEmpty())
             return bundle.absolutePath();
     }
-    fail(QStringLiteral("Flash requires Ruffle Self-Hosted. Build thirdparty/ruffle/web or set "
+    fail(QStringLiteral("Flash requires Ruffle Self-Hosted. Build packs/cpp/thirdparty/ruffle/web or set "
                         "HIASM_RUFFLE_DIR to the directory with ruffle.js and its .wasm files."));
     return {};
 }
@@ -214,6 +214,7 @@ int compile(const QString &scheme, const QString &output, bool generateOnly, boo
     if (generated.source.contains("#include \"file_lzma.h\"")) configure << "-DHIASM_LZMA=ON";
     if (serial) configure << "-DHIASM_SERIALPORT=ON";
     if (multimedia) configure << "-DHIASM_MULTIMEDIA=ON";
+    if (generated.source.contains("#include \"media_capture.h\"")) configure << "-DHIASM_MEDIA_CAPTURE=ON";
     if (printer) configure << "-DHIASM_PRINTSUPPORT=ON";
     auto flags = qEnvironmentVariable("HIASM_CXX_FLAGS");
     if (!flags.isEmpty()) configure << "-DCMAKE_CXX_FLAGS_INIT=" + flags.replace(u'\r', u' ').replace(u'\n', u' ');

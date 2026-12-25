@@ -1,4 +1,4 @@
-*Пример работы с компонентом Zipper#13#10__________#13#10Автор: Nic
+*Example of working with the Zipper component#13#10__________#13#10Author: Nic
 Make(cpp)
 Pos(37,0)
 Add(MainForm,11375753,649,133)
@@ -140,7 +140,7 @@ BEGIN_SDK
   }
   Add(InlineCode,8779013,35,189)
   {
-   @Hint=#41:Выравнивание по центру родительского окна|
+   @Hint=#37:Center alignment in the parent window|
    WorkPoints=#5:doSet|
    EventPoints=#6:onLeft|5:onTop|
    DataPoints=#1:L|1:T|1:W|1:H|2:LW|2:LH|
@@ -461,7 +461,7 @@ Add(HubEx,1856392,264,273)
 }
 Add(InfoTip,3139768,502,399)
 {
- Info=#9:Внимание!|
+ Info=#10:Attention!|
  Font=[MS Sans Serif,12,1,255,1]
  Transparent=1
  Width=232
@@ -469,7 +469,7 @@ Add(InfoTip,3139768,502,399)
 }
 Add(InfoTip,8392515,509,420)
 {
- Info=#84:Для работы компонента Zipper необходимо скачать DLL и скопировать её в папку Windows|
+ Info=#79:To use the Zipper component, download the DLL and copy it to the Windows folder|
  Frame=1
  HAlign=0
  Width=218

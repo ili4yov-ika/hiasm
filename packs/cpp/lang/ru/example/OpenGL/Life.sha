@@ -1,4 +1,4 @@
-*Ðåàëèçàöèÿ èãðû æèçíü â 3D
+*Ð ÐµÐ°Ð»Ð¸Ð·Ð°Ñ†Ð¸Ñ Ð¸Ð³Ñ€Ñ‹ Ð¶Ð¸Ð·Ð½ÑŒ Ð² 3D
 Make(cpp)
 Add(MainForm,15261923,42,35)
 {
@@ -6,7 +6,7 @@ Add(MainForm,15261923,42,35)
  Top=105
  Width=440
  Height=421
- Caption="Press any key to reset"
+ Caption="ÐÐ°Ð¶Ð¼Ð¸Ñ‚Ðµ Ð»ÑŽÐ±Ð¾Ð¹ ÐºÐ»ÑŽÑ‡ Ð´Ð»Ñ Ð¿ÐµÑ€ÐµÐ·Ð°Ð³Ñ€ÑƒÐ·ÐºÐ¸"
  Point(MouseX)
  Point(MouseY)
  Point(onKeyDown)
@@ -87,7 +87,7 @@ BEGIN_SDK
 END_SDK
 Add(InfoTip,7166267,183,15)
 {
- Info=#12:Èãðà "Æèçíü"|
+ Info=#12:Ð˜Ð³Ñ€Ð° "Ð–Ð¸Ð·Ð½ÑŒ"|
  Font=[MS Sans Serif,18,1,0,1]
  Frame=1
  Transparent=1
@@ -127,9 +127,9 @@ Add(GL_Light,14989894,441,161)
 }
 Add(InlineCode,7224192,567,161)
 {
- WorkPoints=#43:doInit=Èíèöèàëèçàöèÿ ïîëÿ íà÷àëüíîé ôèãóðîé|39:doProcess=Âûïîëíåíèå îäíîãî öèêëà æèçíè|21:doDraw=Îòðèñîâêà ïîëÿ|
- EventPoints=#65:onDraw=Ñîáûòèå ïðîèñõîäèò ïðè íåîáõîäèìîñòè îòðèñîâàòü êóáèê ïîëÿ|
- VarPoints=#21:X=Êîîðäèíàòà Õ êóáèêà|21:Y=Êîîðäèíàòà Ó êóáèêà|
+ WorkPoints=#43:doInit=Ð˜Ð½Ð¸Ñ†Ð¸Ð°Ð»Ð¸Ð·Ð°Ñ†Ð¸Ñ Ð¿Ð¾Ð»Ñ Ð½Ð°Ñ‡Ð°Ð»ÑŒÐ½Ð¾Ð¹ Ñ„Ð¸Ð³ÑƒÑ€Ð¾Ð¹|39:doProcess=Ð’Ñ‹Ð¿Ð¾Ð»Ð½ÐµÐ½Ð¸Ðµ Ð¾Ð´Ð½Ð¾Ð³Ð¾ Ñ†Ð¸ÐºÐ»Ð° Ð¶Ð¸Ð·Ð½Ð¸|21:doDraw=ÐžÑ‚Ñ€Ð¸ÑÐ¾Ð²ÐºÐ° Ð¿Ð¾Ð»Ñ|
+ EventPoints=#65:onDraw=Ð¡Ð¾Ð±Ñ‹Ñ‚Ð¸Ðµ Ð¿Ñ€Ð¾Ð¸ÑÑ…Ð¾Ð´Ð¸Ñ‚ Ð¿Ñ€Ð¸ Ð½ÐµÐ¾Ð±Ñ…Ð¾Ð´Ð¸Ð¼Ð¾ÑÑ‚Ð¸ Ð¾Ñ‚Ñ€Ð¸ÑÐ¾Ð²Ð°Ñ‚ÑŒ ÐºÑƒÐ±Ð¸Ðº Ð¿Ð¾Ð»Ñ|
+ VarPoints=#21:X=ÐšÐ¾Ð¾Ñ€Ð´Ð¸Ð½Ð°Ñ‚Ð° Ð¥ ÐºÑƒÐ±Ð¸ÐºÐ°|21:Y=ÐšÐ¾Ð¾Ñ€Ð´Ð¸Ð½Ð°Ñ‚Ð° Ð£ ÐºÑƒÐ±Ð¸ÐºÐ°|
  Code=#15:unit HiAsmUnit;|0:|9:interface|0:|28:uses kol,Share,Debug,OpenGL;|0:|4:type|28: THiAsmClass = class(TDebug)|10:   private|39:    Space:array[0..150,0..150] of byte;|44:    function GetSos(const x,y:integer):byte;|9:   public|21:    OnDraw:THI_Event;|0:|53:    procedure doProcess(var _Data:TData; Index:Word);|50:    procedure doInit(var _Data:TData; Index:Word);|50:    procedure doDraw(var _Data:TData; Index:Word);|0:|45:    procedure X(var _Data:TData; Index:Word);|45:    procedure Y(var _Data:TData; Index:Word);|5: end;|0:|14:implementation|0:|52:function THiAsmClass.GetSos(const x,y:integer):byte;|54:const kx:array[1..8]of integer = (0,1,1,1,0,-1,-1,-1);|54:      ky:array[1..8]of integer = (-1,-1,0,1,1,1,0,-1);|11:var i:byte;|18:    px,py:integer;|5:begin|16:    Result := 0;|22:    for i := 1 to 8 do|10:     begin|24:        px := x + kx[i];|24:        py := y + ky[i];|38:        if (px >= 0)and(px <= 150)then|39:         if (py >= 0)and(py <= 150)then|55:          if (Space[px,py] = 1)or(Space[px,py] = 2)then|23:           inc(Result);|9:     end;|4:end;|0:|58:procedure THiAsmClass.doInit(var _Data:TData; Index:Word);|13:var i,j:byte;|5:begin|23:   for i := 0 to 150 do|24:    for j := 0 to 150 do|21:     Space[i,j] := 0;|21:   Space[70,70] := 1;|21:   Space[70,69] := 1;|21:   Space[70,68] := 1;|21:   Space[71,68] := 1;|21:   Space[72,68] := 1;|21:   Space[72,69] := 1;|21:   Space[72,70] := 1;|4:end;|0:|15:var _X,_Y:real;|17:    c:real = 0.2;|0:|58:procedure THiAsmClass.doDraw(var _Data:TData; Index:Word);|13:var i,j:byte;|5:begin|23:   for i := 0 to 150 do|8:   begin|18:    c := c + 0.01;|27:    if c > 1 then c := 0.2;|24:    for j := 0 to 150 do|27:     if Space[i,j] = 1 then|11:      begin|21:        _X := i / 10;|21:        _Y := j / 10;|25:        glColor3f(c,c,c);|28:        _hi_OnEvent(OnDraw);|10:      end;|7:   end;|4:end;|0:|53:procedure THiAsmClass.X(var _Data:TData; Index:Word);|5:begin|24:   _Data := _DoData(_x);|4:end;|0:|53:procedure THiAsmClass.Y(var _Data:TData; Index:Word);|5:begin|24:   _Data := _DoData(_y);|4:end;|0:|61:procedure THiAsmClass.doProcess(var _Data:TData; Index:Word);|13:var i,j:byte;|13:    sos:byte;|5:begin|23:   for i := 0 to 150 do|25:     for j := 0 to 150 do|11:      begin|28:         sos := GetSos(i,j);|31:         if Space[i,j] = 1 then|36:          if(sos < 2)or(sos > 3)then|27:           Space[i,j] := 2;|0:|31:         if Space[i,j] = 0 then|25:          if sos = 3 then|27:           Space[i,j] := 3;|10:      end;|23:   for i := 0 to 150 do|24:    for j := 0 to 150 do|27:     if Space[i,j] > 1 then|25:       dec(Space[i,j],2);|4:end;|0:|4:end.|
  link(onDraw,12232667:doDraw,[(609,167)(609,201)(557,201)(557,216)])
 }

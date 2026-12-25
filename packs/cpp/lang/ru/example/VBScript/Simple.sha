@@ -1,4 +1,4 @@
-*Пример общение скрипта со схемой программы
+*РџСЂРёРјРµСЂ РѕР±С‰РµРЅРёРµ СЃРєСЂРёРїС‚Р° СЃРѕ СЃС…РµРјРѕР№ РїСЂРѕРіСЂР°РјРјС‹
 Pos(0,0)
 Add(MainForm,6590950,21,105)
 {
@@ -20,7 +20,7 @@ Add(Button,12876818,119,63)
  Top=10
  Width=110
  Font=[Arial,8,0,0]
- Caption="Init For"
+ Caption="РРЅС‚."
  link(onClick,4927157:doFor,[])
 }
 Add(ListBox,3899786,287,63)
@@ -36,14 +36,14 @@ Add(Edit,9079134,210,147)
  Left=200
  Top=10
  Font=[Arial,8,0,0]
- Text="Text"
+ Text="РўРµРєСЃС‚"
 }
 Add(Button,7603606,154,210)
 {
  Left=135
  Top=10
  Font=[Arial,8,0,0]
- Caption="Add"
+ Caption="Р”РѕР±Р°РІРёС‚СЊ"
  link(onClick,2401279:doData,[])
 }
 Add(Memo,11654686,343,210)

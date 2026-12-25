@@ -3,7 +3,7 @@ Add(SimpleForm,2953706,98,56)
 {
  Width=511
  Height=495
- Caption="Fractal snow"
+ Caption="Фрактальный снег"
  Point(doCaption)
  Point(onResize)
  Point(onMouseMove)

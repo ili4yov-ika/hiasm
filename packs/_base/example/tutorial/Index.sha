@@ -3,7 +3,7 @@ Add(InfoTip,900,24,18)
 {
  @Width=680
  @Height=145
- Info=#22:Указатель учебных схем|0:|140:Откройте файлы из этого списка через Файл / Открыть. Уроки используют C++, приветствие ru/intro.sha и en/intro.sha остаётся документом Core.|
+ Info=#18:Index of curricula|0:|139:Open the files from this list through File / Open. Lessons are used by C++, greeting ru/intro.sha and en/intro.sha remains Core's document.|
  HAlign=0
  Margin=12
 }

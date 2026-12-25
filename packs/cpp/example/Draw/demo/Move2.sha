@@ -6,7 +6,7 @@ Add(MainForm,841979,63,252)
  Width=442
  Height=287
  Font=[Arial,8,0,0,1]
- Caption="Моделирование звеньев"
+ Caption="Link modeling"
  link(onCreate,1848554:doFor,[])
 }
 Add(PaintBox,5686251,252,98)
@@ -50,7 +50,7 @@ Add(Label,7506722,280,28)
  Width=59
  Height=13
  Font=[Arial,8,0,0,1]
- Caption="Усрорение"
+ Caption="Rendering"
 }
 Add(GlobalVar,10958191,322,203)
 {
@@ -299,5 +299,5 @@ Add(Label,4436550,28,28)
  Width=65
  Height=13
  Font=[Arial,8,0,0,1]
- Caption="Гравитация"
+ Caption="Gravity"
 }

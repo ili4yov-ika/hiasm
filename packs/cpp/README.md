@@ -14,9 +14,9 @@ F7 сохраняет схему и вызывает `hiasm --build вход.sha
 
 Свойство `Theme` у `MainForm` и `ChildForm` задаёт системную, светлую или тёмную тему для конкретного окна. По умолчанию форма использует системную палитру. У дочернего окна явно заданная тема внутреннего `MainForm` имеет приоритет над свойством контейнера `ChildForm`. Эта же тема подбирает значения цветовых подсвойств «для тёмной темы» и используется в редакторе формы.
 
-## Подраздел Qt Designer
+## Дополнительные виджеты
 
-В `Widgets → Qt Designer` доступен 21 элемент с настройкой свойств в редакторе формы. [Палитра Qt Designer 6.9.3](https://raw.githubusercontent.com/qt/qttools/v6.9.3/src/designer/src/components/widgetbox/widgetbox.xml)
+Кнопки и поля ввода находятся в основном подразделе `Widgets`, контейнеры — в «Динамические», представления данных — в «Расширенные». В каталоге проектов доступны английские и русские варианты примеров. [Элементы ввода](example/Widgets/InputGallery.sha) · [Модели и история](example/Widgets/ModelViews.sha) · [Контейнеры окон](example/Widgets/WindowContainers.sha)
 
 - `CommandLinkButton` и `DialogButtonBox` поддерживают стандартные кнопки Qt. В `DialogButtonBox.Buttons` указывайте имена через точку с запятой, например `Ok;Cancel`.
 - `ListView`, `ModelTreeView`, `TableView` и `ColumnView` читают по одной записи на строку из свойства `Items` или точки `doItems`. `ListView` отображает плоский список. `ModelTreeView` задаёт глубину узла начальной табуляцией и поддерживает заголовок и встроенное редактирование. У `TreeView` отдельные точки для добавления и удаления узлов и загрузки из файла. В `TableView` табуляция разделяет столбцы, а в `ColumnView` задаёт глубину. В `UndoView` точка `doPush` записывает название выполненного действия, а `onUndo` и `onRedo` передают его обработчикам в схеме.
@@ -24,6 +24,10 @@ F7 сохраняет схему и вызывает `hiasm --build вход.sha
 - `DockWidget` содержит вложенную схему. Кликните по области дока при размещении элемента из палитры или откройте его двойным щелчком. В редакторе формы док закреплён у края, выбранного в `Area`, а его размеры задаются в инспекторе. При запуске доступны плавающий режим и закрытие. Старые схемы с `Content` продолжают открывать именованный элемент, пока вложенная схема пуста.
 - `FontComboBox`, `TimeEdit`, `Dial` и `KeySequenceEdit` предоставляют поля ввода и точки чтения выбранных значений. `TimeEdit` передаёт время в ISO 8601, `KeySequenceEdit` — сочетания в формате Qt PortableText, например `Ctrl+K, Ctrl+R`.
 - `TextBrowser` показывает HTML и локальные документы. `GraphicsView` отображает текст и фигуры на сцене. `CalendarWidget` и `LCDNumber` предоставляют календарь и семисегментный индикатор. `OpenGLWidget` подключает Qt OpenGL Widgets при сборке схемы. В редакторе формы виден цвет области, а при запуске схемы событие `onPaint` вызывается с активным контекстом OpenGL.
+
+В подразделе «Графические» раздела `Widgets` элемент `OpenGLWidget` рисует в активном контексте OpenGL, а `GraphicsView` показывает двумерную сцену с движущимся спрайтом. [Рисование в OpenGL](example/OpenGL/ContextPaint.sha) · [Движение спрайта](example/GameEngine/BouncingSprite.sha)
+
+Там же находится `VideoPlayer`. Он воспроизводит локальные файлы и сетевые потоки в собственной области формы через LibVLC. `doPlay` принимает путь или URL, `doPosition` задаёт позицию в миллисекундах, `doVolume` задаёт громкость от 0 до 100. Для воспроизведения нужен VLC подходящей разрядности или его библиотеки и `plugins` в папке `vlc` рядом с приложением. Путь к библиотекам также можно задать в `HIASM_LIBVLC_DIR`. Подключите `onError`, чтобы вывести ошибки загрузки и воспроизведения. [Пример видеоплеера](example/Media/VideoPlayer.sha) · [Сборка VLC из исходников](thirdparty/vlc/INSTALL)
 
 `ToolButton`, `DoubleSpinBox`, `DateTimeEdit` и `DateEdit` убраны из палитры. Схемы с этими элементами можно открывать, редактировать и собирать.
 
@@ -89,11 +93,11 @@ F7 сохраняет схему и вызывает `hiasm --build вход.sha
 
 Для запуска схемы с `Zipper` положите `7zz` рядом с её исполняемым файлом, добавьте его в `PATH` или укажите абсолютный путь в `HIASM_7ZIP`. В Windows также обнаруживается установленный 7-Zip в `Program Files`. Python для запуска схемы больше не требуется.
 
-Исходник в `thirdparty/7zip` собирается штатным GNU Make из каталога `CPP/7zip/Bundles/Alone2`. Укажите отдельный выходной каталог параметром `O`.
+Исходник в `packs/cpp/thirdparty/7zip` собирается штатным GNU Make из каталога `CPP/7zip/Bundles/Alone2`. Укажите отдельный выходной каталог параметром `O`.
 
 ```sh
 mkdir -p "$PWD/build/deps/7zip"
-make -C thirdparty/7zip/CPP/7zip/Bundles/Alone2 -f makefile.gcc -j8 "O=$PWD/build/deps/7zip"
+make -C packs/cpp/thirdparty/7zip/CPP/7zip/Bundles/Alone2 -f makefile.gcc -j8 "O=$PWD/build/deps/7zip"
 ```
 
 Для LLVM-MinGW воспользуйтесь `mingw32-make.exe` из каталога инструментов Qt. Предварительно создайте выходной каталог и добавьте каталог toolchain в `PATH`.
@@ -102,7 +106,7 @@ make -C thirdparty/7zip/CPP/7zip/Bundles/Alone2 -f makefile.gcc -j8 "O=$PWD/buil
 $toolchain = 'C:/Qt/Tools/llvm-mingw1706_64/bin'
 $env:PATH = "$toolchain;$env:PATH"
 $output = (New-Item -ItemType Directory -Force build/deps/7zip).FullName.Replace('\', '/')
-& "$toolchain/mingw32-make.exe" -C thirdparty/7zip/CPP/7zip/Bundles/Alone2 -f makefile.gcc -j8 "O=$output" CC=clang CXX=clang++ RC=windres 'CFLAGS_WARN_WALL=-Wall -Wextra'
+& "$toolchain/mingw32-make.exe" -C packs/cpp/thirdparty/7zip/CPP/7zip/Bundles/Alone2 -f makefile.gcc -j8 "O=$output" CC=clang CXX=clang++ RC=windres 'CFLAGS_WARN_WALL=-Wall -Wextra'
 $env:HIASM_7ZIP = "$output/7zz.exe"
 ```
 
@@ -110,9 +114,10 @@ $env:HIASM_7ZIP = "$output/7zz.exe"
 
 ### Media
 
-В палитре `Media` есть 16 базовых элементов, включая «Модификаторы звука», и 11 элементов в подразделах «BASS2.4», «BASS потоки» и «BASS каналы».
+В палитре `Media` есть 17 базовых элементов, включая «Модификаторы звука», и 11 элементов в подразделах «BASS2.4», «BASS потоки» и «BASS каналы».
 
 - `MediaPlayer` и `DirectShowPlayer` используют Qt Multimedia. Первый задаёт позицию в миллисекундах, второй сохраняет интерфейс в секундах. Связь точки `Handle` с элементом управления выводит видео в его область. `onReady` сообщает длительность в миллисекундах, `onError` передаёт ошибку загрузки или воспроизведения.
+- `MediaCapture` получает кадры с камеры в `onFrame`. `Cameras` и `Microphones` возвращают имена устройств в порядке индексов. Значение `-1` выбирает системное устройство. `Source` задаёт запись камеры с микрофоном, только камеры, только микрофона или кадров из схемы. Для кадров из схемы подавайте изображение на `doFrame` по событию `onNeedFrame`. Этот режим использует бэкенд FFmpeg в Qt Multimedia. [Пример захвата с камеры](example/Media/CameraCapture.sha)
 - `PlaySound` и `WaveArray` поддерживают синхронное, асинхронное и циклическое воспроизведение. `WaveArray` открывает встроенные звуки по имени или индексу. `PlaySound.SoundStream` принимает PCM или WAV. `onPlaybackFinished` срабатывает после окончания звука.
 - `Record` сохраняет WAV с микрофона через Qt Multimedia или из подключённого `InputStream`. Если устройство не поддерживает запрошенный формат, используется его предпочтительный формат. `Volume` и `VolControl` управляют звуком приложения. Qt применяет среднее значений левого и правого каналов к общему усилению соответствующего выхода.
 - `PlayMIDI` синтезирует стандартные MIDI-файлы формата 0 и 1 с базовыми тембрами. `MP3_Info` извлекает ID3v1.1 и основные текстовые кадры ID3v2.2–2.4.
@@ -120,6 +125,8 @@ $env:HIASM_7ZIP = "$output/7zz.exe"
 - Для элементов BASS нужна библиотека BASS 2.4 разрядности приложения. При необходимости укажите путь к ней в `HIASM_BASS_LIBRARY`. С этой переменной `qt_package_ports` дополнительно проверяет открытие WAV и чтение длительности на виртуальном устройстве без звука. [BASS](https://www.un4seen.com/bass.html)
 
 `qt_media_ports` проверяет палитру, обработку потока, запись WAV из схемы, массив регулятора, ID3 и проигрыватели. Для запуска сценария воспроизведения нужен Qt Multimedia Widgets. [Совместимость по элементам](../../MARKDOWN/DELPHI_MIGRATION.md)
+
+Для записи в `MediaCapture` задайте новый файл и вызовите `doRecord`. Доступные контейнеры зависят от бэкенда Qt Multimedia. Элемент принимает расширения MP4, MKV и WebM для видео, WAV и M4A для звука. `doStop` завершает запись. После `onRecorded` её путь можно передать в `VideoPlayer`, а `Stream` подключить к `StreamCopy` для чтения готового контейнера.
 
 ### Остальные разделы
 

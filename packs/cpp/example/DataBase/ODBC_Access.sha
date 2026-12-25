@@ -112,7 +112,7 @@ Add(Hub,8477190,189,420)
 }
 Add(If_else,7580079,371,245)
 {
- @Hint=#34:Если в потоке Image, то отобразить|
+ @Hint=#32:If in Image stream, then display|
  Op2=Integer(-4)
  link(onTrue,12757769:doEvent1,[])
  link(Op1,5390508:FieldType,[(377,237)(350,237)(350,282)(209,282)])
@@ -140,7 +140,7 @@ Add(Edit,447399,140,217)
 }
 Add(InfoTip,2981795,7,7)
 {
- Info=#479:Пример использования доступа к данным через ODBC  в HiAsm'e. Для доступа к файлу Базы Данных (ALL_TYPES.mdb) используется ODBC драйвер. Установка драйвера встроена в пример (кнопка "Setup DSN"). Если встроенная в пример установка  не сработает, то можно попытаться установить драйвер вручную с помощью создания нового источника данных с именем "HiAsmDSN", связав этот источник данных через драйвер "Microsoft Access Driver (*.mdb)" с файлом "ALL_TYPES.mdb" прилагаемым к примеру.|
+ Info=#456:Example of using ODBC data access in HiAsm. To access the database file (ALL_TYPES.mdb), an ODBC driver is used. Driver installation is included in the example (button "Setup DSN"). If the built-in installation in the example fails, you can try to install the driver manually by creating a new data source named "HiAsmDSN", linking this data source through the "Microsoft Access Driver (*.mdb)" driver to the "ALL_TYPES.mdb" file included with the example.|
  Font=[MS Sans Serif,8,0,255,1]
  Frame=1
  Transparent=1
@@ -266,7 +266,7 @@ BEGIN_SDK
 END_SDK
 Add(InfoTip,14819195,7,455)
 {
- Info=#13:Установка DSN|
+ Info=#14:Setting up DSN|
  Font=[MS Sans Serif,8,0,16711680,1]
  Width=106
  Height=67
@@ -324,7 +324,7 @@ Add(DoData,4051174,140,259)
 }
 Add(InfoTip,14495681,413,217)
 {
- Info=#28:Отображение Jpeg-файла из БД|
+ Info=#28:Displaying Jpeg file from DB|
  Font=[MS Sans Serif,8,0,16711680,1]
  Width=183
  Height=95
@@ -350,7 +350,7 @@ Add(Hub,11249935,252,245)
 }
 Add(Message,6470668,301,210)
 {
- Caption="Количество изменённых полей БД:"
+ Caption="Number of modified database fields:"
 }
 Add(FileStream,2433913,308,315)
 {
@@ -361,7 +361,7 @@ Add(FileStream,2433913,308,315)
 }
 Add(InfoTip,11052111,252,287)
 {
- Info=#46:Сохранение бинарного потока в файл: Stream.bin|
+ Info=#38:Save binary stream to file: Stream.bin|
  Font=[MS Sans Serif,8,0,16711680,1]
  Width=148
  Height=67
@@ -423,10 +423,10 @@ Add(Hub,13237877,308,371)
 }
 Add(InlineCode,11414078,462,371)
 {
- @Hint=#45:Формирует строку для добавления в StringTable|
- WorkPoints=#53:doString=Формирование строки для вывода в StringTable|
- EventPoints=#74:onEvent=Происходит когда все поля строки заполнены и выдаёт строку в поток|
- DataPoints=#45:Fields=Количество полей для заполнения строки|
+ @Hint=#42:Forms a string for addition to StringTable|
+ WorkPoints=#51:doString=Forming a string for output to StringTable|
+ EventPoints=#85:onEvent=Occurs when all string fields are filled and outputs the string to the stream|
+ DataPoints=#46:Fields=Number of fields to fill for the string|
  Code=#15:unit HiAsmUnit;|0:|9:interface|0:|23:uses kol, Share, Debug;|0:|4:type|30: THiAsmClass = class( TDebug )|10:   private|9:   public|26:    _data_Data: THI_Event;|22:    Fields: THI_Event;|23:    onEvent: THI_Event;|16:    Count: Word;|19:    StrOut: String;|53:   procedure doString( var _Data:TData; Index:word );|5: end;|0:|14:implementation|0:|62:procedure THiAsmClass.doString( var _Data:TData; Index:word );|5:  var|17:    Data : TData;|15:    i: Integer;|20:    strTemp: String;|7:  begin|31:    Data.Data_type := data_str;|21:    Data.sdata := '';|51:    strTemp := ReadString( _data, _data_Data, '' );|31:    Data.Data_type := data_int;|20:    Data.idata := 0;|41:    i := ReadInteger( _data, Fields, 0 );|38:    strOut := strOut + strTemp + ';' ;|17:    Inc( Count );|27:    if Count = i then begin|36:     _hi_onEvent( onEvent, strOut );|16:     Count := 0;|18:     strOut := '';|15:    end; { If }|6:  end;|0:|4:end.|
  link(onEvent,16719132:doAdd,[(499,377)(499,433)])
  link(Fields,5390508:ColumnsCount,[(468,361)(202,361)])
@@ -450,7 +450,7 @@ Add(Hub,13780073,357,483)
 }
 Add(InfoTip,13949455,322,441)
 {
- Info=#47:Сохранение строкового потока в файл: Stream.txt|
+ Info=#38:Save string stream to file: Stream.txt|
  Font=[MS Sans Serif,8,0,16711680,1]
  Width=155
  Height=123
@@ -468,7 +468,7 @@ Add(Hub,481844,252,210)
 }
 Add(InfoTip,10571291,609,21)
 {
- Info=#93:Для непосредственного подключения к базе данных ODBC API предоставляет следующие три функции:|0:|79:SQLConnect - соединение с источником данных по DSN, имени и паролю пользователя|165:SQLDriverConnect - соединение с источником данных по указанной строке соединения или при помощи отображаемого диалога для интерактивного ввода параметров соединения;|115:SQLBrowseConnect - соединение с источником данных с последовательным предварительным запросом атрибутов соединения.|0:|2236:Компонент ODBC реализует первые две функции, но без диалога для интерактивного ввода параметров соединения. При подключении к источнику данных используются два метода: doConnectDSN и doConnectDrv, которые соответствуют функциям SQLConnect и SQLDriverConnect. Параметры подключения к источнику данных определяются свойствами: DSN_Name, User_ID и Password для метода doConnectDSN и ConnectionDrv для метода doConnectDrv. Для выполнения запросов директивы SELECT вызывается метод doQuery, а для выполнения директив UPDATE, DELETE или INSERT вызывается метод doExec, выполнение которого завершается событием onRowCount, в потоке которого содержится количество строк источника данных, на которые была применена директива. Результаты запроса директивы SELECT получаем в потоках событий onStreamString и onStreamBinary для каждого запрошенного поля. В момент получения данных из потока актуальны нижние точки компонента, определяющие свойства поля данных: FieldName (имя поля данных), FieldType (тип поля данных) и FiledSize (количество байт поля данных в бинарном потоке). Для получения имён полей запроса используется событие onColumnsInfo, а количество возвращённых колонок актуально после события onColumnsInfo на нижней точке ColumnsCount.  Для создания нового источника данных через ODBC драйвер вызывается метод doSetup. Данными для его выполнения служат свойство Driver или верхняя одноименная точка, а также свойства DSN_Name, User_ID и Password с соответствующими верхними точками. Для получения списка, установленных в Вашей системе драйверов или источников данных, вызывается метод doList. После чего событие onStreamString вернёт в потоке список драйверов или источников данных, а событие onStreamBinary вернёт в потоке соответствующие им атрибуты. Для изменения и/или добавления бинарных данных (например изображений, музыки, программ и т.д.) в Базу Данных вызывается метод doBinary, данными для которого является верхняя точка BinaryStream, из названия которой следует, что на нее нужно подавать данные  как у нижней точки Stream элемента MemoryStream. Учтите, что за один запрос, выполненный методом doBinary, Вы может изменить или добавить только одно поле бинарных данных. Для завершения сеанса вызывается метод doDisconnect.|
+ Info=#88:To directly connect to an ODBC API database, the following three functions are provided:|0:|71:SQLConnect - connection to a data source by DSN, username, and password|138:SQLDriverConnect - connection to a data source by a specified connection string or via a displayed dialog for interactive parameter input;|93:SQLBrowseConnect - connection to a data source with sequential preliminary attribute queries.|0:|2232:The ODBC component implements the first two functions, but without a dialog for interactive parameter input. Two methods are used when connecting to a data source: doConnectDSN and doConnectDrv, which correspond to the SQLConnect and SQLDriverConnect functions. Data source connection parameters are defined by properties: DSN_Name, User_ID, and Password for the doConnectDSN method, and ConnectionDrv for the doConnectDrv method. To execute SELECT directives, the doQuery method is called, while for UPDATE, DELETE, or INSERT directives, the doExec method is called, which completes with the onRowCount event, whose stream contains the number of data source rows affected by the directive. Results of the SELECT directive query are obtained in onStreamString and onStreamBinary event streams for each requested field. At the moment of receiving data from the stream, the lower points of the component defining the data field properties are valid: FieldName (field name), FieldType (field type), and FiledSize (number of bytes of the data field in the binary stream). To obtain query field names, the onColumnsInfo event is used, and the number of returned columns is valid after the onColumnsInfo event at the ColumnsCount lower point. To create a new data source via an ODBC driver, the doSetup method is called. Data for its execution are the Driver property or the upper point of the same name, as well as DSN_Name, User_ID, and Password properties with corresponding upper points. To obtain a list of drivers or data sources installed in your system, the doList method is called. After which the onStreamString event returns a list of drivers or data sources in the stream, and the onStreamBinary event returns corresponding attributes in the stream. To change and/or add binary data (e.g., images, music, programs, etc.) to the Database, the doBinary method is called, for which the upper point BinaryStream serves as data, from the name of which it follows that data should be supplied to it as to the lower point Stream of the MemoryStream element. Note that with a single request executed by the doBinary method, you can change or add only one binary data field. To terminate the session, the doDisconnect method is called.|
  Font=[MS Serif,5,0,16711680,204]
  Frame=1
  Transparent=1
@@ -493,7 +493,7 @@ Add(Edit,8537686,217,140)
 }
 Add(InfoTip,5382215,91,574)
 {
- Info=#66:Пример строки запрос для добавления бинарных данных в Базу Данных:|0:|53:INSERT INTO ALL_TYPES_FIELD( imageField ) VALUES( ? )|0:|65:Пример строки запрос для изменения бинарных данных в Базе Данных:|0:|78:UPDATE ALL_TYPES_FIELD SET imageField = ? WHERE ( intField LIKE '2147483647' )|
+ Info=#60:Example query string for adding binary data to the database:|0:|53:INSERT INTO ALL_TYPES_FIELD( imageField ) VALUES( ? )|0:|63:Example query string for modifying binary data in the database:|0:|78:UPDATE ALL_TYPES_FIELD SET imageField = ? WHERE ( intField LIKE '2147483647' )|
  Font=[MS Sans Serif,8,0,16711680,1]
  Frame=1
  Transparent=1

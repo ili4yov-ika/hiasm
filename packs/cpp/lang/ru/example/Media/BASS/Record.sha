@@ -6,21 +6,21 @@ Add(BASS_Version,10183901,189,238)
 }
 Add(Message,11232751,189,287)
 {
- Message="Error BASS initialization"
- Caption="Error"
+ Message="Ошибка инициализации BASS"
+ Caption="Ошибка"
  Icon=1
 }
 Add(Message,109118,245,287)
 {
- Message="Incorrect version of BASS library "
- Caption="Error"
+ Message="Неверная версия библиотеки BASS "
+ Caption="Ошибка"
  Icon=1
 }
 Add(MainForm,16358250,56,224)
 {
  Width=404
  Height=100
- Caption="BASS record demo"
+ Caption="Демозаписи BASS"
  Point(Handle)
  link(onCreate,4252681:doInit,[])
 }
@@ -49,14 +49,14 @@ Add(Button,13708268,189,126)
 {
  Left=15
  Top=45
- Caption="Record"
+ Caption="Запись"
  link(onClick,5066922:doStart,[])
 }
 Add(Button,14140950,189,175)
 {
  Left=80
  Top=45
- Caption="Stop"
+ Caption="Остановить"
  link(onClick,5066922:doStop,[(254,181)(254,139)])
 }
 Add(BASS_RecordCenter,12302345,245,238)
@@ -70,8 +70,8 @@ Add(BASS_RecordStart,5066922,287,126)
 }
 Add(Message,11713735,301,287)
 {
- Message="InitRecord failed!"
- Caption="Error"
+ Message="Ошибка записи!"
+ Caption="Ошибка"
  Icon=1
 }
 Add(SDialog,12854261,238,77)

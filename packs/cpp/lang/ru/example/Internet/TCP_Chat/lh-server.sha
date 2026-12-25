@@ -78,7 +78,7 @@ Add(IndexToChanel,937606,434,266)
 }
 Add(MultiElementEx,8702551,490,266)
 {
- @Hint=#4:auth|
+ @Hint=#4:Auth|
  link(onSendNick,13254618:doWork1,[(536,272)])
  link(Stream,15578973:Var3,[(496,254)])
 }
@@ -236,7 +236,7 @@ Add(Memo,13673111,266,371)
 }
 Add(MultiElementEx,12180447,189,413)
 {
- @Hint=#14:client connect|
+ @Hint=#19:клиент подключается|
  link(onFString,13278574:doWork2,[])
  link(onSendCmd,15108127:doWork2,[])
  AddHint(-76,-34,82,13,@Hint)
@@ -311,7 +311,7 @@ BEGIN_SDK
 END_SDK
 Add(MultiElementEx,7791478,189,455)
 {
- @Hint=#17:client disconnect|
+ @Hint=#20:Отсоединение клиента|
  link(onFString,13278574:doWork3,[(235,461)])
  link(onSendCmd,15108127:doWork3,[(249,468)])
  AddHint(-78,42,95,13,@Hint)
@@ -395,7 +395,7 @@ Add(MT_Get,3345940,189,210)
 }
 Add(MultiElementEx,16568074,490,315)
 {
- @Hint=#4:list|
+ @Hint=#6:список|
  link(onList,10126953:doAdd,[])
 }
 BEGIN_SDK
@@ -499,7 +499,7 @@ Add(GlobalVar,1956226,301,133)
 }
 Add(MultiElementEx,7748068,490,364)
 {
- @Hint=#4:text|
+ @Hint=#5:текст|
  link(onText,13254618:doWork2,[])
  link(Stream,540601:Var3,[(496,352)])
 }
@@ -571,7 +571,7 @@ BEGIN_SDK
 END_SDK
 Add(MultiElementEx,10008204,392,63)
 {
- @Hint=#14:Command sender|
+ @Hint=#21:Командный отправитель|
  @IsLib=True
 }
 BEGIN_SDK
@@ -705,13 +705,13 @@ Add(HubEx,13278574,231,406)
 }
 Add(InfoTip,23890,455,245)
 {
- Info=#14:Command center|
+ Info=#15:Командный центр|
  Width=211
  Height=200
 }
 Add(MultiElementEx,10579696,490,406)
 {
- @Hint=#5:state|
+ @Hint=#9:Состояние|
  link(onText,15519426:doWork2,[])
  link(Stream,540601:Var2,[(496,400)(482,400)])
 }
@@ -796,7 +796,7 @@ Add(TrayIcon,4738844,77,455)
 }
 Add(InfoTip,736336,231,14)
 {
- Info=#15:create database|
+ Info=#20:создание базы данных|
  Width=85
  Height=102
 }

@@ -1,4 +1,4 @@
-*ѕростой пример, демонстрирующий вставку нового пункта в дерево по ID родител€
+*A simple example showing a new item in a parent's ID tree
 Make(cpp)
 Add(MainForm,2953706,21,105)
 {
@@ -22,7 +22,7 @@ Add(TVT_AddNode,5460754,280,119)
 }
 Add(StrList,15705233,133,49)
 {
- Strings=#11:категори€ 1|12:категори€ 2 |11:категори€ 3|
+ Strings=#10:Category 1|11:Category 2 |10:Category 3|
 }
 Add(ArrayEnum,10500446,133,119)
 {
@@ -51,7 +51,7 @@ Add(Edit,13531228,168,252)
  Left=15
  Top=20
  Width=145
- Text=" артошка"
+ Text="Potatoes"
 }
 Add(MT_Add,12078062,266,301)
 {
@@ -78,7 +78,7 @@ Add(Label,13983827,168,203)
  Left=15
  Width=35
  Height=17
- Caption="“овар"
+ Caption="Goods"
 }
 Add(Label,9661684,217,203)
 {
@@ -86,7 +86,7 @@ Add(Label,9661684,217,203)
  Top=50
  Width=53
  Height=17
- Caption="ID товара"
+ Caption="ID goods"
 }
 Add(Edit,8077804,217,252)
 {
@@ -102,7 +102,7 @@ Add(Label,14395369,265,203)
  Top=100
  Width=120
  Height=17
- Caption="ID категории(от 0 до 2)"
+ Caption="Category ID(0 to 2)"
 }
 Add(Edit,10643341,266,252)
 {

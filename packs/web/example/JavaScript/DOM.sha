@@ -32,7 +32,7 @@ Add(appendChild,13305094,266,140)
 }
 Add(InfoTip,1140264,42,49)
 {
- Info=#40:Пример работы с DOM структурой документа|
+ Info=#46:Example of working with DOM document structure|
  HAlign=0
  Width=253
  Height=25

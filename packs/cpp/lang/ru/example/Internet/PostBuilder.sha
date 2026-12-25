@@ -16,13 +16,13 @@ Add(Label,6175573,287,231)
  Width=40
  Height=17
  Layout="vert"
- Caption="Domain"
+ Caption="Домена"
 }
 Add(MainForm,63531,126,287)
 {
  Width=584
  Height=452
- Caption="WhoIs info"
+ Caption="Чья информация"
 }
 Add(TCP_Client,5988577,504,280)
 {
@@ -58,7 +58,7 @@ Add(Button,5349034,287,280)
  Left=510
  Top=5
  Layout="vert"
- Caption="Read"
+ Caption="Читать"
  link(onClick,11021987:doBuild,[])
 }
 Add(URLBuilder,11021987,350,280)

@@ -122,7 +122,7 @@ Add(FormatStr,99166,189,280)
 }
 Add(InfoTip,9819,343,175)
 {
- Info='Напомню, что в Windows 2000\XP есть специальный сервис Messenger, который принимает сообщения, приходящие на компьютер через MailSlot с именем messngr. Именно по этому для приема сообщений на компьютере не обязательно запускать эту программу.'
+ Info='Remember that in Windows 2000\XP there is a special Messenger service that receives messages coming to the computer via MailSlot with the name messngr. That is why it is not necessary to run this program to receive messages on the computer.'
  Font=[Arial,8,0,0]
  Frame=0
  Transparent=0
@@ -139,7 +139,7 @@ Add(Charset,56154,147,280)
 Add(ChildPanel,40067,126,147)
 {
  FirstUsage=1
- @Hint='Параметры пользователя'
+ @Hint='User settings'
 }
 BEGIN_SDK
 Pos(0,0)
@@ -284,7 +284,7 @@ Add(ListBox,44880,567,126)
 }
 Add(InfoTip,6060,98,42)
 {
- Info='Программа для отсылки сообщений по локальной сети. Аналогична программе WinPopup. Работает только в Windows 2000\XP.'
+ Info='Program for sending messages over the local network. Similar to the WinPopup program. Works only in Windows 2000\XP.'
  Font=[Arial,8,0,0]
  Frame=0
  Transparent=0

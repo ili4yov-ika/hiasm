@@ -1,4 +1,4 @@
-*Мониторинг LPT порта
+*РњРѕРЅРёС‚РѕСЂРёРЅРі LPT РїРѕСЂС‚Р°
 Make(cpp)
 Pos(0,0)
 Add(MainForm,47852,21,105)
@@ -13,7 +13,7 @@ Add(Label,99342,343,217)
  Top=95
  Width=105
  Font=[Arial,8,0,0,1]
- Caption="смещение +0:"
+ Caption="СЃРјРµС‰РµРЅРёРµ +0:"
 }
 Add(Timer,8222,56,224)
 {
@@ -26,7 +26,7 @@ Add(CheckBox,10050,56,273)
  Top=60
  Width=250
  Font=[Arial,8,0,0,1]
- Caption="Двунаправленность линии по смещению +0"
+ Caption="Р”РІСѓРЅР°РїСЂР°РІР»РµРЅРЅРѕСЃС‚СЊ Р»РёРЅРёРё РїРѕ СЃРјРµС‰РµРЅРёСЋ +0"
  link(onCheck,55730:doOperation,[])
 }
 Add(Convertor,98855,287,252)
@@ -70,7 +70,7 @@ Add(Button,80652,56,182)
  Left=15
  Top=10
  Font=[Arial,8,0,0,1]
- Caption="Set"
+ Caption="РќР°СЃС‚СЂРѕРёС‚СЊ"
  link(onClick,48657:doData,[])
 }
 Add(Label,81081,392,203)
@@ -98,7 +98,7 @@ Add(Label,71516,343,266)
  Top=115
  Width=105
  Font=[Arial,8,0,0,1]
- Caption="смещение +1:"
+ Caption="СЃРјРµС‰РµРЅРёРµ +1:"
 }
 Add(LPT,55456,189,182)
 {

@@ -1,4 +1,4 @@
-*Пример применение технологии "Взять и бросить" ( Drag & Drop )
+*An example of the use of "Take and Quit" technology (Drag & Drop)
 Pos(0,0)
 Add(MainForm,32792,28,147)
 {
@@ -29,7 +29,7 @@ Add(DoData,32949,133,154)
 }
 Add(ChildPanel,79578,189,154)
 {
- @Hint='Информация'
+ @Hint='Information'
 }
 BEGIN_SDK
 Pos(0,0)
@@ -54,14 +54,14 @@ Pos(0,0)
    Top=5
    Width=245
    Font=[Arial,8,0,0]
-   Caption="Киньте несколько файлов или папок на форму"
+   Caption="Flip multiple files or folders to form"
   }
   Add(Label,30664,25,55)
   {
    Left=5
    Top=25
    Font=[Arial,8,0,0]
-   Caption="Брошено:"
+   Caption="Abandoned:"
   }
   Add(Label,16262,70,55)
   {

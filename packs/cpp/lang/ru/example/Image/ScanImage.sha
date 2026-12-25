@@ -1,4 +1,4 @@
-*������ ������������ �����������#13#10_________#13#10�����: tsdima
+*Пример сканирования изображения#13#10_________#13#10Автор: tsdima
 Make(cpp)
 Add(MainForm,3621793,21,105)
 {
@@ -34,7 +34,7 @@ Add(Button,3863548,140,133)
  Left=95
  Top=635
  TabOrder=-1
- Caption="Scan"
+ Caption="Сканирование"
  link(onClick,8903113:doScan,[])
 }
 Add(Jpeg,10524663,427,203)
@@ -57,13 +57,13 @@ Add(Button,2601431,140,210)
  Left=165
  Top=635
  TabOrder=-1
- Caption="Save"
+ Caption="Сохранить"
  link(onClick,7859753:doExecute,[])
 }
 Add(SDialog,7859753,210,210)
 {
  Filter="JPEG Image Files (*.jpg)|*.jpg"
- Title="Save Image"
+ Title="Сохранить изображение"
  link(onExecute,7369506:doEvent1,[])
 }
 Add(CheckBox,5167142,210,63)
@@ -72,13 +72,13 @@ Add(CheckBox,5167142,210,63)
  Top=635
  Width=90
  Height=15
- Caption="Show UI"
+ Caption="Показать UI"
 }
 Add(Button,13830328,140,56)
 {
  Left=20
  Top=635
  TabOrder=-1
- Caption="Select"
+ Caption="Выбрать"
  link(onClick,8903113:doSelectSource,[(191,62)(191,132)])
 }

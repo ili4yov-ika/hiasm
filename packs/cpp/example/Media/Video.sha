@@ -1,4 +1,4 @@
-*ѕросмотр видео файлов на рабочем столе #13#10(работает в XP, в Win2000 не работает, в 9х не известно)
+*View video files on the desktop#13#10(works in XP, does not work in Win2000, unknown for 9x)
 Make(cpp)
 Pos(0,0)
 Add(MainForm,89500,21,105)

@@ -1,4 +1,4 @@
-*Использование панели с кнопками
+*Use of button panel
 Make(cpp)
 Add(MainForm,2890,21,98)
 {
@@ -67,7 +67,7 @@ BEGIN_SDK
    Width=175
    Height=50
    Font=[Arial,8,0,0,1]
-   Caption="Notepad - блокнотик для записей.\r\n*******************************************\r\n-=HiAsm Software=-"
+   Caption="Notepad is a simple text editor.\r\n*******************************************\r\n-=HiAsm Software=-"
    AutoSize=1
    Alignment=2
   }

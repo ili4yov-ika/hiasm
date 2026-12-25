@@ -27,7 +27,7 @@ BEGIN_SDK
    Y=43
    Width=85
    Height=19
-   Text="Current time:"
+   Text="Текущее время:"
    Font=[MS Sans Serif,8,1,0,1]
    Horizontal=0
   }
@@ -101,7 +101,7 @@ Add(Button,1758851,49,196)
  Width=60
  Height=30
  Layout="vert"
- Caption="Preview"
+ Caption="Просмотр"
  link(onClick,14932030:doEvent1,[])
 }
 Add(Button,14750884,49,154)
@@ -111,7 +111,7 @@ Add(Button,14750884,49,154)
  Width=60
  Height=30
  Layout="vert"
- Caption="Print"
+ Caption="Печать"
  link(onClick,8274976:doEvent1,[])
 }
 Add(Hub,8274976,98,154)

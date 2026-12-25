@@ -2,7 +2,7 @@ Make(cpp)
 Pos(1,1139)
 Add(InfoTip,12763557,83,563)
 {
- Info=#13:Как работает:|
+ Info=#13:How it works:|
  Font=[Arial,16,1,0,204]
  Frame=2
  Transparent=1
@@ -12,7 +12,7 @@ Add(InfoTip,12763557,83,563)
 }
 Add(InfoTip,4951329,83,591)
 {
- Info=#372:  Для организаци кабеля используется технология из МТ потоков, а именно переменная ldata в структуре TData. При создании кабеля создается переменная TData с data_type := data_Cable, а входящие Data помещаются в "хвост" цепочки. Соответственно на выходе проверяется является ли data кабелем, ищется точка соответствующая условию(номер или имя) и на нее выдается Data.ldata.|368:  При образовании вложенности, в работе нумерованных и именованных кабелей есть отличия. Нумерованный кабель образуют цепочку из нескольких TData в зависимости от количества вложений. Именованные же всегда состоят из двух TData, а вложенность организованна через строковую переменную sdata, в которую, через разделитель помещаются имена точек (н-р:'MyVar.Colors.Red').|0:|143:  PS: В идеальном варианте сами элементы Cable не должны генерировать код в конечной программе, и на базе FTCG это думаю возможно реализовать. |
+ Info=#431:  For cable organization, the technology from MTS streams is used, specifically the ldata variable in the TData structure. When a cable is created, a TData variable is created with data_type := data_Cable, and incoming Data are placed in the "tail" of the chain. Accordingly, at the output, it is checked whether the data is a cable, the point corresponding to the condition (number or name) is found, and Data is sent to it.ldata.|356:  When nesting occurs, there are differences in the operation of numbered and named cables. A numbered cable forms a chain of several TData depending on the number of nestings. Named cables always consist of two TData, and nesting is organized through a string variable sdata, into which, via a separator, point names are placed (e.g., 'MyVar.Colors.Red').|0:|160:  PS: In the ideal case, the Cable elements themselves should not generate code in the final program, and based on FTCG, I think this is possible to implement. |
  Font=[Arial,14,0,0,204]
  Frame=2
  Transparent=1
@@ -23,7 +23,7 @@ Add(InfoTip,4951329,83,591)
 }
 Add(InfoTip,16284577,83,226)
 {
- Info=#53:4.2 Для именованных кабелей есть два варианта вызова:|67:   - первый, как и в нумерованных кабелях, с зеркальной симметрией;|82:   - второй, по полному имени. В этом случае вложенность указывается через точку. |46:н-р: Panel1.SetText, MyVars.Colors.Red и т.д. |
+ Info=#49:4.2 For named cables, there are two call options:|56:   - first, as in numbered cables, with mirror symmetry;|73:   - second, by full name. In this case, nesting is indicated via a dot. |51:e.g.: Panel1.SetText, MyVars.Colors.Red and so on. |
  Font=[Arial,14,0,0,204]
  Frame=2
  Transparent=1
@@ -34,7 +34,7 @@ Add(InfoTip,16284577,83,226)
 }
 Add(InfoTip,7064307,83,-1069)
 {
- Info=#207:   Основная идея - объединить несколько потоков HiAsm  в один. То есть, группировка потоков, сходных по каким либо признакам. Сам кабель не должен вносить какие либо изменения в проходящие через него потоки.|20:   Основные понятия:|76: - Cable или кабель - поток объединяющий в группу несколько других потоков. |45: - Wire или провод - любой поток  в  кабеле. |244:   Кабель может быть нумерованным, когда обращение к проводам  происходит по индексу или именованным - по имени. Так же кабеля поддерживают вложенность, т.е. кабель может содержать другие кабеля. На всех схемах кабель обозначен цветом clSkyBlue|64:Для просмотра примеров их необходимо скопировать в новый проект.|
+ Info=#206:   The main idea is to combine several HiAsm streams into one. That is, grouping streams similar by some characteristics. The cable itself should not introduce any changes to the streams passing through it.|17:   Main concepts:|75: - Cable or cable - a stream combining several other streams into a group. |46: - Wire or conductor - any stream in a cable. |213:   A cable can be numbered, when access to wires occurs by index, or named - by name. Cables also support nesting, i.e., a cable can contain other cables. On all diagrams, a cable is denoted by the color clSkyBlue|45:To view examples, copy them to a new project.|
  Font=[Arial,14,0,0,204]
  Frame=2
  Transparent=1
@@ -137,7 +137,7 @@ BEGIN_SDK
    Top=75
    Width=77
    Height=20
-   Caption="Результат:"
+   Caption="Result:"
   }
   Add(Label,4035436,574,21)
   {
@@ -145,7 +145,7 @@ BEGIN_SDK
    Top=5
    Width=74
    Height=20
-   Caption="Константы"
+   Caption="Constants"
   }
   Add(Label,5747186,574,203)
   {
@@ -153,7 +153,7 @@ BEGIN_SDK
    Top=100
    Width=44
    Height=20
-   Caption="Цвета: "
+   Caption="Colors: "
   }
   Add(CableVarNamed,11513584,427,203)
   {
@@ -168,7 +168,7 @@ BEGIN_SDK
    Top=140
    Width=71
    Height=20
-   Caption="Значения:"
+   Caption="Values:"
   }
   Add(Label,5581731,574,259)
   {
@@ -176,7 +176,7 @@ BEGIN_SDK
    Top=120
    Width=179
    Height=20
-   Caption="Красный, Зеленый, Синий"
+   Caption="Red, Green, Blue"
   }
   Add(GetDataEx,8657400,77,42)
   {
@@ -196,12 +196,12 @@ BEGIN_SDK
    Top=30
    Width=23
    Height=20
-   Caption="ОС"
+   Caption="OS"
   }
 END_SDK
 Add(InfoTip,4435833,454,422)
 {
- Info=#13:Кабель данных|
+ Info=#10:Data cable|
  Frame=2
  Width=113
  Margin=2
@@ -256,7 +256,7 @@ BEGIN_SDK
    Top=5
    Width=66
    Height=20
-   Caption="Картинки"
+   Caption="Pictures"
   }
   Add(Image,10525953,245,84)
   {
@@ -353,7 +353,7 @@ BEGIN_SDK
 END_SDK
 Add(InfoTip,14570293,363,349)
 {
- Info=#14:рабочий пример|
+ Info=#15:working example|
  Frame=2
  VAlign=2
  HAlign=2
@@ -374,8 +374,8 @@ Add(Button,3995271,111,452)
  Top=105
  Width=145
  Height=21
- Caption="Панель 2. Текст"
- Data=String(Нажата кнопка 2)
+ Caption="Panel 2. Text"
+ Data=String(Button 2 clicked)
  link(onClick,13636893:Panel2.SetText,[(155,458)(155,437)])
 }
 Add(HubEx,13960903,489,-278)
@@ -395,7 +395,7 @@ Add(InfoTip,11399905,48,-1097)
 }
 Add(InfoTip,14110772,83,-831)
 {
- Info=#19:Кабель для событий.|74:Создается при соединении точек Cable элементов HiCableWork и HiCableEvent.|
+ Info=#17:Cable for events.|78:Created when connecting Cable points of HiCableWork and HiCableEvent elements.|
  Font=[Arial,14,0,0,204]
  Frame=2
  Transparent=1
@@ -413,7 +413,7 @@ Add(MainForm,4428482,6,-1137)
 }
 Add(InfoTip,11057147,83,-1097)
 {
- Info=#36:Справка по элементам Cable (Кабель).|
+ Info=#31:Help on Cable (Cable) elements.|
  Font=[Arial,18,1,0,204]
  Frame=2
  Transparent=1
@@ -430,7 +430,7 @@ Add(CableEvent,11404561,244,-698)
 }
 Add(InfoTip,8392610,83,-859)
 {
- Info=#7:Начало:|
+ Info=#6:Start:|
  Font=[Arial,16,1,0,204]
  Frame=2
  Transparent=1
@@ -446,7 +446,7 @@ Add(CableWork,6889040,181,-698)
 }
 Add(InfoTip,12039005,419,366)
 {
- Info=#10:Все данные|12:и переменные|9:программы|
+ Info=#8:All data|13:and variables|7:program|
  Frame=2
  HAlign=0
  Width=127
@@ -455,7 +455,7 @@ Add(InfoTip,12039005,419,366)
 }
 Add(InfoTip,9620575,384,457)
 {
- Info=#0:|0:|0:|55:Модули программы использующие общие данные и переменные|
+ Info=#0:|0:|0:|47:Program modules using common data and variables|
  Frame=2
  Width=232
  Height=74
@@ -468,7 +468,7 @@ Add(GetDataEx,5739982,496,437)
 }
 Add(InfoTip,1372958,699,-1137)
 {
- Info=#12:Автор: Chesh|19:e-mail: chesh@bk.ru|
+ Info=#13:Author: Chesh|19:e-mail: chesh@bk.ru|
  Font=[Arial,14,0,0,204]
  Frame=2
  Transparent=1
@@ -482,7 +482,7 @@ Add(Button,14128495,398,467)
  Left=10
  Top=30
  Width=90
- Caption="Смотреть"
+ Caption="View"
  link(onClick,15878795:doData,[])
 }
 Add(CableEventNamed,421737,230,417)
@@ -495,7 +495,7 @@ Add(CableEventNamed,421737,230,417)
 }
 Add(InfoTip,8807409,83,-740)
 {
- Info=#14:рабочий пример|
+ Info=#15:working example|
  Frame=2
  VAlign=2
  HAlign=2
@@ -505,7 +505,7 @@ Add(InfoTip,8807409,83,-740)
 }
 Add(InfoTip,7527128,426,-831)
 {
- Info=#18:Кабель для данных.|71:Создается при соединении точек Cable элементов HiCableVar и HiCableData|
+ Info=#15:Cable for data.|75:Created when connecting Cable points of HiCableVar and HiCableData elements|
  Font=[Arial,14,0,0,204]
  Frame=2
  Transparent=1
@@ -516,7 +516,7 @@ Add(InfoTip,7527128,426,-831)
 }
 Add(InfoTip,10576480,426,-740)
 {
- Info=#14:рабочий пример|
+ Info=#15:working example|
  Frame=2
  VAlign=2
  HAlign=2
@@ -542,21 +542,21 @@ Add(Edit,13950521,454,-726)
  Left=30
  Top=20
  Width=100
- Text="строка один"
+ Text="line one"
 }
 Add(Edit,11377523,510,-726)
 {
  Left=140
  Top=20
  Width=100
- Text="строка два"
+ Text="line two"
 }
 Add(Edit,15845224,559,-726)
 {
  Left=260
  Top=20
  Width=100
- Text="строка три"
+ Text="line three"
 }
 Add(FormatStr,14832726,503,-551)
 {
@@ -572,7 +572,7 @@ Add(Button,1448623,454,-551)
  Left=30
  Top=65
  Width=145
- Caption="Объединить строки"
+ Caption="Combine lines"
  link(onClick,14832726:doString,[])
 }
 Add(Label,3073776,552,-551)
@@ -600,8 +600,8 @@ Add(Button,6470611,118,-565)
  Left=25
  Top=20
  Width=70
- Caption="Кнопка 1"
- Data=String(Нажата кнопка 1)
+ Caption="Button 1"
+ Data=String(Button 1 clicked)
  link(onClick,1463645:one,[(166,-559)(166,-524)])
 }
 Add(Button,15648297,118,-523)
@@ -609,8 +609,8 @@ Add(Button,15648297,118,-523)
  Left=25
  Top=50
  Width=70
- Caption="Кнопка 2"
- Data=String(Нажата кнопка 2)
+ Caption="Button 2"
+ Data=String(Button 2 clicked)
  link(onClick,1463645:two,[])
 }
 Add(Button,16227963,118,-481)
@@ -618,8 +618,8 @@ Add(Button,16227963,118,-481)
  Left=25
  Top=80
  Width=70
- Caption="Кнопка 3"
- Data=String(Нажата кнопка 3)
+ Caption="Button 3"
+ Data=String(Button 3 clicked)
  link(onClick,1463645:three,[(166,-475)(166,-510)])
 }
 Add(Label,10985290,314,-565)
@@ -642,7 +642,7 @@ Add(Label,4490164,314,-481)
 }
 Add(InfoTip,1807844,83,-572)
 {
- Info=#14:рабочий пример|
+ Info=#15:working example|
  Frame=2
  VAlign=2
  HAlign=2
@@ -652,7 +652,7 @@ Add(InfoTip,1807844,83,-572)
 }
 Add(InfoTip,12384471,90,-761)
 {
- Info=#14:Нумерованный: |
+ Info=#10:Numbered: |
  Font=[Arial,10,0,0,204]
  Frame=2
  Transparent=1
@@ -663,7 +663,7 @@ Add(InfoTip,12384471,90,-761)
 }
 Add(InfoTip,5316674,90,-593)
 {
- Info=#13:Именованный: |
+ Info=#7:Named: |
  Font=[Arial,10,0,0,204]
  Frame=2
  Transparent=1
@@ -674,7 +674,7 @@ Add(InfoTip,5316674,90,-593)
 }
 Add(InfoTip,4537866,433,-761)
 {
- Info=#14:Нумерованный: |
+ Info=#10:Numbered: |
  Font=[Arial,10,0,0,204]
  Frame=2
  Transparent=1
@@ -685,7 +685,7 @@ Add(InfoTip,4537866,433,-761)
 }
 Add(InfoTip,11755130,629,-740)
 {
- Info=#14:рабочий пример|
+ Info=#15:working example|
  Frame=2
  VAlign=2
  HAlign=2
@@ -711,21 +711,21 @@ Add(Edit,13875678,678,-726)
  Left=30
  Top=20
  Width=100
- Text="строка один"
+ Text="line one"
 }
 Add(Edit,5603278,734,-726)
 {
  Left=140
  Top=20
  Width=100
- Text="строка два"
+ Text="line two"
 }
 Add(Edit,1425362,783,-726)
 {
  Left=260
  Top=20
  Width=100
- Text="строка три"
+ Text="line three"
 }
 Add(FormatStr,4144009,727,-551)
 {
@@ -741,7 +741,7 @@ Add(Button,16277584,678,-551)
  Left=30
  Top=65
  Width=145
- Caption="Объединить строки"
+ Caption="Combine lines"
  link(onClick,4144009:doString,[])
 }
 Add(Label,13208373,776,-551)
@@ -753,7 +753,7 @@ Add(Label,13208373,776,-551)
 }
 Add(InfoTip,5157059,636,-761)
 {
- Info=#13:Именованный: |
+ Info=#7:Named: |
  Font=[Arial,10,0,0,204]
  Frame=2
  Transparent=1
@@ -764,7 +764,7 @@ Add(InfoTip,5157059,636,-761)
 }
 Add(InfoTip,10399610,391,-495)
 {
- Info=#188:info: Для именованных кабелей не имеет значения  порядок точек и их количество. Событие или чтение данных произойдет только в том случае если совпадет имя провода(точки) на входе и выходе.|
+ Info=#175:info: For named cables, the order of points and their quantity does not matter. An event or data read will occur only if the wire (point) name on the input matches the output.|
  Font=[Times New Roman,11,2,0,204]
  Frame=2
  Transparent=1
@@ -806,7 +806,7 @@ Add(InfoTip,5384955,48,-859)
 }
 Add(InfoTip,15556178,83,-89)
 {
- Info=#173:Кабеля поддерживают вложенность. Т.е. кабель может получить на входе не только поток (событие/данные), но другой кабель. И соответственно его же получим на выходе из кабеля.|28:4.1 Для нумерованных кабелей|
+ Info=#188:Cables support nesting. That is, a cable can receive on the input not only a stream (event/data), but another cable. And accordingly, we will receive the same on the output from the cable.|23:4.1 For numbered cables|
  Font=[Arial,14,0,0,204]
  Frame=2
  Transparent=1
@@ -817,7 +817,7 @@ Add(InfoTip,15556178,83,-89)
 }
 Add(InfoTip,6894886,83,-117)
 {
- Info=#12:Вложенность:|
+ Info=#8:Nesting:|
  Font=[Arial,16,1,0,204]
  Frame=2
  Transparent=1
@@ -827,7 +827,7 @@ Add(InfoTip,6894886,83,-117)
 }
 Add(InfoTip,9244054,90,156)
 {
- Info=#102:info: При вложенности нумерованных кабелей необходимо соблюдать зеркальную симметрию входов и выходов.|
+ Info=#91:info: When nesting numbered cables, mirror symmetry of inputs and outputs must be observed.|
  Font=[Times New Roman,11,2,0,204]
  Frame=2
  Transparent=1
@@ -845,7 +845,7 @@ Add(InfoTip,1005569,426,9)
 }
 Add(InfoTip,11610949,90,-12)
 {
- Info=#7:События|
+ Info=#6:Events|
  Font=[Arial,10,0,0,204]
  Frame=2
  Transparent=1
@@ -855,7 +855,7 @@ Add(InfoTip,11610949,90,-12)
 }
 Add(InfoTip,13574412,433,-12)
 {
- Info=#6:Данные|
+ Info=#4:Data|
  Font=[Arial,10,0,0,204]
  Frame=2
  Transparent=1
@@ -938,7 +938,7 @@ Add(CableData,2065517,475,23)
 }
 Add(InfoTip,8317833,83,-391)
 {
- Info=#228:Так как понятие "Кабель" достаточно условное, кабель это прежде всего обычный поток HiAsm, то кабеля работют со всеми стандартными элементами объединения, ветвления и доступа к данным, такими как Hub, HubEx, GetData и GetDataEx.|
+ Info=#215:Since the concept of "Cable" is rather abstract, a cable is primarily a normal HiAsm stream, so cables work with all standard merging, branching, and data access elements, such as Hub, HubEx, GetData, and GetDataEx.|
  Font=[Arial,14,0,0,204]
  Frame=2
  Transparent=1
@@ -949,7 +949,7 @@ Add(InfoTip,8317833,83,-391)
 }
 Add(InfoTip,10453796,83,-419)
 {
- Info=#10:Ветвление:|
+ Info=#10:Branching:|
  Font=[Arial,16,1,0,204]
  Frame=2
  Transparent=1
@@ -966,7 +966,7 @@ Add(InfoTip,15599487,83,-293)
 }
 Add(InfoTip,13874409,90,-174)
 {
- Info=#44:info: Для именованных кабелей все тоже самое|
+ Info=#38:info: The same applies to named cables|
  Font=[Times New Roman,11,2,0,204]
  Frame=2
  Transparent=1
@@ -983,7 +983,7 @@ Add(InfoTip,7478831,615,-293)
 }
 Add(InfoTip,465807,90,-314)
 {
- Info=#7:События|
+ Info=#6:Events|
  Font=[Arial,10,0,0,204]
  Frame=2
  Transparent=1
@@ -993,7 +993,7 @@ Add(InfoTip,465807,90,-314)
 }
 Add(InfoTip,12503427,622,-314)
 {
- Info=#6:Данные|
+ Info=#4:Data|
  Font=[Arial,10,0,0,204]
  Frame=2
  Transparent=1
@@ -1046,8 +1046,8 @@ Add(Button,2746413,118,-733)
  Left=25
  Top=20
  Width=70
- Caption="Кнопка 1"
- Data=String(Нажата кнопка 1)
+ Caption="Button 1"
+ Data=String(Button 1 clicked)
  link(onClick,6889040:Wire1,[(166,-727)(166,-692)])
 }
 Add(CableWork,12439940,440,-271)
@@ -1060,7 +1060,7 @@ Add(Button,5996522,517,467)
  Left=140
  Top=30
  Width=90
- Caption="Смотреть"
+ Caption="View"
  link(onClick,16282236:doData,[])
 }
 Add(CableVar,10319611,713,-180)
@@ -1089,8 +1089,8 @@ Add(Button,9838183,118,-649)
  Left=25
  Top=80
  Width=70
- Caption="Кнопка 3"
- Data=String(Нажата кнопка 3)
+ Caption="Button 3"
+ Data=String(Button 3 clicked)
  link(onClick,6889040:Wire3,[(166,-643)(166,-678)])
 }
 Add(Hub,15992231,321,-271)
@@ -1105,8 +1105,8 @@ Add(Button,8844142,118,-691)
  Left=25
  Top=50
  Width=70
- Caption="Кнопка 2"
- Data=String(Нажата кнопка 2)
+ Caption="Button 2"
+ Data=String(Button 2 clicked)
  link(onClick,6889040:Wire2,[])
 }
 Add(CableWork,14204321,272,-271)
@@ -1150,7 +1150,7 @@ BEGIN_SDK
    Top=20
    Width=163
    Height=72
-   Caption="Первая панель"
+   Caption="First panel"
    Alignment=2
    Point(doColor)
   }
@@ -1195,7 +1195,7 @@ BEGIN_SDK
    Top=95
    Width=164
    Height=72
-   Caption="Вторая панель"
+   Caption="Second panel"
    Alignment=2
    Point(doColor)
   }
@@ -1242,7 +1242,7 @@ Add(GetDataEx,16740440,748,-229)
 }
 Add(InfoTip,3932195,83,349)
 {
- Info=#14:рабочий пример|
+ Info=#15:working example|
  Frame=2
  VAlign=2
  HAlign=2
@@ -1252,7 +1252,7 @@ Add(InfoTip,3932195,83,349)
 }
 Add(InfoTip,262072,671,331)
 {
- Info=#237:info: Подобная схема построения может рассматриваться как альтернатива GlobalVar и LineBreakEx. Основные отличия - это все таки наличие связей, так характерных для HiAsm, и возможность обращаться и группировать события/данные по именам. |
+ Info=#233:info: Such a scheme construction can be considered an alternative to GlobalVar and LineBreakEx. The main differences are the presence of connections, as typical for HiAsm, and the ability to reference and group events/data by names. |
  Font=[Times New Roman,11,2,0,204]
  Frame=2
  Transparent=1
@@ -1267,13 +1267,13 @@ Add(Button,9407181,111,410)
  Top=55
  Width=145
  Height=21
- Caption="Панель 1. CheckBox"
+ Caption="Panel 1. CheckBox"
  Data=Integer(1)
  link(onClick,13636893:Panel1.DoCheckBox,[(155,416)(155,430)])
 }
 Add(InfoTip,9523247,90,331)
 {
- Info=#7:События|
+ Info=#6:Events|
  Font=[Arial,10,0,0,204]
  Frame=2
  Transparent=1
@@ -1283,7 +1283,7 @@ Add(InfoTip,9523247,90,331)
 }
 Add(InfoTip,10176679,370,331)
 {
- Info=#6:Данные|
+ Info=#4:Data|
  Font=[Arial,10,0,0,204]
  Frame=2
  Transparent=1
@@ -1297,7 +1297,7 @@ Add(Button,5817917,111,494)
  Top=130
  Width=145
  Height=21
- Caption="Панель 2. CheckBox"
+ Caption="Panel 2. CheckBox"
  Data=Integer(1)
  link(onClick,13636893:Panel2.DoCheckBox,[(159,500)(159,444)])
 }
@@ -1307,8 +1307,8 @@ Add(Button,7834939,111,368)
  Top=30
  Width=145
  Height=21
- Caption="Панель 1. Текст"
- Data=String(Нажата кнопка 1)
+ Caption="Panel 1. Text"
+ Data=String(Button 1 clicked)
  link(onClick,13636893:Panel1.SetText,[(159,374)(159,423)])
 }
 Add(CableData,246779,755,-278)

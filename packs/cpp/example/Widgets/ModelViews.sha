@@ -1,0 +1,88 @@
+Make(cpp)
+Add(MainForm,1,30,30)
+{
+ Caption="Models and history"
+ Width=720
+ Height=535
+}
+Add(ListView,2,115,98)
+{
+ Items=#5:Tools|8:Projects|
+ Left=12
+ Top=12
+ Width=147
+ Height=130
+}
+Add(ModelTreeView,3,162,98)
+{
+ Items=#7:Project|8:	Sources|7:	Assets|
+ Left=174
+ Top=12
+ Width=180
+ Height=130
+}
+Add(TableView,4,209,98)
+{
+ Headers="Name	Value"
+ Items=#9:Width	320|10:Height	240|
+ Left=12
+ Top=155
+ Width=342
+ Height=142
+}
+Add(ColumnView,5,256,98)
+{
+ Items=#5:Tools|7:	Editor|6:	Build|
+ Left=370
+ Top=12
+ Width=324
+ Height=130
+}
+Add(TextBrowser,6,303,98)
+{
+ Html=#23:<b>Explore the data</b>|54:<p>Use Record to add an entry to the undo history.</p>|
+ Left=370
+ Top=155
+ Width=324
+ Height=142
+}
+Add(UndoView,7,304,212)
+{
+ EmptyLabel="Start of history"
+ Left=12
+ Top=312
+ Width=682
+ Height=148
+}
+Add(Button,8,109,211)
+{
+ Caption="Record"
+ link(onClick,11:doData,[])
+ Left=12
+ Top=466
+ Width=107
+ Height=28
+}
+Add(Button,9,202,263)
+{
+ Caption="Undo"
+ link(onClick,7:doUndo,[])
+ Left=133
+ Top=466
+ Width=107
+ Height=28
+}
+Add(Button,10,201,303)
+{
+ Caption="Redo"
+ link(onClick,7:doRedo,[])
+ Left=254
+ Top=466
+ Width=107
+ Height=28
+}
+Add(DoData,11,204,207)
+{
+ Data=String(Edited the project)
+ link(onEventData,7:doPush,[])
+}

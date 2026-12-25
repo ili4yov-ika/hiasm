@@ -1,4 +1,4 @@
-*Пример работы компонента StatusBarEx в режиме отображения ProgressBara
+*Example of the work of the StatusBarEx component in the ProgressBara display mode
 Make(cpp)
 Add(MainForm,1165713,168,189)
 {

@@ -1,4 +1,4 @@
-﻿*Первая программа
+*Первая программа
 Make(cpp)
 Add(Button,41171,315,161)
 {
@@ -39,5 +39,5 @@ Add(MainForm,93199,111,140)
  Width=312
  Height=232
  Font=[Arial,8,0,0,1]
- Caption="Eorm"
+ Caption="Эрм"
 }

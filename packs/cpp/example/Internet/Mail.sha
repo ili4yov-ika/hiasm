@@ -49,12 +49,12 @@ Add(Memo,15273811,224,49)
  Top=165
  Width=285
  Height=125
- Hint="Письмо"
+ Hint="Letter"
  ScrollBars=3
 }
 Add(Message,13079428,413,168)
 {
- Message="Удалить этот файл из списка ?"
+ Message="Delete this file from the list?"
  Caption="Confirmation"
  Type=2
  Point(onYES)
@@ -115,7 +115,7 @@ Add(Label,50883,175,56)
 }
 Add(Message,56539,364,224)
 {
- Message="Письмо отправлено!"
+ Message="Letter sent!"
  Caption="Mail Ok"
  Icon=4
 }
@@ -125,7 +125,7 @@ Add(ListBox,5859768,308,140)
  Top=110
  Width=285
  Height=50
- Hint="Файлы"
+ Hint="Files"
  Point(onDblClick)
  Point(Index)
  link(onDblClick,12664653:doCompare,[])

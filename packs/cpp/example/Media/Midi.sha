@@ -1,4 +1,4 @@
-*Программа для проигрывания музыки через встроенный спикер компьютера.
+*Program for playing music through the computer's built-in speaker.
 Pos(2,1)
 Add(MainForm,86754,32,258)
 {
@@ -11,7 +11,7 @@ Add(MainForm,86754,32,258)
 }
 Add(InfoTip,21778,404,307)
 {
- Info="Параметр 2(длительность)"
+ Info="Parameter 2 (duration)"
  Font=[Times New Roman,9,0,0]
  VAlign=2
  HAlign=2
@@ -49,7 +49,7 @@ Add(Memory,2242,516,258)
 }
 Add(InfoTip,3207,103,125)
 {
- Info=" Перебор всех строк по очереди"
+ Info=" Iterate through all lines sequentially"
  Font=[Times New Roman,8,0,0]
  VAlign=2
  HAlign=0
@@ -65,7 +65,7 @@ Add(Math,2494,453,314)
 }
 Add(InfoTip,86105,404,237)
 {
- Info="Параметр 1(частота)"
+ Info="Parameter 1 (frequency)"
  Font=[Times New Roman,9,0,0]
  HAlign=2
  Width=176
@@ -109,7 +109,7 @@ Add(Hub,87261,89,62)
 }
 Add(InfoTip,14154,68,6)
 {
- Info="Загрузка файла"
+ Info="File upload"
  Font=[Times New Roman,8,0,0]
  HAlign=2
  Width=211
@@ -126,7 +126,7 @@ Add(Button,49944,26,62)
 }
 Add(InfoTip,95455,446,139)
 {
- Info="Поскольку параметры в строке разделены пробелом, то ищем его позицию"
+ Info="Since parameters in the line are separated by spaces, we find its position"
  Font=[Times New Roman,8,0,0]
  Width=99
  Height=74
@@ -142,7 +142,7 @@ Add(Thread,5839,173,132)
 }
 Add(InfoTip,44608,306,41)
 {
- Info="Программа для проигрывания музыки через встроенный спикер компьютера. Так же она демонстрирует, как считать данные из файла и использовать их в своей программе."
+ Info="Program for playing music through the computer's built-in speaker. It also demonstrates how to read data from a file and use it in your program."
  Font=[Times New Roman,9,1,32768]
  Width=260
  Height=60

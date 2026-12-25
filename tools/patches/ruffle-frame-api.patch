@@ -1,5 +1,5 @@
---- a/thirdparty/ruffle/core/src/player.rs
-+++ b/thirdparty/ruffle/core/src/player.rs
+--- a/packs/cpp/thirdparty/ruffle/core/src/player.rs
++++ b/packs/cpp/thirdparty/ruffle/core/src/player.rs
 @@ -2132,6 +2132,24 @@
          self.current_frame
      }
@@ -25,8 +25,8 @@
      pub fn audio(&self) -> &dyn AudioBackend {
          &*self.audio
      }
---- a/thirdparty/ruffle/web/src/lib.rs
-+++ b/thirdparty/ruffle/web/src/lib.rs
+--- a/packs/cpp/thirdparty/ruffle/web/src/lib.rs
++++ b/packs/cpp/thirdparty/ruffle/web/src/lib.rs
 @@ -321,6 +321,16 @@
 
      pub fn is_playing(&self) -> bool {
@@ -44,8 +44,8 @@
      }
 
      /// Switches to background tick mode, pausing the normal animation loop.
---- a/thirdparty/ruffle/web/packages/core/src/internal/player/inner.tsx
-+++ b/thirdparty/ruffle/web/packages/core/src/internal/player/inner.tsx
+--- a/packs/cpp/thirdparty/ruffle/web/packages/core/src/internal/player/inner.tsx
++++ b/packs/cpp/thirdparty/ruffle/web/packages/core/src/internal/player/inner.tsx
 @@ -1037,6 +1037,15 @@
              return this.instance.is_playing();
          }
@@ -62,8 +62,8 @@
      }
 
      /**
---- a/thirdparty/ruffle/web/packages/core/src/internal/player/impl_v1.ts
-+++ b/thirdparty/ruffle/web/packages/core/src/internal/player/impl_v1.ts
+--- a/packs/cpp/thirdparty/ruffle/web/packages/core/src/internal/player/impl_v1.ts
++++ b/packs/cpp/thirdparty/ruffle/web/packages/core/src/internal/player/impl_v1.ts
 @@ -92,6 +92,14 @@
          return !this.#inner.isPlaying;
      }
@@ -79,8 +79,8 @@
      set traceObserver(observer: ((message: string) => void) | null) {
          this.#inner.traceObserver = observer;
      }
---- a/thirdparty/ruffle/web/packages/core/src/public/player/v1.ts
-+++ b/thirdparty/ruffle/web/packages/core/src/public/player/v1.ts
+--- a/packs/cpp/thirdparty/ruffle/web/packages/core/src/public/player/v1.ts
++++ b/packs/cpp/thirdparty/ruffle/web/packages/core/src/public/player/v1.ts
 @@ -157,6 +157,12 @@
       */
      resume(): void;

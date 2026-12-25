@@ -1,4 +1,4 @@
-*��������� ������
+*Управлние звуком
 Make(cpp)
 Pos(0,0)
 Add(MainForm,25918,21,161)
@@ -7,7 +7,7 @@ Add(MainForm,25918,21,161)
  Top=331
  Width=398
  Height=106
- Caption="Volume control"
+ Caption="Регулирование объема"
  BorderStyle=3
  link(onCreate,15808074:doWork3,[(298,202)])
 }
@@ -17,7 +17,7 @@ Add(Label,72253,49,84)
  Top=50
  Width=30
  Font=[Arial,8,0,0,1]
- Caption="Right"
+ Caption="Верно."
 }
 Add(HubEx,15808074,294,154)
 {
@@ -33,7 +33,7 @@ Add(Label,99275,49,42)
  Top=25
  Width=25
  Font=[Arial,8,0,0,1]
- Caption="Left"
+ Caption="Налево"
 }
 Add(ScrollBar,64107,245,84)
 {
@@ -60,7 +60,7 @@ Add(RadioButton,78733,77,154)
  Left=25
  Font=[Arial,8,0,0,1]
  Selected=0
- Caption="Wave"
+ Caption="Волна"
  link(onSelect,57463:doWork1,[])
 }
 Add(Volume,49174,420,140)
@@ -84,6 +84,6 @@ Add(RadioButton,92059,126,161)
 {
  Left=160
  Font=[Arial,8,0,0,1]
- Caption="Midi"
+ Caption="Миди"
  link(onSelect,57463:doWork2,[])
 }

@@ -1,4 +1,4 @@
-*Получение цвета пикселя на экране
+*Get pixel color on screen
 Make(cpp)
 Add(MainForm,16667262,147,70)
 {

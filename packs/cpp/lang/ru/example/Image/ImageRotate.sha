@@ -5,7 +5,7 @@ Add(MainForm,53463,343,336)
  Top=97
  Width=337
  Height=313
- Caption="Rotate"
+ Caption="Вращение"
  BorderStyle=1
  Position=1
 }
@@ -148,7 +148,7 @@ Add(Button,16657660,399,273)
  Width=80
  Font=[Arial,8,0,0,1]
  TabOrder=-1
- Caption="Load"
+ Caption="Загрузка"
  link(onClick,5049552:doExecute,[])
 }
 Add(ODialog,5049552,441,273)

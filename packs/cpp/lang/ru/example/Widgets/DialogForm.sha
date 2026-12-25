@@ -1,4 +1,4 @@
-*������������ ����� - �������
+*Тестирование формы - диалога
 Make(cpp)
 Add(MainForm,16179,56,105)
 {
@@ -6,7 +6,7 @@ Add(MainForm,16179,56,105)
  Top=284
  Width=349
  Height=216
- Caption="Test dialog form"
+ Caption="Форма диалога испытания"
 }
 Add(ListBox,47479,462,91)
 {
@@ -44,7 +44,7 @@ BEGIN_SDK
    Top=35
    Width=75
    Font=[Arial,8,0,0,1]
-   Caption="No"
+   Caption="Нет"
    link(onClick,10969573:doWork2,[])
   }
   Add(Button,84085,63,49)
@@ -53,7 +53,7 @@ BEGIN_SDK
    Top=35
    Width=75
    Font=[Arial,8,0,0,1]
-   Caption="Yes"
+   Caption="Выполнено"
    link(onClick,95734:doEvent1,[])
   }
   Add(MainForm,67165,168,84)
@@ -62,7 +62,7 @@ BEGIN_SDK
    Top=284
    Width=227
    Height=93
-   Caption="Confirm"
+   Caption="Подтвердить"
    BorderStyle=3
    TaskBar=1
    Point(doVisible)
@@ -77,12 +77,12 @@ BEGIN_SDK
    Top=10
    Width=69
    Height=17
-   Caption="Are you sure?"
+   Caption="Ты уверена?"
   }
 END_SDK
 Add(InfoTip,2846,140,49)
 {
- Info=#24:�������� ���������� ����|
+ Info=#24:Создание диалоговых форм|
  Font=[Arial,11,0,0,1]
  Width=372
  Height=130
@@ -93,7 +93,7 @@ Add(Button,37223,161,91)
  Top=10
  Font=[Arial,8,0,0,1]
  Layout="topPanel"
- Caption="Add"
+ Caption="Добавить"
  link(onClick,8201:doExecute,[])
 }
 Add(ODialog,8201,217,91)
@@ -120,7 +120,7 @@ Add(Button,7056,350,98)
  Width=86
  Font=[Arial,8,0,0,1]
  Layout="topPanel"
- Caption="Clear list"
+ Caption="Очистить список"
  link(onClick,31869:doWork1,[])
 }
 Add(Hub,1700,266,91)

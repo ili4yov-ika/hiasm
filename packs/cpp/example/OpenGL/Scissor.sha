@@ -1,9 +1,9 @@
-*Пример использования элемента GL_Scissor#13#10- - - - - - -#13#10автор: sla8a
+*Example usage of element GL_Scissor#13#10- - - - - - -#13#10author: sla8a
 Make(cpp)
 Add(MainForm,15340401,28,98)
 {
  Height=400
- Caption="Куб и сфера рисуются в пределах прямоугольника"
+ Caption="Cube and sphere are drawn within the rectangle"
  Position=1
  Point(Handle)
  link(onCreate,5558289:doEvent1,[])
@@ -177,7 +177,7 @@ Add(GL_Rotate,13089158,728,280)
 }
 Add(InfoTip,15913466,182,231)
 {
- Info=#65:Фигуры рисуются в приделах прямоугольника указанного в GL_Scissor|
+ Info=#62:Figures are drawn within the rectangle specified in GL_Scissor|
  Font=[MS Sans Serif,10,1,0,1]
  Frame=2
  Width=771

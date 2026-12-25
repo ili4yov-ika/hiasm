@@ -1,4 +1,4 @@
-*������ ������������� ���������� DropFile ��� ���������� �������� �������������� �������� ������ �������.
+*Пример использования компонента DropFile для выполнения операций перетаскивания объектов файлов системы.
 Make(delphi)
 ver(4.04 build 185)
 Add(MainForm,2953706,42,70)
@@ -31,12 +31,12 @@ Add(Label,11902681,91,70)
  Left=10
  Top=10
  Width=400
- Caption="Make drop items to Form then select them and to do Drag & Drop to other place"
+ Caption="Сбросить элементы в форму, затем выбрать их и перетащить & сбрасывать в другое место"
  AutoSize=1
 }
 Add(MultiElementEx,8870329,273,84)
 {
- @Hint=#11:Drag begin?|
+ @Hint=#17:Драка начинается?|
  link(onDrag,6907332:doDrag,[(316,90)(316,137)(135,137)(135,76)])
 }
 BEGIN_SDK
@@ -75,7 +75,7 @@ BEGIN_SDK
   }
   Add(MultiElementEx,6893652,245,70)
   {
-   @Hint=#20:Key Event Monitoring|
+   @Hint=#27:Мониторинг ключевых событий|
    link(onLeftMouseUp,9008891:doEvent1,[])
   }
   BEGIN_SDK
@@ -182,7 +182,7 @@ BEGIN_SDK
   }
   Add(MultiElementEx,9247594,413,147)
   {
-   @Hint=#19:Mouse Move Detector|
+   @Hint=#16:Мышиный детектив|
    link(onData,7458136:doNext,[])
   }
   BEGIN_SDK
@@ -223,7 +223,7 @@ BEGIN_SDK
   END_SDK
   Add(MultiElementEx,11267719,609,161)
   {
-   @Hint=#4:Gate|
+   @Hint=#6:Ворота|
    link(onTrue,13389177:doEvent1,[])
   }
   BEGIN_SDK

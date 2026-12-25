@@ -26,14 +26,14 @@ Add(PolymorphMulti,15277182,329,119)
 BEGIN_SDK
   Add(EditPolyMulti,14470326,21,21)
   {
-   WorkCount=#59:##Add=Создает дочерний контейнер по указанному имени класса|6:doDraw|7:doCheck|
+   WorkCount=#61:##Add=Creates a child container with the specified class name|6:doDraw|7:doCheck|
    EventCount=#6:onTrue|
   }
 END_SDK
 BEGIN_SDK
   Add(EditPolyMulti,9034777,21,21)
   {
-   WorkCount=#59:##Add=Создает дочерний контейнер по указанному имени класса|6:doDraw|7:doCheck|
+   WorkCount=#61:##Add=Creates a child container with the specified class name|6:doDraw|7:doCheck|
    EventCount=#6:onTrue|
    Width=265
    Height=277
@@ -98,7 +98,7 @@ END_SDK
 BEGIN_SDK
   Add(EditPolyMulti,14853045,21,21)
   {
-   WorkCount=#59:##Add=Создает дочерний контейнер по указанному имени класса|6:doDraw|7:doCheck|
+   WorkCount=#61:##Add=Creates a child container with the specified class name|6:doDraw|7:doCheck|
    EventCount=#6:onTrue|
    Width=398
    Height=263

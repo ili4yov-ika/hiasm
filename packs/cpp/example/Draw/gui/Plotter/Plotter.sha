@@ -1,4 +1,4 @@
-*ѕример использовани€ графика дл€ отображени€ статических и динамических данных
+*Example of using a graph to display static and dynamic data
 Make(cpp)
 Add(MainForm,16184661,63,161)
 {

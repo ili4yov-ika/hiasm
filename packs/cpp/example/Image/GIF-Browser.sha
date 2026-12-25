@@ -34,7 +34,7 @@ Add(Button,7463829,63,70)
  Left=325
  Top=460
  TabOrder=-1
- Caption="Îבחמנ"
+ Caption="Overview"
  link(onClick,10328017:doBrowse,[])
 }
 Add(ListBox,6502079,210,70)

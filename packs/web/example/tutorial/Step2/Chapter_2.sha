@@ -1,4 +1,4 @@
-*Chapter 2: Динамическая вставка текста
+*Chapter 2: Dynamic text box
 Make(web)
 Add(HtmlEntryPoint,16563582,21,105)
 {
@@ -27,20 +27,20 @@ Add(HTM_Title,10304836,301,105)
 }
 Add(VisualText,3973328,357,105)
 {
- Lines=#38:Chapter 2: Динамическая вставка текста|
+ Lines=#27:Chapter 2: Dynamic text box|
  Width=235
  Point(doPrint)
 }
 Add(VisualText,13714669,301,203)
 {
- Lines=#93:В этом примере демонстрируется возможность вывода динамического текста в тело HTML документа.|
+ Lines=#54:Insert dynamic text into the body of an HTML document.|
  Width=291
  Height=32
  Point(doPrint)
 }
 Add(InfoTip,9564197,21,245)
 {
- Info=#6:Важно!|
+ Info=#11:It matters!|
  Font=[MS Sans Serif,12,1,255,1]
  Transparent=1
  Width=260
@@ -48,7 +48,7 @@ Add(InfoTip,9564197,21,245)
 }
 Add(InfoTip,5292217,28,266)
 {
- Info=#436:  Следует всегда помнить о том, что для работы с тегами HTML в JavaScript необходимо обязательно указывать их Id в одноименном поле в свойствах элементов. Иначе JavaScript не сможет получить объект соответствующий данному тегу HTML и как следствие изменить его св-ва. Поэтому на время отладки своего приложения, использующего JavaScript рекомендуется включить в браузере явное отображение ошибок, возникающих по ходу выполнения скрипта.|
+ Info=#199:  Set the Id property of each HTML element that JavaScript needs to access. JavaScript uses that ID to find and update the element. Use the browser console to inspect JavaScript errors while testing.|
  Frame=1
  HAlign=0
  Width=246
@@ -101,7 +101,7 @@ Add(CSS,2647888,357,154)
 }
 Add(Echo,8456779,413,294)
 {
- Message="Добавить"
+ Message="Add"
 }
 Add(HTM_A,14895253,301,350)
 {
@@ -112,7 +112,7 @@ Add(HTM_A,14895253,301,350)
 }
 Add(Echo,2186489,413,350)
 {
- Message="Очистить"
+ Message="Clear"
 }
 Add(HubEx,8643505,343,273)
 {

@@ -64,7 +64,7 @@ Add(Button,12188803,140,112)
  Left=175
  Top=260
  TabOrder=-1
- Caption="Copy"
+ Caption="Копировать"
  link(onClick,10249444:doEvent1,[])
 }
 Add(Button,16657660,140,56)
@@ -73,7 +73,7 @@ Add(Button,16657660,140,56)
  Top=260
  Font=[Arial,8,0,0,1]
  TabOrder=-1
- Caption="Load"
+ Caption="Загрузка"
  link(onClick,5049552:doExecute,[])
 }
 Add(Hub,10249444,203,112)

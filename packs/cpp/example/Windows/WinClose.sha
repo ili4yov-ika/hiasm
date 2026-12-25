@@ -1,4 +1,4 @@
-﻿*Закрытие программы по таймеру
+*Closing of the timer programme
 Make(cpp)
 Add(MainForm,86883,90,190)
 {

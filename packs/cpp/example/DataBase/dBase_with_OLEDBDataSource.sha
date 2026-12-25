@@ -1,4 +1,4 @@
-*Пример работы с файлом dBase через источник данных OLEDB#13#10______________________#13#10Автор: nesco
+*Example of working with a dBase file via OLEDB data source#13#10______________________#13#10Author: nesco
 Make(cpp)
 Add(MainForm,3171043,119,84)
 {
@@ -16,7 +16,7 @@ Add(Button,941652,161,224)
  Top=5
  Width=75
  TabOrder=-1
- Caption="Подключить"
+ Caption="Connect"
  link(onClick,5366140:doOpen,[])
 }
 Add(StringTable,6078793,413,196)

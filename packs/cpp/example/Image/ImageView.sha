@@ -1,4 +1,4 @@
-*Просмотр картинок
+*Image viewer
 Make(cpp)
 Add(MainForm,41807,56,224)
 {
@@ -36,7 +36,7 @@ Add(ImageLoader,4434340,203,91)
 }
 Add(InfoTip,72034,49,7)
 {
- Info=#17:Просмотр картинок|
+ Info=#12:Image viewer|
  Font=[Times New Roman,16,1,0,1]
  Frame=1
  Width=302
@@ -61,21 +61,21 @@ Add(Image,71505,350,98)
 }
 Add(InfoTip,89592,42,49)
 {
- Info=#11:Из файла...|
+ Info=#12:From file...|
  Font=[Times New Roman,9,0,0,1]
  Width=288
  Height=214
 }
 Add(InfoTip,22169,49,70)
 {
- Info=#10:выбранного|
+ Info=#8:selected|
  Font=[Times New Roman,9,0,0,1]
  Width=113
  Height=67
 }
 Add(InfoTip,64047,49,140)
 {
- Info=#19:брошенного на форму|
+ Info=#15:dropped on form|
  Font=[Times New Roman,9,0,0,1]
  VAlign=2
  Width=134
@@ -83,7 +83,7 @@ Add(InfoTip,64047,49,140)
 }
 Add(InfoTip,85395,189,140)
 {
- Info=#16:Из буфера обмена|
+ Info=#14:From clipboard|
  Font=[Times New Roman,9,0,0,1]
  VAlign=2
  HAlign=2

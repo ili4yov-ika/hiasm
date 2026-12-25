@@ -43,7 +43,7 @@ Add(Button,9201023,105,147)
  Left=10
  Top=135
  TabOrder=-1
- Caption="Text"
+ Caption="Текст"
  link(onClick,3156899:doData,[])
 }
 Add(Button,13856539,105,196)
@@ -51,7 +51,7 @@ Add(Button,13856539,105,196)
  Left=130
  Top=135
  TabOrder=-1
- Caption="Left"
+ Caption="Налево"
  Data=Integer(0)
  link(onClick,5579011:doWork2,[])
 }
@@ -60,7 +60,7 @@ Add(Button,14450582,105,231)
  Left=190
  Top=135
  TabOrder=-1
- Caption="Right"
+ Caption="Верно."
  Data=Integer(1)
  link(onClick,5579011:doWork3,[(165,237)])
 }
@@ -69,7 +69,7 @@ Add(Button,12937902,105,266)
  Left=250
  Top=135
  TabOrder=-1
- Caption="Center"
+ Caption="Центр"
  Data=Integer(2)
  link(onClick,11138626:doWork3,[(186,272)])
 }
@@ -92,7 +92,7 @@ Add(Button,2017938,105,308)
  Left=310
  Top=135
  TabOrder=-1
- Caption="Lines"
+ Caption="Линии"
  Data=Integer(2)
  link(onClick,2205047:doSwitch,[])
 }
@@ -107,7 +107,7 @@ Add(Button,11106107,105,350)
  Left=370
  Top=135
  TabOrder=-1
- Caption="Hover"
+ Caption="Гувер"
  Data=Integer(2)
  link(onClick,35406:doSwitch,[])
 }
@@ -202,7 +202,7 @@ Add(Button,9099805,357,266)
  Left=10
  Top=185
  TabOrder=-1
- Caption="Caption"
+ Caption="Заголовок"
  link(onClick,318283:doText,[])
 }
 Add(Edit,318283,434,266)

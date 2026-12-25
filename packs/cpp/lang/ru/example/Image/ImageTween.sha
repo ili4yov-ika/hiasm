@@ -74,7 +74,7 @@ Add(Button,8331334,126,245)
  Top=295
  Width=65
  TabOrder=-1
- Caption="Load A"
+ Caption="Нагрузка A"
  link(onClick,6607378:doExecute,[])
 }
 Add(Button,10223046,126,294)
@@ -83,7 +83,7 @@ Add(Button,10223046,126,294)
  Top=295
  Width=65
  TabOrder=-1
- Caption="Load B"
+ Caption="Нагрузка B"
  link(onClick,12705006:doExecute,[])
 }
 Add(ImageLoader,9005914,238,245)
@@ -171,7 +171,7 @@ Add(Button,5456144,126,343)
  Top=295
  Width=65
  TabOrder=-1
- Caption="Tween"
+ Caption="Твин"
  link(onClick,6618862:doTimer,[])
 }
 Add(Timer,6618862,231,343)

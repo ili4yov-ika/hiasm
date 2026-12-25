@@ -4,7 +4,7 @@ Add(MainForm,2953706,21,57)
 {
  Width=340
  Height=332
- Caption="Line direction"
+ Caption="Направление линии"
  BorderStyle=3
  link(onCreate,2669301:doSearch,[(89,77)(89,63)])
 }
@@ -20,7 +20,7 @@ Add(Button,13116887,126,267)
  Left=10
  Top=15
  Width=70
- Caption="Connect"
+ Caption="Подключиться"
  link(onClick,2822398:doConnect,[])
 }
 Add(Edit,6842903,182,218)
@@ -65,14 +65,14 @@ Add(Button,5398867,126,309)
  Left=10
  Top=45
  Width=70
- Caption="Disconnect"
+ Caption="Разъединить"
  link(onClick,2822398:doDisconnect,[(170,315)(170,280)])
 }
 Add(CheckBox,10257426,672,120)
 {
  Left=205
  Top=50
- Caption="Line 1"
+ Caption="Линия 1"
  Point(onClick)
  link(onClick,16041577:doWork2,[(730,133)(730,252)])
 }
@@ -80,7 +80,7 @@ Add(CheckBox,517956,672,162)
 {
  Left=205
  Top=70
- Caption="Line 2"
+ Caption="Линия 2"
  Point(onClick)
  link(onClick,16041577:doWork3,[(730,175)(730,259)])
 }
@@ -88,7 +88,7 @@ Add(CheckBox,1956705,672,204)
 {
  Left=205
  Top=90
- Caption="Line 3"
+ Caption="Линия 3"
  Point(onClick)
  link(onClick,16041577:doWork4,[(730,217)(730,266)])
 }
@@ -96,7 +96,7 @@ Add(CheckBox,12534953,672,246)
 {
  Left=205
  Top=110
- Caption="Line 4"
+ Caption="Линия 4"
  Point(onClick)
  link(onClick,16041577:doWork5,[(730,259)(730,273)])
 }
@@ -104,7 +104,7 @@ Add(CheckBox,7690900,672,288)
 {
  Left=205
  Top=130
- Caption="Line 5"
+ Caption="Линия 5"
  Point(onClick)
  link(onClick,16041577:doWork6,[(730,301)(730,280)])
 }
@@ -112,7 +112,7 @@ Add(CheckBox,13565374,672,330)
 {
  Left=205
  Top=150
- Caption="Line 6"
+ Caption="Линия 6"
  Point(onClick)
  link(onClick,16041577:doWork7,[(730,343)(730,287)])
 }
@@ -120,7 +120,7 @@ Add(CheckBox,13076851,672,372)
 {
  Left=205
  Top=170
- Caption="Line 7"
+ Caption="Линия 7"
  Point(onClick)
  link(onClick,16041577:doWork8,[(730,385)(730,294)])
 }
@@ -128,7 +128,7 @@ Add(CheckBox,4038513,672,414)
 {
  Left=205
  Top=190
- Caption="Line 8"
+ Caption="Линия 8"
  Point(onClick)
  link(onClick,16041577:doWork9,[(730,427)(730,301)])
 }
@@ -136,7 +136,7 @@ Add(CheckBox,6071980,672,456)
 {
  Left=205
  Top=210
- Caption="Line 9"
+ Caption="Линия 9"
  Point(onClick)
  link(onClick,16041577:doWork10,[(730,469)(730,308)])
 }
@@ -144,7 +144,7 @@ Add(CheckBox,3266855,672,498)
 {
  Left=205
  Top=230
- Caption="Line 10"
+ Caption="Линия 10"
  Point(onClick)
  link(onClick,16041577:doWork11,[(730,511)(730,315)])
 }
@@ -152,7 +152,7 @@ Add(CheckBox,8482097,672,540)
 {
  Left=205
  Top=250
- Caption="Line 11"
+ Caption="Линия 11"
  Point(onClick)
  link(onClick,16041577:doWork12,[(730,553)(730,322)])
 }
@@ -160,7 +160,7 @@ Add(CheckBox,1824663,672,582)
 {
  Left=205
  Top=270
- Caption="Line 12"
+ Caption="Линия 12"
  Point(onClick)
  link(onClick,16041577:doWork13,[(730,595)(730,329)])
 }
@@ -233,20 +233,20 @@ Add(CheckBox,2938964,119,365)
  Top=265
  Width=115
  Checked=0
- Caption="Line � - input line"
+ Caption="Линия No - входная линия"
 }
 Add(CheckBox,15021523,169,369)
 {
  Left=5
  Top=285
  Width=115
- Caption="Line � - output line"
+ Caption="Линия No - линия вывода"
 }
 Add(CheckBox,1163904,672,652)
 {
  Left=265
  Top=50
- Caption="Line 13"
+ Caption="Линия 13"
  Point(onClick)
  link(onClick,16041577:doWork14,[(730,665)(730,336)])
 }
@@ -254,7 +254,7 @@ Add(CheckBox,15527911,672,694)
 {
  Left=265
  Top=70
- Caption="Line 14"
+ Caption="Линия 14"
  Point(onClick)
  link(onClick,16041577:doWork15,[(730,707)(730,343)])
 }
@@ -262,7 +262,7 @@ Add(CheckBox,16582910,672,736)
 {
  Left=265
  Top=90
- Caption="Line 15"
+ Caption="Линия 15"
  Point(onClick)
  link(onClick,16041577:doWork16,[(730,749)(730,350)])
 }
@@ -270,7 +270,7 @@ Add(CheckBox,12117202,672,778)
 {
  Left=265
  Top=110
- Caption="Line 16"
+ Caption="Линия 16"
  Point(onClick)
  link(onClick,16041577:doWork17,[(730,791)(730,357)])
 }
@@ -278,7 +278,7 @@ Add(CheckBox,4757484,672,820)
 {
  Left=265
  Top=130
- Caption="Line 17"
+ Caption="Линия 17"
  Point(onClick)
  link(onClick,16041577:doWork18,[(730,833)(730,364)])
 }
@@ -286,7 +286,7 @@ Add(CheckBox,13037361,672,862)
 {
  Left=265
  Top=150
- Caption="Line 18"
+ Caption="Линия 18"
  Point(onClick)
  link(onClick,16041577:doWork19,[(730,875)(730,371)])
 }
@@ -294,7 +294,7 @@ Add(CheckBox,977502,672,904)
 {
  Left=265
  Top=170
- Caption="Line 19"
+ Caption="Линия 19"
  Point(onClick)
  link(onClick,16041577:doWork20,[(730,917)(730,378)])
 }
@@ -302,7 +302,7 @@ Add(CheckBox,11371621,672,946)
 {
  Left=265
  Top=190
- Caption="Line 20"
+ Caption="Линия 20"
  Point(onClick)
  link(onClick,16041577:doWork21,[(730,959)(730,385)])
 }
@@ -310,7 +310,7 @@ Add(CheckBox,13799741,672,988)
 {
  Left=265
  Top=210
- Caption="Line 21"
+ Caption="Линия 21"
  Point(onClick)
  link(onClick,16041577:doWork22,[(730,1001)(730,392)])
 }
@@ -318,7 +318,7 @@ Add(CheckBox,15521525,672,1030)
 {
  Left=265
  Top=230
- Caption="Line 22"
+ Caption="Линия 22"
  Point(onClick)
  link(onClick,16041577:doWork23,[(730,1043)(730,399)])
 }
@@ -326,7 +326,7 @@ Add(CheckBox,5070626,672,1072)
 {
  Left=265
  Top=250
- Caption="Line 23"
+ Caption="Линия 23"
  Point(onClick)
  link(onClick,16041577:doWork24,[(730,1085)(730,406)])
 }
@@ -334,7 +334,7 @@ Add(CheckBox,10105321,672,1114)
 {
  Left=265
  Top=270
- Caption="Line 24"
+ Caption="Линия 24"
  Point(onClick)
  link(onClick,16041577:doWork25,[(730,1127)(730,413)])
 }
@@ -345,8 +345,8 @@ Add(KE_DetectDevices,2669301,126,57)
 }
 Add(Message,14620155,301,113)
 {
- Message="Not found"
- Caption="KernelChip devices not found in you system!"
+ Message="Не найден"
+ Caption="Устройства Кернелчипа не найдены в вашей системе!"
  Icon=3
 }
 Add(If_else,16599267,182,113)

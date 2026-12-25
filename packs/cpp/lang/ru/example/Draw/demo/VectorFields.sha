@@ -96,7 +96,7 @@ Add(Button,12054569,273,56)
  Left=10
  Top=5
  Width=80
- Caption="Select color"
+ Caption="Цвет"
  link(onClick,7627590:doOpen,[])
 }
 Add(VectorFields,10,378,154)
@@ -109,6 +109,6 @@ Add(Button,11462510,567,315)
  Left=10
  Top=30
  Width=80
- Caption="Select mp3"
+ Caption="Выбрать mp3"
  link(onClick,9865709:doExecute,[])
 }

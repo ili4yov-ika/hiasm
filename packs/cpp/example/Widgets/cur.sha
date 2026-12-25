@@ -1,4 +1,4 @@
-*Перекрестие на экране монитора#13#10_____________#13#10Автор: svsoft#13#10E-mail: AleksandrVasilev@yandex.ru
+*The intersection on the monitor screen#13#10_____________#13#10Author: svsoft#13#10E-mail: AleksandrVasilev@yandex.ru
 Make(cpp)
 Pos(0,0)
 Add(MainForm,16066659,84,56)
@@ -96,7 +96,7 @@ Add(Math,7204194,210,175)
 }
 Add(TrayIcon,12581796,84,133)
 {
- Hint="Выход"
+ Hint="Exit"
  link(onClick,16066659:doClose,[(126,139)(126,109)(74,109)(74,83)])
 }
 Add(Math,16620926,336,182)

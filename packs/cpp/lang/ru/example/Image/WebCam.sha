@@ -70,7 +70,7 @@ Add(Button,3623346,230,91)
  Height=25
  Font=[MS Sans Serif,8,1,0,1]
  TabOrder=-1
- Caption="Connect WebCam"
+ Caption="Подключить веб-камеру"
  link(onClick,9402563:doEvent1,[])
 }
 Add(Clipboard,13095079,469,217)
@@ -165,7 +165,7 @@ Add(Button,10919198,230,189)
  Height=25
  Font=[MS Sans Serif,8,1,0,1]
  TabOrder=-1
- Caption="DisConnect WebCam"
+ Caption="Диснектировать веб-камеру"
  link(onClick,696481:doEvent1,[])
 }
 Add(Hub,9209247,154,224)
@@ -231,7 +231,7 @@ BEGIN_SDK
    Height=24
    Color=-16777192
    Font=[MS Sans Serif,12,1,0,1]
-   Caption="Warning! Wait several seconds"
+   Caption="Внимание!"
   }
 END_SDK
 Add(ChanelToIndex,2285686,385,84)

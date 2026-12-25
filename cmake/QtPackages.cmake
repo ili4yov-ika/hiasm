@@ -20,6 +20,7 @@ add_dependencies(hiasm-qt-window hiasm_catalogs)
 
 install(DIRECTORY packs/ DESTINATION packs
     PATTERN "build" EXCLUDE PATTERN "elements.db" EXCLUDE PATTERN "Elements.db" EXCLUDE
+    PATTERN "cpp/thirdparty" EXCLUDE
     PATTERN ".goutputstream*" EXCLUDE
     REGEX "/(new|example|tutorial|plugs)/[^/]*[.](exe|o|obj|dll|so)$" EXCLUDE
     REGEX "/fasm2/code/[^/]+[.](inc|res)$" EXCLUDE)
@@ -34,7 +35,7 @@ install(FILES src/qt/core_widgets.cpp src/qt/core_widgets.h src/qt/core_applicat
     DESTINATION packs/cpp/qt/runtime)
 install(FILES src/qt/scheme_diagram.cpp src/qt/scheme_diagram.h DESTINATION packs/cpp/qt/runtime/qt)
 install(FILES src/SchemeSyntax.h DESTINATION packs/cpp/qt/runtime)
-set(ruffle_dist "${PROJECT_SOURCE_DIR}/thirdparty/ruffle/web/packages/selfhosted/dist")
+set(ruffle_dist "${PROJECT_SOURCE_DIR}/packs/cpp/thirdparty/ruffle/web/packages/selfhosted/dist")
 install(DIRECTORY "${ruffle_dist}/" DESTINATION packs/cpp/qt/ruffle OPTIONAL
     FILES_MATCHING PATTERN "*.js" PATTERN "*.wasm" PATTERN "LICENSE*")
 install(FILES LICENSE README.md DESTINATION .)

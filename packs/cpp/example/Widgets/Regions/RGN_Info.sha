@@ -2,7 +2,7 @@ Make(cpp)
 Add(MainForm,2953706,161,133)
 {
  Width=501
- Caption="Тест компонента RGN_GetData"
+ Caption="RGN_GetData Component Test"
  Position=1
  link(onCreate,12286427:doCreateElliptic,[(205,153)(205,139)])
 }
@@ -29,7 +29,7 @@ Add(PaintBox,13710672,322,84)
 Add(FormatStr,4332254,259,196)
 {
  DataCount=7
- Mask="Отступ слева\t\t%1\r\nОтступ справа\t\t%2\r\nШирина\t\t\t%3\r\nВысота\t\t\t%4\r\nРазмер заголовка в байтах\t%5\r\nКол-во прямоугольников\t%6\r\nРазмер буфера\t\t%7\r\n"
+ Mask="РћС‚СЃС‚СѓРї СЃР»РµРІР°\t\t%1\r\nРћС‚СЃС‚СѓРї СЃРїСЂР°РІР°\t\t%2\r\nРЁРёСЂРёРЅР°\t\t\t%3\r\nР’С‹СЃРѕС‚Р°\t\t\t%4\r\nР Р°Р·РјРµСЂ Р·Р°РіРѕР»РѕРІРєР° РІ Р±Р°Р№С‚Р°С…\t%5\r\nРљРѕР»-РІРѕ РїСЂСЏРјРѕСѓРіРѕР»СЊРЅРёРєРѕРІ\t%6\r\nР Р°Р·РјРµСЂ Р±СѓС„РµСЂР°\t\t%7\r\n"
  link(onFString,13384562:doText,[])
  link(Str1,5125719:Left,[])
  link(Str2,5125719:Top,[])

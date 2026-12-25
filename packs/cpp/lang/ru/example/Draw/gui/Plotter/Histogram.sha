@@ -1,4 +1,4 @@
-*����������� ��������� ���� ������� �� ����� �������
+*Отображение гистограм двух функций на одном графике
 Make(cpp)
 Add(MainForm,16184661,84,161)
 {
@@ -6,7 +6,7 @@ Add(MainForm,16184661,84,161)
  Top=105
  Width=501
  Height=412
- Caption="Histogram"
+ Caption="Гистограмма"
  link(onCreate,14310219:doFor,[])
 }
 Add(For,14310219,140,175)
@@ -89,7 +89,7 @@ Add(PlotMarker,4841519,336,175)
  HAlign=1
  VAlign=2
  X=15
- Text="Linear function"
+ Text="Линейная функция"
 }
 Add(PlotMarker,13600468,392,238)
 {
@@ -101,5 +101,5 @@ Add(PlotMarker,13600468,392,238)
  VAlign=2
  X=15
  Y=14
- Text="Periodical function"
+ Text="Периодическая функция"
 }

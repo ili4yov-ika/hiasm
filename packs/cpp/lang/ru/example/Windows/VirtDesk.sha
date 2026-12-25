@@ -1,4 +1,4 @@
-﻿*Создает в Windows 3 виртуальных рабочих стола, переключение между которыми осуществляется нажатием клавиш Ctrl+<Номер стола от 1 до 3>
+*Создает в Windows 3 виртуальных рабочих стола, переключение между которыми осуществляется нажатием клавиш Ctrl+<Номер стола от 1 до 3>
 Pos(0,0)
 Add(MainForm,602,329,105)
 {
@@ -108,8 +108,8 @@ Add(KeyMask,13624,56,308)
 }
 Add(Message,31025,588,126)
 {
- Message="This program created by HiAsm"
- Caption="Virtual desktop"
+ Message="Эта программа была создана HiASM"
+ Caption="Виртуальный компьютер"
 }
 Add(IndexToChanel,82858,518,126)
 {
@@ -172,7 +172,7 @@ Pos(0,0)
 END_SDK
 Add(TrayIcon,30614,385,133)
 {
- Hint="Virtual desktop"
+ Hint="Виртуальный компьютер"
  FormHook=0
  link(onClick,88918:doPopupHere,[])
 }
@@ -223,7 +223,7 @@ Add(DoData,32234,371,343)
 }
 Add(PopupMenu,88918,462,126)
 {
- Menu='About','-','Exit'
+ Menu="О', '''', 'Проезжайте"
  link(onClick,82858:doEvent,[])
 }
 Add(Memory,13045,252,56)

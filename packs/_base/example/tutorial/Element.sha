@@ -3,7 +3,7 @@ Add(InfoTip,900,24,18)
 {
  @Width=680
  @Height=145
- Info=#36:Параметры пользовательского действия|0:|153:Как в исходном уроке, параметры задают фильтр файлов. C++-лямбда получает каталог имён и расширение явно. Внешние свойства контейнеров v4 не эмулируются.|
+ Info=#22:User action parameters|0:|181:As in the initial lesson, the parameters set the file filter. C++-lumbda gets the name catalogue and extension obviously. The external properties of v4 containers are not emulation.|
  HAlign=0
  Margin=12
 }

@@ -1,7 +1,7 @@
 Make(cpp)
 Add(InfoTip,3139768,56,14)
 {
- Info=#9:Внимание!|
+ Info=#10:Attention!|
  Font=[MS Sans Serif,12,1,255,1]
  Transparent=1
  Width=232
@@ -39,7 +39,7 @@ Add(Hub,80383,196,280)
 }
 Add(InfoTip,8392515,63,35)
 {
- Info=#92:Для работы компонент библиотеки BASS необходимо скачать DLL и скопировать её в папку Windows|
+ Info=#85:To use the BASS library component, download the DLL and copy it to the Windows folder|
  Frame=1
  HAlign=0
  Width=218
@@ -230,7 +230,7 @@ Add(Hub,4502827,504,161)
 }
 Add(StrCat,64790,350,161)
 {
- Str2="Гц"
+ Str2="Р“С†"
  link(onStrCat,75448:doText,[])
 }
 Add(Math,68167,553,161)

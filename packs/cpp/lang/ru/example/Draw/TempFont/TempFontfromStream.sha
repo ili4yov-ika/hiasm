@@ -49,7 +49,7 @@ Add(Button,15259803,105,168)
  Left=100
  Top=65
  TabOrder=-1
- Caption="Install"
+ Caption="Установить"
  link(onClick,16605097:doInstallfromStream,[])
 }
 Add(Button,2424401,105,238)

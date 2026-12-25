@@ -1,4 +1,4 @@
-*Программа для дозвона по модему к выбранному провайдеру.
+*Program for dial-up modem to the selected provider.
 Pos(0,0)
 Add(MainForm,42776,21,105)
 {
@@ -54,7 +54,7 @@ Add(Button,22330,147,210)
  Height=20
  Align=0
  TabOrder=0
- Hint="Бросить трубку"
+ Hint="Hang up"
  Font=[Arial,8,0,0]
  Caption="Close"
  Data=Null()
@@ -73,7 +73,7 @@ Add(Button,64701,147,84)
  Height=20
  Align=0
  TabOrder=0
- Hint="Обновить список подключений"
+ Hint="Refresh connection list"
  Font=[Arial,8,0,0]
  Caption="Enum"
  Data=Null()
@@ -87,7 +87,7 @@ Add(Button,45180,98,147)
  Height=20
  Align=0
  TabOrder=0
- Hint="Дозвон"
+ Hint="Dial"
  Font=[Arial,8,0,0]
  Caption="Dial"
  Data=Null()

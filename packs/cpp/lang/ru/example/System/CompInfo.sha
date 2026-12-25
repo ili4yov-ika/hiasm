@@ -1,4 +1,4 @@
-*Показывает некоторую системную информацию о компьютере
+*РџРѕРєР°Р·С‹РІР°РµС‚ РЅРµРєРѕС‚РѕСЂСѓСЋ СЃРёСЃС‚РµРјРЅСѓСЋ РёРЅС„РѕСЂРјР°С†РёСЋ Рѕ РєРѕРјРїСЊСЋС‚РµСЂРµ
 Make(cpp)
 Pos(0,0)
 Add(Hub,4237,63,112)
@@ -46,7 +46,7 @@ Add(Label,76600,196,161)
  Color=-16777201
  Font=[Arial,8,0,0]
  Transparent=1
- Caption=Label
+ Caption=РќР°РґРїРёСЃСЊ
  AutoSize=0
  Alignment=0
 }
@@ -76,7 +76,7 @@ Add(Label,73782,476,203)
  Color=-16777201
  Font=[Arial,8,0,0]
  Transparent=1
- Caption=Label
+ Caption=РќР°РґРїРёСЃСЊ
  AutoSize=0
  Alignment=0
 }
@@ -97,7 +97,7 @@ Add(Label,40554,196,119)
  Color=-16777201
  Font=[Arial,8,0,0]
  Transparent=1
- Caption=Label
+ Caption=РќР°РґРїРёСЃСЊ
  AutoSize=0
  Alignment=0
 }
@@ -111,7 +111,7 @@ Add(Label,4595,476,119)
  Color=-16777201
  Font=[Arial,8,0,0]
  Transparent=1
- Caption=Label
+ Caption=РќР°РґРїРёСЃСЊ
  AutoSize=0
  Alignment=0
 }
@@ -133,7 +133,7 @@ Add(Label,71273,196,77)
  Color=-16777201
  Font=[Arial,8,0,0]
  Transparent=1
- Caption=Label
+ Caption=РќР°РґРїРёСЃСЊ
  AutoSize=0
  Alignment=0
 }
@@ -146,7 +146,7 @@ Add(MainForm,88026,13,77)
  Align=0
  Color=-16777201
  AlphaBlendValue=255
- Caption=Form
+ Caption=Р¤РѕСЂРјР°
  BorderStyle=3
  WindowsState=0
  Icon=[]

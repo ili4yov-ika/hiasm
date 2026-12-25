@@ -24,7 +24,7 @@ Add(Hub,60828,441,203)
 }
 Add(InfoTip,9213,63,14)
 {
- Info='Управление процессами в Windows'
+ Info='Process Management in Windows'
  Font=[Arial,12,1,0,1]
  Frame=1
  Width=372
@@ -55,7 +55,7 @@ Pos(0,0)
   {
    Left=5
    Top=5
-   Hint="Обновить список процессов"
+   Hint="Refresh process list"
    Font=[Arial,8,0,0,1]
    Caption="Refresh"
    link(onClick,42741:onEvent1,[(234,48)(234,9)])
@@ -64,7 +64,7 @@ Pos(0,0)
   {
    Left=65
    Top=5
-   Hint="Убить процесс"
+   Hint="Kill process"
    Font=[Arial,8,0,0,1]
    Caption="Kill"
    link(onClick,42741:onEvent2,[(255,62)(255,16)])

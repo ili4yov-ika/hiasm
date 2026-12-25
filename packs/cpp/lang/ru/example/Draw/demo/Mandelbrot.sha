@@ -1,4 +1,4 @@
-*Построение фрактала на основе множества Мандельброта
+*РџРѕСЃС‚СЂРѕРµРЅРёРµ С„СЂР°РєС‚Р°Р»Р° РЅР° РѕСЃРЅРѕРІРµ РјРЅРѕР¶РµСЃС‚РІР° РњР°РЅРґРµР»СЊР±СЂРѕС‚Р°
 Make(cpp)
 Add(FTCG_Tools,15576339,287,168)
 {
@@ -201,14 +201,14 @@ Add(Button,9657125,77,168)
  Left=135
  Top=150
  Width=25
- Caption="Go"
+ Caption="Р’РїРµСЂРµРґ"
  link(onClick,13947386:doData,[])
 }
 Add(MainForm,7230711,140,105)
 {
  Width=300
  Height=200
- Caption="Mandelbrot"
+ Caption="РњР°РЅРґРµР»СЊР±СЂРѕС‚"
  BorderStyle=1
  ClientSize=0
  Point(Handle)

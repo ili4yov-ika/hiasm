@@ -17,7 +17,7 @@ Add(Button,10438601,-177,448)
  Width=75
  Font=[MS Sans Serif,8,1,0,1]
  TabOrder=-1
- Caption="Paint"
+ Caption="РљСЂР°СЃРєР°"
  link(onClick,11469761:doWork2,[])
 }
 Add(Img_Rectangle,11532844,341,266)
@@ -138,7 +138,7 @@ Add(RadioButton,15746156,-121,252)
  Width=75
  Font=[MS Sans Serif,8,1,0,1]
  TabOrder=-1
- Caption="Hanle"
+ Caption="РҐСЌРЅР»"
  link(onSelect,295863:doWork2,[])
 }
 Add(RadioButton,5605980,-121,294)
@@ -148,7 +148,7 @@ Add(RadioButton,5605980,-121,294)
  Width=75
  Font=[MS Sans Serif,8,1,0,1]
  TabOrder=-1
- Caption="Printer"
+ Caption="РџСЂРёРЅС‚РµСЂ"
  link(onSelect,295863:doWork3,[(-81,300)(-81,265)])
 }
 Add(GetIndexData,15323537,341,189)
@@ -220,7 +220,7 @@ Add(RadioButton,7726315,-121,210)
  Font=[MS Sans Serif,8,1,0,1]
  TabOrder=-1
  Selected=0
- Caption="Bitmap"
+ Caption="РљР»СѓР±РЅР°СЏ РєР°СЂС‚Р°"
  link(onSelect,295863:doWork1,[(-81,216)(-81,251)])
 }
 Add(Hub,3916319,-23,406)
@@ -255,7 +255,7 @@ Add(LineBreakEx,10880616,278,189)
 }
 Add(MultiElement,14743768,621,266)
 {
- @Hint=#20:Triangle from Points|
+ @Hint=#19:РўСЂРµСѓРіРѕР»СЊРЅРёРє СЃ С‚РѕС‡РµРє|
  link(onEvent1,15355933:doDraw,[])
  link(Data1,6233269:Var2,[])
 }
@@ -449,7 +449,7 @@ Add(Img_Text,15355933,719,266)
  Y=72
  DrawSource=2
  Font=[MS Sans Serif,18,1,0,1]
- Text="Привет"
+ Text="РџСЂРёРІРµС‚"
  Point(doDrawSource)
  Point(doFont)
  link(onDraw,15108760:doDraw,[(803,272)(803,54)(670,54)(670,167)])
@@ -830,7 +830,7 @@ Add(Label,5081537,-170,154)
  Width=37
  Height=17
  Font=[MS Sans Serif,8,1,0,1]
- Caption="Color:"
+ Caption="Р¦РІРµС‚:"
 }
 Add(LineBreakEx,11884591,446,301)
 {
@@ -934,7 +934,7 @@ Add(LineBreakEx,15827688,376,189)
 }
 Add(InfoTip,6282046,-205,28)
 {
- Info=#0:|19:Селектор контекстов|
+ Info=#0:|19:РЎРµР»РµРєС‚РѕСЂ РєРѕРЅС‚РµРєСЃС‚РѕРІ|
  Font=[MS Sans Serif,8,1,128,1]
  Frame=3
  Width=414
@@ -942,7 +942,7 @@ Add(InfoTip,6282046,-205,28)
 }
 Add(InfoTip,7188545,215,28)
 {
- Info=#0:|28:Модуль отрисовки изображений|
+ Info=#0:|28:РњРѕРґСѓР»СЊ РѕС‚СЂРёСЃРѕРІРєРё РёР·РѕР±СЂР°Р¶РµРЅРёР№|
  Font=[MS Sans Serif,8,1,32768,1]
  Frame=3
  Width=603
@@ -950,7 +950,7 @@ Add(InfoTip,7188545,215,28)
 }
 Add(InfoTip,15249908,-205,357)
 {
- Info=#0:|27:Коммандный модуль отрисовки|
+ Info=#0:|27:РљРѕРјРјР°РЅРґРЅС‹Р№ РјРѕРґСѓР»СЊ РѕС‚СЂРёСЃРѕРІРєРё|
  Font=[MS Sans Serif,8,1,8388608,1]
  Frame=3
  Width=512
@@ -958,7 +958,7 @@ Add(InfoTip,15249908,-205,357)
 }
 Add(InfoTip,3245480,313,357)
 {
- Info=#0:|26:Модуль матричной отрисовки|
+ Info=#0:|26:РњРѕРґСѓР»СЊ РјР°С‚СЂРёС‡РЅРѕР№ РѕС‚СЂРёСЃРѕРІРєРё|
  Font=[MS Sans Serif,8,1,8421376,1]
  Frame=3
  Width=295
@@ -966,7 +966,7 @@ Add(InfoTip,3245480,313,357)
 }
 Add(InfoTip,7172144,614,357)
 {
- Info=#0:|21:Модуль цветовой пробы|
+ Info=#0:|21:РњРѕРґСѓР»СЊ С†РІРµС‚РѕРІРѕР№ РїСЂРѕР±С‹|
  Font=[MS Sans Serif,8,1,8388736,1]
  Frame=3
  Width=204

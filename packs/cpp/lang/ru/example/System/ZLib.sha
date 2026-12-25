@@ -1,4 +1,4 @@
-*Сохранение и загрузка на диске сжатых скриншотов экрана по алгоритму ZIP.
+*РЎРѕС…СЂР°РЅРµРЅРёРµ Рё Р·Р°РіСЂСѓР·РєР° РЅР° РґРёСЃРєРµ СЃР¶Р°С‚С‹С… СЃРєСЂРёРЅС€РѕС‚РѕРІ СЌРєСЂР°РЅР° РїРѕ Р°Р»РіРѕСЂРёС‚РјСѓ ZIP.
 Make(cpp)
 Add(MainForm,5462,42,112)
 {
@@ -36,7 +36,7 @@ Add(Button,34912,42,196)
  Top=35
  Font=[Arial,8,0,0,1]
  TabOrder=-1
- Caption="Read"
+ Caption="Р§РёС‚Р°С‚СЊ"
  link(onClick,87854:doEvent1,[])
 }
 Add(GetDataEx,7309760,364,196)
@@ -88,7 +88,7 @@ Add(Button,93666,175,259)
  Top=60
  Color=-16777211
  TabOrder=-1
- Caption="Write"
+ Caption="РќР°РїРёСЃР°С‚СЊ"
  link(onClick,77759:doEvent1,[])
 }
 Add(Button,9323431,238,154)
@@ -97,6 +97,6 @@ Add(Button,9323431,238,154)
  Top=85
  Font=[Arial,8,0,0,1]
  TabOrder=-1
- Caption="Clear"
+ Caption="РћС‡РёСЃС‚РёС‚СЊ"
  link(onClick,55922:doClear,[(300,160)(300,132)])
 }

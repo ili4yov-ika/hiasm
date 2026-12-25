@@ -4,7 +4,7 @@ Add(MainForm,16576675,21,105)
  Left=20
  Top=105
  Font=[Arial,8,0,0,1]
- Caption="Easy proxy server"
+ Caption="Легкий прокси сервер"
 }
 Add(Proxy,16288863,182,77)
 {
@@ -17,7 +17,7 @@ Add(Button,7652413,105,77)
  Top=10
  Font=[Arial,8,0,0,1]
  Layout="horz"
- Caption="Start"
+ Caption="Запустить"
  link(onClick,16288863:doOpen,[])
 }
 Add(Button,11242905,105,119)
@@ -26,7 +26,7 @@ Add(Button,11242905,105,119)
  Top=10
  Font=[Arial,8,0,0,1]
  Layout="horz"
- Caption="Stop"
+ Caption="Остановить"
  link(onClick,16288863:doClose,[(163,125)(163,90)])
 }
 Add(Memo,9963129,238,77)
@@ -49,7 +49,7 @@ Add(Label,2186566,238,161)
  Height=18
  Font=[Arial,8,0,0,1]
  Layout="horz"
- Caption="Threads: 0"
+ Caption="Шифры: 0"
 }
 Add(Timer,6758364,105,161)
 {

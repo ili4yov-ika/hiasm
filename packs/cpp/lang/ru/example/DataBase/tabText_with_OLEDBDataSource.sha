@@ -1,4 +1,4 @@
-*Пример работы с таблицей Excel через источник данных OLEDB#13#10______________________#13#10Автор: nesco
+*РџСЂРёРјРµСЂ СЂР°Р±РѕС‚С‹ СЃ С‚Р°Р±Р»РёС†РµР№ Excel С‡РµСЂРµР· РёСЃС‚РѕС‡РЅРёРє РґР°РЅРЅС‹С… OLEDB#13#10______________________#13#10РђРІС‚РѕСЂ: nesco
 Make(cpp)
 Add(MainForm,3171043,77,231)
 {
@@ -16,7 +16,7 @@ Add(Button,941652,448,336)
  Top=5
  Width=75
  TabOrder=-1
- Caption="Connect"
+ Caption="РџРѕРґРєР»СЋС‡РёС‚СЊСЃСЏ"
  link(onClick,5366140:doOpen,[])
  AddHint(-76,-16,55,13,Caption)
 }
@@ -199,7 +199,7 @@ Add(Button,13514627,364,490)
  Top=165
  Width=75
  TabOrder=-1
- Caption="Exec"
+ Caption="Р­РєР·Р°РјРµРЅ"
  link(onClick,8230664:doData,[])
  AddHint(-109,-2,39,13,Caption)
 }
@@ -218,7 +218,7 @@ Add(Edit,2485756,413,532)
  Left=5
  Top=190
  Width=370
- Text="SELECT * FROM "test.csv" WHERE "Пункт" = (SELECT MAX("Пункт") FROM "test.csv"); "
+ Text="SELECT * FROM "test.csv" WHERE "РџСѓРЅРєС‚" = (SELECT MAX("РџСѓРЅРєС‚") FROM "test.csv"); "
  AddHint(-307,-23,194,39,Text)
 }
 Add(Button,9987792,504,378)
@@ -227,7 +227,7 @@ Add(Button,9987792,504,378)
  Top=30
  Width=75
  TabOrder=-1
- Caption="Query"
+ Caption="Р—Р°РїСЂРѕСЃ"
  link(onClick,2559672:doEvent1,[])
  AddHint(-132,-4,43,13,Caption)
 }
@@ -262,7 +262,7 @@ Add(Hub,10114272,518,490)
 Add(FormatStr,8948385,364,441)
 {
  DataCount=1
- Mask="INSERT INTO "test.csv" VALUES(%1,'Вася','989898','Киров');"
+ Mask="INSERT INTO "test.csv" VALUES(%1,'Р’Р°СЃСЏ','989898','РљРёСЂРѕРІ');"
  link(onFString,3010447:doText,[])
  AddHint(-258,-25,178,26,Mask)
 }

@@ -1,4 +1,4 @@
-*ѕоворот фигуры вокруг произвольного центра
+*Rotating the figure around an arbitrary center
 Make(cpp)
 Add(PaintBox,6326391,119,91)
 {

@@ -2,7 +2,7 @@ Make(cpp)
 Add(MainForm,2953706,21,105)
 {
  Width=419
- Caption="BASS test"
+ Caption="Испытание BASS"
  Point(Handle)
  link(onCreate,4252681:doInit,[])
 }
@@ -18,14 +18,14 @@ Add(BASS_Version,10183901,154,119)
 }
 Add(Message,11232751,154,168)
 {
- Message="Error BASS initialization"
- Caption="Error"
+ Message="Ошибка инициализации BASS"
+ Caption="Ошибка"
  Icon=1
 }
 Add(Message,109118,210,168)
 {
- Message="Incorrect version of BASS library "
- Caption="Error"
+ Message="Неверная версия библиотеки BASS "
+ Caption="Ошибка"
  Icon=1
 }
 Add(BASS_StreamCreateFile,2073512,252,77)
@@ -47,7 +47,7 @@ Add(Button,13708268,154,77)
 {
  Left=15
  Top=45
- Caption="Play"
+ Caption="Воспроизвести"
  link(onClick,2073512:doCreate,[])
 }
 Add(Button,13089460,154,28)
@@ -64,7 +64,7 @@ Add(ODialog,4225408,203,28)
 }
 Add(Message,12393418,364,119)
 {
- Caption="Error"
+ Caption="Ошибка"
  Icon=1
 }
 Add(StrCat,13951091,315,119)
@@ -110,7 +110,7 @@ Add(Label,2006297,126,329)
  Top=70
  Width=39
  Height=17
- Caption="Volume"
+ Caption="Объем"
 }
 Add(Label,4751666,126,427)
 {
@@ -118,7 +118,7 @@ Add(Label,4751666,126,427)
  Top=90
  Width=43
  Height=17
- Caption="Balance"
+ Caption="Остаток"
 }
 Add(ScrollBar,2661636,196,329)
 {
@@ -228,7 +228,7 @@ Add(Label,13798880,490,392)
  Top=245
  Width=61
  Height=17
- Caption="CPU usage:"
+ Caption="Использование процессора:"
 }
 Add(Label,2032143,532,350)
 {

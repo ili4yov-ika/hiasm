@@ -1,4 +1,4 @@
-*Клиентская программа, выполняющая запросы к фоновому приложению-сервису#13#10(перед использованием запустите программу Client)
+*Client application performing requests to a background service application#13#10(run the Client program before use)
 Pos(0,0)
 Add(UDP,148941,315,119)
 {
@@ -12,7 +12,7 @@ Add(Button,20375,175,126)
 {
  Left=30
  Top=15
- Hint="Проверить состояние сервиса"
+ Hint="Check service status"
  Font=[Arial,8,0,0]
  Caption="Ping"
  Data=String(ping)
@@ -28,7 +28,7 @@ Add(Button,87024,175,175)
 {
  Left=30
  Top=40
- Hint="Остановить сервис"
+ Hint="Stop service"
  Font=[Arial,8,0,0]
  Caption="Stop"
  Data=String(stop)
@@ -36,7 +36,7 @@ Add(Button,87024,175,175)
 }
 Add(InfoTip,31368,105,28)
 {
- Info='Демонстрация построения программы Клиент для связи с фоновым приложением-Сервером.'
+ Info='Demonstration of building the Client program for communication with a background Server application.'
  Font=[Times New Roman,11,2,0]
  Width=253
  Height=53

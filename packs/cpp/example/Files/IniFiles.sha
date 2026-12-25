@@ -1,4 +1,4 @@
-*Работа с INI файлами
+*Working with INI files
 Pos(0,0)
 Add(MainForm,4092557,21,91)
 {
@@ -48,7 +48,7 @@ Add(Edit,3699501,175,189)
 }
 Add(InfoTip,7320819,315,112)
 {
- Info='В этом примере показано, как считать и сохранить некоторые параметры программы в INI файле'
+ Info='This example shows how to read and save some program parameters to an INI file'
  Font=[Arial,8,0,0]
  Frame=1
  HAlign=0

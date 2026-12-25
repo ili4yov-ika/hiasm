@@ -1,15 +1,15 @@
-*Очень простой и несовсем традиционный калькулятор. Это конечно не Microsoft Super Calculator, но считает он ничуть не хуже.
+*A very simple and somewhat non-traditional calculator. This is certainly not the Microsoft Super Calculator, but it calculates just as well.
 Pos(0,28)
 Add(InfoTip,72700,21,7)
 {
- Info='Очень простой и не слишком функциональный калькулятор'
+ Info='A very simple and not too functional calculator'
  Font=[Times New Roman,12,2,8388736]
  Width=288
  Height=95
 }
 Add(Memory,83527,413,294)
 {
- @Hint='Тут хранится код операции'
+ @Hint='Operation code storage'
 }
 Add(Button,83167,126,231)
 {
@@ -138,7 +138,7 @@ Add(ChanelToIndex,91049,280,112)
 }
 Add(ChildPanel,56626,406,14)
 {
- @Hint='Дисплей'
+ @Hint='Display'
 }
 BEGIN_SDK
 Pos(0,0)
@@ -178,7 +178,7 @@ Add(DoData,55572,406,245)
 }
 Add(MultiElement,99331,413,378)
 {
- @Hint='Вычисление результата по коду операции и двум операндам'
+ @Hint='Result calculation based on operation code and two operands'
  link(onEvent1,78346:doEvent2,[(450,384)(450,125)])
  link(Data1,83527:Value,[])
  link(Data2,38053:Caption,[(426,337)(496,337)])
@@ -308,7 +308,7 @@ Add(Button,87247,126,294)
  Top=140
  Width=25
  Height=25
- Hint="Отчистить"
+ Hint="Clear"
  Font=[Arial,8,0,0]
  Caption="CE"
  Data=Integer(-1)
@@ -316,7 +316,7 @@ Add(Button,87247,126,294)
 }
 Add(MultiElement,67284,336,112)
 {
- @Hint='Обработчик вывода числа на дисплей'
+ @Hint='Number output to display handler'
  link(onEvent1,78346:doEvent1,[])
  link(Data1,79288:Data1,[])
 }

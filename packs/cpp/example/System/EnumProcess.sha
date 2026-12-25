@@ -9,7 +9,7 @@ Add(MTStrTbl,8336657,91,259)
  Font=[MS Sans Serif,8,1,0,1]
  WinStyle=2
  Name="tab"
- Columns=#21:          Процесс=145|21:             Путь=150|15: Current ID===1|15:  Parent ID===1|16:Приоритет=110==2|17:CPU (7...0)=80==2|12:Форсаж=65==2|15:Память   =80==1|
+ Columns=#21:          Process=145|21:             Path=150|15: Current ID===1|15:  Parent ID===1|16:РџСЂРёРѕСЂРёС‚РµС‚=110==2|17:CPU (7...0)=80==2|12:Р¤РѕСЂСЃР°Р¶=65==2|15:РџР°РјСЏС‚СЊ   =80==1|
  FlatScroll=1
  ColumnClick=1
  SmallIconsManager="icons"
@@ -29,7 +29,7 @@ Add(ToolBar,12433727,217,161)
  WinStyle=2
  Caption=0
  Wrapable=1
- Buttons=['=Обновить'=[ZIP3604000078DA9D92D10D8030084431710047F0D3091CC07FB762A92ED0B5D0A2445211883597D4348FA347B77D1D81D77A6A3935DD1A60BE0EEE73BD088844FC9B94E6323510919562FB2FEB89064BF13DB82F61D1E66BADAC863C7B78FC51B1868F304DCDCFE455565ECFA6BFE6C8CFE1B37F55A7407929E431CE5BE799CE9FFC3711CEDFA921BCF4E3E6E7F8CB5CA3D959F7EFDFC797A2F9FFD1018245D92F],'=Выход'=[ZIP3604000078DAA593B10E0151104557A21359CF176CA2118544A3581DA528B45AFF20F115EAAD542AAD52AD544A282444424224BE60EC1D6633C62A30C94D36EFCDB97BDFBCDD66A79EF5B8EAB1CAB10A4F65BCE0B1F1DCD7451E111445D1D712F6974A3CE26A34B694CB8DC9F7671F34A57C7EC2425FB5BA4E3C50BEBFA052E94095CABB82609BA858DC90734BF6D03CF66AB51DB55A7B56181E587A4D3C9C5B710ECBA31F7D52C2E935C96079E4B4BDE2A14B32601E9A47CE76FBC8B28C66E51C98A9E691BDDB3DB1D272C81C85776EFEC263BDD74B67EDFBE16579E4165E17CE65E7F189EFF7CFECA17BE50E2D8FEF45F3E086C36BE2A1CF6295F67E70A3D18D06830B3F6B1F087395BB411E7B7F60C1489FBE4BFB3DCA1CB9FEF8FF84BD03ED4AECCD]]
+ Buttons=['=РћР±РЅРѕРІРёС‚СЊ'=[ZIP3604000078DA9D92D10D8030084431710047F0D3091CC07FB762A92ED0B5D0A2445211883597D4348FA347B77D1D81D77A6A3935DD1A60BE0EEE73BD088844FC9B94E6323510919562FB2FEB89064BF13DB82F61D1E66BADAC863C7B78FC51B1868F304DCDCFE455565ECFA6BFE6C8CFE1B37F55A7407929E431CE5BE799CE9FFC3711CEDFA921BCF4E3E6E7F8CB5CA3D959F7EFDFC797A2F9FFD1018245D92F],'=Р’С‹С…РѕРґ'=[ZIP3604000078DAA593B10E0151104557A21359CF176CA2118544A3581DA528B45AFF20F115EAAD542AAD52AD544A282444424224BE60EC1D6633C62A30C94D36EFCDB97BDFBCDD66A79EF5B8EAB1CAB10A4F65BCE0B1F1DCD7451E111445D1D712F6974A3CE26A34B694CB8DC9F7671F34A57C7EC2425FB5BA4E3C50BEBFA052E94095CABB82609BA858DC90734BF6D03CF66AB51DB55A7B56181E587A4D3C9C5B710ECBA31F7D52C2E935C96079E4B4BDE2A14B32601E9A47CE76FBC8B28C66E51C98A9E691BDDB3DB1D272C81C85776EFEC263BDD74B67EDFBE16579E4165E17CE65E7F189EFF7CFECA17BE50E2D8FEF45F3E086C36BE2A1CF6295F67E70A3D18D06830B3F6B1F087395BB411E7B7F60C1489FBE4BFB3DCA1CB9FEF8FF84BD03ED4AECCD]]
  link(onClick,4929347:doEvent,[])
 }
 Add(MainForm,16213434,161,112)
@@ -50,7 +50,7 @@ Add(MainForm,16213434,161,112)
 }
 Add(PopupMenuEx,7748171,210,259)
 {
- Menu=#23:Перечитать все процессы|29:Установить параметры процесса|
+ Menu=#20:Reread all processes|22:Set process parameters|
  Font=[MS Sans Serif,8,1,0,1]
  SelColorLight=15263976
  SelColorDark=12632256
@@ -59,13 +59,13 @@ Add(PopupMenuEx,7748171,210,259)
 }
 Add(StrList,1895217,588,280)
 {
- Strings=#7:средний|6:низкий|7:высокий|8:реальный|13:ниже среднего|13:выше среднего|
+ Strings=#6:Normal|3:Low|4:High|9:Real-time|12:Below normal|12:Above normal|
  Point(doGetString)
  Point(String)
 }
 Add(IndexToChanel,3514697,497,371)
 {
- Data=String(Нет)
+ Data=String(РќРµС‚)
  link(onEvent1,12644486:doValue,[])
  link(onEvent2,12644486:doClear,[])
 }
@@ -82,7 +82,7 @@ Add(Convertor,13048792,497,336)
 }
 Add(Memory,12644486,623,371)
 {
- Default=String(Есть)
+ Default=String(Р•СЃС‚СЊ)
 }
 Add(Hub,9935783,343,245)
 {
@@ -110,8 +110,8 @@ Add(IndexToChanel,13932232,259,259)
 }
 Add(Message,4378313,112,126)
 {
- Message="Вы точно хотите выйти из программы?"
- Caption="-= EnumProcess =-   Внимание!"
+ Message="Are you sure you want to exit the program?"
+ Caption="-= EnumProcess =-   Attention!"
  Type=2
  Icon=3
  Point(onYES)
@@ -146,7 +146,7 @@ BEGIN_SDK
    Width=254
    Height=242
    Visible=1
-   Caption="Параметры процесса"
+   Caption="Process parameters"
    BorderStyle=4
    Position=1
    Point(doVisible)
@@ -177,7 +177,7 @@ BEGIN_SDK
      Width=163
      Height=144
      Font=[MS Sans Serif,8,1,8388608,1]
-     Caption="Приоритет"
+     Caption="Priority"
      Point(doVisible)
     }
     Add(RadioButton,1213886,98,28)
@@ -187,7 +187,7 @@ BEGIN_SDK
      Width=150
      Font=[MS Sans Serif,8,1,0,1]
      TabOrder=-1
-     Caption="Реального времени"
+     Caption="Realtime"
      link(onSelect,9823576:doWork1,[(152,34)(152,104)])
     }
     Add(RadioButton,2517610,98,63)
@@ -197,7 +197,7 @@ BEGIN_SDK
      Width=150
      Font=[MS Sans Serif,8,1,0,1]
      TabOrder=-1
-     Caption="Высокий"
+     Caption="High"
      link(onSelect,9823576:doWork2,[(146,69)(146,111)])
     }
     Add(RadioButton,5763337,98,98)
@@ -207,7 +207,7 @@ BEGIN_SDK
      Width=150
      Font=[MS Sans Serif,8,1,0,1]
      TabOrder=-1
-     Caption="Выше среднего"
+     Caption="Above medium"
      link(onSelect,9823576:doWork3,[(140,104)(140,118)])
     }
     Add(RadioButton,5566069,98,133)
@@ -217,7 +217,7 @@ BEGIN_SDK
      Width=150
      Font=[MS Sans Serif,8,1,0,1]
      TabOrder=-1
-     Caption="Средний"
+     Caption="Medium"
      link(onSelect,9823576:doWork4,[(140,139)(140,125)])
     }
     Add(RadioButton,10223414,98,168)
@@ -227,7 +227,7 @@ BEGIN_SDK
      Width=150
      Font=[MS Sans Serif,8,1,0,1]
      TabOrder=-1
-     Caption="Ниже среднего"
+     Caption="Below medium"
      link(onSelect,9823576:doWork5,[(146,174)(146,132)])
     }
     Add(RadioButton,1472305,98,203)
@@ -237,7 +237,7 @@ BEGIN_SDK
      Width=150
      Font=[MS Sans Serif,8,1,0,1]
      TabOrder=-1
-     Caption="Низкий"
+     Caption="Low"
      link(onSelect,9823576:doWork6,[(152,209)(152,139)])
     }
     Add(IndexToChanel,9092999,35,84)
@@ -253,7 +253,7 @@ BEGIN_SDK
     }
     Add(StrList,1895217,210,49)
     {
-     Strings=#8:реальный|7:высокий|13:выше среднего|7:средний|13:ниже среднего|6:низкий|
+     Strings=#9:Real-time|4:High|12:Above normal|6:Normal|12:Below normal|3:Low|
      Point(String)
      Point(doGetIndex)
      Point(doGetString)
@@ -495,7 +495,7 @@ BEGIN_SDK
      Width=163
      Height=42
      Font=[MS Sans Serif,8,1,8388608,1]
-     Caption="Форсаж приоритета"
+     Caption="Priority boost"
      Point(doVisible)
     }
     Add(ComboBox,13322609,28,21)
@@ -504,8 +504,8 @@ BEGIN_SDK
      Top=15
      Width=153
      Height=21
-     Strings=#3:Нет|4:Есть|
-     Text="Есть"
+     Strings=#2:No|3:Yes|
+     Text="Yes"
      Point(Index)
      Point(doSelectString)
     }
@@ -529,14 +529,14 @@ BEGIN_SDK
     }
     Add(StrList,1895217,91,91)
     {
-     Strings=#7:средний|6:низкий|7:высокий|8:реальный|13:ниже среднего|13:выше среднего|
+     Strings=#6:Normal|3:Low|4:High|9:Real-time|12:Below normal|12:Above normal|
      Point(doGetString)
      Point(onGetString)
      link(onGetString,2123926:doWork5,[])
     }
     Add(Memory,12644486,140,168)
     {
-     Default=String(Есть)
+     Default=String(Р•СЃС‚СЊ)
      link(onData,2123926:doWork7,[(189,174)(189,118)])
     }
     Add(Hub,13766371,350,70)
@@ -546,7 +546,7 @@ BEGIN_SDK
     }
     Add(IndexToChanel,3514697,91,168)
     {
-     Data=String(Нет)
+     Data=String(РќРµС‚)
      Point(Index)
      link(onEvent1,12644486:doValue,[])
      link(onEvent2,12644486:doClear,[])
@@ -668,7 +668,7 @@ BEGIN_SDK
   }
   Add(StrList,7945855,245,224)
   {
-   Strings=#7:средний|6:низкий|7:высокий|13:ниже среднего|8:реальный|13:выше среднего|0:|0:|0:|
+   Strings=#6:Normal|3:Low|4:High|12:Below normal|9:Real-time|12:Above normal|0:|0:|0:|
    Point(String)
    Point(doGetIndex)
    Point(onGetIndex)
@@ -840,7 +840,7 @@ Add(CheckBox,5827268,210,329)
  Width=175
  Font=[MS Sans Serif,8,1,0,1]
  TabOrder=-1
- Caption="Привелегия Отладчика"
+ Caption="Debugger privilege"
  link(onCheck,441039:doEvent1,[])
 }
 Add(Hub,441039,266,329)

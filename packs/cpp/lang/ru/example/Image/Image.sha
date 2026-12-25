@@ -1,11 +1,11 @@
-*Снятие скриншота и сохранение его в указанном файле
+*РЎРЅСЏС‚РёРµ СЃРєСЂРёРЅС€РѕС‚Р° Рё СЃРѕС…СЂР°РЅРµРЅРёРµ РµРіРѕ РІ СѓРєР°Р·Р°РЅРЅРѕРј С„Р°Р№Р»Рµ
 Make(cpp)
 Add(MainForm,6482,70,147)
 {
  Left=312
  Top=284
  Height=67
- Caption="Capture screen"
+ Caption="Р—Р°С…РІР°С‚ СЌРєСЂР°РЅР°"
  TaskBar=1
  SavePosName="MyProject"
 }
@@ -15,7 +15,7 @@ Add(Label,38377,70,91)
  Top=10
  Width=40
  Font=[Arial,8,0,0,1]
- Caption="File name"
+ Caption="РРјСЏ С„Р°Р№Р»Р°"
 }
 Add(PictureStream,4236,217,147)
 {

@@ -44,7 +44,7 @@ BEGIN_SDK
    Height=100
    Color=12632256
    Font=[Arial,18,1,0,204]
-   Caption="Stop"
+   Caption="Остановить"
    Glyphs=[]
    RoundWidth=100
    RoundHeight=100

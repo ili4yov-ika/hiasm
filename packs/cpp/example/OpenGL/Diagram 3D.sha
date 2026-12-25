@@ -1,4 +1,4 @@
-*Пример построения круговой диаграммы элементом  GL_PartialDisk #13#10- - - - - - -#13#10автор: sla8a
+*Example of building a circular diagram using the GL_PartialDisk element#13#10- - - - - - -#13#10author: sla8a
 Make(cpp)
 Add(MainForm,15340401,28,42)
 {
@@ -131,7 +131,7 @@ Add(GL_GenTextures,12939820,399,189)
 }
 Add(StrList,11461101,287,126)
 {
- @Hint=#16:Список секторов:|32:цвет=процент занимаемый сектором|
+ @Hint=#12:Sector list:|35:color=percentage occupied by sector|
  Strings=#11:16711680=24|6:255=10|10:4227072=36|8:65535=30|
  AddHint(-121,106,191,26,@Hint)
 }
@@ -190,7 +190,7 @@ Add(GetDataEx,13494575,623,266)
 }
 Add(MathParse,3112636,476,322)
 {
- @Hint=#14:вычисляет угол|22:распостронения сектора|
+ @Hint=#16:calculates angle|13:sector spread|
  DataCount=1
  MathStr="360/100*%1"
  link(onResult,15081152:doDraw,[])
@@ -199,7 +199,7 @@ Add(MathParse,3112636,476,322)
 }
 Add(MathParse,13484481,574,322)
 {
- @Hint=#14:вычисляет угол|14:начала сектора|
+ @Hint=#16:calculates angle|12:sector start|
  DataCount=1
  MathStr="%0+360/100*%1"
  link(onResult,843201:doDraw,[])

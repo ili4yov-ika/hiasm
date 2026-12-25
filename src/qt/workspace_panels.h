@@ -17,9 +17,11 @@ class ProjectTree final : public QTreeWidget {
 public:
     explicit ProjectTree(QWidget *parent = nullptr);
     void addDirectory(const QString &name, const QString &path);
+    void addExamples(const QString &name, const QString &english, const QString &russian);
     std::function<void(const QString &)> openScheme;
 
 private:
+    void addDirectory(QTreeWidgetItem *parent, const QString &name, const QString &path);
     void fill(QTreeWidgetItem *parent, const QString &directory);
 };
 

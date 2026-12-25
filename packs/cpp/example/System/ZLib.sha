@@ -1,4 +1,4 @@
-*Сохранение и загрузка на диске сжатых скриншотов экрана по алгоритму ZIP.
+*Saving and loading compressed screen screenshots to disk using the ZIP algorithm.
 Make(cpp)
 Add(MainForm,5462,42,112)
 {

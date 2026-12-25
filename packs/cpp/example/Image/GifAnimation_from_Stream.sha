@@ -4,7 +4,7 @@ Add(MainForm,1350844,217,231)
  Width=250
  Height=228
  Color=16777215
- Caption="Анимация"
+ Caption="Animation"
  Position=1
  Point(Handle)
  link(onCreate,381677:doTimer,[])

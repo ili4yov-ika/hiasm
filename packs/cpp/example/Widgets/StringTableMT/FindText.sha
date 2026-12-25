@@ -7,7 +7,7 @@ Add(MainForm,3063237,140,140)
 }
 Add(StrList,4383086,182,84)
 {
- Strings=#20:Иван;Иванов;Иванович|24:Андрей;Андреев;Андреевич|22:Иван;Андреев;Андреевич|22:Андрей;Иванов;Иванович|
+ Strings=#20:РРІР°РЅ;РРІР°РЅРѕРІ;РРІР°РЅРѕРІРёС‡|24:РђРЅРґСЂРµР№;РђРЅРґСЂРµРµРІ;РђРЅРґСЂРµРµРІРёС‡|22:РРІР°РЅ;РђРЅРґСЂРµРµРІ;РђРЅРґСЂРµРµРІРёС‡|22:РђРЅРґСЂРµР№;РРІР°РЅРѕРІ;РРІР°РЅРѕРІРёС‡|
 }
 Add(ArrayEnum,1976442,196,154)
 {
@@ -18,7 +18,7 @@ Add(Edit,5830599,196,217)
 {
  Top=210
  Width=135
- Text="Иван"
+ Text="Ivan"
  link(onChange,15192790:doReset,[])
 }
 Add(Button,15619008,196,301)
@@ -26,7 +26,7 @@ Add(Button,15619008,196,301)
  Top=255
  Width=390
  TabOrder=-1
- Caption="Найти координаты слова"
+ Caption="Find word coordinates"
  Point(doCaption)
  link(onClick,4099803:doAdd,[])
 }
@@ -66,7 +66,7 @@ Add(Edit,11182224,553,357)
  Left=130
  Top=235
  Width=115
- Text="Иван"
+ Text="Ivan"
 }
 Add(Label,10883221,595,231)
 {
@@ -74,7 +74,7 @@ Add(Label,10883221,595,231)
  Top=236
  Width=52
  Height=17
- Caption="Значение"
+ Caption="Meaning"
 }
 Add(Label,10756163,511,189)
 {
@@ -82,7 +82,7 @@ Add(Label,10756163,511,189)
  Top=212
  Width=85
  Height=17
- Caption="Начать поиск с:"
+ Caption="Start search with:"
 }
 Add(Label,15408271,553,189)
 {
@@ -131,7 +131,7 @@ Add(MT_MultiData,8009833,455,280)
 }
 Add(PointHint,5981647,126,63)
 {
- Info=#41:Пример использования метода doMT_FindText|
+ Info=#30:Example of using doMT_FindText|
  Font=[MS Sans Serif,8,1,0,1]
  Transparent=0
  VAlign=0
@@ -156,7 +156,7 @@ Add(Hub,7050031,420,273)
 }
 Add(DoData,12889683,378,217)
 {
- Data=String(Найти координаты следующего слова)
+ Data=String(Find the position of the next word)
  link(onEventData,6883274:doWork1,[(421,223)(421,196)(186,196)])
 }
 Add(HubEx,6883274,182,294)
@@ -172,14 +172,14 @@ Add(Math,12688484,511,399)
 Add(Case,11446088,560,399)
 {
  Value=Integer(-2)
- DataOnTrue=String(Слов больше не найдено)
+ DataOnTrue=String(No more words found)
  link(onTrue,6883274:doWork3,[(604,412)(604,438)(186,438)])
 }
 Add(StringTableMT,3337036,378,266)
 {
  Width=390
  Height=210
- Columns=#3:Имя|7:Фамилия|8:Отчество|
+ Columns=#10:First name|9:Last name|11:Middle name|
  IconsCheck=[]
  MiscIcons=[]
  Icons=[]

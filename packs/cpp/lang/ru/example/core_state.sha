@@ -78,7 +78,7 @@ Add(For,15,322,322)
 }
 Add(Print,16,420,322)
 {
- Text=division by zero
+ Text=деление на ноль
 }
 Add(Hub,17,322,420)
 {
@@ -106,7 +106,7 @@ Add(StrCat,20,714,28)
 }
 Add(Print,21,714,126)
 {
- Text=wrong branch
+ Text=не тот филиал
 }
 Add(Write,22,616,224)
 {

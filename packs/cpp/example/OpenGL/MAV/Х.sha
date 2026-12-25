@@ -1,4 +1,4 @@
-*Пример построения точечной модели в HiAsm по списку заданных координат#13#10___________#13#10Автор: MAV#13#10e-mail: andreimaw@yandex.ru
+*Example of building a point model in HiAsm from a list of given coordinates#13#10___________#13#10Author: MAV#13#10e-mail: andreimaw@yandex.ru
 Make(cpp)
 Add(MainForm,15261923,35,42)
 {

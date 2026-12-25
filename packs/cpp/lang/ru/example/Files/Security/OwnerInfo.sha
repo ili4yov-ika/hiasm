@@ -20,7 +20,7 @@ Add(Button,3045845,112,119)
  Width=370
  Height=25
  Layout="horz"
- Caption="Read owner info"
+ Caption="Читать информацию о владельце"
  link(onClick,9598913:doGetFileSecurity,[])
 }
 Add(SIDConvertor,15785462,308,119)

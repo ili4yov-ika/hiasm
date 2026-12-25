@@ -3,12 +3,12 @@ Add(MainForm,2953706,112,224)
 {
  Width=758
  Height=466
- Caption="Пример использования компонента Img_TextInRect"
+ Caption="Example of using Img_TextInRect component"
  Position=1
 }
 Add(Img_TextInRect,15165379,329,203)
 {
- Text="&HiAsm или Конструктор программ это прежде всего система визуального проектирования и разработки приложений, не требующая от пользователя знания языков программирования и особенностей функционирования ОС, позволяющая быстро и легко писать (рисовать) небольшие программы.\r\n&Очевидно, что с помощью HiAsm довольно легко и быстро пишутся (точнее рисуются) небольшие разовые программы и утилиты, не требующие особого упора на интерфейс и сложные математические алгоритмы."
+ Text="&HiAsm or Program Builder is primarily a visual design and application development system that does not require the user to know programming languages and OS specifics, allowing to quickly and easily write (draw) small programs.\r\n&Obviously, with HiAsm it is quite easy and fast to write (more precisely, draw) small one-off programs and utilities that do not require special emphasis on the interface and complex mathematical algorithms."
  OffsetLeft=5
  OffsetRight=5
  OffsetTop=5
@@ -88,7 +88,7 @@ BEGIN_SDK
    Top=10
    Width=165
    Height=30
-   Caption="по горизонтали слева"
+   Caption="left horizontally"
    Point(doCaption)
    link(onClick,3579869:doNext,[])
   }
@@ -98,7 +98,7 @@ BEGIN_SDK
    Top=45
    Width=165
    Height=30
-   Caption="по вертикали сверху"
+   Caption="top vertically"
    Point(doCaption)
    link(onClick,5507574:doNext,[])
   }
@@ -108,7 +108,7 @@ BEGIN_SDK
    Top=80
    Width=165
    Height=30
-   Caption="перенос слов - да"
+   Caption="word wrap - yes"
    Point(doCaption)
    link(onClick,613283:doNext,[])
   }
@@ -149,7 +149,7 @@ BEGIN_SDK
    Top=115
    Width=165
    Height=30
-   Caption="обрезать слова"
+   Caption="trim words"
    Point(doCaption)
    link(onClick,4312821:doNext,[])
   }
@@ -193,7 +193,7 @@ BEGIN_SDK
    Top=150
    Width=165
    Height=30
-   Caption="текст слева направо"
+   Caption="text left to right"
    Point(doCaption)
    link(onClick,13458251:doNext,[])
   }
@@ -210,7 +210,7 @@ BEGIN_SDK
    Top=185
    Width=165
    Height=30
-   Caption="префикс влючен"
+   Caption="prefix enabled"
    Point(doCaption)
    link(onClick,10839509:doNext,[])
   }
@@ -247,7 +247,7 @@ BEGIN_SDK
    Top=220
    Width=165
    Height=30
-   Caption="многострочно"
+   Caption="multiline"
    Point(doCaption)
    link(onClick,15108102:doNext,[])
   }
@@ -285,7 +285,7 @@ BEGIN_SDK
    Top=292
    Width=57
    Height=22
-   Caption="Отступ"
+   Caption="Indent"
   }
   Add(Hub,16146600,280,560)
   {
@@ -303,7 +303,7 @@ BEGIN_SDK
    Top=255
    Width=165
    Height=30
-   Caption="шрифт"
+   Caption="font"
    link(onClick,1861115:doFont,[])
   }
   Add(Font,1861115,238,609)
@@ -323,69 +323,69 @@ BEGIN_SDK
   }
   Add(StrList,10683245,154,266)
   {
-   Strings=#17:не обрезать слова|14:обрезать слова|
+   Strings=#18:Do not break words|11:Break words|
    Point(onGetString)
    Point(doGetString)
    link(onGetString,235836:doCaption,[])
   }
   Add(StrList,12963295,112,42)
   {
-   Strings=#5:слева|6:справа|9:по центру|
+   Strings=#4:Left|5:Right|6:Center|
    Point(onGetString)
    Point(doGetString)
    link(onGetString,1615787:doStrCat,[])
   }
   Add(StrCat,1615787,154,49)
   {
-   Str1="по горизонтали "
+   Str1="РїРѕ РіРѕСЂРёР·РѕРЅС‚Р°Р»Рё "
    link(onStrCat,10837706:doCaption,[])
   }
   Add(StrList,14099846,112,112)
   {
-   Strings=#6:сверху|5:снизу|9:по центру|
+   Strings=#3:Top|6:Bottom|6:Center|
    Point(onGetString)
    Point(doGetString)
    link(onGetString,15793786:doStrCat,[])
   }
   Add(StrCat,15793786,154,119)
   {
-   Str1="по вертикали "
+   Str1="РїРѕ РІРµСЂС‚РёРєР°Р»Рё "
    link(onStrCat,10906095:doCaption,[])
   }
   Add(StrList,11976482,112,189)
   {
-   Strings=#3:нет|2:да|
+   Strings=#2:No|3:Yes|
    Point(onGetString)
    Point(doGetString)
    link(onGetString,763354:doStrCat,[])
   }
   Add(StrCat,763354,154,196)
   {
-   Str1="перенос слова - "
+   Str1="РїРµСЂРµРЅРѕСЃ СЃР»РѕРІР° - "
    link(onStrCat,3998598:doCaption,[])
   }
   Add(StrList,9129307,154,343)
   {
-   Strings=#19:текст слева направо|19:текст справа налево|
+   Strings=#13:Left to right|13:Right to left|
    Point(onGetString)
    Point(doGetString)
    link(onGetString,7171296:doCaption,[])
   }
   Add(StrList,13616183,112,420)
   {
-   Strings=#7:включен|8:выключен|
+   Strings=#2:On|3:Off|
    Point(onGetString)
    Point(doGetString)
    link(onGetString,11986103:doStrCat,[])
   }
   Add(StrCat,11986103,154,427)
   {
-   Str1="префикс "
+   Str1="РїСЂРµС„РёРєСЃ "
    link(onStrCat,10181812:doCaption,[])
   }
   Add(StrList,89657,154,497)
   {
-   Strings=#12:многострочно|13:одной строкой|
+   Strings=#14:Multiple lines|11:Single line|
    Point(onGetString)
    Point(doGetString)
    link(onGetString,9745098:doCaption,[])
@@ -411,7 +411,7 @@ BEGIN_SDK
    Top=5
    Width=725
    Height=25
-   Caption="С помощью сплитера (красной полосы) можно изменить размер поля для отрисовки текста"
+   Caption="Using the splitter (red bar) allows you to resize the text rendering field"
    AutoSize=1
   }
 END_SDK

@@ -1,4 +1,4 @@
-*Программа заносит текст из буфера обмена Windows в свой список. #13#10#13#10При нажатие кнопки Enter выбранный текст вставляется в активное приложение, а программа сворачивается в Трей( место, рядом с часами ). Выбор строки производиться путем нажатия сочетания клавиш Ctrl+Shift+A из любой программы.
+*The program copies text from the Windows clipboard into its list. #13#10#13#10Upon pressing the Enter key, the selected text is inserted into the active application, and the program minimizes to the Tray (the area next to the clock). Line selection is performed by pressing Ctrl+Shift+A from any program.
 Make(cpp)
 Pos(0,0)
 Add(Message,78308,771,198)
@@ -135,7 +135,7 @@ Add(DoData,4477,266,270)
 }
 Add(InfoTip,92369,182,252)
 {
- Info=#27:Свернуть программу через 1с|
+ Info=#25:Minimize program after 1s|
  Font=[Times New Roman,9,0,0,1]
  Width=176
  Height=81
@@ -160,7 +160,7 @@ Add(InfoTip,11770,385,280)
 }
 Add(InfoTip,26960,203,56)
 {
- Info=#30:Реакция на клавиши в программе|
+ Info=#31:Reaction to keys in the program|
  Font=[Times New Roman,9,0,0,1]
  VAlign=2
  Width=190
@@ -168,7 +168,7 @@ Add(InfoTip,26960,203,56)
 }
 Add(InfoTip,42029,574,238)
 {
- Info=#20:Поиск активного окна|
+ Info=#24:Search for active window|
  Font=[Times New Roman,9,0,0,1]
  HAlign=2
  Width=162

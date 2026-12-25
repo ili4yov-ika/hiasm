@@ -9,7 +9,7 @@ Add(MainForm,93172,20,105)
 }
 Add(InfoTip,12111,70,329)
 {
- Info='Разница между компонентами, выполняемыми в потоке и в главном процессе очевидна: в первом случае, нажав на кнопку вы по прежнему можете работать с формой. Во втором же случае, пока не отыграет вся мелодия вы не сможете получить доступ к форме и её элементам.'
+ Info='The difference between components executed in a thread and in the main process is obvious: in the first case, after clicking the button you can still work with the form. In the second case, until the entire melody plays, you cannot access the form and its elements.'
  Font=[Times New Roman,10,2,255,1]
  Transparent=1
  Width=449
@@ -17,7 +17,7 @@ Add(InfoTip,12111,70,329)
 }
 Add(InfoTip,32257,147,14)
 {
- Info='Потоки. Основы параллельного конструирования в HiAsm.'
+ Info='Threads. Basics of parallel construction in HiAsm.'
  Font=[Times New Roman,12,1,0,1]
  Width=274
  Height=39
@@ -39,7 +39,7 @@ Add(Label,49732,84,77)
 }
 Add(InfoTip,3149,238,77)
 {
- Info='Все элементы, идущие после события onExec компонента Thread выполняются в отдельном потоке'
+ Info='All elements following the onExec event of the Thread component are executed in a separate thread'
  Font=[Times New Roman,9,0,0,1]
  Width=225
  Height=95
@@ -54,7 +54,7 @@ Add(Thread,2883,182,126)
 {
  Delay=0
  FastStop=0
- @Hint='Запуск нового потока'
+ @Hint='Start new thread'
  link(onExec,62875:doFor,[])
 }
 Add(Beep,21504,385,126)
@@ -90,7 +90,7 @@ Add(For,50944,287,252)
 }
 Add(InfoTip,2693,238,203)
 {
- Info='А тут все элементы, выполняются в главном процессе.'
+ Info='Here all elements are executed in the main process.'
  Font=[Times New Roman,9,0,0,1]
  Width=225
  Height=95

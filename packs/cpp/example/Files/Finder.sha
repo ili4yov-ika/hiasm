@@ -1,4 +1,4 @@
-*Поиск файлов на диске, просмотр найденных файлов( клавиша Enter - ввод ), просмотр папки с найденным файлом ( клавиша Space - пробел )
+*Search for files on disk, view found files (Enter key - input), view folder with found file (Space key)
 Make(delphi)
 Add(MainForm,8369,420,231)
 {
@@ -82,7 +82,7 @@ Add(Hub,58355,161,56)
 }
 Add(ChildPanel,37715,469,245)
 {
- @Hint=#13:Вывод времени|
+ @Hint=#12:Display time|
 }
 BEGIN_SDK
   Add(EditMulti,43523,14,14)

@@ -1,4 +1,4 @@
-*Построение 24 сфер вокруг одной сферы в 4х мерном пространстве и его проекция в 3D#13#10_____________#13#10Автор: Леонид#13#10E-mail:
+*Construction of 24 spheres around one sphere in 4D space and its projection in 3D#13#10_____________#13#10Author: Leonid#13#10E-mail:
 Make(cpp)
 Add(MainForm,15261923,35,189)
 {
@@ -6,7 +6,7 @@ Add(MainForm,15261923,35,189)
  Top=10
  Width=508
  Height=576
- Caption="3-х мерная проекция 4-х мерных плотно упакованных шариков (икра)"
+ Caption="3D projection of 4D densely packed spheres (caviar)"
  Point(MouseX)
  Point(MouseY)
  link(onCreate,16299401:doEvent1,[])
@@ -199,7 +199,7 @@ Add(Edit,14980788,854,28)
 }
 Add(Memory,7222320,525,42)
 {
- Default=String(Пуск)
+ Default=String(Start)
  link(onData,11125554:doValue,[(567,48)(567,79)(515,79)(515,90)])
 }
 Add(RealArray,9600804,1099,182)
@@ -723,7 +723,7 @@ Add(GL_Material,10644220,665,420)
 }
 Add(Memory,11125554,525,84)
 {
- Default=String(Стоп)
+ Default=String(Stop)
  link(onData,13892305:doCaption,[])
 }
 Add(If_else,8187456,742,133)
@@ -752,7 +752,7 @@ Add(Button,13892305,574,84)
  Width=65
  Height=25
  Font=[Times New Roman,12,1,0,1]
- Caption="Стоп"
+ Caption="Stop"
  Point(doCaption)
  link(onClick,15024986:doNext,[])
 }
@@ -766,7 +766,7 @@ Add(Label,14811544,287,28)
  Width=414
  Height=19
  Font=[Times New Roman,10,1,0,1]
- Caption="Скорость вращения по оси град/кадр             X             Y             Z              W"
+ Caption="Rotation speed in degrees/frame             X             Y             Z              W"
 }
 Add(GL_Material,12290773,511,497)
 {

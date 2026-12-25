@@ -17,7 +17,7 @@ Add(Button,13116887,112,287)
  Left=10
  Top=15
  Width=70
- Caption="Connect"
+ Caption="Подключиться"
  link(onClick,2822398:doConnect,[])
 }
 Add(Edit,6842903,168,238)
@@ -62,7 +62,7 @@ Add(Button,5398867,112,329)
  Left=10
  Top=45
  Width=70
- Caption="Disconnect"
+ Caption="Разъединить"
  link(onClick,2822398:doDisconnect,[(156,335)(156,300)])
 }
 Add(Button,12461663,112,385)
@@ -70,7 +70,7 @@ Add(Button,12461663,112,385)
  Left=10
  Top=85
  Width=70
- Caption="Read ADC"
+ Caption="Читать ADC"
  link(onClick,14476998:doGetADCValue,[])
 }
 Add(Button,16568543,112,441)
@@ -78,7 +78,7 @@ Add(Button,16568543,112,441)
  Left=10
  Top=110
  Width=70
- Caption="Frequncy"
+ Caption="Фракция"
  link(onClick,14476998:doADCFreq,[(156,447)(156,398)])
 }
 Add(Edit,5018102,168,341)
@@ -95,7 +95,7 @@ Add(Label,15189579,476,336)
  Top=115
  Width=22
  Height=17
- Caption="freq"
+ Caption="Фрик"
 }
 Add(Label,8095336,280,441)
 {
@@ -111,7 +111,7 @@ Add(Label,14465852,476,385)
  Top=115
  Width=34
  Height=17
- Caption="Value:"
+ Caption="Значение:"
 }
 Add(Grapher,5118136,280,385)
 {
@@ -143,8 +143,8 @@ Add(KE_DetectDevices,2669301,112,77)
 }
 Add(Message,14620155,287,133)
 {
- Message="Not found"
- Caption="KernelChip devices not found in you system!"
+ Message="Не найден"
+ Caption="Устройства Кернелчипа не найдены в вашей системе!"
  Icon=3
 }
 Add(If_else,16599267,168,133)

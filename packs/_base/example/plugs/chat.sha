@@ -1,7 +1,7 @@
 Make(cpp)
 Add(MainForm,1,56,56)
 {
- Caption="Чат: обработка сообщений"
+ Caption="Chat: Message processing"
 }
 Add(Edit,2,56,150)
 {
@@ -41,5 +41,5 @@ Add(Label,6,56,510)
  Top=412
  Width=600
  Height=20
- Caption="Команды: #REG:имя, #JOIN:комната, #TEXT:текст. Остальные команды — ошибка."
+ Caption="Commands: #REG:name, #JOIN:room, #TEXT:text. The rest of the commands are wrong."
 }

@@ -1,4 +1,4 @@
-﻿*Запуск 50 блокнотов(кнопка Execute) и их закрытие(кнопка Close)
+*Launching and closing of 50 notebooks
 Make(cpp)
 Add(DoData,61074,154,189)
 {

@@ -21,14 +21,16 @@ class HiasmWebBrowser : public QWidget {
 class HiasmWebBrowser : public QWebEngineView {
 #endif
 public:
-    explicit HiasmWebBrowser(QWidget *parent);
 #ifdef Q_OS_WIN
+    explicit HiasmWebBrowser(QWidget *parent, bool checkEdge = true);
     ~HiasmWebBrowser() override;
     QUrl url() const;
     void reload();
     void back();
     void forward();
     void stop();
+#else
+    explicit HiasmWebBrowser(QWidget *parent);
 #endif
     void navigate(const QString &address);
     void navigateInitially(const QString &address);

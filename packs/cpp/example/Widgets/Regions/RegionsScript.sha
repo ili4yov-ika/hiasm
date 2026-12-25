@@ -1,4 +1,4 @@
-*Простой пример создания региона произвольной формы на основе RGN_Script#13#10--------------------------------------------------------#13#10Автор: Nic#13#10E-Mail: nic@savelovo.net
+*A simple example of creating an arbitrary region based on RGN_Script#13#10--------------------------------------------------------#13#10Author: Nick#13#10E-Mail: nic@savelovo.net
 Make(cpp)
 Add(MainForm,2953706,77,70)
 {

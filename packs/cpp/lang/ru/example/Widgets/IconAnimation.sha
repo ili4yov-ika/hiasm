@@ -1,4 +1,4 @@
-*������ ������ ���������� IconAnimation
+*Пример работы компонента IconAnimation
 Make(cpp)
 Add(MainForm,16062290,224,147)
 {
@@ -39,7 +39,7 @@ Add(Button,2534264,273,196)
  Left=10
  Top=150
  TabOrder=-1
- Caption="Start"
+ Caption="Запустить"
  link(onClick,12548373:doWork2,[(387,202)(387,174)])
 }
 Add(Button,2596384,273,231)
@@ -47,7 +47,7 @@ Add(Button,2596384,273,231)
  Left=70
  Top=150
  TabOrder=-1
- Caption="Stop"
+ Caption="Остановить"
  link(onClick,6255196:doStop,[(397,237)(397,181)])
 }
 Add(Image,13764438,595,175)
@@ -74,7 +74,7 @@ Add(Button,904127,273,266)
  Left=130
  Top=150
  TabOrder=-1
- Caption="Circle"
+ Caption="Круг"
  link(onClick,5066110:doSwitch,[])
 }
 Add(Switch,5066110,322,266)

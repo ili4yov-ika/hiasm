@@ -1,4 +1,4 @@
-*������ ������ ���������� GLabel � ������������ ���������� ��� ���������� � �������� �������
+*Пример работы компонента GLabel с возможностью управления его свойствами в реальном времени
 Make(cpp)
 Add(MainForm,15573324,56,112)
 {
@@ -6,7 +6,7 @@ Add(MainForm,15573324,56,112)
  Top=105
  Width=476
  Height=410
- Caption="GLabel"
+ Caption="Глабель"
  Icon=[ZIP5E07000078DAE594B10AC23010864F14BA88A374ABA3A30F20B8FA56ED6B3959044110044110C441848220886E0EE279E9D936A58DC9B9897FBFBFA497CB915E49011A74F93EA83B8C3D802E00F4C9148201705CA9E7C1FF29AA932821D5A44A39D39AC09AD6A2A5591372CDEA1025E49A3386772FE5D8FABD600C5D2D661D3EDDD28A5B9D9515B73AA4F5679CEB6C984AC33719EEDA325A9D6AC4453B46DB5211119EB93D93952A1EE5C7F7C8A46BF5B1540993AE4D32BEF98D009C74849B399B10D6B9989037E766E037849A0E430F63BF995A8DAF61807708F0F1F653B933426C935BE4881C2B878810D23C1BB5AA2F75FE1244]
  Position=1
  link(onCreate,2686175:doEvent1,[])
@@ -107,7 +107,7 @@ Add(Label,2981227,70,49)
  Width=95
  Height=17
  Font=[MS Sans Serif,8,1,0,1]
- Caption="HAlign"
+ Caption="Хелген"
  AutoSize=1
  Alignment=1
 }
@@ -118,7 +118,7 @@ Add(Label,6354326,77,49)
  Width=95
  Height=17
  Font=[MS Sans Serif,8,1,0,1]
- Caption="VAlign"
+ Caption="ВАЛАНГ"
  AutoSize=1
  Alignment=1
 }
@@ -129,7 +129,7 @@ Add(ComboBox,9986273,252,266)
  Width=80
  Height=21
  Strings=#6:taLeft|7:taRight|8:taCenter|
- Text="Alignment"
+ Text="Согласование"
  Point(doSelect)
  link(onClick,3921771:doAlignment,[(398,279)(398,139)])
 }
@@ -140,7 +140,7 @@ Add(ComboBox,14656924,252,336)
  Width=80
  Height=21
  Strings=#8:vaCenter|5:vaTop|8:vaBottom|
- Text="VAlignment"
+ Text="Увязка"
  Point(doSelect)
  link(onClick,3921771:doVAlignment,[(403,349)(403,146)])
 }
@@ -355,7 +355,7 @@ Add(Button,11099212,154,553)
  Width=90
  Font=[MS Sans Serif,8,1,0,1]
  TabOrder=-1
- Caption="Horizontal"
+ Caption="Горизонтальный"
  link(onClick,13238784:doSwitch,[])
 }
 Add(Switch,13238784,196,553)
@@ -371,7 +371,7 @@ Add(Button,10893592,231,567)
  Width=90
  Font=[MS Sans Serif,8,1,0,1]
  TabOrder=-1
- Caption="Underline"
+ Caption="Подчёркнуто"
  link(onClick,14975348:doSwitch,[])
 }
 Add(Switch,14975348,273,567)
@@ -403,7 +403,7 @@ Add(Edit,14452844,511,378)
  Left=200
  Top=350
  Width=90
- Text="Handle"
+ Text="Справляться"
  link(Str,3921771:Handle,[(517,324)(601,324)])
 }
 Add(Edit,14472393,497,294)
@@ -450,7 +450,7 @@ Add(Edit,14375767,196,77)
  Left=90
  Top=120
  Width=370
- Text="������ ����!"
+ Text="Привет Всем!"
  link(onEnter,215450:doEvent1,[])
 }
 Add(Label,1940599,133,49)
@@ -460,7 +460,7 @@ Add(Label,1940599,133,49)
  Width=80
  Height=17
  Font=[MS Sans Serif,8,1,0,1]
- Caption="Text"
+ Caption="Текст"
  AutoSize=1
  Alignment=1
 }
@@ -508,7 +508,7 @@ Add(Label,1610059,147,49)
  Width=80
  Height=17
  Font=[MS Sans Serif,8,1,0,1]
- Caption="Font"
+ Caption="Шрифт"
  AutoSize=1
  Alignment=1
 }
@@ -548,7 +548,7 @@ Add(GLabel,3921771,574,126)
  Align=2
  Font=[Arial,48,1,255,204]
  Cursor=2
- Hint="GLabel"
+ Hint="Глабель"
  ColorHover=16711680
  Caption=""
  AutoSize=1

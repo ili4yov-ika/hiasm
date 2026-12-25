@@ -1,4 +1,4 @@
-*Пример построения графика разности двух заданных функций
+*Example of plotting the difference graph of two given functions
 Make(cpp)
 Add(MainForm,16184661,84,161)
 {

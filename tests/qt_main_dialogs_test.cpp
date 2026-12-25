@@ -650,6 +650,13 @@ int main(int argc, char **argv) {
     auto *catalog = window.findChild<QTreeWidget *>("projectCatalog");
     if (window.dockCount() != 8 || !catalog || catalog->topLevelItemCount() < 4)
         return fail("Workspace docks and package examples must be available");
+    for (const auto *name : {"Core", "cpp", "fasm2", "web", "modules"}) {
+        const auto packages = catalog->findItems(QString::fromLatin1(name), Qt::MatchExactly);
+        if (packages.size() != 1 || packages.first()->childCount() != 2 ||
+            packages.first()->child(0)->text(0) != "English" ||
+            packages.first()->child(1)->text(0) != QStringLiteral("Русский"))
+            return fail("The project catalog must show both languages for each built-in package");
+    }
     auto *buildMode = window.findChild<QComboBox *>("buildMode");
     if (!buildMode || !buildMode->isEnabled() || buildMode->currentIndex() != 0)
         return fail("Default C++ build mode");

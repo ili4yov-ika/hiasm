@@ -4,7 +4,7 @@ Add(MainForm,7786457,70,126)
 {
  Width=531
  Height=682
- Caption="Correction Errors"
+ Caption="РћС€РёР±РєР° РєРѕСЂСЂРµРєС‚РёСЂРѕРІРєРё"
  Position=1
 }
 Add(Button,13514000,70,49)
@@ -12,7 +12,7 @@ Add(Button,13514000,70,49)
  Left=230
  Top=300
  TabOrder=-1
- Caption="Encode"
+ Caption="РљРѕРґ"
  link(onClick,6676169:doEvent1,[])
 }
 Add(Button,5887242,70,665)
@@ -20,7 +20,7 @@ Add(Button,5887242,70,665)
  Left=230
  Top=615
  TabOrder=-1
- Caption="Repair"
+ Caption="Р РµРјРѕРЅС‚"
  link(onClick,7958494:doEvent1,[])
 }
 Add(Label,15501990,70,168)
@@ -30,7 +30,7 @@ Add(Label,15501990,70,168)
  Width=506
  Height=17
  Font=[MS Sans Serif,8,1,128,1]
- Caption="Пример восстановления данных RS-кодами (255,223,16)"
+ Caption="РџСЂРёРјРµСЂ РІРѕСЃСЃС‚Р°РЅРѕРІР»РµРЅРёСЏ РґР°РЅРЅС‹С… RS-РєРѕРґР°РјРё (255,223,16)"
  AutoSize=1
  Alignment=2
 }
@@ -105,7 +105,7 @@ Add(Label,9877906,574,196)
  Top=157
  Width=68
  Height=17
- Caption="Hash-сумма:"
+ Caption="Hash-СЃСѓРјРјР°:"
 }
 Add(For,10582294,161,84)
 {
@@ -127,7 +127,7 @@ Add(Convertor,10419292,252,84)
 }
 Add(StrCat,2971160,322,84)
 {
- @Hint=#14:Исходный текст|
+ @Hint=#14:РСЃС…РѕРґРЅС‹Р№ С‚РµРєСЃС‚|
  Point(doClear)
  link(Str1,13773089:Var3,[(328,72)(293,72)])
  AddHint(59,-29,97,13,@Hint)
@@ -217,7 +217,7 @@ Add(StreamCopy,16601694,735,322)
 }
 Add(MemoryStream,2125050,735,224)
 {
- @Hint=#19:Блок восстановления|
+ @Hint=#19:Р‘Р»РѕРє РІРѕСЃСЃС‚Р°РЅРѕРІР»РµРЅРёСЏ|
  Point(doPosition)
  AddHint(37,-35,126,13,@Hint)
 }
@@ -269,7 +269,7 @@ Add(Button,10738095,70,504)
  Left=230
  Top=445
  TabOrder=-1
- Caption="Sort"
+ Caption="РЎРѕСЂС‚РёСЂРѕРІРєР°"
  link(onClick,4189555:doEvent1,[])
 }
 Add(GetDataEx,13773089,287,119)
@@ -399,7 +399,7 @@ Add(Memory,9305115,623,826)
 }
 Add(StrCat,4929824,735,882)
 {
- @Hint=#21:Восстановленный текст|
+ @Hint=#21:Р’РѕСЃСЃС‚Р°РЅРѕРІР»РµРЅРЅС‹Р№ С‚РµРєСЃС‚|
  Point(doClear)
  link(Str1,16437922:Var3,[(741,870)(706,870)])
  AddHint(59,-29,138,13,@Hint)
@@ -433,7 +433,7 @@ Add(Label,8945889,854,945)
  Top=592
  Width=68
  Height=17
- Caption="Hash-сумма:"
+ Caption="Hash-СЃСѓРјРјР°:"
 }
 Add(Hashsum,7980241,700,994)
 {

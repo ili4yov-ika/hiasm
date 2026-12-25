@@ -42,8 +42,8 @@ Add(Edit,26462,147,91)
 }
 Add(Message,16958,378,49)
 {
- Message="Программа для перевода градусов в десятичную форму"
- Caption="Справка"
+ Message="Program for converting degrees to decimal form"
+ Caption="Help"
 }
 Add(Label,83259,259,105)
 {
@@ -52,7 +52,7 @@ Add(Label,83259,259,105)
  Width=75
  Height=20
  Font=[MS Sans Serif,8,0,0]
- Caption="Результат"
+ Caption="Result"
 }
 Add(Label,87447,98,49)
 {
@@ -60,7 +60,7 @@ Add(Label,87447,98,49)
  Width=55
  Height=20
  Font=[MS Sans Serif,8,0,0]
- Caption="Градусы"
+ Caption="Degrees"
 }
 Add(Label,91000,147,49)
 {
@@ -69,7 +69,7 @@ Add(Label,91000,147,49)
  Width=55
  Height=20
  Font=[MS Sans Serif,8,0,0]
- Caption="Минуты"
+ Caption="Minutes"
 }
 Add(Button,95892,70,168)
 {
@@ -78,7 +78,7 @@ Add(Button,95892,70,168)
  Height=25
  TabOrder=4
  Font=[MS Sans Serif,8,0,0]
- Caption="Cчитать"
+ Caption="Calculate"
  link(onClick,5727:doCalc,[])
 }
 Add(Label,92600,196,49)
@@ -88,7 +88,7 @@ Add(Label,92600,196,49)
  Width=65
  Height=20
  Font=[MS Sans Serif,8,0,0]
- Caption="Секунды"
+ Caption="Seconds"
 }
 Add(Edit,52056,196,91)
 {
@@ -115,7 +115,7 @@ Add(Button,10507,322,49)
  Top=90
  Width=75
  Font=[MS Sans Serif,8,0,0]
- Caption="Справка"
+ Caption="Help"
  link(onClick,16958:doMessage,[])
 }
 Add(Memo,15381,259,49)
@@ -126,7 +126,7 @@ Add(Memo,15381,259,49)
  Height=90
  Ctl3D=1
  Font=[MS Sans Serif,8,0,0]
- Strings='Внимание, после нажатия клавиши "Считать" результат автоматически заносится в буфер обмена.'
+ Strings='Note: after pressing the "Calculate" key, the result is automatically copied to the clipboard.'
  AddType=1
  ReadOnly=0
 }

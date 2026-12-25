@@ -19,7 +19,7 @@ Add(Button,1916984,147,161)
  Left=5
  Top=125
  TabOrder=-1
- Caption="Open"
+ Caption="Открыть"
  link(onClick,10595781:doCreate,[])
 }
 Add(Button,6181510,147,210)
@@ -27,7 +27,7 @@ Add(Button,6181510,147,210)
  Left=70
  Top=125
  TabOrder=-1
- Caption="Close"
+ Caption="Закрыть"
  link(onClick,16711731:doEvent1,[])
 }
 Add(Image,11145138,364,168)

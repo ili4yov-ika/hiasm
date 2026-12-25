@@ -1,4 +1,4 @@
-*Реализация принципа "Бегущая строка" на основе компонента Надпись и на основе вывода текста на Изображение
+*Implementation of the "Marquee" principle based on the Label component and text output to Image
 Make(cpp)
 Add(ChildPanel,90391,315,56)
 {
@@ -67,7 +67,7 @@ Add(MainForm,91370,98,98)
 }
 Add(InfoTip,4509,231,119)
 {
- Info=#17:На основе графики|
+ Info=#17:Based on graphics|
  Font=[Arial,8,0,0,1]
  VAlign=2
  Width=134
@@ -108,7 +108,7 @@ Add(MathParse,13931,301,133)
 }
 Add(InfoTip,24288,231,21)
 {
- Info=#17:На основе надписи|
+ Info=#14:Based on label|
  Font=[Arial,8,0,0,1]
  Width=134
  Height=88

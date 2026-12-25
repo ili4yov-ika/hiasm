@@ -5,7 +5,7 @@ Add(MainForm,15261923,28,56)
  Top=105
  Width=695
  Height=650
- Caption="Big Bang"
+ Caption="Большой взрыв"
  Point(MouseX)
  Point(MouseY)
  Point(onResize)

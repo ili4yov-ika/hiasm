@@ -27,14 +27,14 @@ Add(Button,9723944,217,161)
 {
  Left=5
  Top=5
- Caption="Put"
+ Caption="Поставь"
  link(onClick,7658636:doPutItems,[])
 }
 Add(Button,1093469,217,210)
 {
  Left=5
  Top=165
- Caption="Get"
+ Caption="Возьмите"
  link(onClick,7658636:doGetItems,[(268,216)(268,174)])
 }
 Add(ListBox,4245728,448,147)
@@ -74,7 +74,7 @@ Add(Label,1921108,217,35)
  Left=145
  Top=10
  Width=365
- Caption="Drag and Drop items to Control below, then choice operation and push Put  "
+ Caption="Перетаскивать и сбрасывать предметы в управление внизу, затем выбирать операцию и толкать Put  "
  AutoSize=1
  Alignment=2
 }
@@ -83,7 +83,7 @@ Add(Label,2887597,273,35)
  Left=65
  Top=170
  Width=445
- Caption="After perform command Copy or Cut push command Paste"
+ Caption="После выполнения команды Копировать или вырезать команду Вставить"
  AutoSize=1
  Alignment=2
 }
@@ -93,7 +93,7 @@ Add(ComboBox,7952067,420,42)
  Top=5
  Width=75
  Height=21
- Strings=#4:Copy|3:Cut|
+ Strings=#10:Копировать|8:Вырезать|
  Text=""
  Point(Index)
  Point(doSelect)

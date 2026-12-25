@@ -261,8 +261,21 @@ ProjectTree::ProjectTree(QWidget *parent) : QTreeWidget(parent) {
 }
 
 void ProjectTree::addDirectory(const QString &name, const QString &path) {
+    addDirectory(invisibleRootItem(), name, path);
+}
+
+void ProjectTree::addExamples(const QString &name, const QString &english, const QString &russian) {
+    auto *package = new QTreeWidgetItem(this, {name});
+    package->setData(0, Directory, true);
+    package->setData(0, Loaded, true);
+    package->setIcon(0, style()->standardIcon(QStyle::SP_DirIcon));
+    addDirectory(package, QStringLiteral("English"), english);
+    addDirectory(package, QStringLiteral("Русский"), russian);
+}
+
+void ProjectTree::addDirectory(QTreeWidgetItem *parent, const QString &name, const QString &path) {
     if (!QFileInfo(path).isDir()) return;
-    auto *item = new QTreeWidgetItem(this, {name});
+    auto *item = new QTreeWidgetItem(parent, {name});
     item->setData(0, Path, path);
     item->setData(0, Directory, true);
     item->setToolTip(0, QDir::toNativeSeparators(path));

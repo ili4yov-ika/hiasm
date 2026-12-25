@@ -1,4 +1,4 @@
-*Заставка для рабочего стола на тему Новый год#13#10___________#13#10Автор: MAV#13#10e-mail: andreimaw@yandex.ru
+*Desktop wallpaper for the New Year theme#13#10___________#13#10Author: MAV#13#10e-mail: andreimaw@yandex.ru
 Make(cpp)
 Add(GL_GluTools,4593655,476,91)
 {
@@ -39,7 +39,7 @@ Add(GL_Point3D,8056367,525,49)
 }
 Add(MultiElement,12832518,616,91)
 {
- @Hint=#5:Ветки|
+ @Hint=#8:Branches|
  link(onEvent1,2718532:doWork1,[])
 }
 BEGIN_SDK
@@ -382,7 +382,7 @@ Add(GL_GTools,998101,336,231)
 }
 Add(MultiElement,8230860,700,91)
 {
- @Hint=#5:Шарик|
+ @Hint=#4:Ball|
  link(onEvent1,10131255:doEnabled,[])
 }
 BEGIN_SDK
@@ -523,7 +523,7 @@ Add(GL_Options,925226,714,287)
 }
 Add(MultiElement,2871436,294,175)
 {
- @Hint=#28:Динамические источники света|
+ @Hint=#21:Dynamic light sources|
  link(onEvent1,9071934:doPopMatrix,[])
 }
 BEGIN_SDK
@@ -668,7 +668,7 @@ BEGIN_SDK
 END_SDK
 Add(MultiElement,2718532,658,91)
 {
- @Hint=#45:Загрузка текстуры, наложение надписи на шарик|
+ @Hint=#44:Loading texture, overlaying text on the ball|
  link(onEvent1,8230860:doWork1,[])
 }
 BEGIN_SDK
@@ -701,7 +701,7 @@ BEGIN_SDK
   {
    Y=115
    Font=[Times New Roman,18,1,16777215,204]
-   Text="С новым 2009 Годом"
+   Text="Happy New Year 2009"
    link(onDraw,6087382:doEvent1,[(177,132)(177,164)(51,164)(51,195)])
    link(Bitmap,650799:Var1,[(111,114)(193,114)(193,142)])
   }
@@ -744,7 +744,7 @@ Add(GL_Options,10131255,742,91)
 }
 Add(MultiElement,12025328,35,70)
 {
- @Hint=#92:Устанавливает полноэкранный режим приложения и соотношение сторон при  BorderStyle - bsNone.|
+ @Hint=#85:Sets the application to full-screen mode and aspect ratio when BorderStyle is bsNone.|
  link(onEvent1,5471030:doWidth,[])
  link(onEvent2,5471030:doHeight,[])
 }
@@ -830,7 +830,7 @@ Add(LineBreak,3136276,28,49)
 }
 Add(InfoTip,2557943,287,154)
 {
- Info=#15:Отрисовка сцены|
+ Info=#15:Scene rendering|
  Width=603
  Height=186
 }

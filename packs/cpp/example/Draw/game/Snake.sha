@@ -1,4 +1,4 @@
-*Игра "Змейка"
+*Game "Snake"
 Make(cpp)
 Add(MainForm,82891,203,210)
 {
@@ -13,7 +13,7 @@ Add(MainForm,82891,203,210)
 }
 Add(MultiElement,80441,280,217)
 {
- @Hint=#51:Проверка столкновения змейки с кубиком=Столкновение|
+ @Hint=#44:Checking snake collision with cube=Collision|
  link(onEvent1,36681:doWork2,[(322,223)(322,190)(278,190)(278,153)])
  link(Data1,900366:Var2,[])
  link(Data2,4042278:Handle,[])
@@ -168,7 +168,7 @@ Add(PaintBox,4042278,280,56)
 }
 Add(MultiElement,36681,294,140)
 {
- @Hint=#46:Расчет движения змейки на поле=Расчет движения|
+ @Hint=#56:Calculating snake movement on field=Movement calculation|
  link(Data1,900366:Var3,[(300,107)])
 }
 BEGIN_SDK
@@ -268,7 +268,7 @@ BEGIN_SDK
   }
   Add(MultiElement,74261,210,91)
   {
-   @Hint=#33:Сдвиг тела змейки по Х=Сдвиг по Х|
+   @Hint=#35:Shifting snake body along X=Shift X|
    @IsLib=True
    link(Data1,12069019:Var1,[(216,79)])
    link(Data2,49927:Value,[])
@@ -353,7 +353,7 @@ BEGIN_SDK
   }
   Add(MultiElement,28508,147,287)
   {
-   @Hint=#35:Обработка нажатия клавиш=Управление|
+   @Hint=#30:Processing key presses=Control|
    link(onEvent1,49927:doValue,[(198,293)(198,41)])
    link(onEvent2,26672:doValue,[(370,300)(370,27)])
   }
@@ -495,7 +495,7 @@ BEGIN_SDK
   END_SDK
   Add(MultiElement,9868749,497,112)
   {
-   @Hint=#32:Вставка нового звена=Новое звено|
+   @Hint=#27:Inserting new link=New link|
    link(Data1,12069019:Var3,[(503,79)])
    link(Data2,984864:Var3,[(510,86)])
    link(Data3,85418:Count,[(517,74)(475,74)])
@@ -556,19 +556,19 @@ BEGIN_SDK
 END_SDK
 Add(LinkTip,18109,35,63)
 {
- Link="Проверка столкновения=multi://80441"
+ Link="Check for collisions=multi://80441"
  Font=[MS Sans Serif,8,0,16711680,1]
 }
 Add(InfoTip,96469,35,21)
 {
- Info=#13:Игра "Змейка"|
+ Info=#12:Game "Snake"|
  Font=[Arial,16,1,0,1]
  Width=295
  Height=25
 }
 Add(LinkTip,35260,35,84)
 {
- Link="Расчет движения змейки=multi://36681"
+ Link="Move the snake=multi://36681"
  Font=[MS Sans Serif,8,0,16711680,1]
 }
 Add(GetDataEx,900366,273,98)

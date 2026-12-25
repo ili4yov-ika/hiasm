@@ -354,7 +354,7 @@ Add(GetDataEx,16322915,826,378)
 }
 Add(Message,13998188,168,399)
 {
- Message="Прямоугольники можно перетаскивать наведя на них курсор и зажав левую кнопку мыши.\r\nПри этом прямоугольники не смогут накладываться друг на друга.\r\n"
+ Message="Drag each rectangle with the left mouse button.\r\nThe rectangles cannot overlap.\r\n"
 }
 Add(Timer,1195605,126,399)
 {

@@ -2,7 +2,7 @@ Make(cpp)
 Add(MainForm,2953706,49,21)
 {
  Height=268
- Caption="Windows tweaker"
+ Caption="Твикер окон"
  link(onCreate,11401075:doData,[])
 }
 Add(CtrlPalette,14130078,119,84)
@@ -12,12 +12,12 @@ Add(CtrlPalette,14130078,119,84)
  Color=-16777196
  Layout="vert"
  SelectedFont=[MS Sans Serif,8,0,16777215,1]
- Caption="System"
+ Caption="Система"
  CFont=[MS Sans Serif,8,1,8388608,1]
  BColor=-16777200
  Padding=0
  ItemHeight=20
- Strings=#7:Autorun|5:Other|6:Item 3|
+ Strings=#10:Автозапуск|6:Прочие|7:Пункт 3|
  IconsManager="icons"
  IndexManager="indexer"
  BoxDrawManager="dbox"
@@ -49,12 +49,12 @@ Add(CtrlPalette,5091757,119,140)
  Color=-16777196
  Layout="vert"
  SelectedFont=[MS Sans Serif,8,0,16777215,1]
- Caption="Palette demo"
+ Caption="Демо-демонстрация Palette"
  CFont=[MS Sans Serif,8,1,8388608,1]
  BColor=-16777200
  Padding=0
  ItemHeight=20
- Strings=#6:Item 1|6:Item 2|6:Item 3|
+ Strings=#7:Пункт 1|7:Пункт 2|7:Пункт 3|
  IconsManager="icons"
  IndexManager="indexer"
  BoxDrawManager="dbox"
@@ -72,10 +72,10 @@ Add(CtrlPalette,7642075,119,196)
  Color=-16777196
  Layout="vert"
  SelectedFont=[MS Sans Serif,8,4,16711680,1]
- Caption="Palette demo"
+ Caption="Демо-демонстрация Palette"
  CFont=[MS Sans Serif,8,1,8388608,1]
  BColor=-16777200
- Strings=#6:Item 1|6:Item 2|6:Item 3|
+ Strings=#7:Пункт 1|7:Пункт 2|7:Пункт 3|
  IconsManager="icons"
  IndexManager="indexer"
  link(onClick,9017227:doWork3,[(179,202)])
@@ -107,7 +107,7 @@ Add(BoxDrawManager,2856264,357,189)
 }
 Add(ChildPanel,15774177,238,84)
 {
- @Hint=#7:Pannels|
+ @Hint=#6:Панели|
 }
 BEGIN_SDK
   Add(EditMulti,14695361,21,21)
@@ -128,7 +128,7 @@ BEGIN_SDK
   }
   Add(ChildPanel,4805467,161,56)
   {
-   @Hint=#7:Autorun|
+   @Hint=#10:Автозапуск|
   }
   BEGIN_SDK
     Add(EditMulti,8285485,21,21)
@@ -153,7 +153,7 @@ BEGIN_SDK
      Left=20
      Top=10
      Width=320
-     Caption="Disables Autoplay on drives of unknown type"
+     Caption="Отключить диски неизвестного типа"
      Point(onClick)
      link(onClick,6507941:doWork1,[(319,76)])
     }
@@ -171,7 +171,7 @@ BEGIN_SDK
      Left=20
      Top=60
      Width=320
-     Caption="Disables Autoplay on removable drives"
+     Caption="Отключить автопроигрывание на съемных дисках"
      Point(onClick)
      link(onClick,16536808:doWork2,[])
     }
@@ -180,7 +180,7 @@ BEGIN_SDK
      Left=20
      Top=85
      Width=320
-     Caption="Disables Autoplay on fixed drives"
+     Caption="Отключить автоигра на фиксированных дисках"
      Point(onClick)
      link(onClick,3769452:doWork2,[])
     }
@@ -189,7 +189,7 @@ BEGIN_SDK
      Left=20
      Top=110
      Width=320
-     Caption="Disables Autoplay on network drives"
+     Caption="Автомобильная игра на сетевых дисках"
      Point(onClick)
      link(onClick,1210884:doWork2,[])
     }
@@ -198,7 +198,7 @@ BEGIN_SDK
      Left=20
      Top=135
      Width=320
-     Caption="Disables Autoplay on CD-ROM drives"
+     Caption="Автоиграть на дисках CD-ROM"
      Point(onClick)
      link(onClick,13925901:doWork2,[])
     }
@@ -207,7 +207,7 @@ BEGIN_SDK
      Left=20
      Top=160
      Width=320
-     Caption="Disables Autoplay on RAM disks"
+     Caption="Отключить автоплей на дисках RAM"
      Point(onClick)
      link(onClick,12778142:doWork2,[])
     }
@@ -216,7 +216,7 @@ BEGIN_SDK
      Left=20
      Top=185
      Width=320
-     Caption="Disables Autoplay on drives of unknown type"
+     Caption="Отключить диски неизвестного типа"
      Point(onClick)
      link(onClick,1377126:doWork2,[])
     }
@@ -311,7 +311,7 @@ BEGIN_SDK
   }
   Add(ChildPanel,8721466,161,98)
   {
-   @Hint=#7:Autorun|
+   @Hint=#10:Автозапуск|
   }
   BEGIN_SDK
     Add(EditMulti,8285485,21,21)
@@ -336,7 +336,7 @@ BEGIN_SDK
      Left=20
      Top=10
      Width=320
-     Caption="Turn off welcome screen"
+     Caption="Выключить экран приветствия"
      Point(onClick)
      link(onClick,8518732:doWrite,[(232,76)(232,55)(128,55)(128,76)])
     }
@@ -373,7 +373,7 @@ BEGIN_SDK
      Left=20
      Top=35
      Width=320
-     Caption="Turn on Num Lock at system startup"
+     Caption="Включите Num Lock при запуске системы"
      Point(onClick)
      link(onClick,16354650:doOperation,[(327,125)(327,118)])
     }
@@ -398,7 +398,7 @@ BEGIN_SDK
      Left=20
      Top=60
      Width=320
-     Caption="Do not check low disk space"
+     Caption="Не проверять пространство с низким диском"
      Point(onClick)
      link(onClick,13703104:doWrite,[(232,181)(232,160)(128,160)(128,181)])
     }
@@ -413,7 +413,7 @@ BEGIN_SDK
   END_SDK
   Add(ChildPanel,14923081,161,140)
   {
-   @Hint=#7:Autorun|
+   @Hint=#10:Автозапуск|
   }
   BEGIN_SDK
     Add(EditMulti,8285485,21,21)
@@ -449,12 +449,12 @@ BEGIN_SDK
      Top=85
      Width=60
      Height=17
-     Caption="Item 3 page"
+     Caption="Пункт 3 Стр."
     }
   END_SDK
   Add(ChildPanel,7012287,161,182)
   {
-   @Hint=#7:Autorun|
+   @Hint=#10:Автозапуск|
   }
   BEGIN_SDK
     Add(EditMulti,8285485,21,21)
@@ -490,12 +490,12 @@ BEGIN_SDK
      Top=85
      Width=60
      Height=17
-     Caption="Item 1 page"
+     Caption="Пункт 1 Стр."
     }
   END_SDK
   Add(ChildPanel,770701,161,224)
   {
-   @Hint=#7:Autorun|
+   @Hint=#10:Автозапуск|
   }
   BEGIN_SDK
     Add(EditMulti,8285485,21,21)
@@ -531,7 +531,7 @@ BEGIN_SDK
      Top=85
      Width=60
      Height=17
-     Caption="Item 2 page"
+     Caption="Пункт 2 Стр."
     }
   END_SDK
 END_SDK

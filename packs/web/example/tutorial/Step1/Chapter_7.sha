@@ -1,8 +1,8 @@
-*Chapter 7: Использование таблицы для выравнивания формы
+*Chapter 7: Use of the Table to Equalize Form
 Make(web)
 Add(InfoTip,9564197,7,308)
 {
- Info=#6:Важно!|
+ Info=#11:It matters!|
  Font=[MS Sans Serif,12,1,255,1]
  Transparent=1
  Width=323
@@ -10,7 +10,7 @@ Add(InfoTip,9564197,7,308)
 }
 Add(InfoTip,5292217,14,329)
 {
- Info=#351:  Элементы формы могут распологаться в любом месте HTML приложения и чередоваться с выводом любых других тегов. Единственное условие правильной работы формы это вставка элементов внутри нее, т.е. после точки onPrint. При любых других расположениях элементы не будут считаться принадлежащими к данной форме и информация, введенная в них будет потерена.|
+ Info=#388:  The elements of the form may be spread anywhere in the XML application and alternated with the conclusion of any other tags. The only condition for the correct operation of the form is the insertion of the elements within it, i.e. after the point onPrent. At any other location, the elements will not be considered to belong to the form and the information entered therein will be lost.|
  Frame=1
  HAlign=0
  Width=309
@@ -43,13 +43,13 @@ Add(HTM_Title,10304836,301,105)
 }
 Add(VisualText,3973328,357,105)
 {
- Lines=#55:Chapter 7: Использование таблицы для выравнивания формы|
+ Lines=#44:Chapter 7: Use of the Table to Equalize Form|
  Width=326
  Point(doPrint)
 }
 Add(VisualText,13714669,301,203)
 {
- Lines=#103:В данном примере показано, каким образом можно упорядочить элементы формы с использованием HTML таблицы|
+ Lines=#43:Lay out the form controls in an HTML table.|
  Width=382
  Height=32
  Point(doPrint)
@@ -95,7 +95,7 @@ Add(HTM_Edit,13808929,525,308)
 }
 Add(HTM_Submit,9796973,525,504)
 {
- Value="Отправить"
+ Value="Submit"
 }
 Add(HTM_Td,16261266,469,504)
 {
@@ -127,7 +127,7 @@ Add(Hub,12582895,413,259)
 }
 Add(VisualText,15432651,525,259)
 {
- Lines=#15:Первый параметр|
+ Lines=#15:First parameter|
  Width=109
  Point(doPrint)
 }
@@ -150,13 +150,13 @@ Add(Hub,9232807,413,357)
 }
 Add(VisualText,8160666,525,357)
 {
- Lines=#15:Второй параметр|
+ Lines=#16:Second parameter|
  Width=109
  Point(doPrint)
 }
 Add(VisualText,3900649,525,455)
 {
- Lines=#15:Кнопка отправки|
+ Lines=#11:Send button|
  Width=109
  Point(doPrint)
 }

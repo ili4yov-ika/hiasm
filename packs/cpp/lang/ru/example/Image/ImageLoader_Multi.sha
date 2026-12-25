@@ -17,7 +17,7 @@ Add(Button,12242450,133,280)
  Width=70
  Height=25
  TabOrder=-1
- Caption="Load Files"
+ Caption="Загрузка файлов"
  link(onClick,13268199:doEvent1,[])
 }
 Add(Repeat,5895942,448,413)

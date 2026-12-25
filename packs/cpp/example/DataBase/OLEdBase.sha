@@ -1,4 +1,4 @@
-*Пример работы с файлом dBase#13#10______________________#13#10Автор: nesco
+*Example working with file dBase#13#10______________________#13#10Author: nesco
 Make(cpp)
 Add(MainForm,3171043,119,84)
 {
@@ -24,7 +24,7 @@ Add(Button,941652,119,189)
  Top=5
  Width=75
  TabOrder=-1
- Caption="Подключить"
+ Caption="Connect"
  link(onClick,2142462:doOpen,[])
 }
 Add(OLEdb_Query,11136757,280,189)

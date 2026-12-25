@@ -1,4 +1,4 @@
-*Отображение гистограм двух функций на одном графике
+*Display histogram of two functions on one graph
 Make(cpp)
 Add(MainForm,16184661,84,161)
 {

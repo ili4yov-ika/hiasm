@@ -3,7 +3,7 @@ Add(MainForm,1,28,28)
 {
  Width=500
  Height=225
- Caption="Снимок области окна"
+ Caption="Window area image"
  Point(Handle)
 }
 Add(Button,2,112,28)
@@ -11,7 +11,7 @@ Add(Button,2,112,28)
  Left=14
  Top=14
  Width=176
- Caption="Снять область слева"
+ Caption="Remove left area"
  link(onClick,5:doCreateRect,[])
 }
 Add(GroupBox,3,28,98)
@@ -20,7 +20,7 @@ Add(GroupBox,3,28,98)
  Top=60
  Width=200
  Height=130
- Caption="Область снимка"
+ Caption="Photo area"
  Color=#EDF6FF
 }
 Add(Label,4,112,98)
@@ -28,7 +28,7 @@ Add(Label,4,112,98)
  Left=34
  Top=104
  Width=165
- Caption="Эта область с закруглением"
+ Caption="This area is rounded."
 }
 Add(RGN_RoundRect,5,196,28)
 {

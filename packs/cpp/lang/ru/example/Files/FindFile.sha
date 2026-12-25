@@ -1,4 +1,4 @@
-*Поиск файлов по части имени
+*РџРѕРёСЃРє С„Р°Р№Р»РѕРІ РїРѕ С‡Р°СЃС‚Рё РёРјРµРЅРё
 Make(delphi)
 Add(MainForm,47236,161,133)
 {
@@ -93,7 +93,7 @@ BEGIN_SDK
    Height=40
    Font=[Arial,8,0,0,1]
    Layout="all"
-   Caption="Find"
+   Caption="РќР°Р№С‚Рё"
    link(onClick,75168:doSearch,[])
   }
   Add(StrCase,44041,231,98)

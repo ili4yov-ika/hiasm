@@ -63,7 +63,7 @@ Add(Memory,3935874,322,168)
 }
 Add(InfoTip,2981795,161,14)
 {
- Info=#163:Пример использования компонента ODBC  для получения информации об установленных в системе ODBC драйверах и источниках данных ( Data Source Name ) с их атрибутами. |
+ Info=#160:Example of using the ODBC component to obtain information about ODBC drivers and data sources (Data Source Name) installed in the system with their attributes. |
  Font=[MS Sans Serif,8,0,255,1]
  Frame=1
  Transparent=1

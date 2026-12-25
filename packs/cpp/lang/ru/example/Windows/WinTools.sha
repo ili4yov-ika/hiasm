@@ -1,4 +1,4 @@
-﻿*Управление окнами Windows
+*Управление окнами Windows
 Make(cpp)
 Add(MainForm,18141,56,91)
 {
@@ -40,7 +40,7 @@ BEGIN_SDK
    Top=5
    Width=75
    Font=[Arial,8,0,0,1]
-   Caption="Hide"
+   Caption="Скрыть"
    link(onClick,32148:doWork2,[])
   }
   Add(Button,60593,10,9)
@@ -58,7 +58,7 @@ BEGIN_SDK
    Top=5
    Width=75
    Font=[Arial,8,0,0,1]
-   Caption="Show"
+   Caption="Показать"
    link(onClick,32148:doWork3,[(121,97)(121,69)])
   }
   Add(Button,69494,70,21)
@@ -67,7 +67,7 @@ BEGIN_SDK
    Top=5
    Width=75
    Font=[Arial,8,0,0,1]
-   Caption="Close"
+   Caption="Закрыть"
    link(onClick,32148:doWork1,[(121,27)(121,55)])
   }
 END_SDK

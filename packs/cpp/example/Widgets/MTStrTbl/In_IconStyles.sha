@@ -1,4 +1,4 @@
-*ѕример работы таблицы MTStrTbl в режиме отображени€ иконок
+*Example of the MTStrTbl table in icon mode
 Make(cpp)
 Add(MainForm,14842589,196,140)
 {

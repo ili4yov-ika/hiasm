@@ -29,7 +29,7 @@ Add(VisualText,3973328,357,105)
 {
  @Width=32
  @Height=32
- Lines=#35:Chapter 4: Использование переменных|
+ Lines=#27:Chapter 4: Use of variables|
  Width=242
  Point(doPrint)
 }
@@ -37,7 +37,7 @@ Add(VisualText,13714669,301,203)
 {
  @Width=32
  @Height=32
- Lines=#85:В этом примере демонстрируется использование элемента Memory при различных параметрах|
+ Lines=#74:This example shows the use of the Memory element for different parameters.|
  Width=298
  Height=32
  Point(doPrint)
@@ -46,14 +46,14 @@ Add(InfoTip,9564197,21,259)
 {
  @Width=265
  @Height=287
- Info=#6:Важно!|
+ Info=#11:It matters!|
  Transparent=1
 }
 Add(InfoTip,5292217,28,266)
 {
  @Width=251
  @Height=302
- Info=#520:  Попробуйте у элемента Memory внутри контейнера поставить св-во Extern=False и запустить программу. Теперь при каждом нажатие сслылки "тег div" программа всегда будет выводить только 10 подряд идущих элементов div. Связано такое поведение с тем, что при Extern=False внутренняя переменная элемента Memory объявляется в заголовке текущего контейнера, а не в заголовке всего проекта и поэтому при каждом вызове метода контейнера эта переменная автоматически создается заного и инициализируется значением из св-ва Default.|
+ Info=#525:  Try the "Teg div" element inside the container to put St. Etern=False and start the program. Now, at each click, the program will always remove only 10 consecutive running elements div. This behavior is related to the fact that, in Excel=False, the internal variable Memory is announced in the heading of the current container rather than in the heading of the entire project, and therefore, at every call of the container method, this variable is automatically created sedative and initialized by the value of St. Default.|
  HAlign=0
 }
 Add(HTM_A,9543757,301,294)
@@ -101,7 +101,7 @@ Add(CSS,2647888,357,154)
 }
 Add(Echo,8456779,413,294)
 {
- Message=#7:тег div|
+ Message=#7:tag div|
 }
 Add(HTM_A,14895253,301,350)
 {

@@ -1,4 +1,4 @@
-*Отрисовка градиента
+*Gradient rendering
 Make(cpp)
 Add(MainForm,8140,308,210)
 {
@@ -17,7 +17,7 @@ Add(GetDataEx,6938020,231,301)
 }
 Add(MultiElementEx,2935633,308,322)
 {
- @Hint=#7:Надпись|
+ @Hint=#7:Caption|
  link(X1,13443232:Var3,[(314,254)])
  link(X11,6969773:Var3,[(321,247)])
  link(Data,6938020:Var3,[(328,310)])

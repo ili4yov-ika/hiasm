@@ -1,7 +1,7 @@
 Make(cpp)
 Add(MainForm,1,56,56)
 {
- Caption="Проверка файла"
+ Caption="File Check"
  Width=637
  Height=446
 }
@@ -19,7 +19,7 @@ Add(Button,3,56,240)
  Top=20
  Width=110
  Height=26
- Caption="Проверить"
+ Caption="Check"
  link(onClick,4:doExecute,[])
 }
 Add(Code,4,56,330)
@@ -43,7 +43,7 @@ Add(Button,6,56,510)
  Top=412
  Width=110
  Height=26
- Caption="Сброс"
+ Caption="Reset"
  link(onClick,7:doExecute,[])
 }
 Add(Code,7,56,600)
@@ -56,5 +56,5 @@ Add(Label,8,56,690)
  Top=448
  Width=600
  Height=20
- Caption="Проверка через std::filesystem; результат записывает Memo.doAdd."
+ Caption="Checking through std::filessystem; the result is recorded by Memo.doAdd."
 }

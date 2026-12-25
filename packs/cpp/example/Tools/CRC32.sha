@@ -1,4 +1,4 @@
-*Расчет CRC различными методами#13#10_______#13#10Автор: jeka_kam@mail.ru
+*CRC calculation by various methods#13#10_______#13#10Author: jeka_kam@mail.ru
 Make(cpp)
 ver(4.03 build 180)
 Add(MainForm,4317713,42,28)
@@ -250,11 +250,11 @@ Add(Label,11820039,42,98)
  Width=190
  Height=13
  Font=[Times New Roman,8,7,32768,204]
- Caption=" Допустимые варианты записи HEX"
+ Caption=" Allowed HEX recording variants"
 }
 Add(LinkTip,13666728,441,84)
 {
- @Hint=#30:Нажмите удерживая клавишу Ctrl|
+ @Hint=#32:Press while holding the Ctrl key|
  Link="http://www.lammertbies.nl/comm/info/crc-calculation.html"
  Font=[MS Sans Serif,8,0,16711680,1]
 }

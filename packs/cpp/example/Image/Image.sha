@@ -1,4 +1,4 @@
-*Снятие скриншота и сохранение его в указанном файле
+*Screenshot capture and save to specified file
 Make(cpp)
 Add(MainForm,6482,70,147)
 {

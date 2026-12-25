@@ -1,4 +1,4 @@
-*Сравнение производительности технологий Конструктора
+*РЎСЂР°РІРЅРµРЅРёРµ РїСЂРѕРёР·РІРѕРґРёС‚РµР»СЊРЅРѕСЃС‚Рё С‚РµС…РЅРѕР»РѕРіРёР№ РљРѕРЅСЃС‚СЂСѓРєС‚РѕСЂР°
 Make(cpp)
 Add(MainForm,2925456,98,84)
 {
@@ -9,7 +9,7 @@ Add(Button,1016704,154,84)
  @Hint=#
  Left=5
  Top=20
- Caption="Start"
+ Caption="Р—Р°РїСѓСЃС‚РёС‚СЊ"
  link(onClick,13150694:doEvent1,[])
 }
 Add(TimeCounter,7191915,336,84)
@@ -206,7 +206,7 @@ Add(TimeCounter,2464597,336,581)
 Add(StrCat,10802240,560,637)
 {
  @Hint=#
- Str1="С++: "
+ Str1="РЎ++: "
  link(onStrCat,5083424:doWork2,[])
 }
 Add(InlineCode,9136725,448,581)
@@ -388,7 +388,7 @@ Add(ProcInfo,5986150,147,294)
 Add(FormatStr,8100601,203,294)
 {
  @Hint=#
- Mask="%1(%2Ггц)"
+ Mask="%1(%2Р“РіС†)"
  link(onFString,850301:doWork2,[])
  link(Str1,5986150:Name,[(209,279)(126,279)(126,338)(160,338)])
  link(Str2,5986150:MaxClockSpeed,[(216,280)(240,280)(240,338)(181,338)])
@@ -434,7 +434,7 @@ Add(Button,13716277,644,217)
  @Hint=#
  Left=225
  Top=245
- Caption="Copy"
+ Caption="РљРѕРїРёСЂРѕРІР°С‚СЊ"
  link(onClick,9415504:doPutText,[])
 }
 Add(Clipboard,9415504,700,217)

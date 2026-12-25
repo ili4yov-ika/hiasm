@@ -3,7 +3,7 @@ Add(InfoTip,1,24,20)
 {
  @Width=680
  @Height=116
- Info=#23:Welcome to HiAsm Studio|0:|39:Visual programming with C++17 and GTK4.|73:This Core document is a tutorial: it does not need to be compiled or run.|
+ Info=#23:Welcome to HiAsm Studio|0:|39:Visual programming with C++17 and Qt 6.|73:This Core document is a tutorial: it does not need to be compiled or run.|
  HAlign=0
  Margin=12
 }

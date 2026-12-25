@@ -3,7 +3,7 @@ Add(InfoTip,900,24,18)
 {
  @Width=680
  @Height=145
- Info=#26:Именованные провода кабеля|0:|127:Кабель объединяет именованные значения. В C++ урок использует структуру с вложенными полями и меняет канал, сохраняя остальные.|
+ Info=#11:Cable wires|0:|135:The cable connects the known values. In C++, the lesson uses a structure with embedded fields and changes the channel, saving the rest.|
  HAlign=0
  Margin=12
 }

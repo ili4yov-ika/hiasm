@@ -1,11 +1,11 @@
-*Отрисовка градиента
+*РћС‚СЂРёСЃРѕРІРєР° РіСЂР°РґРёРµРЅС‚Р°
 Make(cpp)
 Add(MainForm,8140,308,210)
 {
  Left=312
  Top=234
  Font=[Arial,8,0,0,1]
- Caption="Gradient"
+ Caption="РЎР»Р°Р±РѕСЃС‚СЊ"
 }
 Add(GetDataEx,13443232,238,245)
 {
@@ -17,7 +17,7 @@ Add(GetDataEx,6938020,231,301)
 }
 Add(MultiElementEx,2935633,308,322)
 {
- @Hint=#7:Надпись|
+ @Hint=#7:РќР°РґРїРёСЃСЊ|
  link(X1,13443232:Var3,[(314,254)])
  link(X11,6969773:Var3,[(321,247)])
  link(Data,6938020:Var3,[(328,310)])
@@ -36,7 +36,7 @@ BEGIN_SDK
   Add(Img_Text,2789688,112,140)
   {
    Font=[Arial,48,1,8421504,204]
-   Text="Gradient"
+   Text="РЎР»Р°Р±РѕСЃС‚СЊ"
    Point(X)
    Point(Y)
    link(onDraw,955889:doDraw,[])
@@ -47,7 +47,7 @@ BEGIN_SDK
   Add(Img_Text,955889,161,140)
   {
    Font=[Arial,48,1,0,204]
-   Text="Gradient"
+   Text="РЎР»Р°Р±РѕСЃС‚СЊ"
    Point(X)
    Point(Y)
    link(Bitmap,429324:Var3,[(167,121)])

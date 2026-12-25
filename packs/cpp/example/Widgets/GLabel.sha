@@ -1,4 +1,4 @@
-*Пример работы компонента GLabel с возможностью управления его свойствами в реальном времени
+*Example of GLabel component operating with real-time properties
 Make(cpp)
 Add(MainForm,15573324,56,112)
 {
@@ -450,7 +450,7 @@ Add(Edit,14375767,196,77)
  Left=90
  Top=120
  Width=370
- Text="Привет Всем!"
+ Text="Hey, everybody!"
  link(onEnter,215450:doEvent1,[])
 }
 Add(Label,1940599,133,49)

@@ -3,7 +3,7 @@ Add(InfoTip,900,24,18)
 {
  @Width=680
  @Height=145
- Info=#16:Общая библиотека|0:|144:Библиотека экспортирует hiasm_run, вызываемый хостом. На Windows создаётся DLL, на Linux и macOS используется формат общей библиотеки платформы.|
+ Info=#15:General library|0:|129:The library exports hiasm_run caused by the host. Windows produces DLL, Linux and MacOS use the platform's common library format.|
  HAlign=0
  Margin=12
 }

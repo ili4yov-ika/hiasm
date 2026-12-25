@@ -2,7 +2,7 @@ Make(cpp)
 Add(MainForm,10690639,252,119)
 {
  Width=492
- Caption="RAM benchmark"
+ Caption="Контрольный показатель ВДА"
  BorderStyle=3
  link(onCreate,8100601:doString,[])
 }
@@ -10,7 +10,7 @@ Add(Button,12689665,161,189)
 {
  Left=5
  Top=20
- Caption="Start"
+ Caption="Запустить"
  link(onClick,16437976:doEvent1,[])
 }
 Add(ListBox,12557048,364,133)
@@ -24,7 +24,7 @@ Add(Button,13716277,301,357)
 {
  Left=5
  Top=60
- Caption="Copy"
+ Caption="Копировать"
  link(onClick,4101020:doString,[])
 }
 Add(Clipboard,9415504,420,357)
@@ -102,7 +102,7 @@ Add(HubEx,12021884,343,266)
 Add(FormatStr,8100601,301,133)
 {
  DataCount=4
- Mask="%1 (%2���), L2 = %3x%4"
+ Mask="%1 (%2Ггц), L2 = %3x%4"
  link(onFString,999432:doWork2,[])
  link(Str1,6578321:ExtendedCpuName,[])
  link(Str2,6578321:Frequency,[])

@@ -1,4 +1,4 @@
-*Chapter 2: HTML приложение с использованием тегов
+*Chapter 2: HTML Application using tags
 Make(web)
 Add(HtmlEntryPoint,16563582,21,105)
 {
@@ -27,13 +27,13 @@ Add(HTM_Title,10304836,245,105)
 }
 Add(VisualText,3973328,301,105)
 {
- Lines=#49:Chapter 2: HTML приложение с использованием тегов|
+ Lines=#38:Chapter 2: HTML Application using tags|
  Width=291
  Point(doPrint)
 }
 Add(VisualText,13714669,245,161)
 {
- Lines=#113:Попробуем вставить на страницу некоторые HTML теги, которые позволят отображать информацию в более наглядном виде|
+ Lines=#114:Let's try to insert some XML tags on the page that will allow you to display the information in a more visual way.|
  Width=347
  Height=32
  Point(doPrint)
@@ -85,32 +85,32 @@ Add(HTM_Td,14309692,413,371)
 }
 Add(VisualText,8097816,469,224)
 {
- Lines=#11:Колонка 1.1|
+ Lines=#10:Column 1.1|
  Width=70
  Point(doPrint)
 }
 Add(VisualText,3584666,469,273)
 {
- Lines=#11:Колонка 1.2|
+ Lines=#10:Column 1.2|
  Width=70
  Height=17
  Point(doPrint)
 }
 Add(VisualText,12746793,469,322)
 {
- Lines=#11:Колонка 2.1|
+ Lines=#10:Column 2.1|
  Width=70
  Point(doPrint)
 }
 Add(VisualText,1587462,469,371)
 {
- Lines=#11:Колонка 2.2|
+ Lines=#10:Column 2.2|
  Width=70
  Point(doPrint)
 }
 Add(InfoTip,9564197,14,371)
 {
- Info=#6:Важно!|
+ Info=#11:It matters!|
  Font=[MS Sans Serif,12,1,255,1]
  Transparent=1
  Width=365
@@ -118,7 +118,7 @@ Add(InfoTip,9564197,14,371)
 }
 Add(InfoTip,5292217,21,392)
 {
- Info=#318:  Большинство тегов HTML являются двойными(все используемые в этом примере теги как раз такие). Поэтому элементы, идущие после точки onPrint оказываются внутри двойного тега и становятся для него дочерними. Для того, чтобы теги разместить последовательно друг за другом используйте элемент Hub, как показано в примере.|
+ Info=#249:  The majority of XML tags are doubles (all the tags used in this example are these). So the elements that follow the onPrent do appear inside the double tag and become subsidiaries for it. Use the Hub element consecutively, as shown in the example.|
  Frame=1
  HAlign=0
  Width=351

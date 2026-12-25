@@ -1,4 +1,4 @@
-*Chapter 3: Динамическая вставка тегов HTML
+*Chapter 3: Dynamic display of XML tags
 Make(web)
 Add(HtmlEntryPoint,16563582,21,105)
 {
@@ -27,20 +27,20 @@ Add(HTM_Title,10304836,301,105)
 }
 Add(VisualText,3973328,357,105)
 {
- Lines=#42:Chapter 3: Динамическая вставка тегов HTML|
+ Lines=#38:Chapter 3: Dynamic display of XML tags|
  Width=242
  Point(doPrint)
 }
 Add(VisualText,13714669,301,203)
 {
- Lines=#87:В этом примере демонстрируется возможность вывода различных тегов HTML в тело документа|
+ Lines=#52:Use JavaScript to change the HTML content of a page.|
  Width=298
  Height=32
  Point(doPrint)
 }
 Add(InfoTip,9564197,21,245)
 {
- Info=#6:Важно!|
+ Info=#11:It matters!|
  Font=[MS Sans Serif,12,1,255,1]
  Transparent=1
  Width=260
@@ -48,7 +48,7 @@ Add(InfoTip,9564197,21,245)
 }
 Add(InfoTip,5292217,28,266)
 {
- Info=#518:  Поскольку в структуре объектов JavaScript все теги имеют свои уникальные Id, то получить доступ к ним можно из любого места скрипта по их имени. В связи с этим вызов метода doHTML у двух различных элементов div, но с одинаковым Id будет адресован к одному и тому же физическому объекту JavaScript. Учитывая эту особенность JavaScript вы можете тянуть все связи к одному методу doHTML одного единственного элемента или сделать несколько элементов div с одинаковым полем Id - результат в любом случае будет одинаковым.|
+ Info=#191:  JavaScript finds an HTML element by its Id. Two doHTML calls that target the same Id update the same element. Use a single element with that Id and connect both updates to its doHTML point.|
  Frame=1
  HAlign=0
  Width=246
@@ -68,7 +68,7 @@ Add(HTM_Div,14857281,301,245)
 }
 Add(Echo,2186489,413,350)
 {
- Message="тег table"
+ Message="tag table"
 }
 Add(Hub,315774,245,203)
 {
@@ -100,7 +100,7 @@ Add(CSS,2647888,357,154)
 }
 Add(Echo,8456779,413,294)
 {
- Message="тег div"
+ Message="tag div"
 }
 Add(HTM_A,14895253,301,350)
 {
@@ -129,7 +129,7 @@ BEGIN_SDK
   BEGIN_SDK
     Add(HCEditor,11351551,6,6)
     {
-     VarCount=#28:Body=Содержит тело документа|47:Head=Содержит заголовок документа(если он есть)|
+     VarCount=#38:Body=Contains the body of the document|48:Head=Contains the title of the document (if any)|
      link(doPrint,11655787:doPrint,[(20,12)(20,48)])
     }
     Add(HTM_Div,11655787,35,42)
@@ -168,7 +168,7 @@ BEGIN_SDK
   BEGIN_SDK
     Add(HCEditor,11351551,6,6)
     {
-     VarCount=#28:Body=Содержит тело документа|47:Head=Содержит заголовок документа(если он есть)|
+     VarCount=#38:Body=Contains the body of the document|48:Head=Contains the title of the document (if any)|
      link(doPrint,4864600:doPrint,[(24,12)(24,48)])
     }
     Add(HTM_Table,4864600,42,42)
@@ -200,15 +200,15 @@ BEGIN_SDK
     }
     Add(Echo,5863964,259,42)
     {
-     Message="колонка 1"
+     Message="Column 1"
     }
     Add(Echo,9869518,259,98)
     {
-     Message="колонка 2"
+     Message="Column 2"
     }
     Add(Echo,3548110,259,154)
     {
-     Message="колонка 3"
+     Message="Column 3"
     }
   END_SDK
   Add(StrCat,16189218,105,56)

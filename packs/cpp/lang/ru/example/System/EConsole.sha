@@ -2,7 +2,7 @@ Make(cpp)
 Pos(0,0)
 Add(Console,3544674,84,112)
 {
- Title="Test"
+ Title="Испытание"
  Point(doTextAttribute)
  link(onStart,6143440:doEvent1,[])
  link(Point,15851547:Point,[])

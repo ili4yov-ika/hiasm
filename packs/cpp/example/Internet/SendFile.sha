@@ -1,4 +1,4 @@
-*Отсылка файлов между компьютерами в сети или в Internet.
+*File transfer between computers on the network or Internet.
 Make(cpp)
 Add(MainForm,89020,28,105)
 {

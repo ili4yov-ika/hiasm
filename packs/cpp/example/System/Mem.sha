@@ -1,4 +1,4 @@
-*Монитор виртуальной и физической памяти памяти
+*Monitor virtual and physical memory
 Make(cpp)
 Add(ProgressBar,23810,301,126)
 {

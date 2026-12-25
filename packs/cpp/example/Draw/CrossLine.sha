@@ -7,7 +7,7 @@ Add(MainForm,9929235,70,175)
 }
 Add(Img_Line,7576544,511,231)
 {
- @Hint=#7:Линия 2|
+ @Hint=#6:Line 2|
  Point1=6946841
  Point2=3473616
  Color=255
@@ -50,7 +50,7 @@ Add(Timer,14138341,28,231)
 }
 Add(Counter,3380661,70,231)
 {
- @Hint=#16:Считаем импульсы|
+ @Hint=#15:Counting pulses|
  Max=359
  link(onNext,8756041:doCalc,[])
  AddHint(102,-75,112,13,@Hint)
@@ -140,7 +140,7 @@ Add(Label,2129633,735,238)
 }
 Add(InfoTip,987140,126,182)
 {
- Info=#36:Вычисление координат подвижной линии|
+ Info=#38:Calculating coordinates of moving line|
  Font=[MS Sans Serif,8,0,255,204]
  Frame=2
  Width=176
@@ -148,7 +148,7 @@ Add(InfoTip,987140,126,182)
 }
 Add(InfoTip,5268721,469,133)
 {
- Info=#25:Отрисовка подвижной линии|
+ Info=#21:Rendering moving line|
  Font=[MS Sans Serif,8,0,255,1]
  Frame=2
  Width=162
@@ -156,7 +156,7 @@ Add(InfoTip,5268721,469,133)
 }
 Add(InfoTip,10593205,371,133)
 {
- Info=#27:Отрисовка неподвижной линии|
+ Info=#25:Rendering stationary line|
  Font=[MS Sans Serif,8,0,255,1]
  Frame=2
  Width=85
@@ -164,7 +164,7 @@ Add(InfoTip,10593205,371,133)
 }
 Add(InfoTip,9998842,679,133)
 {
- Info=#27:Индикатор пересечения линий|
+ Info=#27:Line intersection indicator|
  Font=[MS Sans Serif,8,0,255,1]
  Frame=2
  Width=218
@@ -172,7 +172,7 @@ Add(InfoTip,9998842,679,133)
 }
 Add(InfoTip,16420762,679,224)
 {
- Info=#16:Вывод координат |18:точки пересечения |
+ Info=#19:Output coordinates |20:intersection points |
  Font=[MS Sans Serif,8,0,255,1]
  Frame=2
  HAlign=2

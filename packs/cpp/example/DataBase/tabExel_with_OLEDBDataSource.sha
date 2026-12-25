@@ -1,4 +1,4 @@
-*Пример работы с таблицей Excel через источник данных OLEDB#13#10______________________#13#10Автор: nesco
+*Example of working with an Excel table via OLEDB data source#13#10______________________#13#10Author: nesco
 Make(cpp)
 Add(MainForm,3171043,70,168)
 {
@@ -16,7 +16,7 @@ Add(Button,941652,273,322)
  Top=5
  Width=75
  TabOrder=-1
- Caption="Подключить"
+ Caption="Connect"
  link(onClick,5366140:doOpen,[])
 }
 Add(StringTable,6078793,546,294)
@@ -62,7 +62,7 @@ Add(FormatStr,5564056,462,196)
 }
 Add(FormatStr,10216816,490,238)
 {
- Mask="SELECT * FROM `%1`.`Лист1$` `Лист1$` ORDER BY `Лист1$`.Пункт"
+ Mask="SELECT * FROM `%1`.`Р›РёСЃС‚1$` `Р›РёСЃС‚1$` ORDER BY `Р›РёСЃС‚1$`.РџСѓРЅРєС‚"
  Point(FString)
  link(onFString,15254124:doText,[])
 }

@@ -3,7 +3,7 @@ Add(MainForm,2953706,21,105)
 {
  Width=423
  Height=292
- Caption="Local chat"
+ Caption="Местный чат"
  Point(onClose)
  link(onCreate,12458043:doLoad,[])
  link(onClose,12458043:doSave,[])
@@ -20,7 +20,7 @@ Add(TCP_Client,11603059,266,210)
 }
 Add(MultiElementEx,14145238,273,322)
 {
- @Hint=#4:auth|
+ @Hint=#4:Auth|
  link(onData,2966025:doWork2,[])
  link(Name,1579001:Var,[])
 }
@@ -77,7 +77,7 @@ BEGIN_SDK
 END_SDK
 Add(MultiElementEx,1197695,273,364)
 {
- @Hint=#4:list|
+ @Hint=#6:список|
  link(onData,9779199:doWork3,[(319,370)])
 }
 BEGIN_SDK
@@ -174,7 +174,7 @@ Add(TreeViewTrain,8952025,616,266)
 }
 Add(MultiElementEx,13448828,560,266)
 {
- @Hint=#4:list|
+ @Hint=#6:список|
  link(onClear,11523344:doWork2,[])
  link(Stream,9175330:Var3,[(566,254)])
 }
@@ -508,7 +508,7 @@ BEGIN_SDK
      Width=220
      Height=92
      Visible=1
-     Caption="Change you nick"
+     Caption="Изменишь тебя."
      Point(doShowModal)
     }
     Add(Edit,693780,238,70)
@@ -533,7 +533,7 @@ BEGIN_SDK
      Left=100
      Top=45
      Layout="horz"
-     Caption="Cancel"
+     Caption="Отмена"
      link(onClick,4379268:doWork3,[(228,167)])
     }
     Add(LayoutSpacer,16594555,301,161)
@@ -600,7 +600,7 @@ BEGIN_SDK
 END_SDK
 Add(MultiElementEx,3922963,525,147)
 {
- @Hint=#14:Command sender|
+ @Hint=#21:Командный отправитель|
  @IsLib=True
 }
 BEGIN_SDK
@@ -665,7 +665,7 @@ Add(HubEx,11523344,595,259)
 }
 Add(MultiElementEx,16478027,560,378)
 {
- @Hint=#5:state|
+ @Hint=#9:Состояние|
  link(Stream,1239326:Var3,[(566,366)])
 }
 BEGIN_SDK
@@ -777,7 +777,7 @@ Add(HubEx,6415664,252,315)
 }
 Add(MultiElementEx,5652726,560,427)
 {
- @Hint=#4:nick|
+ @Hint=#3:ник|
  link(Stream,1239326:Var2,[(566,416)(552,416)])
 }
 BEGIN_SDK
@@ -877,7 +877,7 @@ Add(If_else,8794068,245,476)
 }
 Add(MultiElementEx,9297149,343,588)
 {
- @Hint=#14:Command sender|
+ @Hint=#21:Командный отправитель|
  elink(3922963)
  link(onSend,2416804:doWork3,[(389,594)])
  link(cmd,10970741:Value,[])

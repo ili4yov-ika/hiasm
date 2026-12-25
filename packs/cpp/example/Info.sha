@@ -1,4 +1,4 @@
-﻿*Первая программа
+*First program
 Make(cpp)
 Add(Button,41171,315,161)
 {
@@ -10,14 +10,14 @@ Add(Button,41171,315,161)
 }
 Add(InfoTip,2504,84,21)
 {
- Info=#205:HiAsm позволяет очень быстро и очень легко создавать программы для Windows  без единой строчки кода! И при всем при этом HiAsm прост и удобен в освоении, а так же всячески помогает Вам встроенной справкой.|
+ Info=#233:HiAsm allows you to create Windows programs very quickly and very easily without writing a single line of code! At the same time, HiAsm is simple and convenient to learn, and it helps you in every way with its built-in documentation.|
  Font=[Times New Roman,10,1,8388608,1]
  Width=393
  Height=74
 }
 Add(InfoTip,31043,98,105)
 {
- Info=#47:Это главная форма интерфейсного проекта в HiAsm|
+ Info=#55:This is the main form of the interface project in HiAsm|
  Font=[Times New Roman,9,0,0,1]
  Width=183
  Height=109
@@ -27,7 +27,7 @@ Add(Message,40705,399,161)
 }
 Add(InfoTip,66559,294,119)
 {
- Info=#40:Пример программы "Hello world!!" в HiAsm|
+ Info=#47:Example of the "Hello world!!" program in HiAsm|
  Font=[Times New Roman,9,0,0,1]
  Width=162
  Height=81

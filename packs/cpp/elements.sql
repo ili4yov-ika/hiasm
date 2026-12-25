@@ -1563,6 +1563,7 @@ INSERT INTO elements (name,info,tab,pos,hash) SELECT name,info,7,6,'' FROM plann
 INSERT INTO elements (name,info,tab,pos,hash) SELECT name,info,7,7,'' FROM planned_elements WHERE group_name='Media' AND name='Record';
 INSERT INTO elements (name,info,tab,pos,hash) SELECT name,info,7,8,'' FROM planned_elements WHERE group_name='Media' AND name='VolControl';
 INSERT INTO elements (name,info,tab,pos,hash) SELECT name,info,7,9,'' FROM planned_elements WHERE group_name='Media' AND name='PlayMIDI';
+INSERT INTO elements (name,info,tab,pos,hash) VALUES('MediaCapture','Captures cameras and microphones and encodes media streams',7,10,'');
 INSERT INTO elements (name,info,tab,pos,hash) SELECT name,info,7,29,'' FROM planned_elements WHERE group_name='Media' AND name='DirectShowPlayer';
 INSERT INTO elements (name,info,tab,pos,hash) SELECT name,info,7,57,'' FROM planned_elements WHERE group_name='Media' AND name='VolumeDetector';
 INSERT INTO elements (name,info,tab,pos,hash) SELECT name,info,7,58,'' FROM planned_elements WHERE group_name='Media' AND name='VolumeSummator';
@@ -1732,25 +1733,25 @@ INSERT INTO elements (name,info,tab,pos,hash) VALUES
   ('TranslateText','Translates text from the active Qt catalog',19,3,'');
 
 INSERT INTO elements (name,info,tab,pos,hash) VALUES
-  ('*Widgets_QtDesigner','Qt Designer',1,1200,''),
-  ('CommandLinkButton','Command link with a description',1,1202,''),
-  ('DialogButtonBox','Standard dialog buttons',1,1203,''),
-  ('ListView','Model-backed list',1,1204,''),
-  ('ModelTreeView','Model-backed tree',1,1205,''),
-  ('TableView','Model-backed table',1,1206,''),
-  ('ColumnView','Hierarchy displayed in columns',1,1207,''),
-  ('UndoView','Undo and redo history',1,1208,''),
-  ('ToolBox','Expandable pages with nested schemes',1,1209,''),
-  ('StackedWidget','Stack of pages with nested schemes',1,1210,''),
-  ('Frame','Frame or horizontal and vertical line',1,1211,''),
-  ('MdiArea','Workspace for multiple subwindows',1,1212,''),
-  ('DockWidget','Dock panel with a nested scheme',1,1213,''),
-  ('FontComboBox','Qt font-family picker',1,1214,''),
-  ('TimeEdit','Time input',1,1216,''),
-  ('Dial','Rotary numeric control',1,1219,''),
-  ('KeySequenceEdit','Keyboard-shortcut recorder',1,1220,''),
-  ('TextBrowser','Read-only HTML and text viewer',1,1221,''),
-  ('GraphicsView','Interactive view of a 2D scene',1,1222,''),
-  ('CalendarWidget','Full calendar with date selection',1,1223,''),
-  ('LCDNumber','Seven-segment numeric display',1,1224,''),
-  ('OpenGLWidget','OpenGL rendering surface',1,1225,'');
+  ('CommandLinkButton','Command link with a description',1,81,''),
+  ('DialogButtonBox','Standard dialog buttons',1,82,''),
+  ('FontComboBox','Qt font-family picker',1,83,''),
+  ('TimeEdit','Time input',1,84,''),
+  ('Dial','Rotary numeric control',1,85,''),
+  ('KeySequenceEdit','Keyboard-shortcut recorder',1,86,''),
+  ('CalendarWidget','Full calendar with date selection',1,87,''),
+  ('LCDNumber','Seven-segment numeric display',1,250,''),
+  ('GraphicsView','Interactive view of a 2D scene',1,251,''),
+  ('OpenGLWidget','OpenGL rendering surface',1,252,''),
+  ('VideoPlayer','Plays video files and streams with LibVLC',1,253,''),
+  ('ToolBox','Expandable pages with nested schemes',1,350,''),
+  ('StackedWidget','Stack of pages with nested schemes',1,351,''),
+  ('MdiArea','Workspace for multiple subwindows',1,352,''),
+  ('DockWidget','Dock panel with a nested scheme',1,353,''),
+  ('ListView','Model-backed list',1,450,''),
+  ('ModelTreeView','Model-backed tree',1,451,''),
+  ('TableView','Model-backed table',1,452,''),
+  ('ColumnView','Hierarchy displayed in columns',1,453,''),
+  ('TextBrowser','Read-only HTML and text viewer',1,454,''),
+  ('UndoView','Undo and redo history',1,550,''),
+  ('Frame','Frame or horizontal and vertical line',1,650,'');

@@ -1,4 +1,4 @@
-*Пример записи и считывания разных данных из файла
+*Example of writing and reading different data from a file
 Pos(0,0)
 Add(MainForm,5852141,553,154)
 {
@@ -15,7 +15,7 @@ Add(Label,4797409,28,21)
  Width=54
  Height=17
  Font=[MS Sans Serif,8,0,0]
- Caption="Описание"
+ Caption="Description"
 }
 Add(Edit,3978538,490,210)
 {
@@ -30,7 +30,7 @@ Add(Label,1714988,28,63)
  Top=45
  Width=55
  Font=[MS Sans Serif,8,0,0]
- Caption="Оценка"
+ Caption="Rating"
 }
 Add(RadioButton,2193180,350,7)
 {
@@ -86,7 +86,7 @@ Add(Button,8861993,266,273)
  Top=235
  Width=60
  Font=[MS Sans Serif,8,0,0]
- Caption="Сохранить"
+ Caption="Save"
  link(onClick,11308248:doExecute,[])
 }
 Add(Button,5494278,28,406)
@@ -95,7 +95,7 @@ Add(Button,5494278,28,406)
  Top=235
  Width=60
  Font=[MS Sans Serif,8,0,0]
- Caption="Открыть"
+ Caption="Open"
  link(onClick,11896306:doExecute,[])
 }
 Add(BitmapStream,13039316,609,455)
@@ -210,14 +210,14 @@ Add(HubEx,1579684,595,210)
 }
 Add(InfoTip,6222971,21,371)
 {
- Info='Загрузка'
+ Info='Loading'
  Font=[MS Sans Serif,8,0,0]
  Width=295
  Height=270
 }
 Add(InfoTip,15866689,322,259)
 {
- Info='Сохранение'
+ Info='Saving'
  Font=[MS Sans Serif,8,0,0]
  VAlign=2
  Width=330
@@ -225,7 +225,7 @@ Add(InfoTip,15866689,322,259)
 }
 Add(InfoTip,13019394,420,105)
 {
- Info=' Для загрузки картинки просто нажмите на неё. Этот способ выбран исключительно в демонстрационных целях.'
+ Info='To load an image, simply click on it. This method is chosen solely for demonstration purposes.'
  Font=[MS Sans Serif,8,0,0]
  Transparent=1
  HAlign=0

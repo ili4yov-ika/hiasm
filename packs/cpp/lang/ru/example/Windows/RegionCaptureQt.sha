@@ -1,0 +1,56 @@
+Make(cpp)
+Add(MainForm,1,28,28)
+{
+ Width=500
+ Height=225
+ Caption="Снимок области окна"
+ Point(Handle)
+}
+Add(Button,2,112,28)
+{
+ Left=14
+ Top=14
+ Width=176
+ Caption="Снять область слева"
+ link(onClick,5:doCreateRect,[])
+}
+Add(GroupBox,3,28,98)
+{
+ Left=14
+ Top=60
+ Width=200
+ Height=130
+ Caption="Область снимка"
+ Color=#EDF6FF
+}
+Add(Label,4,112,98)
+{
+ Left=34
+ Top=104
+ Width=165
+ Caption="Эта область с закруглением"
+}
+Add(RGN_RoundRect,5,196,28)
+{
+ Point1=3932174
+ Point2=12452054
+ rX=30
+ rY=30
+ link(onCreateRect,6:doCapture,[])
+}
+Add(ScreenShort,6,280,28)
+{
+ UseRegion=1
+ Color=#D5D5D5
+ Point(Region)
+ link(Handle,1:Handle,[])
+ link(Region,5:Result,[])
+ link(onCapture,7:doLoad,[])
+}
+Add(Image,7,364,28)
+{
+ Left=252
+ Top=60
+ Width=200
+ Height=130
+}

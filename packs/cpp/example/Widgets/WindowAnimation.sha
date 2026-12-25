@@ -1,4 +1,4 @@
-*Пример анимации окон и элементов формы#13#10---------------------#13#10Автор: Netspirit
+*Example of animation of windows and shape elements#13#10---------------------#13#10Author: Netspirit
 Make(cpp)
 Add(MainForm,8746903,483,294)
 {
@@ -27,7 +27,7 @@ Add(Button,11242272,105,182)
  Left=170
  Top=35
  Width=90
- Caption="Просмотр ->"
+ Caption="View ->"
  link(onClick,4801125:doData,[])
 }
 Add(Label,15764780,84,91)
@@ -36,7 +36,7 @@ Add(Label,15764780,84,91)
  Top=5
  Width=79
  Height=17
- Caption="Тип анимации:"
+ Caption="Type of animation:"
 }
 Add(Image,1331897,168,112)
 {
@@ -58,7 +58,7 @@ Add(Label,1491205,91,98)
  Top=260
  Width=108
  Height=17
- Caption="Скорость анимации:"
+ Caption="Animation speed:"
 }
 Add(Label,13704763,98,105)
 {
@@ -66,14 +66,14 @@ Add(Label,13704763,98,105)
  Top=325
  Width=88
  Height=17
- Caption="Заголовок окна:"
+ Caption="Window Header:"
 }
 Add(Edit,8423271,189,259)
 {
  Left=120
  Top=320
  Width=180
- Text="Калькулятор"
+ Text="Calculator"
 }
 Add(Button,14108554,112,322)
 {
@@ -102,14 +102,14 @@ Add(FindWindow,6878194,175,322)
 }
 Add(InfoTip,7401530,427,259)
 {
- Info=#23:Блок для анимации формы|13:при закрытии.|
+ Info=#19:Form Animation Unit|33:I'll be back in time for closing.|
  HAlign=2
  Width=155
  Height=144
 }
 Add(InfoTip,2349573,70,224)
 {
- Info=#23:Блок поиска окна по его|28:заголовку и запуска анимации|
+ Info=#33:The window-searching block on his|28:Heading and animation launch|
  HAlign=0
  Width=190
  Height=158
@@ -120,23 +120,23 @@ Add(Label,15156908,105,112)
  Top=295
  Width=165
  Height=17
- Caption="Анимация произвольного окна:"
+ Caption="Animation of the arbitrary window:"
 }
 Add(ListBox,5898679,399,98)
 {
- @Hint=#32:Содержит перечень типов анимации|
+ @Hint=#37:Contains a list of types of animation|
  Left=20
  Top=25
  Width=140
  Height=210
- Strings=#19:Выберите тип аним.:|13:AppearEllipse|16:DisappearEllipse|15:AppearRectangle|18:DisappearRectangle|18:AppearHorizontally|21:DisappearHorizontally|16:AppearVertically|19:DisappearVertically|16:AppearTelevision|19:DisappearTelevision|13:AppearFromTop|14:DisappearToTop|16:AppearFromBottom|17:DisappearToBottom|8:AppearCW|12:DisappearCCW|9:AppearCCW|11:DisappearCW|
+ Strings=#25:Select the type of anime.|13:AppearEllipse|16:DisappearEllipse|15:AppearRectangle|18:DisappearRectangle|18:AppearHorizontally|21:DisappearHorizontally|16:AppearVertically|19:DisappearVertically|16:AppearTelevision|19:DisappearTelevision|13:AppearFromTop|14:DisappearToTop|16:AppearFromBottom|17:DisappearToBottom|8:AppearCW|12:DisappearCCW|9:AppearCCW|11:DisappearCW|
  Point(Index)
  link(onClick,445564:doGetString,[])
 }
 Add(StrList,445564,448,63)
 {
- @Hint=#39:Содержит строки описания типов анимации|
- Strings=#62:Выберите тип анимации из списка вверху и нажмите "Просмотр"...|20:Появление из эллипса|21:Исчезновение в эллипс|27:Появление из прямоугольника|28:Исчезновение в прямоугольник|28:Разворачивание горизонтально|26:Сворачивание горизонтально|26:Разворачивание вертикально|24:Сворачивание вертикально|56:Разворачивание сначала по горизонтали, потом вертикально|54:Сворачивание сначала вертикально, потом по горизонтали|26:Разворачивание сверху вниз|24:Сворачивание снизу вверх|26:Разворачивание снизу вверх|24:Сворачивание сверху вниз|45:Появление по часовой стрелке (CW - ClockWise)|61:Исчезновение против часовой стрелки (CCW - Counter ClockWise)|32:Появление против часовой стрелки|31:Исчезновение по часовой стрелке|
+ @Hint=#44:Contains lines describing types of animation|
+ Strings=#46:Choose an animation above and click "Preview".|22:Reveal from an ellipse|20:Hide into an ellipse|23:Reveal from a rectangle|21:Hide into a rectangle|19:Expand horizontally|21:Collapse horizontally|17:Expand vertically|19:Collapse vertically|36:Expand horizontally, then vertically|38:Collapse vertically, then horizontally|15:Expand downward|15:Collapse upward|13:Expand upward|17:Collapse downward|16:Reveal clockwise|21:Hide counterclockwise|23:Reveal counterclockwise|14:Hide clockwise|
  Point(doGetString)
  Point(onGetString)
  link(onGetString,10676166:doText,[])
@@ -147,7 +147,7 @@ Add(Label,10676166,497,70)
  Top=245
  Width=218
  Height=42
- Caption="Выберите тип анимации из списка вверху и нажмите "Просмотр"..."
+ Caption="Select the type of animation from the top of the list and press вЂќSpeechвЂќ..."
  AutoSize=1
 }
 Add(TrackBar,7853884,301,112)
@@ -226,7 +226,7 @@ Add(Timer,2804235,301,322)
 }
 Add(InfoTip,3942635,273,294)
 {
- Info=#22:Анимированная заставка|
+ Info=#13:Animated item|
  HAlign=2
  Width=141
  Height=88

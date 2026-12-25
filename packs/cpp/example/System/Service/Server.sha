@@ -1,4 +1,4 @@
-*Сервер. После его запуска вы не увидите формы, но сможете посылать ему различные команды на выполнение программой Client
+*Server. After its launch, you will not see the form, but you can send it various commands to be executed by the Client program
 Pos(0,0)
 Add(Service,52078,20,105)
 {
@@ -30,7 +30,7 @@ Add(UDP,12446313,189,105)
 }
 Add(InfoTip,31368,147,21)
 {
- Info='Демонстрация построения фоновой программы Сервер для выполнения запросов от программ-Клиентов.'
+ Info='Demonstration of building the background Server program for executing requests from Client programs.'
  Font=[Times New Roman,11,2,0]
  Width=253
  Height=60

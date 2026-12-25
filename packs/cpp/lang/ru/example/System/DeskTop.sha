@@ -19,7 +19,7 @@ Add(Button,3120290,77,70)
  Left=315
  Top=210
  TabOrder=-1
- Caption="Load"
+ Caption="Загрузка"
  link(onClick,6607378:doExecute,[])
 }
 Add(Button,13497464,175,329)
@@ -27,7 +27,7 @@ Add(Button,13497464,175,329)
  Left=315
  Top=5
  TabOrder=-1
- Caption="Stretch"
+ Caption="Стритч"
  Data=Integer(0)
  link(onClick,10339187:doEvent1,[])
 }
@@ -36,7 +36,7 @@ Add(Button,12024844,175,364)
  Left=315
  Top=30
  TabOrder=-1
- Caption="Center"
+ Caption="Центр"
  Data=Integer(1)
  link(onClick,10749465:doEvent1,[])
 }
@@ -45,7 +45,7 @@ Add(Button,5558579,175,399)
  Left=315
  Top=55
  TabOrder=-1
- Caption="Tile"
+ Caption="Тяжелый"
  Data=Integer(2)
  link(onClick,1548090:doEvent1,[])
 }

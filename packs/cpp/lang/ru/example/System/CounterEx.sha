@@ -1,4 +1,4 @@
-*Светоэффект с музыкой#13#10( на основе примера Counter )
+*РЎРІРµС‚РѕСЌС„С„РµРєС‚ СЃ РјСѓР·С‹РєРѕР№#13#10( РЅР° РѕСЃРЅРѕРІРµ РїСЂРёРјРµСЂР° Counter )
 Make(cpp)
 Pos(0,0)
 Add(MainForm,50080,14,161)
@@ -7,7 +7,7 @@ Add(MainForm,50080,14,161)
  Top=345
  Width=328
  Height=78
- Caption="Counter"
+ Caption="РЎС‡РµС‚С‡РёРє"
  BorderStyle=3
  TaskBar=1
  link(onCreate,73951:doEvent2,[(65,202)(65,139)])
@@ -47,7 +47,7 @@ Add(CheckBox,20974,203,21)
  Width=130
  Height=15
  Font=[Arial,8,0,0,1]
- Caption="Snake"
+ Caption="Р—РјРµСЏ"
  link(onCheck,73951:doEvent1,[(244,27)(244,13)(9,13)(9,132)])
 }
 Add(MultiElement,46602,203,70)

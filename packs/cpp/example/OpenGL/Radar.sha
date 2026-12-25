@@ -1,4 +1,4 @@
-*Радар - отображаем пользователей
+*Radar - display users
 Make(cpp)
 Add(MainForm,15261923,21,77)
 {
@@ -177,7 +177,7 @@ Add(GL_Rotate,4097940,420,119)
 }
 Add(MultiElement,8944887,273,119)
 {
- @Hint=#12:Сетка радара|
+ @Hint=#10:Radar grid|
  link(onEvent1,10146942:doNext,[])
 }
 BEGIN_SDK
@@ -318,7 +318,7 @@ BEGIN_SDK
   }
   Add(MultiElement,3555132,805,84)
   {
-   @Hint=#36:Чередуем яркую линию с более темными|
+   @Hint=#38:Alternate bright line with darker ones|
    link(onEvent1,1385130:doRotate,[])
   }
   BEGIN_SDK
@@ -386,7 +386,7 @@ BEGIN_SDK
   }
   Add(MultiElement,3565595,756,35)
   {
-   @Hint=#36:Чередуем яркую линию с более темными|
+   @Hint=#38:Alternate bright line with darker ones|
    link(onEvent1,1191328:doPushMatrix,[])
    link(Data1,8593706:Position,[(762,25)(702,25)(702,76)(664,76)])
   }
@@ -430,25 +430,25 @@ BEGIN_SDK
   END_SDK
   Add(InfoTip,1555326,63,14)
   {
-   Info=#27:Внешний обод и ребра к нему|
+   Info=#35:Outer rim and edges connected to it|
    Width=386
    Height=60
   }
   Add(InfoTip,14112026,455,14)
   {
-   Info=#15:Внутренний обод|
+   Info=#9:Inner rim|
    Width=148
    Height=60
   }
   Add(InfoTip,11443240,651,7)
   {
-   Info=#42:Концентрические круги, сходящиеся к центру|
+   Info=#43:Concentric circles converging to the center|
    Width=344
    Height=67
   }
   Add(InfoTip,2060931,693,77)
   {
-   Info=#11:Спицы обода|
+   Info=#10:Rim spokes|
    VAlign=2
    Width=407
    Height=60
@@ -527,7 +527,7 @@ Add(Hub,2385019,371,119)
 }
 Add(MultiElementEx,8521697,469,14)
 {
- @Hint=#14:Цели на радаре|
+ @Hint=#16:Targets on radar|
  Mode=1
 }
 BEGIN_SDK
@@ -809,7 +809,7 @@ BEGIN_SDK
   }
   Add(InfoTip,7877037,406,105)
   {
-   Info=#46:На будущее: отрисовка текста с помощью текстур|
+   Info=#35:Future: drawing text using textures|
    Width=645
    Height=102
   }
@@ -902,7 +902,7 @@ Add(Math,12599389,567,329)
 }
 Add(InfoTip,15011929,287,315)
 {
- Info=#37:Создание списка ребер на ободе радара|
+ Info=#24:Create list of rim edges|
  VAlign=2
  Width=533
  Height=116
@@ -910,7 +910,7 @@ Add(InfoTip,15011929,287,315)
 }
 Add(InfoTip,9148397,287,217)
 {
- Info=#6:Эллипс|
+ Info=#7:Ellipse|
  VAlign=2
  HAlign=0
  Width=330
@@ -919,14 +919,14 @@ Add(InfoTip,9148397,287,217)
 }
 Add(InfoTip,14561046,511,98)
 {
- Info=#38:Луч радара с градиентной прозрачностью|
+ Info=#37:Radar beam with gradient transparency|
  Width=393
  Height=60
  Margin=3
 }
 Add(InfoTip,6023478,133,7)
 {
- Info=#30:Получение списка пользователей|
+ Info=#17:Get list of users|
  VAlign=2
  Width=225
  Height=81
@@ -934,7 +934,7 @@ Add(InfoTip,6023478,133,7)
 }
 Add(InfoTip,7127373,518,14)
 {
- Info=#32:Радар - отображаем пользователей|
+ Info=#21:Radar - display users|
  Font=[MS Sans Serif,18,1,0,1]
  Frame=1
  Transparent=1
@@ -943,18 +943,18 @@ Add(InfoTip,7127373,518,14)
 }
 Add(LinkTip,8740169,532,49)
 {
- Link="Цели на радаре=multi://8521697"
+ Link="Radar targets=multi://8521697"
  Font=[MS Sans Serif,8,4,16711680,1]
 }
 Add(LinkTip,9734389,532,70)
 {
- Link="Сетка радара=multi://8944887"
+ Link="Radar grid=multi://8944887"
  Font=[MS Sans Serif,8,4,16711680,1]
 }
 Add(InfoTip,6685351,14,343)
 {
  @Group=152808136
- Info=#9:Внимание!|
+ Info=#10:Attention!|
  Font=[MS Sans Serif,10,1,255,1]
  Transparent=1
  Width=225
@@ -964,7 +964,7 @@ Add(InfoTip,6685351,14,343)
 Add(InfoTip,12075799,21,364)
 {
  @Group=152808136
- Info=#133:Полноценная работа примера может быть обеспечена только при наличие выхода в Internet. Если такового нет, то на радаре не будет целей|
+ Info=#151:Full functionality of the example can only be ensured when an Internet connection is available. If there is none, there will be no targets on the radar|
  Frame=1
  HAlign=0
  Width=211

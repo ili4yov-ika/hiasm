@@ -6,14 +6,14 @@ Add(MainForm,19160,21,51)
  Width=402
  Height=338
  Font=[Arial,8,0,0,1]
- Caption="Mailer"
+ Caption="Мейлер"
 }
 Add(Button,87804,84,23)
 {
  Left=10
  Top=10
  Font=[Arial,8,0,0,1]
- Caption="Connect"
+ Caption="Подключиться"
  link(onClick,34270:doConnect,[(135,29)(135,106)])
 }
 Add(Memo,37677,273,149)
@@ -35,14 +35,14 @@ Add(Label,2225581,308,100)
  Left=145
  Top=15
  Font=[MS Sans Serif,8,0,0,1]
- Caption="Count:"
+ Caption="Количество:"
 }
 Add(Button,24970,84,107)
 {
  Left=70
  Top=10
  Font=[Arial,8,0,0,1]
- Caption="Read"
+ Caption="Читать"
  Data=Integer(1)
  link(onClick,34270:doRead,[])
 }

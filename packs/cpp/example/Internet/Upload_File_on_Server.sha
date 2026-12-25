@@ -18,7 +18,7 @@ Add(Button,9542592,147,287)
  Left=385
  Top=10
  Width=80
- Caption="Обзор..."
+ Caption="Overview..."
  link(onClick,16763806:doExecute,[])
 }
 Add(HTTP_FileUpload,3024452,301,336)
@@ -58,11 +58,11 @@ Add(Label,8524049,63,217)
  Top=60
  Width=60
  Height=17
- Caption="Имя хоста:"
+ Caption="Host name:"
 }
 Add(Edit,8741098,406,287)
 {
- @Hint=#13:Адрес сервера|34:(например: www.mysite.example.com)|
+ @Hint=#14:Server address|30:(e.g., www.mysite.example.com)|
  Left=120
  Top=55
  Width=165
@@ -75,7 +75,7 @@ Add(Label,3311355,70,224)
  Top=90
  Width=90
  Height=17
- Caption="Путь к странице:"
+ Caption="Path to page:"
 }
 Add(Label,558966,77,231)
 {
@@ -83,7 +83,7 @@ Add(Label,558966,77,231)
  Top=15
  Width=64
  Height=17
- Caption="Имя файла:"
+ Caption="File name:"
 }
 Add(Button,11953298,252,336)
 {
@@ -96,21 +96,21 @@ Add(Button,11953298,252,336)
 }
 Add(ODialog,16763806,203,287)
 {
- Title="Укажите файл для загрузки"
+ Title="Specify the file to upload"
  FileName=""
  link(onExecute,7614253:doText,[])
 }
 Add(InfoTip,8476350,42,336)
 {
  @Group=45671128
- Info=#29:Не забудьте указать имя поля,|19:в котором страница |21:ожидает получить файл|
+ Info=#38:Don't forget to specify the field name|18:in which the page |27:expects to receive the file|
  Font=[Arial,10,0,0,204]
  Width=204
  Height=53
 }
 Add(InfoTip,11085833,511,56)
 {
- Info=#39:Пример страницы на PHP, обрабатывающей |16:загрузку файлов.|0:|43:Сохраните следующий текст в файл upload.php|42:и разместите его в корне вашего локального|18:тестового сервера.|0:|6:<html>|6:<head>|41:  <title>Результат загрузки файла</title>|7:</head>|6:<body>|5:<?php|53:  $upload_dir = dirname($_SERVER['SCRIPT_FILENAME']);|26:  $max_size = 5*1024*1024;|26:  $field_name = 'my_file';|2:  |46:  if($_FILES[$field_name]["size"] > $max_size)|3:  {|64:    echo ('Размер файла превышает допустимые '.$max_size.' МБ');|9:    exit;|3:  }|31:  // Проверяем загружен ли файл|56:  if(is_uploaded_file($_FILES[$field_name]['tmp_name']))|3:  {|49:    // Если файл загружен успешно, перемещаем его|41:    // из временной директории в конечную|103:    move_uploaded_file($_FILES[$field_name]['tmp_name'], $upload_dir.'/'.$_FILES[$field_name]['name']);|4:  } |7:  else |3:  {|34:    echo('Ошибка загрузки файла');|3:  }|2:?>|7:</body>|7:</html>|
+ Info=#26:Example PHP page handling |13:file uploads.|0:|44:Save the following text to a file upload.php|38:and place it in the root of your local|12:test server.|0:|6:<html>|6:<head>|35:  <title>File Upload Result</title>|7:</head>|6:<body>|5:<?php|53:  $upload_dir = dirname($_SERVER['SCRIPT_FILENAME']);|26:  $max_size = 5*1024*1024;|26:  $field_name = 'my_file';|2:  |46:  if($_FILES[$field_name]["size"] > $max_size)|3:  {|56:    echo ('File size exceeds allowed '.$max_size.' MB');|9:    exit;|3:  }|31:  // РџСЂРѕРІРµСЂСЏРµРј Р·Р°РіСЂСѓР¶РµРЅ Р»Рё С„Р°Р№Р»|56:  if(is_uploaded_file($_FILES[$field_name]['tmp_name']))|3:  {|49:    // Р•СЃР»Рё С„Р°Р№Р» Р·Р°РіСЂСѓР¶РµРЅ СѓСЃРїРµС€РЅРѕ, РїРµСЂРµРјРµС‰Р°РµРј РµРіРѕ|41:    // РёР· РІСЂРµРјРµРЅРЅРѕР№ РґРёСЂРµРєС‚РѕСЂРёРё РІ РєРѕРЅРµС‡РЅСѓСЋ|103:    move_uploaded_file($_FILES[$field_name]['tmp_name'], $upload_dir.'/'.$_FILES[$field_name]['name']);|4:  } |7:  else |3:  {|30:    echo('File upload error');|3:  }|2:?>|7:</body>|7:</html>|
  Font=[Arial,10,0,0,204]
  Frame=2
  Transparent=1
@@ -121,7 +121,7 @@ Add(InfoTip,11085833,511,56)
 }
 Add(Edit,15204020,308,287)
 {
- @Hint=#15:Путь к странице|31:(например: /aaa/bbb/upload.php)|
+ @Hint=#12:Path to page|27:(e.g., /aaa/bbb/upload.php)|
  Left=120
  Top=85
  Width=255
@@ -132,7 +132,7 @@ Add(Shape,2562225,21,7)
 {
  Width=855
  Height=25
- Text="Пример загрузки файла на сервер"
+ Text="Example of file upload to server"
  Font=[Arial,12,1,0,1]
  Color=12639424
 }
@@ -148,7 +148,7 @@ Add(Shape,10707994,511,35)
 {
  Width=358
  Height=25
- Text="Тестовая страница"
+ Text="Test page"
  Font=[Arial,12,1,0,1]
  Color=15780518
 }

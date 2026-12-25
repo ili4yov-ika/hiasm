@@ -6,7 +6,7 @@ Add(MainForm,15567381,168,98)
  Top=105
  Width=723
  Height=441
- Caption="SQLite editor"
+ Caption="Редактор SQLite"
  SavePosition=1
  SavePosName="hiasm_prog"
  link(onCreate,9395875:doRead,[])
@@ -46,7 +46,7 @@ BEGIN_SDK
   {
    Left=10
    Top=10
-   Caption="Open"
+   Caption="Открыть"
    link(onClick,8598513:doOpen,[])
   }
   Add(Edit,11123252,126,21)
@@ -61,14 +61,14 @@ BEGIN_SDK
   {
    Left=385
    Top=10
-   Caption="Close"
+   Caption="Закрыть"
    link(onClick,8598513:doClose,[(82,139)(82,104)])
   }
   Add(Button,16020080,35,273)
   {
    Left=10
    Top=40
-   Caption="Exec"
+   Caption="Экзамен"
    link(onClick,921486:doExec,[])
   }
   Add(Edit,14492220,133,224)
@@ -98,7 +98,7 @@ BEGIN_SDK
   {
    Left=10
    Top=70
-   Caption="Query"
+   Caption="Запрос"
    link(onClick,15265412:doWork2,[])
   }
   Add(Edit,3174856,154,133)
@@ -370,7 +370,7 @@ BEGIN_SDK
     Add(Memory,11791821,196,21)
     {
      Default=String(AND)
-     MakeExt(Default,����������� �������,Delimiter)
+     MakeExt(Default,Разделитель запроса,Delimiter)
     }
     Add(Hub,3370294,91,140)
     {
@@ -451,7 +451,7 @@ BEGIN_SDK
     Add(Memory,11791821,196,21)
     {
      Default=String(,)
-     MakeExt(Default,����������� �������,Delimiter)
+     MakeExt(Default,Разделитель запроса,Delimiter)
     }
     Add(Hub,3370294,91,140)
     {
@@ -499,7 +499,7 @@ BEGIN_SDK
   }
   Add(PopupMenu,12490530,63,245)
   {
-   Menu=#3:Add|6:Delete|
+   Menu=#8:Добавить|9:Исключить|
    link(onClick,12652234:doEvent,[])
   }
   Add(FormatStr,192421,462,126)

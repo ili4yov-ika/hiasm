@@ -64,7 +64,7 @@ Add(Edit,12515059,399,224)
 }
 Add(StrList,10155259,322,98)
 {
- @Hint=#10:Item Names|
+ @Hint=#5:Имена|
  Strings=#5:Text1|5:Text2|
  Point(onGetString)
  Point(StrToFind)

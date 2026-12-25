@@ -3,7 +3,7 @@ Add(InfoTip,900,24,18)
 {
  @Width=680
  @Height=145
- Info=#20:Флаг включения ветви|0:|138:Check в HiAsm 4 включал связь при построении. В C++ флаг constexpr в Code включает и отключает ветви на этапе компиляции; это не CheckBox.|
+ Info=#12:Branch Fleet|0:|184:The Check in HyAsm 4 included a connection in the construction. In C++, the flag Constexpr in the Code includes and shuts down branches during the compilation phase; it's not CheckBox.|
  HAlign=0
  Margin=12
 }

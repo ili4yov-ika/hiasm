@@ -1,4 +1,4 @@
-﻿*                       >>>> Поплавок - окно <<<<#13#10+++++++++++++++++++++++++++++++++++++++++++++++++#13#10#13#10Ctrl + Shift + Z - сделать окно поплавком#13#10Ctrl + Shift + A - сделать окно обычным окном Windows#13#10#13#10+++++++++++++++++++++++++++++++++++++++++++++++++
+*                       >>> Float - window <<<<<>>#13#10+++++++++++++++++++++++++++++++++++++++++++++++++#13#10#13#10Ctrl + Shift + Z - Make window float#13#10Ctrl + Shift + A - Make Windows a normal window#13#10#13#10+++++++++++++++++++++++++++++++++++++++++++++++++
 Make(cpp)
 Add(MainForm,91728,197,159)
 {
@@ -15,7 +15,7 @@ Add(ChanelToIndex,99885,21,168)
 }
 Add(KeyMask,40470,140,105)
 {
- @Hint=#19:Нажать Ctrl+Shift+Z|
+ @Hint=#18:Press Ctrl+Shift+Z|
  Shift=1
  Ctrl=1
  Key=90
@@ -41,7 +41,7 @@ Add(WinTools,16179,80,161)
 }
 Add(KeyMask,50338,200,105)
 {
- @Hint=#23:Нажать Ctrl + Shift + A|
+ @Hint=#22:Press Ctrl + Shift + A|
  Shift=1
  Ctrl=1
  Key=65

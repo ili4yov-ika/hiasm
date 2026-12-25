@@ -1,8 +1,8 @@
-*Chapter 8: Использование логических элементов
+*Chapter 8: Use of logical elements
 Make(web)
 Add(InfoTip,9564197,7,322)
 {
- Info=#6:Важно!|
+ Info=#11:It matters!|
  Font=[MS Sans Serif,12,1,255,1]
  Transparent=1
  Width=365
@@ -35,13 +35,13 @@ Add(HTM_Title,10304836,301,105)
 }
 Add(VisualText,3973328,357,105)
 {
- Lines=#45:Chapter 8: Использование логических элементов|
+ Lines=#34:Chapter 8: Use of logical elements|
  Width=291
  Point(doPrint)
 }
 Add(VisualText,13714669,245,203)
 {
- Lines=#106:Этот пример демонстрирует способ формирования однотипных элементов HTML документа с использованием циклов.|
+ Lines=#101:This example demonstrates the way in which the HTML elements of the document are formed using cycles.|
  Width=403
  Height=32
  Point(doPrint)
@@ -91,7 +91,7 @@ Add(Hub,13151932,245,105)
 }
 Add(InfoTip,5292217,14,343)
 {
- Info=#447:  HTML язык это язык разметки и поэтому не содержит никаких переменных, условий, циклов и прочих конструкций, используемых обычно в каждой программе. Однако пакет WEB предоставляет пользователю возможность использовать эти механизмы с одним единственным ограничением: все подобные элементы работают исключительно на этапе кодогенерации приложения и в конечный документ не попадают, в чем вы можете убедиться сами, открыв Chapter_8.html в блокноте.|
+ Info=#437:  TML language is a mark-up language and therefore does not contain any variables, conditions, cycles and other designs commonly used in each program. However, the WEB package allows the user to use these mechanisms with one single restriction: all such elements operate exclusively at the application coding stage and do not appear in the final document, as you can see yourself by opening the application. Chapter_8.html In a notebook.|
  Frame=1
  HAlign=0
  Width=351
@@ -99,7 +99,7 @@ Add(InfoTip,5292217,14,343)
 }
 Add(VisualText,8097816,469,266)
 {
- Lines=#8:Колонка |
+ Lines=#7:Column |
  Width=70
  Point(doPrint)
  Point(onPrint)
@@ -129,7 +129,7 @@ Add(Echo,5159590,560,266)
 }
 Add(VisualText,263051,469,322)
 {
- Lines=#8:Колонка |
+ Lines=#7:Column |
  Width=70
  Point(doPrint)
  Point(onPrint)

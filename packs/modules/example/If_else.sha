@@ -16,18 +16,18 @@ Add(If_else,15672862,70,105)
 }
 Add(Message,12948889,119,105)
 {
- Text="Элемент If_else уже установлен"
+ Text="Element IF_else already installed"
 }
 Add(AddElement,5322628,119,154)
 {
  Pack="modules"
  Name="If_else"
- Info="Условие"
+ Info="Condition"
  Tab="Main"
 }
 Add(InfoTip,3519274,119,56)
 {
- Info=#92: Пример генерации инсталяционного файла для элемента If_else с проверкой его наличия в среде|
+ Info=#123: Example of the generation of an installation file for an element of IF_else with a test of its presence in the environment|
  Transparent=1
  Width=281
  Margin=2

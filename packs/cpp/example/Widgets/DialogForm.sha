@@ -1,4 +1,4 @@
-*Тестирование формы - диалога
+*Form testing - dialogue
 Make(cpp)
 Add(MainForm,16179,56,105)
 {
@@ -82,7 +82,7 @@ BEGIN_SDK
 END_SDK
 Add(InfoTip,2846,140,49)
 {
- Info=#24:Создание диалоговых форм|
+ Info=#23:Creating dialogue forms|
  Font=[Arial,11,0,0,1]
  Width=372
  Height=130

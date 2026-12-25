@@ -1,4 +1,4 @@
-*Отсылка скриншотов между компьютерами в сети или в Internet.
+*Screenshot transfer between computers on the network or Internet.
 Make(cpp)
 Add(MainForm,68161,28,98)
 {

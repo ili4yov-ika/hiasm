@@ -265,7 +265,7 @@ Add(Label,13081318,332,42)
  Top=5
  Width=32
  Height=17
- Caption="Count"
+ Caption="Количество"
 }
 Add(Label,6675449,332,91)
 {
@@ -342,7 +342,7 @@ Add(Label,3164629,332,189)
  Top=80
  Width=40
  Height=17
- Caption="Average"
+ Caption="Средняя"
 }
 Add(ScrollBar,7799121,381,189)
 {
@@ -376,7 +376,7 @@ Add(Label,4945364,605,42)
  Top=5
  Width=24
  Height=17
- Caption="Size"
+ Caption="Размер"
 }
 Add(ScrollBar,11079501,661,42)
 {
@@ -480,7 +480,7 @@ Add(Label,12315421,605,189)
  Top=80
  Width=21
  Height=17
- Caption="Life"
+ Caption="Жизнь"
 }
 Add(ScrollBar,2144124,661,189)
 {

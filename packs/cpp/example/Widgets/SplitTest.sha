@@ -1,4 +1,4 @@
-*Пример применения компонента Splitter
+*Example of the application of the Splitter component
 Make(cpp)
 Add(MainForm,7187,105,77)
 {
@@ -62,7 +62,7 @@ Add(ListBox,51580,266,133)
 }
 Add(InfoTip,37245,70,28)
 {
- Info=#31:Создание "резиновых" приложений|
+ Info=#32:Building "relaying" applications|
  Font=[Times New Roman,14,1,0,1]
  Frame=1
  Width=295

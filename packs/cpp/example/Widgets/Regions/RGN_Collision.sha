@@ -94,7 +94,7 @@ Add(Label,1159469,483,252)
  Top=5
  Width=380
  Height=20
- Caption="нет столкновения"
+ Caption="No collision"
 }
 Add(MT_String,11130858,392,252)
 {
@@ -150,7 +150,7 @@ Add(HubEx,12267083,469,252)
 }
 Add(DoData,8002695,308,371)
 {
- Data=String(нет столкновения)
+ Data=String(No collision)
  link(onEventData,12267083:doWork3,[(473,377)])
  AddHint(42,14,116,13,Data)
 }
@@ -162,7 +162,7 @@ Add(FormatStr,2303038,189,147)
 }
 Add(StrCat,11272870,434,252)
 {
- Str1="красный круг столкнулся с прямоугольник(ом/ами): "
+ Str1="РєСЂР°СЃРЅС‹Р№ РєСЂСѓРі СЃС‚РѕР»РєРЅСѓР»СЃСЏ СЃ РїСЂСЏРјРѕСѓРіРѕР»СЊРЅРёРє(РѕРј/Р°РјРё): "
  link(onStrCat,12267083:doWork2,[])
 }
 Add(Img_TextInRect,3123584,742,441)

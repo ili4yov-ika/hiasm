@@ -1,4 +1,4 @@
-*Программа для дозвона по модему к выбранному провайдеру.
+*РџСЂРѕРіСЂР°РјРјР° РґР»СЏ РґРѕР·РІРѕРЅР° РїРѕ РјРѕРґРµРјСѓ Рє РІС‹Р±СЂР°РЅРЅРѕРјСѓ РїСЂРѕРІР°Р№РґРµСЂСѓ.
 Pos(0,0)
 Add(MainForm,42776,21,105)
 {
@@ -9,7 +9,7 @@ Add(MainForm,42776,21,105)
  Align=0
  Color=-16777201
  AlphaBlendValue=255
- Caption="Form"
+ Caption="Р¤РѕСЂРјР°"
  BorderStyle=2
  WindowsState=0
  Icon=[]
@@ -54,9 +54,9 @@ Add(Button,22330,147,210)
  Height=20
  Align=0
  TabOrder=0
- Hint="Бросить трубку"
+ Hint="Р‘СЂРѕСЃРёС‚СЊ С‚СЂСѓР±РєСѓ"
  Font=[Arial,8,0,0]
- Caption="Close"
+ Caption="Р—Р°РєСЂС‹С‚СЊ"
  Data=Null()
  link(onClick,58502:doHandUp,[(200,216)(200,104)])
 }
@@ -73,9 +73,9 @@ Add(Button,64701,147,84)
  Height=20
  Align=0
  TabOrder=0
- Hint="Обновить список подключений"
+ Hint="РћР±РЅРѕРІРёС‚СЊ СЃРїРёСЃРѕРє РїРѕРґРєР»СЋС‡РµРЅРёР№"
  Font=[Arial,8,0,0]
- Caption="Enum"
+ Caption="Р­РЅСѓРј"
  Data=Null()
  link(onClick,58502:doEnum,[])
 }
@@ -87,9 +87,9 @@ Add(Button,45180,98,147)
  Height=20
  Align=0
  TabOrder=0
- Hint="Дозвон"
+ Hint="Р”РѕР·РІРѕРЅ"
  Font=[Arial,8,0,0]
- Caption="Dial"
+ Caption="РќР°Р±СЂР°С‚СЊ"
  Data=Null()
  link(onClick,41310:doData,[])
 }

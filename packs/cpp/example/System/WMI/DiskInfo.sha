@@ -137,7 +137,7 @@ Add(Label,11692499,138,168)
  Width=200
  Height=20
  Font=[MS Sans Serif,10,1,8388608,1]
- Caption="Занятый объем тома:"
+ Caption="Used volume:"
  AutoSize=1
 }
 Add(Label,6536995,145,175)
@@ -147,7 +147,7 @@ Add(Label,6536995,145,175)
  Width=200
  Height=20
  Font=[MS Sans Serif,10,1,8388608,1]
- Caption="Размер кластера диска:"
+ Caption="Disk cluster size:"
  AutoSize=1
 }
 Add(ArrayRW,4968581,313,399)
@@ -279,7 +279,7 @@ Add(GetDataEx,16753412,299,308)
 }
 Add(FormatStr,10073731,313,448)
 {
- Mask="DiskInfo   Найдено дисков - %2"
+ Mask="DiskInfo   РќР°Р№РґРµРЅРѕ РґРёСЃРєРѕРІ - %2"
  link(onFString,3675219:In,[])
  link(Str2,4968581:Count,[])
 }
@@ -291,7 +291,7 @@ Add(LineBreak,10762470,26,168)
 }
 Add(InfoTip,10664306,208,63)
 {
- Info=#28:Пример применения компонента|13: WMI DiskInfo|
+ Info=#23:Component usage example|13: WMI DiskInfo|
  Font=[MS Sans Serif,8,1,0,1]
  Width=218
  Height=39
@@ -301,7 +301,7 @@ Add(Edit,5537120,292,147)
  Left=230
  Top=5
  Width=135
- Hint="Сетевое имя компьютера"
+ Hint="Computer network name"
  Text=""
 }
 Add(Button,15348209,96,224)
@@ -320,13 +320,13 @@ Add(Memory,16238760,341,126)
 }
 Add(FormatStr,6379849,460,308)
 {
- Mask="Компьютер %1 недоступен"
+ Mask="Computer %1 is unavailable"
  link(onFString,294324:doMessage,[])
  link(Str1,3528370:Var3,[(466,233)])
 }
 Add(Message,294324,516,308)
 {
- Caption="Внимание!"
+ Caption="Attention!"
  Icon=3
 }
 Add(GetDataEx,3528370,285,224)
@@ -340,7 +340,7 @@ Add(Label,9177727,152,182)
  Width=200
  Height=20
  Font=[MS Sans Serif,10,1,8388608,1]
- Caption="Идентификатор диска:"
+ Caption="Disk identifier:"
  AutoSize=1
 }
 Add(CheckBox,13909598,306,497)
@@ -350,7 +350,7 @@ Add(CheckBox,13909598,306,497)
  Width=220
  Font=[MS Sans Serif,10,1,8388608,1]
  TabOrder=-1
- Caption="Тип диска:"
+ Caption="Disk type:"
  link(onCheck,3503330:doEvent,[])
 }
 Add(CheckBox,21241,313,504)
@@ -360,7 +360,7 @@ Add(CheckBox,21241,313,504)
  Width=220
  Font=[MS Sans Serif,10,1,8388608,1]
  TabOrder=-1
- Caption="Описание диска:"
+ Caption="Disk description:"
  link(onCheck,5715063:doEvent,[])
 }
 Add(CheckBox,6143749,320,511)
@@ -370,7 +370,7 @@ Add(CheckBox,6143749,320,511)
  Width=220
  Font=[MS Sans Serif,10,1,8388608,1]
  TabOrder=-1
- Caption="Файловая система:"
+ Caption="File system:"
  link(onCheck,7083314:doEvent,[])
 }
 Add(CheckBox,11107390,327,518)
@@ -380,7 +380,7 @@ Add(CheckBox,11107390,327,518)
  Width=220
  Font=[MS Sans Serif,10,1,8388608,1]
  TabOrder=-1
- Caption="Полный объем тома:"
+ Caption="Total volume:"
  link(onCheck,13287211:doEvent,[])
 }
 Add(CheckBox,15922890,334,525)
@@ -390,7 +390,7 @@ Add(CheckBox,15922890,334,525)
  Width=220
  Font=[MS Sans Serif,10,1,8388608,1]
  TabOrder=-1
- Caption="Свободный объем тома:"
+ Caption="Free volume:"
  link(onCheck,7522477:doEvent,[])
 }
 Add(CheckBox,7789128,341,532)
@@ -400,7 +400,7 @@ Add(CheckBox,7789128,341,532)
  Width=220
  Font=[MS Sans Serif,10,1,8388608,1]
  TabOrder=-1
- Caption="Метка тома:"
+ Caption="Volume label:"
  link(onCheck,10431257:doEvent,[])
 }
 Add(CheckBox,15586705,348,539)
@@ -410,7 +410,7 @@ Add(CheckBox,15586705,348,539)
  Width=220
  Font=[MS Sans Serif,10,1,8388608,1]
  TabOrder=-1
- Caption="Серийный номер тома:"
+ Caption="Volume serial number:"
  link(onCheck,11971776:doEvent,[])
 }
 Add(Hub,12658047,537,378)

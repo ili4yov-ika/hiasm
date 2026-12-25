@@ -1,4 +1,4 @@
-*Пример работы StringTableMT с внешними  контролами в режиме TabGtrid
+*РџСЂРёРјРµСЂ СЂР°Р±РѕС‚С‹ StringTableMT СЃ РІРЅРµС€РЅРёРјРё  РєРѕРЅС‚СЂРѕР»Р°РјРё РІ СЂРµР¶РёРјРµ TabGtrid
 Make(cpp)
 Add(MainForm,14059777,28,98)
 {
@@ -7,7 +7,7 @@ Add(MainForm,14059777,28,98)
  Width=420
  Height=265
  Ctl3D=0
- Caption="Example"
+ Caption="РџСЂРёРјРµСЂ"
  Position=1
  link(onCreate,8724013:doValue,[])
 }
@@ -398,7 +398,7 @@ Add(Button,4383596,28,231)
  Top=205
  Width=75
  TabOrder=-1
- Caption="Gradient"
+ Caption="РЎР»Р°Р±РѕСЃС‚СЊ"
  link(onClick,11428156:doSwitch,[])
 }
 Add(Switch,11428156,77,231)
@@ -675,7 +675,7 @@ Add(ComboBox,3501412,567,525)
  Font=[MS Sans Serif,12,1,0,1]
  Visible=1
  Ctl3D=0
- Strings=#5:aaaaa|4:bbbb|4:cccc|5:ddddd|5:eeeee|5:fffff|4:gggg|4:hhhh|5:iiiii|6:jjjjjj|
+ Strings=#5:aaaaa|3:bbb|4:cccc|4:dddd|6:РЈР±РёР№С†Р°|7:Рё РґР°Р»РµРµ|4:Р“РіРіРі|4:РЁС€С€С€|5:iiiii|7:jjjjjjj|
  Text=""
  ReadOnly=0
  Point(doLeft)
@@ -723,7 +723,7 @@ Add(LineBreakEx,14840706,182,322)
 }
 Add(InfoTip,9605650,378,14)
 {
- Info=#0:|4:Edit|
+ Info=#0:|6:РџСЂР°РІРєР°|
  Font=[MS Sans Serif,12,1,255,1]
  Frame=3
  Width=351
@@ -774,7 +774,7 @@ Add(LineBreakEx,10628137,392,560)
 }
 Add(InfoTip,13356219,14,14)
 {
- Info=#0:|13:StringTableMT|32:режим: TabGrid с EditControl-ами|
+ Info=#0:|13:StringTableMT|32:СЂРµР¶РёРј: TabGrid СЃ EditControl-Р°РјРё|
  Font=[MS Sans Serif,12,1,8388608,1]
  Frame=3
  Width=358
@@ -782,7 +782,7 @@ Add(InfoTip,13356219,14,14)
 }
 Add(InfoTip,6538180,14,462)
 {
- Info=#0:|329:в режиме TabGrid с EditControl-ами работают стрелки клавиатуры или выбор пункта мышью. Вход в режим редактирования -- либо Enter, либо F2, либо двойной клик мышью. Выход -- либо ESC, либо любой Scroll, либо выбор любой другой ячейки мышью без применения редакции. В режиме Edit, для применения изменений, необходимо нажать Enter.|
+ Info=#0:|329:РІ СЂРµР¶РёРјРµ TabGrid СЃ EditControl-Р°РјРё СЂР°Р±РѕС‚Р°СЋС‚ СЃС‚СЂРµР»РєРё РєР»Р°РІРёР°С‚СѓСЂС‹ РёР»Рё РІС‹Р±РѕСЂ РїСѓРЅРєС‚Р° РјС‹С€СЊСЋ. Р’С…РѕРґ РІ СЂРµР¶РёРј СЂРµРґР°РєС‚РёСЂРѕРІР°РЅРёСЏ -- Р»РёР±Рѕ Enter, Р»РёР±Рѕ F2, Р»РёР±Рѕ РґРІРѕР№РЅРѕР№ РєР»РёРє РјС‹С€СЊСЋ. Р’С‹С…РѕРґ -- Р»РёР±Рѕ ESC, Р»РёР±Рѕ Р»СЋР±РѕР№ Scroll, Р»РёР±Рѕ РІС‹Р±РѕСЂ Р»СЋР±РѕР№ РґСЂСѓРіРѕР№ СЏС‡РµР№РєРё РјС‹С€СЊСЋ Р±РµР· РїСЂРёРјРµРЅРµРЅРёСЏ СЂРµРґР°РєС†РёРё. Р’ СЂРµР¶РёРјРµ Edit, РґР»СЏ РїСЂРёРјРµРЅРµРЅРёСЏ РёР·РјРµРЅРµРЅРёР№, РЅРµРѕР±С…РѕРґРёРјРѕ РЅР°Р¶Р°С‚СЊ Enter.|
  Font=[MS Sans Serif,12,1,32768,1]
  Frame=3
  Width=358

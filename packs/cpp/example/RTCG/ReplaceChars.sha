@@ -1,4 +1,4 @@
-*Замена символов в строке
+*Replace characters in a string
 Make(cpp)
 ver(4.01 build 174)
 Add(MainForm,2282860,343,301)

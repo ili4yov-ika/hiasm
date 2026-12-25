@@ -1,7 +1,7 @@
 Make(cpp)
 Add(MainForm,2953706,84,119)
 {
- Caption="Scan local network"
+ Caption="Просканировать местную сеть"
 }
 Add(NetworkLocator,12493195,224,231)
 {
@@ -12,7 +12,7 @@ Add(Button,869585,126,119)
 {
  Left=40
  Top=35
- Caption="Scan"
+ Caption="Сканирование"
  link(onClick,6050352:doEvent1,[])
 }
 Add(TreeViewTrain,177370,308,119)

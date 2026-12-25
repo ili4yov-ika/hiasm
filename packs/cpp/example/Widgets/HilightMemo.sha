@@ -26,7 +26,7 @@ Add(HilightMemo,15597929,546,126)
  Height=374
  Align=5
  Font=[Courier New,11,1,0,204]
- Strings=#42:Сайт HiAsm'a     --   http://www.hiasm.com|59:Форумы HiAsm'a   --   http://www.dev.hiasm.com/xf/index.php|42:Поисковик Яндекс --   http://www.yandex.ru|
+ Strings=#31:HyAsm'a -- http://www.hiasm.com|55:HyAsm'a Forums -- http://www.dev.hiasm.com/xf/index.php|37:Yandex Search -- http://www.yandex.ru|
  HilightStrings=#11:HiAsm=Green|11:www.=Blue=U|14:http://=Blue=U|12:mail@=Blue=U|10:url=Blue=U|14:baseurl=Blue=U|8:[=Maroon|8:]=Maroon|
  HilightFont=[MS Sans Serif,8,1,128,204]
  ReplaceAll=0

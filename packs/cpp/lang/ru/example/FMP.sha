@@ -1,4 +1,4 @@
-﻿*Демонстрация работы "быстрого математического блока " - FastMathParse#13#10______________#13#10Автор: Galkov
+*Демонстрация работы "быстрого математического блока " - FastMathParse#13#10______________#13#10Автор: Galkov
 Make(cpp)
 Pos(0,0)
 Add(MainForm,49024,49,175)
@@ -26,7 +26,7 @@ Add(Edit,24927,161,70)
 }
 Add(Message,63573,364,112)
 {
- Caption="Error"
+ Caption="Ошибка"
  Icon=1
 }
 Add(StringTable,49841,273,119)
@@ -86,7 +86,7 @@ Pos(0,0)
    Top=90
    Width=60
    Font=[Arial,8,0,0]
-   Caption="Save"
+   Caption="Сохранить"
    link(onClick,71424:onEvent4,[(269,132)(269,30)])
   }
   Add(Button,67731,203,91)
@@ -175,7 +175,7 @@ Add(DoData,93894,161,112)
 }
 Add(Message,93826,266,70)
 {
- Caption="Result"
+ Caption="Результат"
  Icon=4
 }
 Add(FileStream,69603,287,168)

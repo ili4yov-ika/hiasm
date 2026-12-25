@@ -15,7 +15,7 @@ from qt_package_ports_test import Scheme
 
 PARTS = (
     "MediaPlayer", "PlaySound", "WaveArray", "Beep", "Volume", "MP3_Info", "Record",
-    "VolControl", "PlayMIDI", "DirectShowPlayer", "*BASS2.4", "BASS_Init", "BASS_Device",
+    "VolControl", "PlayMIDI", "MediaCapture", "DirectShowPlayer", "*BASS2.4", "BASS_Init", "BASS_Device",
     "BASS_Volume", "BASS_Version", "BASS_CPU", "*BASS потоки", "BASS_StreamCreateFile",
     "*BASS каналы", "BASS_ChannelPlay", "BASS_ChannelPause", "BASS_ChannelStop",
     "BASS_ChannelPosition", "BASS_ChannelAttribute", "*Модификаторы звука", "VolumeDetector",
@@ -36,6 +36,9 @@ def verify_catalog(root):
                           "WHERE g.name='Media' ORDER BY e.pos").fetchall()
         catalog = tuple("*" + info if name.startswith("*") else name for name, info in rows)
         assert catalog == PARTS, catalog
+        assert db.execute("SELECT 1 FROM elements e JOIN groups g ON e.tab=g.id WHERE e.name='VideoPlayer' "
+                          "AND g.name='Widgets' AND e.pos > (SELECT pos FROM elements WHERE name='*Widgets_Graphics') "
+                          "AND e.pos < (SELECT pos FROM elements WHERE name='*Widgets_Dynamic')").fetchone()
         assert not db.execute("SELECT 1 FROM groups WHERE name='BASS'").fetchone()
         planned = {name for name, in db.execute("SELECT name FROM planned_elements WHERE group_name='Media'")}
         assert planned == BASS_PLANNED, planned
@@ -51,10 +54,14 @@ def build_and_run(app, where, name, scheme, env):
     program = where / (name + (".exe" if os.name == "nt" else ""))
     source.write_text(scheme.text(), encoding="utf-8")
     for command, timeout in (((app, "--build", source, program), 120), ((program,), 35)):
-        result = subprocess.run(command, env=env, capture_output=True, timeout=timeout)
-        if result.returncode:
-            output = (result.stdout + result.stderr).decode("utf-8", "replace")
-            raise RuntimeError(f"{command}: exit code {result.returncode}\n{output}")
+        run(command, env, timeout)
+
+
+def run(command, env, timeout):
+    result = subprocess.run(command, env=env, capture_output=True, timeout=timeout)
+    if result.returncode:
+        output = (result.stdout + result.stderr).decode("utf-8", "replace")
+        raise RuntimeError(f"{command}: exit code {result.returncode}\n{output}")
 
 
 def write_samples(path, samples, rate):
@@ -203,16 +210,110 @@ def exercise_players(app, where, env):
     assert values[7:] == ["500", "2"], values
 
 
+def exercise_video_player(app, where, env):
+    scheme = Scheme()
+    add, link = scheme.add, scheme.link
+    video = where / "красный кадр.y4m"
+    frame = b"FRAME\n" + bytes([82]) * (64 * 48) + bytes([90]) * (32 * 24) + bytes([240]) * (32 * 24)
+    video.write_bytes(b"YUV4MPEG2 W64 H48 F25:1 Ip A1:1 C420jpeg\n" + frame * 50)
+
+    def lines(*rows):
+        return "#" + "".join(f"{len(row)}:{row}|" for row in rows)
+
+    add("MainForm", 1, "Width=256", "Height=180")
+    add("VideoPlayer", 2, "AutoPlay=0", f'FileName="{video.as_posix()}"', "Width=192", "Height=128",
+        link("onReady", 4, "doEvent1"), link("onError", 3, "Failed"), link("onEndPlay", 3, "Finished"))
+    add("InlineCode", 3, "WorkPoints=" + lines("Ready", "Failed", "Finished"), "Code=" + lines(
+        'const bool expectError = qEnvironmentVariableIsSet("HIASM_TEST_VIDEO_MISSING");',
+        'if (point == "Failed") {',
+        '    if (!expectError) qWarning() << data.toString();',
+        '    QCoreApplication::exit(expectError && data.toString().contains("LibVLC") ? 0 : 19);',
+        '} else if (point == "Ready") {',
+        '    const auto duration = data.toLongLong();',
+        '    if (expectError || duration < 1900 || duration > 2100) QCoreApplication::exit(20);',
+        '    qApp->setProperty("videoReady", true);',
+        '} else if (point == "Finished") {',
+        '    QWidget *video = nullptr;',
+        '    for (auto *window : QApplication::topLevelWidgets()) {',
+        '        video = window->findChild<QWidget *>("VideoPlayer2");',
+        '        if (video) break;',
+        '    }',
+        '    const auto image = video ? video->grab().toImage() : QImage();',
+        '    const auto pixel = image.isNull() ? QColor() : image.pixelColor(image.rect().center());',
+        '    const bool red = pixel.isValid() && pixel.red() > 170 && pixel.green() < 60 && pixel.blue() < 60;',
+        '    QCoreApplication::exit(!expectError && qApp->property("videoReady").toBool() && red ? 0 : 21);',
+        '}',
+        'return {};'))
+    scheme.hub(4, (3, "Ready"), (2, "doPause"), (5, "doData"), (6, "doData"), (7, "doTimer"))
+    add("DoData", 5, "Data=Integer(400)", link("onEventData", 2, "doPosition"))
+    add("DoData", 6, "Data=Integer(0)", link("onEventData", 2, "doVolume"))
+    add("Timer", 7, "Enable=1", "Interval=180", "AutoStop=1", link("onTimer", 2, "doResume"))
+    source = where / "libvlc.sha"
+    program = where / ("libvlc.exe" if os.name == "nt" else "libvlc")
+    source.write_text(scheme.text(), encoding="utf-8")
+    run((app, "--build", source, program), env, 120)
+    missing = dict(env, HIASM_LIBVLC_DIR=str(where / "missing-vlc"), HIASM_TEST_VIDEO_MISSING="1")
+    run((program,), missing, 15)
+    if directory := env.get("HIASM_TEST_LIBVLC_DIR"):
+        playback = dict(env, HIASM_LIBVLC_DIR=directory)
+        playback.pop("HIASM_TEST_VIDEO_MISSING", None)
+        run((program,), playback, 15)
+
+
+def exercise_media_capture(app, where, env):
+    scheme = Scheme()
+    add, link = scheme.add, scheme.link
+    output = where / "запись.mp4"
+
+    def lines(*rows):
+        return "#" + "".join(f"{len(row)}:{row}|" for row in rows)
+
+    add("MainForm", 1, link("onCreate", 4, "doData"))
+    add("MediaCapture", 2, "Source=3", "FrameRate=24", f'FileName="{output.as_posix()}"',
+        link("onNeedFrame", 3, "NeedFrame"), link("onError", 3, "Failed"), link("onRecorded", 5, "doData"))
+    add("InlineCode", 3, "WorkPoints=" + lines("NeedFrame", "Failed", "Verify"),
+        "EventPoints=" + lines("Start", "Frame", "Stop"), "Code=" + lines(
+        'static int frameCount = 0;',
+        'static bool testedUnavailableDevice = false;',
+        'if (point == "Failed") {',
+        '    if (!testedUnavailableDevice && data.toString().contains("camera")) {',
+        '        testedUnavailableDevice = true;',
+        '        emitEvent("Start", QVariant{});',
+        '    } else {',
+        '        qWarning() << data.toString();',
+        '        QCoreApplication::exit(19);',
+        '    }',
+        '} else if (point == "NeedFrame") {',
+        '    if (frameCount >= 24) { emitEvent("Stop", QVariant{}); return {}; }',
+        '    QImage frame(160, 96, QImage::Format_RGB32);',
+        '    frame.fill(frameCount++ % 2 ? Qt::red : Qt::blue);',
+        '    emitEvent("Frame", QVariant::fromValue(frame));',
+        '} else if (point == "Verify") {',
+        '    const auto bytes = HiasmPackage::bytes(data);',
+        '    if (!testedUnavailableDevice || frameCount != 24 || !bytes.contains("ftyp") || !bytes.contains("mdat")) {',
+        '        QCoreApplication::exit(20);',
+        '    } else { QCoreApplication::quit(); }',
+        '}',
+        'return {};'), link("Start", 2, "doRecord"), link("Frame", 2, "doFrame"), link("Stop", 2, "doStop"))
+    add("DoData", 4, "Data=Integer(99999)", link("onEventData", 2, "doPreview"))
+    add("DoData", 5, link("Data", 2, "Stream"), link("onEventData", 3, "Verify"))
+    build_and_run(app, where, "camera-capture", scheme, dict(env, QT_MEDIA_BACKEND="ffmpeg"))
+    assert output.stat().st_size > 512
+    assert not list(where.glob(".hiasm-capture-*"))
+
+
 def main():
     app = Path(sys.argv[1]).resolve()
     verify_catalog(Path(sys.argv[2]))
-    env = dict(os.environ, QT_QPA_PLATFORM="offscreen")
+    env = dict(os.environ, QT_QPA_PLATFORM="offscreen", QT_FORCE_STDERR_LOGGING="1")
     env["PATH"] = str(app.parent) + os.pathsep + env.get("PATH", "")
     with TemporaryDirectory(prefix="hiasm-media-ports-") as name:
         work = Path(name)
         exercise_processing(app, work, env)
+        exercise_video_player(app, work, env)
         if sys.argv[3] == "1":
             exercise_players(app, work, env)
+            exercise_media_capture(app, work, env)
         else:
             print("Playback and capture scenarios require Qt Multimedia Widgets")
 

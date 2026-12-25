@@ -31,8 +31,15 @@ int main(int argc, char **argv) {
     const auto artifact = example + "/build/qt-native/Test Example.exe";
     const auto target = installedExampleBuild(artifact, packs);
     CHECK(target && target->exampleDirectory == example && target->configuration == "qt-native");
+    const auto localized = packs + "/fasm2/lang/ru/example/Виджеты";
+    CHECK(QDir().mkpath(localized));
+    const auto localizedTarget = installedExampleBuild(localized + "/build/qt-native/Test.exe", packs);
+    CHECK(localizedTarget && localizedTarget->exampleDirectory == localized);
     CHECK(!installedExampleBuild(packs + "/example/build/qt-native/Test.exe", packs));
     CHECK(!installedExampleBuild(packs + "/cpp/example2/build/qt-native/Test.exe", packs));
+    const auto unrelated = packs + "/fasm2/lang/ru/example2";
+    CHECK(QDir().mkpath(unrelated));
+    CHECK(!installedExampleBuild(unrelated + "/build/qt-native/Test.exe", packs));
     CHECK(!installedExampleBuild(example + "/Test.exe", packs));
     CHECK(!buildAccessDenied(artifact));
 

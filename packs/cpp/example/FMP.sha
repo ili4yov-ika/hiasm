@@ -1,4 +1,4 @@
-﻿*Демонстрация работы "быстрого математического блока " - FastMathParse#13#10______________#13#10Автор: Galkov
+*Demonstration of the "Fast Math Block" - FastMathParse#13#10______________#13#10Author: Galkov
 Make(cpp)
 Pos(0,0)
 Add(MainForm,49024,49,175)
@@ -41,7 +41,7 @@ Add(StringTable,49841,273,119)
  Columns='Hex =115','Mnemonics   =175','Comments=150'
  StrDelimiter="\9"
  SaveWidth=0
- @Hint='ЕЕЕЕЕ','ЫВОАРООЛРЫВАФВлвамоварлмо','чьтсимтчбьтчмрываыва орывапв ывопро'
+ @Hint='EEE','YVOROLRYVAFVlvaomvarlmo','chitsmtchbryvav oryvapv yvopro'
 }
 Add(ChildPanel,5198,56,112)
 {
@@ -78,7 +78,7 @@ Pos(0,0)
    Width=70
    Height=21
    Font=[Arial,8,0,0]
-   Text="Аргумент4"
+   Text="Argument4"
   }
   Add(Button,43147,203,126)
   {
@@ -105,7 +105,7 @@ Pos(0,0)
    Width=70
    Height=21
    Font=[Arial,8,0,0]
-   Text="Аргумент2"
+   Text="Argument2"
   }
   Add(Button,41458,203,56)
   {
@@ -124,7 +124,7 @@ Pos(0,0)
    Width=70
    Height=21
    Font=[Arial,8,0,0]
-   Text="Аргумент1"
+   Text="Argument1"
   }
   Add(Edit,13177,105,126)
   {
@@ -133,7 +133,7 @@ Pos(0,0)
    Width=70
    Height=21
    Font=[Arial,8,0,0]
-   Text="Аргумент3"
+   Text="Argument3"
   }
   Add(Button,5191,203,21)
   {
@@ -166,7 +166,7 @@ Add(DoData,40306,238,210)
 }
 Add(StrList,99991,308,56)
 {
- Strings='Синтаксическая ошибка!','Ошибка вычислений!'
+ Strings='Syntax error!','Calculation failed!'
 }
 Add(DoData,93894,161,112)
 {

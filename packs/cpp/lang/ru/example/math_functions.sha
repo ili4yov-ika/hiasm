@@ -44,7 +44,7 @@ Add(Math,8,224,224)
 }
 Add(Print,9,322,224)
 {
- Text=domain error
+ Text=ошибка домена
 }
 Add(Write,11,322,322)
 {

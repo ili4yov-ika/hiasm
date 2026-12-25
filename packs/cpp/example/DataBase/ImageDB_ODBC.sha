@@ -2,7 +2,7 @@ Make(cpp)
 Pos(0,0)
 Add(InfoTip,5089478,714,259)
 {
- Info=#26:Контрольный вывод картинки|
+ Info=#17:Test image output|
  Font=[MS Sans Serif,8,0,16711680,1]
  VAlign=2
  Width=169
@@ -56,7 +56,7 @@ Add(Bitmap,12269043,441,105)
 }
 Add(InfoTip,16701188,63,259)
 {
- Info=#13:Установка DSN|
+ Info=#14:Setting up DSN|
  Font=[MS Sans Serif,8,0,16711680,1]
  Width=106
  Height=67
@@ -151,7 +151,7 @@ Add(Jpeg,12751317,595,196)
 }
 Add(InfoTip,2981795,238,7)
 {
- Info=#537:Пример использования Базы Данных для хранения изображений в Jpeg формате и работы с ним в HiAsm'e как с BMP картинкой. Для доступа к файлу Базы Данных (ALL_TYPES.mdb) используется ODBC драйвер. Установка драйвера встроена в пример (кнопка "Setup DSN"). Если встроенная в пример установка  не сработает, то можно попытаться установить драйвер вручную с помощью создания нового источника данных с именем "HiAsmDSN", связав этот источник данных через драйвер "Microsoft Access Driver (*.mdb)" с файлом "ALL_TYPES.mdb" прилагаемым к примеру.|
+ Info=#521:Example of using a database for storing images in Jpeg format and working with them in HiAsm as a BMP image. To access the database file (ALL_TYPES.mdb), an ODBC driver is used. Driver installation is included in the example (button "Setup DSN"). If the built-in installation in the example fails, you can try to install the driver manually by creating a new data source named "HiAsmDSN", linking this data source through the "Microsoft Access Driver (*.mdb)" driver to the "ALL_TYPES.mdb" file included with the example.|
  Font=[MS Sans Serif,8,0,255,1]
  Frame=1
  Transparent=1
@@ -230,7 +230,7 @@ Add(Random,7755064,455,322)
 }
 Add(InfoTip,8549564,364,280)
 {
- Info=#28:Нарисовать на картинке точку|
+ Info=#25:Draw a point on the image|
  Font=[MS Sans Serif,8,0,16711680,1]
  VAlign=2
  Width=169
@@ -238,7 +238,7 @@ Add(InfoTip,8549564,364,280)
 }
 Add(InfoTip,3385821,546,322)
 {
- Info=#24:Сохранение картинки в DB|
+ Info=#18:Saving image to DB|
  Font=[MS Sans Serif,8,0,16711680,1]
  VAlign=2
  Width=162
@@ -246,7 +246,7 @@ Add(InfoTip,3385821,546,322)
 }
 Add(InfoTip,14495681,364,91)
 {
- Info=#19:Ковертер Jpeg в BMP|
+ Info=#21:Jpeg to BMP converter|
  Font=[MS Sans Serif,8,0,16711680,1]
  Width=134
  Height=95
@@ -368,7 +368,7 @@ BEGIN_SDK
 END_SDK
 Add(InfoTip,1079666,21,77)
 {
- Info=#23:Загрузка картинки из DB|
+ Info=#21:Loading image from DB|
  Font=[MS Sans Serif,8,0,16711680,1]
  VAlign=2
  Width=211
@@ -376,14 +376,14 @@ Add(InfoTip,1079666,21,77)
 }
 Add(InfoTip,6022121,511,126)
 {
- Info=#20:Конвертер BMP в Jpeg|
+ Info=#21:BMP to Jpeg converter|
  Font=[MS Sans Serif,8,0,16711680,1]
  Width=127
  Height=123
 }
 Add(InfoTip,14406513,322,189)
 {
- Info=#22:Конвертер BMP в Stream|
+ Info=#23:BMP to Stream converter|
  Font=[MS Sans Serif,8,0,16711680,1]
  VAlign=2
  Width=141
@@ -415,7 +415,7 @@ Add(Label,4254735,77,21)
 }
 Add(InfoTip,2429288,21,168)
 {
- Info=#26:Загрузка картинки из файла|
+ Info=#23:Loading image from file|
  Font=[MS Sans Serif,8,0,16711680,1]
  VAlign=2
  Width=211
@@ -462,7 +462,7 @@ Add(Jpeg,2543961,182,175)
 }
 Add(InfoTip,5382215,217,448)
 {
- Info=#66:Пример строки запрос для добавления бинарных данных в Базу Данных:|0:|53:INSERT INTO ALL_TYPES_FIELD( imageField ) VALUES( ? )|0:|65:Пример строки запрос для изменения бинарных данных в Базе Данных:|0:|78:UPDATE ALL_TYPES_FIELD SET imageField = ? WHERE ( intField LIKE '2147483647' )|
+ Info=#60:Example query string for adding binary data to the database:|0:|53:INSERT INTO ALL_TYPES_FIELD( imageField ) VALUES( ? )|0:|63:Example query string for modifying binary data in the database:|0:|78:UPDATE ALL_TYPES_FIELD SET imageField = ? WHERE ( intField LIKE '2147483647' )|
  Font=[MS Sans Serif,8,0,16711680,1]
  Frame=1
  Transparent=1

@@ -1,8 +1,8 @@
-*Защита города от ядерней атаки безумного компьютера
+*Defending the city from nuclear attack by a mad computer
 Make(cpp)
 Add(InfoTip,10533524,854,49)
 {
- Info=#4:Ядро|
+ Info=#4:Core|
  Font=[MS Sans Serif,8,1,0,1]
  Transparent=1
  Width=211
@@ -1030,12 +1030,12 @@ Add(GlobalVar,9801265,868,91)
 }
 Add(LinkTip,12406280,889,70)
 {
- Link="Изменение положения=multi://2064923"
+ Link="Update position=multi://2064923"
  Font=[MS Sans Serif,8,0,16711680,1]
 }
 Add(LinkTip,16593002,889,91)
 {
- Link="Вылет за пределы радара=multi://2665391"
+ Link="Leaving radar range=multi://2665391"
  Font=[MS Sans Serif,8,0,16711680,1]
 }
 Add(GlobalVar,11657233,868,112)
@@ -1044,12 +1044,12 @@ Add(GlobalVar,11657233,868,112)
 }
 Add(LinkTip,15142597,889,112)
 {
- Link="Отрисовка=multi://7751732"
+ Link="Drawing=multi://7751732"
  Font=[MS Sans Serif,8,0,16711680,1]
 }
 Add(InfoTip,3246735,854,147)
 {
- Info=#6:Турель|
+ Info=#6:Turret|
  Font=[MS Sans Serif,8,1,0,1]
  Transparent=1
  Width=211
@@ -1065,12 +1065,12 @@ Add(GlobalVar,12351709,868,189)
 }
 Add(LinkTip,2919477,889,168)
 {
- Link="Разворот=multi://913473"
+ Link="Turn around=multi://913473"
  Font=[MS Sans Serif,8,0,16711680,1]
 }
 Add(LinkTip,1918193,889,189)
 {
- Link="Выстрел=multi://9553849"
+ Link="Firing=multi://9553849"
  Font=[MS Sans Serif,8,0,16711680,1]
 }
 Add(GlobalVar,1353902,868,210)
@@ -1079,12 +1079,12 @@ Add(GlobalVar,1353902,868,210)
 }
 Add(LinkTip,447427,889,210)
 {
- Link="Отрисовка=multi://16612605"
+ Link="Drawing=multi://16612605"
  Font=[MS Sans Serif,8,0,16711680,1]
 }
 Add(InfoTip,8869151,854,245)
 {
- Info=#10:Боеголовка|
+ Info=#7:Warhead|
  Font=[MS Sans Serif,8,1,0,1]
  Transparent=1
  Width=211
@@ -1100,12 +1100,12 @@ Add(GlobalVar,7012700,868,287)
 }
 Add(LinkTip,4587484,889,266)
 {
- Link="Падение=multi://973404"
+ Link="Falling=multi://973404"
  Font=[MS Sans Serif,8,0,16711680,1]
 }
 Add(LinkTip,2827534,889,287)
 {
- Link="Проверка на поражение=multi://10765307"
+ Link="Check for a hit=multi://10765307"
  Font=[MS Sans Serif,8,0,16711680,1]
 }
 Add(GlobalVar,6852234,868,308)
@@ -1114,7 +1114,7 @@ Add(GlobalVar,6852234,868,308)
 }
 Add(LinkTip,924558,889,308)
 {
- Link="Взрыв города=multi://7147228"
+ Link="City explosion=multi://7147228"
  Font=[MS Sans Serif,8,0,16711680,1]
 }
 Add(GlobalVar,15114374,868,329)
@@ -1123,7 +1123,7 @@ Add(GlobalVar,15114374,868,329)
 }
 Add(LinkTip,5414094,889,329)
 {
- Link="Отрисовка=multi://6021864"
+ Link="Drawing=multi://6021864"
  Font=[MS Sans Serif,8,0,16711680,1]
 }
 Add(MultiElementEx,6301101,700,539)
@@ -1283,7 +1283,7 @@ Add(GetDataEx,7694251,672,441)
 }
 Add(InfoTip,4869299,77,28)
 {
- Info=#279:В 2023 году супер компьютер фирмы IBM неожиданно обретает разум и захватывает управление ядерными ракетами в нескольких государствах на планете. Воспользовавшись захваченным арсеналом компьютер немедленно отправляет ракеты в страны, управление над которыми он не смог получить...|
+ Info=#261:In 2023, a supercomputer from IBM unexpectedly gained consciousness and took control of nuclear missiles in several countries on the planet. Using the captured arsenal, the computer immediately launched missiles at countries whose control it could not obtain...|
  Transparent=1
  HAlign=0
  Width=365

@@ -1,8 +1,8 @@
-*Chapter 6: HTML приложение с формой
+*Chapter 6: HTML Application with Form
 Make(web)
 Add(InfoTip,9564197,35,308)
 {
- Info=#6:Важно!|
+ Info=#11:It matters!|
  Font=[MS Sans Serif,12,1,255,1]
  Transparent=1
  Width=365
@@ -10,7 +10,7 @@ Add(InfoTip,9564197,35,308)
 }
 Add(InfoTip,5292217,42,329)
 {
- Info=#393:  Очевидно, что для обработки данных, переданных на сервер через форму необходимо иметь соответствующий скрипт и указать его имя в параметре Action формы. В этом же примере в качестве обработчика формы указан Chapter_6.html, что сделано исключительно ради демонстрационных целей. Правильность работы формы вы можете проверить по появлению переданного параметра в браузере в строке ввода пути: |
+ Info=#263:  On the server, handle the form submission with a script and put its address in the form Action property. This example uses Chapter_6.html as the action to demonstrate the request. Submit the form and check that the parameter appears in the browser address bar: |
  Frame=1
  HAlign=0
  Width=351
@@ -43,13 +43,13 @@ Add(HTM_Title,10304836,301,105)
 }
 Add(VisualText,3973328,357,105)
 {
- Lines=#35:Chapter 6: HTML приложение с формой|
+ Lines=#37:Chapter 6: HTML Application with Form|
  Width=235
  Point(doPrint)
 }
 Add(VisualText,13714669,301,203)
 {
- Lines=#77:В этом примере добавим в наше приложение интерактивности в виде вставки формы|
+ Lines=#77:In this example, add to our application interactive in the form of a form box|
  Width=291
  Height=32
  Point(doPrint)
@@ -96,7 +96,7 @@ Add(HTM_Edit,13808929,245,259)
 }
 Add(HTM_Submit,9796973,301,259)
 {
- Value="Отправить"
+ Value="Submit"
 }
 Add(InfoTip,2907769,49,427)
 {

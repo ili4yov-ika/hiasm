@@ -1,7 +1,7 @@
 Make(cpp)
 Add(Message,12393418,385,182)
 {
- Caption="Error"
+ Caption="Ошибка"
  Icon=1
 }
 Add(StrCat,13951091,336,182)
@@ -13,7 +13,7 @@ Add(MainForm,7272375,42,168)
 {
  Width=403
  Height=225
- Caption="BASS test equalizer effect"
+ Caption="Эффект уравнивания BASS"
  Point(Handle)
  link(onCreate,4252681:doInit,[])
 }
@@ -29,14 +29,14 @@ Add(BASS_Version,10183901,175,182)
 }
 Add(Message,11232751,175,231)
 {
- Message="Error BASS initialization"
- Caption="Error"
+ Message="Ошибка инициализации BASS"
+ Caption="Ошибка"
  Icon=1
 }
 Add(Message,109118,231,231)
 {
- Message="Incorrect version of BASS library "
- Caption="Error"
+ Message="Неверная версия библиотеки BASS "
+ Caption="Ошибка"
  Icon=1
 }
 Add(BASS_StreamCreateFile,2073512,273,140)
@@ -57,7 +57,7 @@ Add(Button,13708268,175,140)
 {
  Left=5
  Top=15
- Caption="Play"
+ Caption="Воспроизвести"
  link(onClick,2073512:doCreate,[])
 }
 Add(Button,13089460,175,91)

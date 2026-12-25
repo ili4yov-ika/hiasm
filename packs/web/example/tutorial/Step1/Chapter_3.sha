@@ -1,4 +1,4 @@
-*Chapter 3: HTML приложение с использованием стилей
+*Chapter 3: HTML application using style
 Make(web)
 Add(HtmlEntryPoint,16563582,21,105)
 {
@@ -27,13 +27,13 @@ Add(HTM_Title,10304836,301,105)
 }
 Add(VisualText,3973328,357,105)
 {
- Lines=#50:Chapter 3: HTML приложение с использованием стилей|
+ Lines=#39:Chapter 3: HTML application using style|
  Width=291
  Point(doPrint)
 }
 Add(VisualText,13714669,245,203)
 {
- Lines=#123:Теперь добавим стили в наше приложение. Для этого используются элементы HTM_Style и CSS. Таблица стала более удобочитаемой.|
+ Lines=#111:Now we add styles to our application. This uses HTM_Style and CSS elements. The table has become more readable.|
  Width=403
  Height=32
  Point(doPrint)
@@ -87,26 +87,26 @@ Add(HTM_Td,14309692,413,413)
 }
 Add(VisualText,8097816,469,266)
 {
- Lines=#11:Колонка 1.1|
+ Lines=#10:Column 1.1|
  Width=70
  Point(doPrint)
 }
 Add(VisualText,3584666,469,315)
 {
- Lines=#11:Колонка 1.2|
+ Lines=#10:Column 1.2|
  Width=70
  Height=17
  Point(doPrint)
 }
 Add(VisualText,12746793,469,364)
 {
- Lines=#11:Колонка 2.1|
+ Lines=#10:Column 2.1|
  Width=70
  Point(doPrint)
 }
 Add(VisualText,1587462,469,413)
 {
- Lines=#11:Колонка 2.2|
+ Lines=#10:Column 2.2|
  Width=70
  Point(doPrint)
 }
@@ -135,7 +135,7 @@ Add(CSS,6191608,413,154)
 }
 Add(InfoTip,9564197,7,406)
 {
- Info=#6:Важно!|
+ Info=#11:It matters!|
  Font=[MS Sans Serif,12,1,255,1]
  Transparent=1
  Width=365
@@ -143,7 +143,7 @@ Add(InfoTip,9564197,7,406)
 }
 Add(InfoTip,5292217,14,427)
 {
- Info=#356:  Стили CSS могут применяться к определенному типу тега(как в этом примере) - имя тега указывается в поле Tag группы Place, к тегу с заданным именем - указывается в поле Name группы Place(у самого тега это имя указывается в поле Class), и наконец к отдельным составляющим тега(например, для ссылки, которая была уже посещена указывается Tag=a и Mode=hover)|
+ Info=#365:  CSS styles can be applied to a particular type of tag (as in this example) - the tag name is given in the Tag field of the Place group, the tag with the given name - is specified in the Place field (the tag itself has this name in the Class field), and finally to individual tag components (e.g. for a link that has already been visited, the Tag=a and Mode=hower)|
  Frame=1
  HAlign=0
  Width=351

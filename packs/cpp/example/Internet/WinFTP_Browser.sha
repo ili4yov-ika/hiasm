@@ -1,4 +1,4 @@
-*Пример работы компонента WinFTP в режиме браузера с возможностью закачки файлов
+*Example of WinFTP component operation in browser mode with file upload capability
 Make(cpp)
 Add(MainForm,2953706,28,189)
 {
@@ -274,7 +274,7 @@ BEGIN_SDK
   }
   Add(StrList,6494328,42,35)
   {
-   Strings=#0:|23:Нет доступа к Интернэту|101:Ошибка создания FTP-сессии%13%10Проверьте правильность ввода параметров%13%10Host, UserName, Password|22:Ошибка доступа к папке|24:Ошибка файловой операции|23:Ошибка доступа к файлу |0:|1: |
+   Strings=#0:|27:Internet access unavailable|93:Could not open an FTP session%13%10Check the following settings%13%10Host, UserName, Password|27:Could not access the folder|21:File operation failed|26:Could not access the file |0:|1: |
   }
   Add(ArrayRW,9579324,56,105)
   {
@@ -283,7 +283,7 @@ BEGIN_SDK
   }
   Add(Message,7730470,154,105)
   {
-   Caption="Внимание!"
+   Caption="Attention!"
    Icon=3
   }
   Add(Replace,1614930,105,105)
@@ -477,7 +477,7 @@ Add(Hub,9538748,511,350)
 }
 Add(SDialog,2544973,553,357)
 {
- Title="Сохранить"
+ Title="Save"
  Point(doFileName)
  Point(FileName)
  PColor(FileName,16711935)

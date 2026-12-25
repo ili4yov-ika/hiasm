@@ -1,4 +1,4 @@
-*Демонстрация работы графических фильтров Blur и Negative.#13#10(для быстрого теста нажмите кнопку Print Screen)
+*Р”РµРјРѕРЅСЃС‚СЂР°С†РёСЏ СЂР°Р±РѕС‚С‹ РіСЂР°С„РёС‡РµСЃРєРёС… С„РёР»СЊС‚СЂРѕРІ Blur Рё Negative.#13#10(РґР»СЏ Р±С‹СЃС‚СЂРѕРіРѕ С‚РµСЃС‚Р° РЅР°Р¶РјРёС‚Рµ РєРЅРѕРїРєСѓ Print Screen)
 Make(cpp)
 Add(MainForm,71085,28,161)
 {
@@ -6,7 +6,7 @@ Add(MainForm,71085,28,161)
  Top=87
  Width=764
  Height=457
- Caption="Filters test"
+ Caption="РСЃРїС‹С‚Р°РЅРёРµ С„РёР»СЊС‚СЂРѕРІ"
 }
 Add(HubEx,16714778,140,105)
 {
@@ -43,7 +43,7 @@ Add(Button,53888,28,112)
  Height=35
  Font=[Arial,8,0,0,1]
  TabOrder=-1
- Caption="Open"
+ Caption="РћС‚РєСЂС‹С‚СЊ"
  link(onClick,5049552:doExecute,[])
 }
 Add(Hub,37620,238,119)
@@ -67,7 +67,7 @@ Add(RadioButton,31483,406,35)
  Top=380
  Width=125
  Font=[Arial,8,0,0,1]
- Caption="Резкость(Sharpened)"
+ Caption="Р РµР·РєРѕСЃС‚СЊ(Sharpened)"
 }
 Add(Hub,25708,469,119)
 {
@@ -86,7 +86,7 @@ Add(RadioButton,62002,301,35)
  Width=110
  Font=[Arial,8,0,0,1]
  Selected=0
- Caption="Размытие(Blur)"
+ Caption="Р Р°Р·РјС‹С‚РёРµ(Blur)"
 }
 Add(If_else,53798,350,126)
 {
@@ -101,7 +101,7 @@ Add(RadioButton,85640,350,35)
  Top=400
  Width=115
  Font=[Arial,8,0,0,1]
- Caption="Негатив(Negative)"
+ Caption="РќРµРіР°С‚РёРІ(Negative)"
 }
 Add(Negative,48478,406,126)
 {

@@ -1,4 +1,4 @@
-*Программа демонстрирует возможность организации липкости окна к краю экрана.#13#10=======#13#10Автор: Сорокин Дмитрий#13#10e-mail: ds@bashnet.ru#13#10
+*The program shows the possibility of organizing the window sticky to the edge of the screen.#13#10=======#13#10Author: Forty-nine Dmitri#13#10e-mail: ds@bashnet.ru#13#10
 Pos(0,0)
 Add(MainForm,73664,154,77)
 {
@@ -7,7 +7,7 @@ Add(MainForm,73664,154,77)
  Width=389
  Height=226
  Font=[MS Sans Serif,8,0,0]
- Caption="Пример липкости окна"
+ Caption="Example of window stickiness"
  Point(onMove)
  link(onMove,5283:doWork1,[(219,125)(219,258)])
 }
@@ -24,7 +24,7 @@ Add(Label,19437,105,252)
  Align=5
  Font=[Arial,12,1,16711680]
  Transparent=0
- Caption="Переместите окно поближе к любой границе экрана для демонстрации эффекта липкости"
+ Caption="Move the window closer to any edge of the screen to demonstrate the sticky effect"
  Alignment=2
  link(onClick,90317:doMove,[])
 }
@@ -34,7 +34,7 @@ Add(GetData,42696,154,161)
 }
 Add(InfoTip,25546,153,11)
 {
- Info='Пример липкости окна'
+ Info='Example window stickiness'
  Font=[Arial,12,1,8421376]
  Frame=1
  Width=217
@@ -42,21 +42,21 @@ Add(InfoTip,25546,153,11)
 }
 Add(InfoTip,65694,79,211)
 {
- Info='Будем таскать окно за всю поверхность'
+ Info='We'll drag the window across the surface'
  Font=[Arial,8,0,0]
  Width=136
  Height=96
 }
 Add(InfoTip,73802,244,209)
 {
- Info='Блок контроля выхода окна за границы экрана'
+ Info='Windroom exit control box'
  Font=[Arial,8,0,0]
  Width=112
  Height=97
 }
 Add(MultiElement,5283,252,252)
 {
- @Hint='Блок контроля границ'
+ @Hint=Border Control Cell
  link(Data1,42696:Data2,[(258,204)(167,204)])
 }
 BEGIN_SDK
@@ -71,7 +71,7 @@ Pos(0,0)
   }
   Add(MultiElement,53111,133,189)
   {
-   @Hint='Контроль за верхне-левым углом'
+   @Hint='Verifying the upper left angle'
    link(Data1,32324:Data3,[(139,153)(118,153)])
    link(Data2,3643:Data1,[])
   }
@@ -97,7 +97,7 @@ Pos(0,0)
     {
      Type=1
      Op2=Integer(20)
-     @Hint='контроль левой стороны'
+     @Hint='Left side control'
      link(onTrue,69848:doLeft,[(213,111)(213,34)])
      link(Op1,69848:CurrentLeft,[(132,73)(237,73)])
      link(Op2,2885544:Var2,[])
@@ -111,7 +111,7 @@ Pos(0,0)
     {
      Type=1
      Op2=Integer(20)
-     @Hint='контроль верхней стороны'
+     @Hint='Handling control'
      link(onTrue,69848:doTop,[(219,160)(219,41)])
      link(Op1,69848:CurrentTop,[(167,130)(244,130)])
      link(Op2,2885544:Var3,[(174,79)])
@@ -120,7 +120,7 @@ Pos(0,0)
   Add(Memory,34679,140,42)
   {
    Default=Integer(30)
-   @Hint='Допуск=размер допуска липкости от края экрана'
+   @Hint=& Tolerance = dimension of tolerance of stickyness from screen edge &
   }
   Add(GetData,32324,98,42)
   {
@@ -129,7 +129,7 @@ Pos(0,0)
   }
   Add(MultiElement,2435,140,252)
   {
-   @Hint='Контроль за правой стороной'
+   @Hint='Course the right side'
    link(Data1,32324:Data2,[(146,249)(111,249)])
    link(Data2,3643:Data2,[])
    link(Data3,6151201:Width,[(160,242)(195,242)])
@@ -174,7 +174,7 @@ Pos(0,0)
     Add(If_else,54266,238,161)
     {
      Type=1
-     @Hint='контроль верхней стороны'
+     @Hint='Handling control'
      link(onTrue,51510:doOperation,[])
      link(Op2,44262:Data2,[(251,12)(16,12)])
     }
@@ -206,7 +206,7 @@ Pos(0,0)
   }
   Add(MultiElement,39387,154,308)
   {
-   @Hint='Контроль за нижней стороной'
+   @Hint='Lower control'
    link(Data1,32324:Data1,[(160,293)(104,293)])
    link(Data2,3643:Data3,[(167,140)(160,140)])
    link(Data3,6151201:Height,[(174,295)(202,295)])

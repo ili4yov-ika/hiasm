@@ -1,4 +1,4 @@
-*Кривая Миллера.#13#10(По мотивам статьи  А.Колесникова "Сложность и красота". andr61@mail.ru )#13#10-----------------------------#13#10Автор MAV#13#10andreimav@yandex.ru
+*Miller's curve.#13#10(Based on A. Kolesnikov's article "Complexity and Beauty". andr61@mail.ru )#13#10-----------------------------#13#10Author MAV#13#10andreimav@yandex.ru
 Make(cpp)
 Add(MathParse,1320664,583,280)
 {

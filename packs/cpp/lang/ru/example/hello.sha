@@ -5,5 +5,5 @@ Add(Entry,1,56,56)
 }
 Add(Print,2,147,56)
 {
- Text=Hello from C++17
+ Text=Привет от C++17
 }

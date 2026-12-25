@@ -3,7 +3,7 @@ Add(InfoTip,900,24,18)
 {
  @Width=680
  @Height=145
- Info=#23:Динамические экземпляры|0:|152:Аналог операций add, select, delete и clear: каждый экземпляр содержит собственное состояние. Это C++-учебный аналог, не сериализация контейнера Delphi.|
+ Info=#14:Dynamic copies|0:|160:An equivalent of add, selett, delete and clear: each copy contains its own state. This is a C++-learning analogy, not a seriformization of the Delphi container.|
  HAlign=0
  Margin=12
 }

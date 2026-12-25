@@ -12,7 +12,7 @@ Add(Label,8,21,21)
  Top=10
  Width=421
  Height=22
- Caption="ASCII-арт выведен в консоль или во вкладку «Вывод программы»."
+ Caption="The ASCII art has been placed on a console or in the ”Programme Output” tab."
 }
 Add(Button,9,91,21)
 {
@@ -20,7 +20,7 @@ Add(Button,9,91,21)
  Top=44
  Width=95
  Height=26
- Caption="Закрыть"
+ Caption="Close"
  link(onClick,1:doClose,[])
 }
 Add(Win32Flag,2,91,105)

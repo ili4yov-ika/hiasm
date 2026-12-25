@@ -1,0 +1,62 @@
+Make(cpp)
+Add(MainForm,1,25,30)
+{
+ Caption="Camera capture"
+ Width=635
+ Height=490
+}
+Add(MediaCapture,2,322,118)
+{
+ Source=1
+ link(onFrame,7:doLoad,[])
+ link(onRecorded,8:doText,[])
+ link(onError,8:doText,[])
+}
+Add(Button,3,33,90)
+{
+ Caption="Start camera"
+ Left=12
+ Top=10
+ Width=150
+ Height=30
+ link(onClick,2:doPreview,[])
+}
+Add(Button,4,33,160)
+{
+ Caption="Record video"
+ Left=170
+ Top=10
+ Width=150
+ Height=30
+ link(onClick,5:doExecute,[])
+}
+Add(SDialog,5,170,160)
+{
+ Title="Choose a new recording file"
+ Filter="MP4 video||*.mp4"
+ link(onExecute,2:doRecord,[])
+}
+Add(Button,6,33,230)
+{
+ Caption="Stop"
+ Left=328
+ Top=10
+ Width=150
+ Height=30
+ link(onClick,2:doStop,[])
+}
+Add(Image,7,495,105)
+{
+ Left=12
+ Top=52
+ Width=590
+ Height=340
+}
+Add(Label,8,495,174)
+{
+ Caption="Select a camera action to begin."
+ Left=12
+ Top=405
+ Width=590
+ Height=24
+}

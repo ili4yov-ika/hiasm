@@ -10,6 +10,8 @@
 __pycache__/
 /packs/**/build/
 /thirdparty/7zip/
-/thirdparty/chromium/
-/thirdparty/ruffle/
+/packs/cpp/thirdparty/7zip/
+/packs/cpp/thirdparty/chromium/
+/packs/cpp/thirdparty/ruffle/
+/packs/cpp/thirdparty/vlc/
 /.continue/mcpServers/new-mcp-server.yaml

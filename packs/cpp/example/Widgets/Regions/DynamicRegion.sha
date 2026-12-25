@@ -1,4 +1,4 @@
-*ѕример создани€ динамически измен€емого региона во врем€ выполнени€ программы
+*Example of creating a dynamically changing region during programme implementation
 Make(cpp)
 Add(MainForm,2953706,63,259)
 {

@@ -19,7 +19,7 @@ Add(Label,4442894,147,138)
  Width=200
  Height=20
  Font=[MS Sans Serif,10,1,8388608,1]
- Caption="Идентификатор CPU:"
+ Caption="РРґРµРЅС‚РёС„РёРєР°С‚РѕСЂ CPU:"
  AutoSize=1
 }
 Add(CheckBox,10072271,315,495)
@@ -29,7 +29,7 @@ Add(CheckBox,10072271,315,495)
  Width=220
  Font=[MS Sans Serif,10,1,8388608,1]
  TabOrder=-1
- Caption="Название CPU:"
+ Caption="РќР°Р·РІР°РЅРёРµ CPU:"
  link(onCheck,10395257:doEvent,[])
 }
 Add(CheckBox,6920624,322,502)
@@ -39,7 +39,7 @@ Add(CheckBox,6920624,322,502)
  Width=220
  Font=[MS Sans Serif,10,1,8388608,1]
  TabOrder=-1
- Caption="Описание CPU:"
+ Caption="РћРїРёСЃР°РЅРёРµ CPU:"
  link(onCheck,3437190:doEvent,[])
 }
 Add(MainForm,12231298,98,138)
@@ -104,7 +104,7 @@ Add(Hub,14810477,154,215)
 }
 Add(InfoTip,10664306,217,61)
 {
- Info=#28:Пример применения компонента|13: WMI ProcInfo|
+ Info=#28:РџСЂРёРјРµСЂ РїСЂРёРјРµРЅРµРЅРёСЏ РєРѕРјРїРѕРЅРµРЅС‚Р°|13: Р’РРњ ProcInfo|
  Font=[MS Sans Serif,8,1,0,1]
  Width=218
  Height=39
@@ -117,7 +117,7 @@ Add(LineBreak,14556735,28,138)
 }
 Add(FormatStr,10073731,315,446)
 {
- Mask="ProcInfo   Найдено процессоров - %2"
+ Mask="ProcInfo   РќР°Р№РґРµРЅРѕ РїСЂРѕС†РµСЃСЃРѕСЂРѕРІ - %2"
  link(onFString,3675219:In,[])
  link(Str2,4968581:Count,[])
 }
@@ -161,7 +161,7 @@ Add(CheckBox,12477738,329,509)
  Width=220
  Font=[MS Sans Serif,10,1,8388608,1]
  TabOrder=-1
- Caption="Производитель CPU:"
+ Caption="РџСЂРѕРёР·РІРѕРґРёС‚РµР»СЊ CPU:"
  link(onCheck,8841657:doEvent,[])
 }
 Add(CheckBox,15133166,336,516)
@@ -171,7 +171,7 @@ Add(CheckBox,15133166,336,516)
  Width=220
  Font=[MS Sans Serif,10,1,8388608,1]
  TabOrder=-1
- Caption="Сокет CPU:"
+ Caption="РЎРѕРєРµС‚ CPU:"
  link(onCheck,13958678:doEvent,[])
 }
 Add(ArrayRW,4968581,315,397)
@@ -400,7 +400,7 @@ Add(Edit,5537120,294,131)
  Left=365
  Top=5
  Width=135
- Hint="Сетевое имя компьютера"
+ Hint="РЎРµС‚РµРІРѕРµ РёРјСЏ РєРѕРјРїСЊСЋС‚РµСЂР°"
  Text=""
 }
 Add(Memory,16238760,334,117)
@@ -415,13 +415,13 @@ Add(LineBreak,4766789,271,117)
 }
 Add(FormatStr,6379849,502,285)
 {
- Mask="Компьютер %1 недоступен"
+ Mask="РљРѕРјРїСЊСЋС‚РµСЂ %1 РЅРµРґРѕСЃС‚СѓРїРµРЅ"
  link(onFString,294324:doMessage,[])
  link(Str1,631757:Var3,[(508,224)])
 }
 Add(Message,294324,558,285)
 {
- Caption="Внимание!"
+ Caption="Р’РЅРёРјР°РЅРёРµ!"
  Icon=3
 }
 Add(GetDataEx,631757,287,215)
@@ -457,7 +457,7 @@ Add(CheckBox,8219509,350,530)
  Width=220
  Font=[MS Sans Serif,10,1,8388608,1]
  TabOrder=-1
- Caption="Частота CPU:"
+ Caption="Р§Р°СЃС‚РѕС‚Р° CPU:"
  link(onCheck,7778652:doEvent,[])
 }
 Add(CheckBox,5295857,357,537)
@@ -467,7 +467,7 @@ Add(CheckBox,5295857,357,537)
  Width=220
  Font=[MS Sans Serif,10,1,8388608,1]
  TabOrder=-1
- Caption="Опорная частота CPU:"
+ Caption="РћРїРѕСЂРЅР°СЏ С‡Р°СЃС‚РѕС‚Р° CPU:"
  link(onCheck,11836772:doEvent,[])
 }
 Add(CheckBox,15421317,364,544)
@@ -477,7 +477,7 @@ Add(CheckBox,15421317,364,544)
  Width=220
  Font=[MS Sans Serif,10,1,8388608,1]
  TabOrder=-1
- Caption="Версия CPU:"
+ Caption="Р’РµСЂСЃРёСЏ CPU:"
  link(onCheck,6597781:doEvent,[])
 }
 Add(CheckBox,4075033,371,551)
@@ -487,7 +487,7 @@ Add(CheckBox,4075033,371,551)
  Width=220
  Font=[MS Sans Serif,10,1,8388608,1]
  TabOrder=-1
- Caption="Архитектура CPU:"
+ Caption="РђСЂС…РёС‚РµРєС‚СѓСЂР° CPU:"
  link(onCheck,2876744:doEvent,[])
 }
 Add(CheckBox,5054852,378,558)
@@ -497,7 +497,7 @@ Add(CheckBox,5054852,378,558)
  Width=220
  Font=[MS Sans Serif,10,1,8388608,1]
  TabOrder=-1
- Caption="Состояние CPU:"
+ Caption="РЎРѕСЃС‚РѕСЏРЅРёРµ CPU:"
  link(onCheck,7692860:doEvent,[])
 }
 Add(CheckBox,4184667,385,565)
@@ -507,7 +507,7 @@ Add(CheckBox,4184667,385,565)
  Width=220
  Font=[MS Sans Serif,10,1,8388608,1]
  TabOrder=-1
- Caption="Напряжение питания CPU:"
+ Caption="РќР°РїСЂСЏР¶РµРЅРёРµ РїРёС‚Р°РЅРёСЏ CPU:"
  link(onCheck,11000817:doEvent,[])
 }
 Add(CheckBox,9893676,392,572)
@@ -517,7 +517,7 @@ Add(CheckBox,9893676,392,572)
  Width=220
  Font=[MS Sans Serif,10,1,8388608,1]
  TabOrder=-1
- Caption="Статус CPU:"
+ Caption="РЎС‚Р°С‚СѓСЃ CPU:"
  link(onCheck,11997965:doEvent,[])
 }
 Add(CheckBox,1076410,399,579)
@@ -527,7 +527,7 @@ Add(CheckBox,1076410,399,579)
  Width=220
  Font=[MS Sans Serif,10,1,8388608,1]
  TabOrder=-1
- Caption="Размер кэша L2 CPU:"
+ Caption="Р Р°Р·РјРµСЂ РєСЌС€Р° L2 CPU:"
  link(onCheck,14037945:doEvent,[])
 }
 Add(CheckBox,1819865,406,586)
@@ -537,7 +537,7 @@ Add(CheckBox,1819865,406,586)
  Width=220
  Font=[MS Sans Serif,10,1,8388608,1]
  TabOrder=-1
- Caption="Частота кэша L2 CPU:"
+ Caption="Р§Р°СЃС‚РѕС‚Р° РєСЌС€Р° L2 CPU:"
  link(onCheck,4884996:doEvent,[])
 }
 Add(CheckBox,6421190,413,593)
@@ -547,7 +547,7 @@ Add(CheckBox,6421190,413,593)
  Width=220
  Font=[MS Sans Serif,10,1,8388608,1]
  TabOrder=-1
- Caption="Процент загрузки:"
+ Caption="РџСЂРѕС†РµРЅС‚ Р·Р°РіСЂСѓР·РєРё:"
  link(onCheck,925502:doEvent,[])
 }
 Add(Hub,12007848,259,495)

@@ -57,7 +57,7 @@ Add(StringTable,15583572,357,210)
  Top=90
  Width=625
  Height=215
- Columns=#14:Имя шрифта=240|9:Стиль=100|18:Набор символов=100|12:Код Стиля=80|13:Код Набора=80|
+ Columns=#14:РРјСЏ С€СЂРёС„С‚Р°=240|9:РЎС‚РёР»СЊ=100|18:РќР°Р±РѕСЂ СЃРёРјРІРѕР»РѕРІ=100|12:РљРѕРґ РЎС‚РёР»СЏ=80|13:РљРѕРґ РќР°Р±РѕСЂР°=80|
  Redaction=1
  Flat=1
  Point(doSelect)
@@ -188,7 +188,7 @@ Add(HubEx,1928280,315,203)
 }
 Add(DoData,6378225,469,392)
 {
- Data=String(1 - Все наборы)
+ Data=String(1 - Р’СЃРµ РЅР°Р±РѕСЂС‹)
  link(onEventData,16617052:doWork3,[(627,398)])
 }
 Add(HubEx,16617052,623,350)
@@ -353,7 +353,7 @@ Add(DoData,10770049,602,595)
 }
 Add(DoData,2637679,469,427)
 {
- Data=String(Все шрифты)
+ Data=String(Р’СЃРµ С€СЂРёС„С‚С‹)
  link(onEventData,9289784:doWork1,[(571,433)])
 }
 Add(HubEx,9289784,567,497)
@@ -362,7 +362,7 @@ Add(HubEx,9289784,567,497)
 }
 Add(Case,10852572,707,574)
 {
- Value=String(Все шрифты)
+ Value=String(Р’СЃРµ С€СЂРёС„С‚С‹)
  DataOnTrue=String()
  link(onNextCase,1977470:doWork2,[])
  link(onTrue,1977470:doWork3,[(753,587)])
@@ -390,7 +390,7 @@ Add(Button,11124072,546,259)
  Top=65
  Width=90
  TabOrder=-1
- Caption="Set Font"
+ Caption="РЈСЃС‚Р°РЅРѕРІРёС‚СЊ С€СЂРёС„С‚"
  link(onClick,6435678:doFont,[])
 }
 Add(Font,6435678,651,259)

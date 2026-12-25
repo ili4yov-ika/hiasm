@@ -90,7 +90,7 @@ Add(GL_GluTools,12198675,232,189)
 }
 Add(InfoTip,7166267,204,42)
 {
- Info=#7:Спираль|
+ Info=#6:Spiral|
  Font=[MS Sans Serif,18,1,0,1]
  Frame=1
  Transparent=1

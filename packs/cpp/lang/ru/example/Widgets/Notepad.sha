@@ -1,10 +1,10 @@
-*Использование панели с кнопками
+*РСЃРїРѕР»СЊР·РѕРІР°РЅРёРµ РїР°РЅРµР»Рё СЃ РєРЅРѕРїРєР°РјРё
 Make(cpp)
 Add(MainForm,2890,21,98)
 {
  Left=312
  Top=234
- Caption="Notepad"
+ Caption="РџСЂРёРјРµС‡Р°РЅРёРµ"
 }
 Add(DropFile,36786,238,161)
 {
@@ -67,7 +67,7 @@ BEGIN_SDK
    Width=175
    Height=50
    Font=[Arial,8,0,0,1]
-   Caption="Notepad - блокнотик для записей.\r\n*******************************************\r\n-=HiAsm Software=-"
+   Caption="Notepad - Р±Р»РѕРєРЅРѕС‚РёРє РґР»СЏ Р·Р°РїРёСЃРµР№.\r\n*******************************************\r\n-=HiAsm Software=-"
    AutoSize=1
    Alignment=2
   }
@@ -78,7 +78,7 @@ BEGIN_SDK
    Width=371
    Height=106
    Visible=1
-   Caption="About"
+   Caption="Рћ РїСЂРѕРіСЂР°РјРјРµ"
    BorderStyle=4
    Point(doVisible)
   }

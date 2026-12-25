@@ -1,4 +1,4 @@
-﻿*Пример использования некоторых возможностей компонента RichEdit
+*Example of using some capabilities of the RichEdit component
 Make(cpp)
 Add(MainForm,6560,21,105)
 {

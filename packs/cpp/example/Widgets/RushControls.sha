@@ -154,7 +154,7 @@ Add(HubEx,13393632,273,161)
 }
 Add(ChildPanelRush,16320529,203,210)
 {
- @Hint=#23:Панель с установкой тем|
+ @Hint=#22:Subject-mounting panel|
  link(onThemeProgressBar_1,5313480:doSetTheme,[(393,216)(393,118)])
  link(onThemeProgressBar_2,14546639:doSetTheme,[(398,223)(398,167)])
  link(onThemeTrackBar,4353845:doSetTheme,[(260,230)(260,251)])

@@ -3,7 +3,7 @@ Add(InfoTip,900,24,18)
 {
  @Width=680
  @Height=145
- Info=#33:Поток из нескольких значений (MT)|0:|131:В HiAsm 4 MT означает пакет данных, а не потоки ОС. Здесь пакет содержит разные типы; добавление и извлечение идут последовательно.|
+ Info=#21:Multi-value flow (MT)|0:|139:In HyAsm 4 MT means a data package, not an OS stream. Here the package contains different types; the addition and extraction are sequenced.|
  HAlign=0
  Margin=12
 }

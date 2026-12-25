@@ -9,12 +9,16 @@
 #include <QJsonDocument>
 #include <QLabel>
 #include <QLibrary>
+#include <QMessageBox>
 #include <QPalette>
 #include <QPointer>
 #include <QSaveFile>
+#include <QSet>
+#include <QSettings>
 #include <QStandardPaths>
 #include <QTimer>
 #include <QVBoxLayout>
+#include <QVersionNumber>
 #include <atomic>
 #include <utility>
 
@@ -91,10 +95,68 @@ template<class Object, class Getter> QString wideProperty(Object *object, Getter
     CoTaskMemFree(value);
     return text;
 }
+
+bool microsoftEdgeInstalled() {
+    for (const auto *root : {"ProgramFiles(x86)", "ProgramW6432", "ProgramFiles", "LOCALAPPDATA"}) {
+        const auto directory = qEnvironmentVariable(root);
+        if (directory.isEmpty()) continue;
+        const QDir microsoft(QDir(directory).filePath("Microsoft"));
+        for (const auto *channel : {"Edge", "Edge Beta", "Edge Dev", "Edge SxS"}) {
+            if (QFileInfo(microsoft.filePath(QString::fromLatin1(channel) + "/Application/msedge.exe")).isFile())
+                return true;
+        }
+    }
+    for (const auto *root : {"HKEY_CURRENT_USER", "HKEY_LOCAL_MACHINE"}) {
+        const auto path = QString::fromLatin1(root) + R"(\Software\Microsoft\Windows\CurrentVersion\App Paths\msedge.exe)";
+        for (const auto view : {QSettings::Registry64Format, QSettings::Registry32Format}) {
+            const auto executable = QSettings(path, view).value("Default").toString();
+            if (QFileInfo(executable).isFile()) return true;
+        }
+    }
+    return false;
+}
+
+bool webView2RuntimeInstalled(QLibrary &loader) {
+    const auto getVersion = reinterpret_cast<decltype(&GetAvailableCoreWebView2BrowserVersionString)>(
+        loader.resolve("GetAvailableCoreWebView2BrowserVersionString"));
+    LPWSTR rawVersion = nullptr;
+    const auto result = getVersion ? getVersion(nullptr, &rawVersion) : E_FAIL;
+    const auto version = rawVersion ? QString::fromWCharArray(rawVersion).trimmed() : QString();
+    CoTaskMemFree(rawVersion);
+    if (FAILED(result) || version.isEmpty()) return false;
+    // The SDK appends the channel name when it finds an Edge preview channel.
+    qsizetype suffix = 0;
+    const auto parsed = QVersionNumber::fromString(version, &suffix);
+    if (parsed.majorVersion() > 0 && suffix == version.size()) return true;
+    // A channel search preference can prioritize a preview over the installed Runtime.
+    const auto key = QStringLiteral(R"(\Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5})");
+    const auto installedVersion = [&key](const QString &scope) {
+        return QVersionNumber::fromString(QSettings(scope + key, QSettings::Registry32Format).value("pv").toString());
+    };
+    return installedVersion(QStringLiteral("HKEY_LOCAL_MACHINE")).majorVersion() > 0 ||
+        installedVersion(QStringLiteral("HKEY_CURRENT_USER")).majorVersion() > 0;
+}
+
+void showComponentErrors(QWidget *parent, const QStringList &errors) {
+    static QSet<QString> displayed;
+    QStringList newErrors;
+    for (const auto &error : errors) {
+        if (displayed.contains(error)) continue;
+        displayed.insert(error);
+        newErrors.append(error);
+    }
+    if (newErrors.isEmpty()) return;
+    auto *dialog = new QMessageBox(QMessageBox::Critical, parent->tr("WebBrowser components"),
+                                  newErrors.join(QStringLiteral("\n\n")), QMessageBox::Ok, parent->window());
+    dialog->setTextFormat(Qt::PlainText);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setWindowModality(Qt::ApplicationModal);
+    dialog->show();
+}
 }
 
 struct HiasmWebBrowser::NativeView {
-    explicit NativeView(HiasmWebBrowser *widget) : owner(widget) {}
+    explicit NativeView(HiasmWebBrowser *widget, bool check) : owner(widget), checkEdge(check) {}
     ~NativeView() {
         if (controller) controller->Close();
         page.Reset();
@@ -104,6 +166,7 @@ struct HiasmWebBrowser::NativeView {
     }
 
     HiasmWebBrowser *owner;
+    const bool checkEdge;
     ComPtr<ICoreWebView2Environment> environment;
     ComPtr<ICoreWebView2Controller> controller;
     ComPtr<ICoreWebView2> page;
@@ -128,19 +191,45 @@ struct HiasmWebBrowser::NativeView {
         if (owner->status) owner->status(reason);
     }
 
+    QString missingRuntimeMessage() const {
+        return owner->tr("Microsoft Edge WebView2 Runtime is missing. Install the WebView2 Runtime to display web content.");
+    }
+
+    void startFailed(HRESULT code) {
+        if (code == HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND) || code == HRESULT_FROM_WIN32(ERROR_PRODUCT_UNINSTALLED)) {
+            const auto reason = missingRuntimeMessage();
+            if (checkEdge) showComponentErrors(owner, {reason});
+            reportFailure(reason);
+        } else {
+            reportFailure(owner->tr("Could not start Microsoft Edge WebView2 Runtime."));
+        }
+    }
+
     void initialize() {
+        QStringList missing;
+        if (checkEdge && !microsoftEdgeInstalled())
+            missing.append(owner->tr("Microsoft Edge is missing. Install Microsoft Edge to satisfy the WebBrowser requirement."));
+        static QLibrary loader(QDir(QCoreApplication::applicationDirPath()).filePath("WebView2Loader.dll"));
+        const auto create = reinterpret_cast<decltype(&CreateCoreWebView2EnvironmentWithOptions)>(
+            loader.resolve("CreateCoreWebView2EnvironmentWithOptions"));
+        const auto failure = !create ? owner->tr("WebView2Loader.dll is missing or could not be loaded from the application directory.")
+            : !webView2RuntimeInstalled(loader) ? missingRuntimeMessage()
+            : QString();
+        if (!failure.isEmpty()) missing.append(failure);
+        if (checkEdge) showComponentErrors(owner, missing);
+        if (!failure.isEmpty()) {
+            reportFailure(failure);
+            return;
+        }
+        if (!missing.isEmpty()) {
+            qWarning().noquote() << missing.first();
+            if (owner->status) owner->status(missing.first());
+        }
         if (FAILED(CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED))) {
             reportFailure(owner->tr("Could not initialize COM for WebView2."));
             return;
         }
         comInitialized = true;
-        static QLibrary loader(QDir(QCoreApplication::applicationDirPath()).filePath("WebView2Loader.dll"));
-        const auto create = reinterpret_cast<decltype(&CreateCoreWebView2EnvironmentWithOptions)>(
-            loader.resolve("CreateCoreWebView2EnvironmentWithOptions"));
-        if (!create) {
-            reportFailure(owner->tr("WebView2Loader.dll is missing from the application directory."));
-            return;
-        }
         const auto profile = QDir(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation))
                                  .filePath("webview2").toStdWString();
         QPointer<HiasmWebBrowser> alive(owner);
@@ -148,15 +237,15 @@ struct HiasmWebBrowser::NativeView {
             [alive](HRESULT code, ICoreWebView2Environment *value) -> HRESULT {
                 if (!alive) return S_OK;
                 if (FAILED(code) || !value) {
-                    alive->native_->reportFailure(alive->tr("Could not start Microsoft Edge WebView2 Runtime."));
+                    alive->native_->startFailed(code);
                     return S_OK;
                 }
                 alive->native_->environment = value;
                 alive->native_->createController();
                 return S_OK;
             });
-        if (FAILED(create(nullptr, profile.c_str(), nullptr, ready.Get())))
-            reportFailure(owner->tr("Could not start Microsoft Edge WebView2 Runtime."));
+        const auto result = create(nullptr, profile.c_str(), nullptr, ready.Get());
+        if (FAILED(result)) startFailed(result);
     }
 
     void createController() {
@@ -338,7 +427,8 @@ struct HiasmWebBrowser::NativeView {
     }
 };
 
-HiasmWebBrowser::HiasmWebBrowser(QWidget *parent) : QWidget(parent), native_(std::make_unique<NativeView>(this)) {
+HiasmWebBrowser::HiasmWebBrowser(QWidget *parent, bool checkEdge)
+    : QWidget(parent), native_(std::make_unique<NativeView>(this, checkEdge)) {
     setAttribute(Qt::WA_NativeWindow);
     QTimer::singleShot(0, this, [this] { native_->initialize(); });
 }

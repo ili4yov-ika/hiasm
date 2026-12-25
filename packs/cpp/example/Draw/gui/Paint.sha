@@ -1,4 +1,4 @@
-*ѕростейший графический редактор с одним инструментом - карандашом. #13#10ќднако его исключительна€ особенность состоит в том, что он сетевой, т.е. все пользователи в сети могут видеть, что рисуют другие.
+*Simplest graphic editor with one tool - pencil. #13#10However, its exceptional feature is that it is networked, i.e., all users on the network can see what others are drawing.
 Make(cpp)
 Add(PaintBox,14040495,196,77)
 {
@@ -110,7 +110,7 @@ Add(LineBreak,6843469,119,63)
 }
 Add(InfoTip,62549,91,14)
 {
- Info=#78:Network Painter - программа дл€ групового рисовани€ картинок в локальной сети.|
+ Info=#73:Network Painter - program for group drawing of images in a local network.|
  Font=[Microsoft Sans Serif,12,1,0,1]
  Frame=1
  Width=477

@@ -57,7 +57,7 @@ Add(FormatStr,13388512,259,231)
 }
 Add(InfoTip,10664306,189,68)
 {
- Info=#28:Пример применения компонента|16: WMI ProcessInfo|
+ Info=#23:Component usage example|16: WMI ProcessInfo|
  Font=[MS Sans Serif,8,1,0,1]
  Width=218
  Height=39

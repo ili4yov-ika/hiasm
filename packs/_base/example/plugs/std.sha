@@ -1,7 +1,7 @@
 Make(cpp)
 Add(MainForm,1,56,56)
 {
- Caption="Команды и счётчик"
+ Caption="Commands and meter"
 }
 Add(Counter,2,56,150)
 {
@@ -17,7 +17,7 @@ Add(Button,3,56,240)
  Top=20
  Width=110
  Height=26
- Caption="Вперёд"
+ Caption="Forward"
  link(onClick,2:doNext,[])
 }
 Add(Button,4,56,330)
@@ -26,7 +26,7 @@ Add(Button,4,56,330)
  Top=20
  Width=110
  Height=26
- Caption="Назад"
+ Caption="Mobius strip"
  link(onClick,2:doPrev,[])
 }
 Add(Button,5,56,420)
@@ -35,7 +35,7 @@ Add(Button,5,56,420)
  Top=20
  Width=110
  Height=26
- Caption="Сброс"
+ Caption="Reset"
  link(onClick,2:doReset,[])
 }
 Add(CheckBox,10,56,510)
@@ -44,7 +44,7 @@ Add(CheckBox,10,56,510)
  Top=20
  Width=220
  Height=20
- Caption="Показать журнал"
+ Caption="Show Log"
  Checked=0
  link(onCheck,11:doExecute,[])
 }
@@ -73,5 +73,5 @@ Add(Label,12,56,870)
  Top=412
  Width=600
  Height=20
- Caption="Границы счётчика 0–5. «Сброс» возвращает значение по умолчанию без записи в журнал."
+ Caption="The 0–5 counter line returns the default value without writing to the log."
 }

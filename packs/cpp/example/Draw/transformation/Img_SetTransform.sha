@@ -166,7 +166,7 @@ Add(Img_Text,1190919,497,364)
  X=200
  Y=200
  Font=[Microsoft Sans Serif,10,1,16777215,204]
- Text="Не трансформируюсь"
+ Text="Do not transform"
  link(Bitmap,6769070:Var2,[])
 }
 Add(GetDataEx,2772439,441,217)

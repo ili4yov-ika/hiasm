@@ -1,4 +1,4 @@
-*Автор: MAV#13#10Зеркало
+*Author: MAV#13#10Mirror
 Make(cpp)
 Add(MainForm,15261923,42,77)
 {
@@ -113,7 +113,7 @@ Add(Label,613228,245,252)
  Top=70
  Width=93
  Height=17
- Caption="Поворот по оси X"
+ Caption="Turn on X axis"
 }
 Add(TrackBar,95109,161,252)
 {
@@ -135,7 +135,7 @@ Add(Label,5443084,105,252)
  Top=10
  Width=93
  Height=17
- Caption="Поворот по оси Y"
+ Caption="Rotate around Y axis"
 }
 Add(TrackBar,4326144,21,252)
 {

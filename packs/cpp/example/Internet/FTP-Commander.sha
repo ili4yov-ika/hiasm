@@ -95,7 +95,7 @@ BEGIN_SDK
   }
   Add(StrList,6494328,42,35)
   {
-   Strings=#0:|23:Нет доступа к Интернету|101:Ошибка создания FTP-сессии%13%10Проверьте правильность ввода параметров%13%10Host, UserName, Password|22:Ошибка доступа к папке|33:Ошибка дисковой файловой операции|37:Ошибка доступа к файлу на FTP-сервере|33:Ошибка чтения файла с FTP-сервера|34:Ошибка записи файла на FTP-сервер |24:Невозможно создать папку|55:Невозможно удалить папку%13%10Возможно, папка не пустая|37:Невозможно получить имя текущей папки|39:Невозможно переименовать файл или папку|23:Невозможно удалить файл|0:|1: |
+   Strings=#0:|27:Internet access unavailable|93:Could not open an FTP session%13%10Check the following settings%13%10Host, UserName, Password|27:Could not access the folder|21:Disk operation failed|43:Could not access the file on the FTP server|43:Could not read the file from the FTP server|43:Could not write the file to the FTP server |27:Could not create the folder|62:Could not delete the folder%13%10The folder might not be empty|37:Could not get the current folder name|35:Could not rename the file or folder|25:Could not delete the file|0:|1: |
   }
   Add(ArrayRW,9579324,56,105)
   {
@@ -104,7 +104,7 @@ BEGIN_SDK
   }
   Add(Message,7730470,154,105)
   {
-   Caption="Внимание!"
+   Caption="Attention!"
    Icon=1
   }
   Add(Replace,1614930,105,105)
@@ -122,8 +122,8 @@ Add(Button,12335799,273,105)
  Width=90
  Font=[MS Sans Serif,8,1,0,1]
  TabOrder=-1
- Hint="Соединиться с FTP-сервером"
- Caption="Соединиться"
+ Hint="Connect to FTP server"
+ Caption="Connect"
  link(onClick,4379778:doOpen,[])
  AddHint(37,-26,41,13,@Hint)
 }
@@ -135,8 +135,8 @@ Add(Button,8001101,273,140)
  Width=115
  Font=[MS Sans Serif,8,1,0,1]
  TabOrder=-1
- Hint="Отсоединиться от FTP-сервера"
- Caption="Отсоединиться"
+ Hint="Disconnect from FTP server"
+ Caption="Disconnect"
  link(onClick,4379778:doClose,[(312,146)(312,118)])
  AddHint(36,53,41,13,@Hint)
 }
@@ -501,7 +501,7 @@ Add(FTPC_DirAction,4933461,434,315)
 }
 Add(FTPC_ReadWrite,1946292,511,518)
 {
- @Hint=#4:Куфв|
+ @Hint=#4:Read|
  @Color=11788021
  FTP_Client="ftpc_001"
  Point(onProgress)
@@ -564,8 +564,8 @@ Add(Button,743597,203,497)
  Font=[MS Sans Serif,8,1,0,1]
  Enabled=1
  TabOrder=-1
- Hint="Считать файл с FTP-сервера"
- Caption="Считать"
+ Hint="Read file from FTP server"
+ Caption="Read"
  Point(doEnabled)
  link(onClick,2544973:doExecute,[])
  AddHint(50,-41,41,13,@Hint)
@@ -580,7 +580,7 @@ Add(MT_MultiMem,15282876,336,378)
 }
 Add(SDialog,2544973,252,497)
 {
- Title="Сохранение файла"
+ Title="Save file"
  Point(doFileName)
  Point(FileName)
  link(onExecute,11277680:doEvent1,[])
@@ -619,15 +619,15 @@ Add(Button,7983163,112,560)
  Font=[MS Sans Serif,8,1,0,1]
  Enabled=1
  TabOrder=-1
- Hint="Записать файл на FTP-сервер"
- Caption="Записать"
+ Hint="Write file to FTP server"
+ Caption="Write"
  Point(doEnabled)
  link(onClick,2512415:doEvent1,[])
  AddHint(-63,39,40,13,@Hint)
 }
 Add(ODialog,2071520,182,567)
 {
- Title="Открытие файла"
+ Title="Open file"
  FileName=""
  Select=1
  link(onExecute,6856050:doWork2,[])
@@ -712,7 +712,7 @@ Add(Button,6658175,91,259)
  Width=20
  Font=[MS Sans Serif,8,1,0,1]
  TabOrder=-1
- Hint="В начало"
+ Hint="To beginning"
  Caption="/"
  Data=String(/)
  link(onClick,15774754:doWork2,[])
@@ -726,7 +726,7 @@ Add(Button,12161103,91,301)
  Width=20
  Font=[MS Sans Serif,8,1,0,1]
  TabOrder=-1
- Hint="Наверх"
+ Hint="To top"
  Caption=".."
  Data=String(..)
  link(onClick,15774754:doWork3,[(151,307)])
@@ -814,7 +814,7 @@ Add(Message,5063331,574,609)
 Add(FormatStr,331640,525,609)
 {
  DataCount=1
- Mask="%1 уже существует.\r\nЗаменить?"
+ Mask="%1 already exists.\r\nReplace it?"
  link(onFString,5063331:doMessage,[])
 }
 Add(Memory,2904391,336,609)
@@ -850,8 +850,8 @@ Add(Button,2387605,189,756)
  Font=[MS Sans Serif,8,1,0,1]
  Enabled=1
  TabOrder=-1
- Hint="Переименовать файл или папку на FTP-сервере"
- Caption="Переименовать"
+ Hint="Rename file or folder on FTP server"
+ Caption="Rename"
  Point(doEnabled)
  link(onClick,14437100:doWork1,[])
  AddHint(-78,-23,55,13,@Hint)
@@ -909,7 +909,7 @@ BEGIN_SDK
    Width=245
    Height=85
    Visible=1
-   Caption="Новое имя файла"
+   Caption="New file name"
    BorderStyle=5
    Position=1
    Point(doShowModal)
@@ -931,7 +931,7 @@ BEGIN_SDK
    Width=75
    Font=[MS Sans Serif,8,1,0,1]
    TabOrder=-1
-   Caption="Применить"
+   Caption="Apply"
    link(onClick,12623727:doStrCat,[])
   }
   Add(Button,4122124,154,112)
@@ -941,7 +941,7 @@ BEGIN_SDK
    Width=75
    Font=[MS Sans Serif,8,1,0,1]
    TabOrder=-1
-   Caption="Отмена"
+   Caption="Cancel"
    link(onClick,4281462:doWork2,[])
   }
   Add(Hub,14542160,63,70)
@@ -986,7 +986,7 @@ BEGIN_SDK
   Add(FormatStr,16082827,357,161)
   {
    DataCount=1
-   Mask="Файл или папка %1 уже существует.\r\nПрисвойте другое имя"
+   Mask="A file or folder named %1 already exists.\r\nChoose a different name."
    link(onFString,8560065:doMessage,[])
    link(Str1,12176403:Var3,[(363,145)])
   }
@@ -1010,8 +1010,8 @@ Add(Button,13299925,189,819)
  Font=[MS Sans Serif,8,1,0,1]
  Enabled=1
  TabOrder=-1
- Hint="Удалить файл или папку с FTP-сервера"
- Caption="Удалить"
+ Hint="Delete file or folder from FTP server"
+ Caption="Delete"
  Point(doEnabled)
  link(onClick,6851312:doWork,[])
  AddHint(-76,-25,46,13,@Hint)
@@ -1028,7 +1028,7 @@ Add(Message,14853001,441,819)
 Add(FormatStr,9304882,385,819)
 {
  DataCount=1
- Mask="Удалить файл %1?"
+ Mask="Delete file %1?"
  PColor(Str1,21930)
  link(onFString,14853001:doMessage,[])
  link(Str1,1390002:Var2,[])
@@ -1060,7 +1060,7 @@ Add(Message,13926996,413,861)
 Add(FormatStr,16216164,357,861)
 {
  DataCount=1
- Mask="Удалить папку %1?"
+ Mask="Delete folder %1?"
  PColor(Str1,21930)
  link(onFString,13926996:doMessage,[])
  link(Str1,10514743:Var2,[])
@@ -1085,8 +1085,8 @@ Add(Button,2344856,189,903)
  Font=[MS Sans Serif,8,1,0,1]
  Enabled=1
  TabOrder=-1
- Hint="Создать папку на FTP-сервере"
- Caption="Создать папку"
+ Hint="Create folder on FTP server"
+ Caption="Create folder"
  Point(doEnabled)
  link(onClick,13216880:doWork1,[])
  AddHint(-110,-27,75,13,@Hint)
@@ -1114,7 +1114,7 @@ BEGIN_SDK
    Width=245
    Height=85
    Visible=1
-   Caption="Создать папку"
+   Caption="Create folder"
    BorderStyle=5
    Position=1
    Point(doShowModal)
@@ -1135,7 +1135,7 @@ BEGIN_SDK
    Width=75
    Font=[MS Sans Serif,8,1,0,1]
    TabOrder=-1
-   Caption="Применить"
+   Caption="Apply"
    link(onClick,14717892:doStrCat,[])
   }
   Add(Button,14116644,203,112)
@@ -1145,7 +1145,7 @@ BEGIN_SDK
    Width=75
    Font=[MS Sans Serif,8,1,0,1]
    TabOrder=-1
-   Caption="Отмена"
+   Caption="Cancel"
    link(onClick,15912292:doWork2,[])
   }
   Add(Hub,11445644,63,70)
@@ -1184,7 +1184,7 @@ BEGIN_SDK
   Add(FormatStr,12429354,406,161)
   {
    DataCount=1
-   Mask="Папка %1 уже существует.\r\nПрисвойте другое имя"
+   Mask="A folder named %1 already exists.\r\nChoose a different name."
    link(onFString,4562415:doMessage,[])
    link(Str1,5076355:Var2,[])
   }

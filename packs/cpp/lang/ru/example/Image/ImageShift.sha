@@ -40,7 +40,7 @@ Add(Button,6409696,77,238)
  Left=270
  Top=275
  TabOrder=-1
- Caption="Shift"
+ Caption="Смена"
  link(onClick,7451091:doEvent1,[])
 }
 Add(Hub,7451091,126,238)
@@ -178,7 +178,7 @@ Add(ComboBox,8411023,119,77)
  Top=275
  Width=120
  Height=21
- Strings=#5:Right|4:Left|3:Top|6:Bottom|
+ Strings=#6:Верно.|6:Налево|7:Верхняя|4:Ниже|
  Point(Index)
  link(onClick,4102063:doWork1,[(162,90)(162,130)(116,130)])
 }
@@ -228,7 +228,7 @@ Add(Button,16657660,119,28)
  Width=80
  Font=[Arial,8,0,0,1]
  TabOrder=-1
- Caption="Load"
+ Caption="Загрузка"
  link(onClick,5049552:doExecute,[])
 }
 Add(ODialog,5049552,161,28)
@@ -249,7 +249,7 @@ Add(Button,4553297,77,315)
  Left=270
  Top=300
  TabOrder=-1
- Caption="Stop"
+ Caption="Остановить"
  link(onClick,8080666:doEvent1,[])
 }
 Add(Hub,8080666,126,315)

@@ -93,7 +93,7 @@ Add(GL_Color,11811806,231,161)
 }
 Add(InfoTip,9174045,97,21)
 {
- Info=#40:Пример работы компонента "GL_ClipPlane".|
+ Info=#50:Example of the "GL_ClipPlane" component operation.|
  Font=[MS Sans Serif,8,1,0,1]
  Width=295
  Height=18
@@ -298,7 +298,7 @@ Add(IndexToChanel,10942848,476,161)
 }
 Add(MultiElement,7573758,476,35)
 {
- @Hint=#47:Сектор мишени полученный с помощью GL_ClipPlane|
+ @Hint=#41:Target sector obtained using GL_ClipPlane|
  AddHint(49,5,169,26,@Hint)
 }
 BEGIN_SDK
@@ -381,7 +381,7 @@ BEGIN_SDK
 END_SDK
 Add(MultiElement,5047893,476,77)
 {
- @Hint=#48:Сектор снаряда полученный с помощью GL_ClipPlane|
+ @Hint=#45:Projectile sector obtained using GL_ClipPlane|
  AddHint(49,-6,171,26,@Hint)
 }
 BEGIN_SDK

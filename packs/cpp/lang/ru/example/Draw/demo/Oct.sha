@@ -1,4 +1,4 @@
-*Отрисовка восьмиугольника
+*РћС‚СЂРёСЃРѕРІРєР° РІРѕСЃСЊРјРёСѓРіРѕР»СЊРЅРёРєР°
 Make(cpp)
 Add(MainForm,6575,105,56)
 {
@@ -7,7 +7,7 @@ Add(MainForm,6575,105,56)
  Width=251
  Height=260
  Font=[Arial,8,0,0,1]
- Caption="Example"
+ Caption="РџСЂРёРјРµСЂ"
  BorderStyle=3
 }
 Add(GetDataEx,13404495,343,413)

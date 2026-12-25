@@ -1,4 +1,4 @@
-*«а мышкой бегает что-то типа медвеженка.#13#10__________#13#10јвтор: јлександр (kamakama)#13#10hiasm@online.de
+*There's some kind of bear running behind the mouse.#13#10__________#13#10Author: Alexander (kamakama)#13#10hiasm@online.de
 Make(cpp)
 Add(MainForm,16421738,189,91)
 {
@@ -18,7 +18,7 @@ Add(MainForm,16421738,189,91)
 }
 Add(MultiElementEx,3290104,91,119)
 {
- @Hint=#23:ќпределение направлени€|
+ @Hint=#18:Defining direction|
  link(onEvent,16421738:doLeft,[])
  link(onEvent1,16421738:doTop,[])
  link(onEvent2,14290859:doCompare,[(135,139)(135,230)])
@@ -156,7 +156,7 @@ BEGIN_SDK
   }
   Add(InfoTip,11878663,35,315)
   {
-   Info=#60:форма движетс€ горизонтально и вертикально до тех пор, пока |61:месторасположение формы не станет равным расположнию курсора.|
+   Info=#46:shape moves horizontally and vertically until |65:The location of the shape will not be equal to that of the crank.|
    HAlign=0
    Width=442
   }
@@ -175,7 +175,7 @@ Add(Hub,563537,308,217)
 }
 Add(MultiElementEx,14290859,175,217)
 {
- @Hint=#14:¬ыбор картинки|
+ @Hint=#19:Selecting the image|
  link(onEvent,563537:doEvent1,[])
  link(Data,8574118:Var2,[])
 }
@@ -268,7 +268,7 @@ BEGIN_SDK
   }
   Add(InfoTip,147909,70,364)
   {
-   Info=#56:¬ результате сравнени€ местонахождени€ формы и курсора, |43:выбираетс€ нужный файл дл€ вывода на форму.|
+   Info=#52:As a result of the comparison of shape and italics, |45:Select the appropriate file to take the form.|
    HAlign=0
    Width=330
    Height=39

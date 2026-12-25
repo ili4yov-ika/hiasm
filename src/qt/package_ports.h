@@ -157,7 +157,7 @@ inline bool systemWorkStart(const QByteArray &name) {
 inline bool contains(const QByteArray &name) {
     return usesNetwork(name) || sql.contains(name) || utilities.contains(name) || strings.contains(name) || logical.contains(name) || arrays.contains(name) || tools.contains(name) ||
         fileTools.contains(name) || fileStreams.contains(name) || storage.contains(name) ||
-        multimedia.contains(name) || audioProcessors.contains(name) || name == "MP3_Info" ||
+        multimedia.contains(name) || audioProcessors.contains(name) || name == "MP3_Info" || name == "MediaCapture" ||
         serial.contains(name) || linguist.contains(name) || bass.contains(name) || name == "PlatformInfo" || platformControl(name) ||
         specialDevices.contains(name) || specialLibraries.contains(name) ||
         systemSync.contains(name) || systemInfo.contains(name) || systemProcess.contains(name) ||

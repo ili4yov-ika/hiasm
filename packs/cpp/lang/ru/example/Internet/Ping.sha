@@ -1,11 +1,11 @@
-*определние IP адресов сетевых компьютеров по их имени
+*РѕРїСЂРµРґРµР»РЅРёРµ IP Р°РґСЂРµСЃРѕРІ СЃРµС‚РµРІС‹С… РєРѕРјРїСЊСЋС‚РµСЂРѕРІ РїРѕ РёС… РёРјРµРЅРё
 Make(cpp)
 {
  Left=312
  Top=284
  Width=264
  Height=200
- Caption="Ping"
+ Caption="РџРёРЅРі"
  TaskBar=1
 }
 Add(ListBox,9370,135,55)
@@ -43,7 +43,7 @@ BEGIN_SDK
    Top=7
    Width=35
    Font=[Arial,8,0,0,1]
-   Caption="Name:"
+   Caption="РРјСЏ:"
   }
   Add(Edit,31284,77,7)
   {
@@ -52,7 +52,7 @@ BEGIN_SDK
    Width=145
    Height=21
    Font=[Arial,8,0,0,1]
-   Text="localhost"
+   Text="РњРµСЃС‚РЅС‹Р№ РїСЂРёР·СЂР°Рє"
   }
   Add(Ping,19647,77,77)
   {
@@ -73,7 +73,7 @@ BEGIN_SDK
    Left=195
    Top=5
    Font=[Arial,8,0,0,1]
-   Caption="Find"
+   Caption="РќР°Р№С‚Рё"
    link(onClick,19647:doPing,[])
   }
   Add(FormatStr,30574,70,140)

@@ -6,7 +6,7 @@ Add(HISEntryPoint,1034015,21,105)
 Add(AddPack,8318115,77,105)
 {
  Name="Modules"
- Info="Создание различных модулей для HiAsm"
+ Info="Creation of various modules for HyAsm"
  Ext="hws"
  link(onAdd,7013595:doAdd,[])
  link(CodeName,15909548:Var2,[])
@@ -33,7 +33,7 @@ Add(GetDataEx,15909548,70,77)
 }
 Add(InfoTip,15641174,14,154)
 {
- Info=#54: Пример генерации инсталяционного файла пакета Modules|
+ Info=#65: Example of generating an installation file in the Models package|
  Transparent=1
  Width=204
  Margin=4
@@ -56,8 +56,8 @@ Add(GetDataEx,13612327,126,77)
 Add(AddProject,15197478,245,105)
 {
  Entry="MainForm"
- Name="Шаблоны"
- Info="Шаблоны диалогов HiAsm"
+ Name="Templates"
+ Info="HiAsm dialog templates"
  link(CodeName,6842565:Var3,[(251,86)])
 }
 Add(GetDataEx,6842565,182,77)

@@ -1,4 +1,4 @@
-*Пример программы с нормальным и модальным дочерними окнами.
+*An example of a program with normal and modular subsidiaries.
 Make(cpp)
 Add(MainForm,89319,14,140)
 {
@@ -20,7 +20,7 @@ Add(Button,75927,133,140)
 }
 Add(InfoTip,81819,105,105)
 {
- Info=#28:Вызов обычной дочерней формы|
+ Info=#37:A challenge to a common daughter form|
  Font=[Arial,8,0,8388608,1]
  Width=155
  Height=81
@@ -36,7 +36,7 @@ Add(Button,43937,133,224)
 }
 Add(InfoTip,68877,105,21)
 {
- Info=#108:Этот пример поможет Вам понять основы работы с дочерними формами, а именно как их вызывать из главной формы.|
+ Info=#136:This example will help you to understand the basis for dealing with the subsidiary forms, namely, how to induce them from the main form.|
  Font=[Times New Roman,11,1,0,1]
  Frame=1
  Width=295
@@ -44,14 +44,14 @@ Add(InfoTip,68877,105,21)
 }
 Add(InfoTip,66228,105,196)
 {
- Info=#21:Вызов модальной формы|
+ Info=#22:Modular-form challenge|
  Font=[Arial,8,0,8388608,1]
  Width=155
  Height=81
 }
 Add(ChildForm,30931,196,140)
 {
- @Hint=#14:Дочерняя форма|
+ @Hint=#8:Sub-form|
 }
 BEGIN_SDK
   Add(EditMulti,49448,3,3)
@@ -75,7 +75,7 @@ BEGIN_SDK
 END_SDK
 Add(InfoTip,80048,301,168)
 {
- Info=#110:Для доступа к св-ам дочерней формы выделите компонент и нажмите кнопку "Стрелка вправо" на панели инструментов|
+ Info=#113:To access your own subsidiary form, select the component and click the "Street to Right" button on the tool panel|
  Font=[Times New Roman,9,2,255,1]
  Transparent=1
  Width=239
@@ -83,7 +83,7 @@ Add(InfoTip,80048,301,168)
 }
 Add(ChildForm,84780,196,224)
 {
- @Hint=#24:Дочерняя модальная форма|
+ @Hint=#18:Modal child window|
 }
 BEGIN_SDK
   Add(EditMulti,80930,3,3)

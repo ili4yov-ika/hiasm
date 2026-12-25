@@ -28,7 +28,7 @@ Add(Label,3890185,84,168)
  Top=50
  Height=17
  Layout="gor_10"
- Caption="слева:"
+ Caption="left:"
  AutoSize=1
 }
 Add(Edit,16279673,147,168)
@@ -46,7 +46,7 @@ Add(Label,13979721,84,210)
  Top=75
  Height=17
  Layout="gor_11"
- Caption="сверху:"
+ Caption="top:"
  AutoSize=1
 }
 Add(Edit,10008463,154,210)
@@ -82,7 +82,7 @@ Add(ListBox,5804276,343,112)
  Color=-16777201
  WinStyle=2
  Layout="gor_20"
- Strings=#13:Горизонтально|11:Вертикально|25:Горизонтально вертикально|
+ Strings=#12:Horizontally|10:Vertically|23:Horizontally vertically|
  Point(doSelect)
  link(onClick,1100385:doEvent1,[])
 }

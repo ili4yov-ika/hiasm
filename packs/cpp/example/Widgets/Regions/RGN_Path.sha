@@ -76,7 +76,7 @@ Add(Img_Text,15645509,574,105)
 }
 Add(InfoTip,11787266,399,42)
 {
- Info=#77:Из всех пикселей которые будут закрашены этими элементами будет создан регион|
+ Info=#71:Of all pixels to be painted by these elements, a region will be created|
  Font=[MS Sans Serif,10,0,0,1]
  Frame=2
  Width=225

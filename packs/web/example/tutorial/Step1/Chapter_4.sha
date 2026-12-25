@@ -1,4 +1,4 @@
-*Chapter 4: HTML приложение с использованием стилей к отдельным элементам
+*Chapter 4: HTML application using individual element styles
 Make(web)
 Add(HtmlEntryPoint,16563582,21,105)
 {
@@ -27,13 +27,13 @@ Add(HTM_Title,10304836,301,105)
 }
 Add(VisualText,3973328,357,105)
 {
- Lines=#50:Chapter 4: HTML приложение с использованием стилей|
+ Lines=#33:Chapter 4: HTML style application|
  Width=291
  Point(doPrint)
 }
 Add(VisualText,13714669,301,203)
 {
- Lines=#113:Теперь добавим стили для отдельных элементов нашего приложения: для текста сообщения и для одной ячейки в таблице|
+ Lines=#63:Apply styles to the message text and to one of the table cells.|
  Width=347
  Height=32
  Point(doPrint)
@@ -86,26 +86,26 @@ Add(HTM_Td,14309692,413,413)
 }
 Add(VisualText,8097816,469,266)
 {
- Lines=#11:Колонка 1.1|
+ Lines=#10:Column 1.1|
  Width=70
  Point(doPrint)
 }
 Add(VisualText,3584666,469,315)
 {
- Lines=#11:Колонка 1.2|
+ Lines=#10:Column 1.2|
  Width=70
  Height=17
  Point(doPrint)
 }
 Add(VisualText,12746793,469,364)
 {
- Lines=#11:Колонка 2.1|
+ Lines=#10:Column 2.1|
  Width=70
  Point(doPrint)
 }
 Add(VisualText,1587462,469,413)
 {
- Lines=#11:Колонка 2.2|
+ Lines=#10:Column 2.2|
  Width=70
  Point(doPrint)
 }
@@ -135,7 +135,7 @@ Add(CSS,6191608,413,154)
 }
 Add(InfoTip,9564197,7,406)
 {
- Info=#6:Важно!|
+ Info=#11:It matters!|
  Font=[MS Sans Serif,12,1,255,1]
  Transparent=1
  Width=365
@@ -143,7 +143,7 @@ Add(InfoTip,9564197,7,406)
 }
 Add(InfoTip,5292217,14,427)
 {
- Info=#415:  В том случае, когда стиль нужно задать для одного единственного элемента документа можно использовать соответствующий атрибут, который есть у любого тега: Style. Однако в этом случае от вас потребуется знание синтаксиса CSS и контроль за правильностью ввода ключевых слов ложится так же на вас. Чтобы не писать стили вручную используйте нижнюю точку элемента CSS с названием Style и такуюже точку у элемента тега.|
+ Info=#394:  In the case where a style needs to be given for one single item of the document, you can use the corresponding attribute that any tag has: Style. However, in this case you will need to know the CSS syntax and control the correct input of the key words is also on you. To avoid writing styles manually, use the lower point of the CSS element called Style and the same point in the tag element.|
  Frame=1
  HAlign=0
  Width=351

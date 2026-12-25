@@ -30,9 +30,9 @@ Add(StringTable,15910474,611,105)
  Width=619
  Height=192
  Align=2
- Hint="Двойной клик выводит подробную информацию"
+ Hint="Р”РІРѕР№РЅРѕР№ РєР»РёРє РІС‹РІРѕРґРёС‚ РїРѕРґСЂРѕР±РЅСѓСЋ РёРЅС„РѕСЂРјР°С†РёСЋ"
  Font=[MS Sans Serif,8,1,0,1]
- Columns=#9:Индекс=60|25:Наименование адаптера=300|16:Тип адаптера=100|15:MAC - адрес=130|
+ Columns=#9:РРЅРґРµРєСЃ=60|25:РќР°РёРјРµРЅРѕРІР°РЅРёРµ Р°РґР°РїС‚РµСЂР°=300|16:РўРёРї Р°РґР°РїС‚РµСЂР°=100|15:MAC - Р°РґСЂРµСЃ=130|
  Redaction=1
  ColumnClick=1
  Flat=1
@@ -75,7 +75,7 @@ Add(If_else,9935317,737,378)
 }
 Add(FormatStr,12556594,611,175)
 {
- Mask="AdapterInfo     Найдено адаптеров - %1"
+ Mask="AdapterInfo     РќР°Р№РґРµРЅРѕ Р°РґР°РїС‚РµСЂРѕРІ - %1"
  link(onFString,1010446:doWork,[])
  link(Str1,15910474:Count,[])
 }
@@ -140,7 +140,7 @@ Add(ChanelToIndex,8225392,492,91)
 }
 Add(InfoTip,10664306,289,14)
 {
- Info=#28:Пример применения компонента|16: WMI AdapterInfo|
+ Info=#28:РџСЂРёРјРµСЂ РїСЂРёРјРµРЅРµРЅРёСЏ РєРѕРјРїРѕРЅРµРЅС‚Р°|17: WMI РђРґР°РїС‚РµСЂ Info|
  Font=[MS Sans Serif,8,1,0,1]
  Width=218
  Height=39
@@ -157,7 +157,7 @@ Add(Button,4932573,149,140)
 }
 Add(FormatStr,6379849,611,210)
 {
- Mask="Компьютер %1 недоступен"
+ Mask="РљРѕРјРїСЊСЋС‚РµСЂ %1 РЅРµРґРѕСЃС‚СѓРїРµРЅ"
  link(onFString,294324:doMessage,[])
  link(Str1,2027042:Var3,[(617,149)])
 }
@@ -167,7 +167,7 @@ Add(GetDataEx,2027042,310,140)
 }
 Add(Message,294324,667,210)
 {
- Caption="Внимание!"
+ Caption="Р’РЅРёРјР°РЅРёРµ!"
  Icon=3
 }
 Add(Edit,6283314,317,84)
@@ -175,7 +175,7 @@ Add(Edit,6283314,317,84)
  Left=5
  Top=195
  Width=175
- Hint="Сетевое имя компьютера"
+ Hint="РЎРµС‚РµРІРѕРµ РёРјСЏ РєРѕРјРїСЊСЋС‚РµСЂР°"
  Text=""
 }
 Add(Memory,10967607,373,63)
@@ -189,7 +189,7 @@ Add(CheckBox,12754400,163,336)
  Width=160
  TabOrder=-1
  Font=[MS Sans Serif,8,1,8388608,1]
- Caption="Название адаптера:"
+ Caption="РќР°Р·РІР°РЅРёРµ Р°РґР°РїС‚РµСЂР°:"
  link(onCheck,15859251:doEvent,[])
 }
 Add(CheckBox,7321664,170,343)
@@ -199,7 +199,7 @@ Add(CheckBox,7321664,170,343)
  Width=160
  TabOrder=-1
  Font=[MS Sans Serif,8,1,8388608,1]
- Caption="Производитель:"
+ Caption="РџСЂРѕРёР·РІРѕРґРёС‚РµР»СЊ:"
  link(onCheck,14003431:doEvent,[])
 }
 Add(CheckBox,5066769,177,350)
@@ -209,7 +209,7 @@ Add(CheckBox,5066769,177,350)
  Width=160
  TabOrder=-1
  Font=[MS Sans Serif,8,1,8388608,1]
- Caption="Короткое имя:"
+ Caption="РљРѕСЂРѕС‚РєРѕРµ РёРјСЏ:"
  link(onCheck,3927453:doEvent,[])
 }
 Add(CheckBox,16218857,184,357)
@@ -219,7 +219,7 @@ Add(CheckBox,16218857,184,357)
  Width=160
  TabOrder=-1
  Font=[MS Sans Serif,8,1,8388608,1]
- Caption="Тип:"
+ Caption="РўРёРї:"
  link(onCheck,1170960:doEvent,[])
 }
 Add(CheckBox,1981811,191,364)
@@ -229,7 +229,7 @@ Add(CheckBox,1981811,191,364)
  Width=160
  TabOrder=-1
  Font=[MS Sans Serif,8,1,8388608,1]
- Caption="Индентификатор PNP:"
+ Caption="РРЅРґРµРЅС‚РёС„РёРєР°С‚РѕСЂ PNP:"
  link(onCheck,14430326:doEvent,[])
 }
 Add(CheckBox,13263861,198,371)
@@ -239,7 +239,7 @@ Add(CheckBox,13263861,198,371)
  Width=160
  TabOrder=-1
  Font=[MS Sans Serif,8,1,8388608,1]
- Caption="MAC-адрес:"
+ Caption="MAC-Р°РґСЂРµСЃ:"
  link(onCheck,7717996:doEvent,[])
 }
 Add(CheckBox,12492631,205,378)
@@ -249,7 +249,7 @@ Add(CheckBox,12492631,205,378)
  Width=160
  TabOrder=-1
  Font=[MS Sans Serif,8,1,8388608,1]
- Caption="Имя компьютера:"
+ Caption="РРјСЏ РєРѕРјРїСЊСЋС‚РµСЂР°:"
  link(onCheck,3719680:doEvent,[])
 }
 Add(CheckBox,10141429,212,385)
@@ -259,7 +259,7 @@ Add(CheckBox,10141429,212,385)
  Width=160
  TabOrder=-1
  Font=[MS Sans Serif,8,1,8388608,1]
- Caption="Хост:"
+ Caption="РҐРѕСЃС‚:"
  link(onCheck,7037302:doEvent,[])
 }
 Add(CheckBox,3079825,219,392)
@@ -269,7 +269,7 @@ Add(CheckBox,3079825,219,392)
  Width=160
  TabOrder=-1
  Font=[MS Sans Serif,8,1,8388608,1]
- Caption="Домен:"
+ Caption="Р”РѕРјРµРЅ:"
  link(onCheck,13781492:doEvent,[])
 }
 Add(CheckBox,14840877,226,399)
@@ -279,7 +279,7 @@ Add(CheckBox,14840877,226,399)
  Width=160
  TabOrder=-1
  Font=[MS Sans Serif,8,1,8388608,1]
- Caption="Адрес DHCP-сервера:"
+ Caption="РђРґСЂРµСЃ DHCP-СЃРµСЂРІРµСЂР°:"
  link(onCheck,13567871:doEvent,[])
 }
 Add(CheckBox,11740703,233,406)
@@ -289,7 +289,7 @@ Add(CheckBox,11740703,233,406)
  Width=160
  TabOrder=-1
  Font=[MS Sans Serif,8,1,8388608,1]
- Caption="Адрес WINS-сервера:"
+ Caption="РђРґСЂРµСЃ WINS-СЃРµСЂРІРµСЂР°:"
  link(onCheck,9964185:doEvent,[])
 }
 Add(CheckBox,16592203,240,413)
@@ -299,7 +299,7 @@ Add(CheckBox,16592203,240,413)
  Width=160
  TabOrder=-1
  Font=[MS Sans Serif,8,1,8388608,1]
- Caption="IP-адрес назначен:"
+ Caption="IP-Р°РґСЂРµСЃ РЅР°Р·РЅР°С‡РµРЅ:"
  link(onCheck,1013269:doEvent,[])
 }
 Add(Hub,1041519,107,336)
@@ -559,7 +559,7 @@ BEGIN_SDK
    Width=251
    Height=75
    Font=[MS Sans Serif,8,1,0,1]
-   Columns=#12:IP-адрес=110|9:Маска=118|
+   Columns=#12:IP-Р°РґСЂРµСЃ=110|9:РњР°СЃРєР°=118|
   }
   Add(ArrayEnum,3879466,105,91)
   {
@@ -590,7 +590,7 @@ BEGIN_SDK
    Width=240
    TabOrder=-1
    Font=[MS Sans Serif,8,1,8388608,1]
-   Caption="Основные IP-адреса"
+   Caption="РћСЃРЅРѕРІРЅС‹Рµ IP-Р°РґСЂРµСЃР°"
    link(onCheck,5693391:doEvent,[])
   }
   Add(IndexToChanel,5693391,105,140)
@@ -647,7 +647,7 @@ BEGIN_SDK
    Width=201
    Height=75
    Font=[MS Sans Serif,8,1,0,1]
-   Columns=#12:IP-адрес=110|10:Метрика=68|
+   Columns=#12:IP-Р°РґСЂРµСЃ=110|10:РњРµС‚СЂРёРєР°=68|
   }
   Add(ArrayEnum,3879466,105,84)
   {
@@ -678,7 +678,7 @@ BEGIN_SDK
    Width=190
    TabOrder=-1
    Font=[MS Sans Serif,8,1,8388608,1]
-   Caption="Оcновные шлюзы"
+   Caption="РћcРЅРѕРІРЅС‹Рµ С€Р»СЋР·С‹"
    link(onCheck,5693391:doEvent,[])
   }
   Add(IndexToChanel,5693391,105,140)
@@ -749,7 +749,7 @@ BEGIN_SDK
    Width=110
    TabOrder=-1
    Font=[MS Sans Serif,8,1,8388608,1]
-   Caption="DNS-сервера"
+   Caption="DNS-СЃРµСЂРІРµСЂР°"
    link(onCheck,5693391:doEvent,[])
   }
   Add(IndexToChanel,5693391,112,140)
@@ -906,14 +906,14 @@ Add(HubEx,8476975,888,385)
 }
 Add(IndexToChanel,3746311,797,378)
 {
- Data=String(Статически)
+ Data=String(РЎС‚Р°С‚РёС‡РµСЃРєРё)
  Point(Index)
  link(onEvent1,8476975:doWork1,[(892,384)])
  link(onEvent2,8016987:doData,[(837,391)(837,398)])
 }
 Add(DoData,8016987,846,392)
 {
- Data=String(Автоматически)
+ Data=String(РђРІС‚РѕРјР°С‚РёС‡РµСЃРєРё)
  link(onEventData,8476975:doWork2,[])
 }
 Add(Hub,12173243,549,301)

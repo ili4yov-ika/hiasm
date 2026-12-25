@@ -1,4 +1,4 @@
-*Пример работы StringTableMT в режиме перетаскивания строк
+*Example of StringTableMT in line-lifting mode
 Make(cpp)
 Add(MainForm,1258690,154,77)
 {
@@ -12,7 +12,7 @@ Add(MainForm,1258690,154,77)
 }
 Add(InfoTip,9880794,259,322)
 {
- Info=#11:обмен строк|
+ Info=#13:Page exchange|
  Width=316
  Height=179
 }
@@ -95,7 +95,7 @@ Add(ArrayRW,8545878,511,441)
 }
 Add(InfoTip,7099717,196,224)
 {
- Info=#33:расчет номера строки под курсором|
+ Info=#48:Calculation of the line number under the italics|
  Width=197
  Height=81
 }
@@ -135,20 +135,20 @@ Add(Hub,12194190,462,259)
 }
 Add(PointHint,10757899,553,210)
 {
- Info=#14:новое значение|
+ Info=#9:new value|
  Width=92
  Height=18
  PColor(Event,16711935)
 }
 Add(PointHint,5900623,553,266)
 {
- Info=#15:старое значение|
+ Info=#9:old value|
  Width=92
  Height=18
 }
 Add(InfoTip,5874213,406,175)
 {
- Info=#62:мониторинг изменения потока с сохранением предыдущего значения|
+ Info=#55:Monitoring of flow changes with previous value retained|
  Width=246
  Height=130
 }

@@ -1,4 +1,4 @@
-﻿*Выключение компьютера по таймеру
+*Computer cut-off on timer
 Make(cpp)
 Add(MainForm,86883,90,190)
 {

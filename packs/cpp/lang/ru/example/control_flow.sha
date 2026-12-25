@@ -45,7 +45,7 @@ Add(Write,9,420,168)
 }
 Add(Print,10,322,266)
 {
- Text=incorrect branch
+ Text=неверное подразделение
 }
 Add(StrCat,11,420,238)
 {

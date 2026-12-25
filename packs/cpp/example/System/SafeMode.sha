@@ -10,7 +10,7 @@ Add(MainForm,14017285,70,133)
 }
 Add(InfoTip,16646216,329,91)
 {
- Info=#15:Защищаем ресурс|0:|0:|0:|0:|0:|0:|0:|42:По окончанию работы освобождаем для других|
+ Info=#16:Protect resource|0:|0:|0:|0:|0:|0:|0:|34:Release for others upon completion|
  Width=141
  Height=137
 }
@@ -79,19 +79,19 @@ Add(LED,5233333,217,434)
 }
 Add(InfoTip,8429069,154,98)
 {
- Info=#50:Запускаем работу с ресурсом в параллельном потоке |
+ Info=#47:Start working with resource in parallel thread |
  Width=155
  Height=102
 }
 Add(InfoTip,1151692,154,399)
 {
- Info=#31:Делаем чего-то, никому не мешая|
+ Info=#44:Do something without interfering with anyone|
  Width=155
  Height=81
 }
 Add(InfoTip,10690651,154,287)
 {
- Info=#52:Пытаемся запустить работу с ресурсом в другом потоке|0:|0:|0:|0:|48:Доступ откроется тогда, когда освободится ресурс|
+ Info=#56:Attempt to start working with resource in another thread|0:|0:|0:|0:|43:Access will open when the resource is freed|
  Width=155
  Height=109
 }
@@ -106,13 +106,13 @@ Add(LED,14120473,217,238)
 }
 Add(InfoTip,9292949,154,203)
 {
- Info=#31:Делаем чего-то, никому не мешая|
+ Info=#44:Do something without interfering with anyone|
  Width=155
  Height=81
 }
 Add(InfoTip,11626540,483,91)
 {
- Info=#23:Тут работаем с ресурсом|
+ Info=#26:Working with resource here|
  Width=239
  Height=137
 }
@@ -137,7 +137,7 @@ Add(Switch,882968,595,231)
 }
 Add(DoData,10327193,679,322)
 {
- Data=String(Попытка доступа к ресурсу)
+ Data=String(Trying to access the resource)
  link(onEventData,6231889:doWork3,[(732,328)])
 }
 Add(IndexToChanel,11574106,595,273)
@@ -154,7 +154,7 @@ Add(LED,8001298,679,357)
 }
 Add(DoData,8910723,679,280)
 {
- Data=String(Ресурс открыт для другого потока)
+ Data=String(The resource is open in another thread)
  link(onEventData,6231889:doWork2,[])
 }
 Add(HubEx,6231889,728,273)
@@ -164,7 +164,7 @@ Add(HubEx,6231889,728,273)
 }
 Add(DoData,7263705,266,126)
 {
- Data=String(Работает параллельный поток)
+ Data=String(A parallel thread is running)
  link(onEventData,13823805:doWork3,[(319,132)])
 }
 Add(Hub,6962201,224,147)
@@ -236,7 +236,7 @@ Add(Counter,16319066,532,469)
 }
 Add(InfoTip,16687612,336,280)
 {
- Info=#31:Дожидаемся освобождения ресурса|
+ Info=#25:Wait for resource release|
  Width=141
  Height=137
 }

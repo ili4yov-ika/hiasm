@@ -263,6 +263,8 @@ bool supportedQtPort(const Node &n, const QByteArray &name) {
         {"TrayIcon", {"doShow","doHide","doIcon","doAddTrayIcon","doDeleteTrayIcon","doShowBallonTip","doFormHook","doHint",
                       "onClick","onDblClick","onHide","onMouseUp","onBallonShow","onBallonTimeOut","onBallonUserClick","MouseX","MouseY","Text","Title","Icon"}},
         {"TaskProgressBar", {"doMax","doOn","doOff","doPosition","doMarquee","doError","doPaused","Position"}},
+        {"VideoPlayer", {"doPlay","doPause","doResume","doStop","doPosition","doVolume","onReady","onPosition",
+                         "onEndPlay","onError","Position","Length","Handle","FileName"}},
         {"HiAsmSDK", {"doLoadFromFile","doSaveToFile","doCommand","doLeft","doTop","doWidth","doHeight","doAlign","doHint","doFont","doVisible","doEnabled",
                       "doCursor","Left","Top","Width","Height","Command","Param"}},
         {"UseActiveX", {"doExecute","doGetProp","doSetProp","doSendToBack","doBringToFront","doSetFocus","doLeft","doTop","doWidth","doHeight","doVisible",
@@ -1465,7 +1467,7 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
             fail(QStringLiteral("%1 is missing its inner control").arg(QString::fromUtf8(n.name)));
         static const QList<QByteArray> gui{"DoData", "Hub", "BoxDrawManager", "DS_StaticData", "DS_UserData", "GetIndexData", "FormatStr", "ODialog", "SDialog", "MReadWrite", "MEnumerator", "MListBox", "CtrlPalette", "MenuEx", "PopupMenuEx", "MainForm", "Button", "BitBtn", "Edit", "Label", "CheckBox", "Panel", "ChildPanel", "GroupBox", "ChildForm", "WebBrowser", "Flash",
                                              "ChildGroupBox", "ChildPanelEx", "ChildFormEx", "RadioButton", "TrackBar", "ProgressBar", "ProgressBarRush", "ScrollBar", "UpDown", "ComboBox", "ListBox", "Memo", "HilightMemo", "LED", "FontBox", "ToolBar", "TreeView", "TreeViewEx", "StringTable", "StringTableMT",
-                                             "LedNumber", "LedLadder", "StatusBar", "DatePicker", "Image", "AlphaImage", "ImgBtn", "GProgressBar", "Grapher", "Plotter", "PlotLines", "PlotPoints", "PlotHistogram", "VisualShape", "PaintBox", "DriveBox", "ColorBox", "TabControl", "ChildScrollBox", "ScrollBox", "ScrollBarEx", "MultiElement", "MultiElementEx", "EditMulti", "EditMultiEx"};
+                                             "LedNumber", "LedLadder", "StatusBar", "DatePicker", "Image", "AlphaImage", "ImgBtn", "GProgressBar", "Grapher", "Plotter", "PlotLines", "PlotPoints", "PlotHistogram", "VisualShape", "PaintBox", "DriveBox", "ColorBox", "TabControl", "ChildScrollBox", "ScrollBox", "ScrollBarEx", "MultiElement", "MultiElementEx", "EditMulti", "EditMultiEx", "VideoPlayer"};
         static const QList<QByteArray> console{"Entry", "DoData", "hcConsole", "MultiElement", "EditMulti", "MultiElementEx", "EditMultiEx", "Hub", "Data", "Write", "Print", "Math", "Memory", "If", "For", "Counter", "StrCat", "HubEx", "GetDataEx", "Debug"};
         static const QList<QByteArray> guiUtilities{"Counter", "StrList", "MT_String", "MT_IndexToChanel", "GetDataEx", "HubEx",
             "Case", "Memory", "Switch", "IndexToChanel", "ChanelToIndex", "Registry",
@@ -1958,6 +1960,8 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         if (used.intersects(PackagePorts::specialDevices)) result.source.prepend("#include \"special_devices.h\"\n");
         if (used.intersects(PackagePorts::specialLibraries)) result.source.prepend("#include \"special_dll.h\"\n");
         if (used.intersects(PackagePorts::multimedia)) result.source.prepend("#include \"media_ports.h\"\n");
+        if (used.contains("VideoPlayer")) result.source.prepend("#include \"video_player.h\"\n");
+        if (used.contains("MediaCapture")) result.source.prepend("#include \"media_capture.h\"\n");
         if (used.intersects(PackagePorts::audioProcessors)) result.source.prepend("#include \"media_audio.h\"\n");
         if (used.contains("MP3_Info")) result.source.prepend("#include \"media_tags.h\"\n");
         if (used.contains("PlayMIDI")) result.source.prepend("#include \"media_midi.h\"\n");

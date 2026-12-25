@@ -1,4 +1,4 @@
-*Пример работы с таблицей Excel через источник данных OLEDB#13#10______________________#13#10Автор: nesco
+*Example of working with an Excel table via OLEDB data source#13#10______________________#13#10Author: nesco
 Make(cpp)
 Add(MainForm,3171043,77,231)
 {
@@ -218,7 +218,7 @@ Add(Edit,2485756,413,532)
  Left=5
  Top=190
  Width=370
- Text="SELECT * FROM "test.csv" WHERE "Пункт" = (SELECT MAX("Пункт") FROM "test.csv"); "
+ Text="SELECT * FROM "test.csv" WHERE "РџСѓРЅРєС‚" = (SELECT MAX("РџСѓРЅРєС‚") FROM "test.csv"); "
  AddHint(-307,-23,194,39,Text)
 }
 Add(Button,9987792,504,378)
@@ -262,7 +262,7 @@ Add(Hub,10114272,518,490)
 Add(FormatStr,8948385,364,441)
 {
  DataCount=1
- Mask="INSERT INTO "test.csv" VALUES(%1,'Вася','989898','Киров');"
+ Mask="INSERT INTO "test.csv" VALUES(%1,'Р’Р°СЃСЏ','989898','РљРёСЂРѕРІ');"
  link(onFString,3010447:doText,[])
  AddHint(-258,-25,178,26,Mask)
 }

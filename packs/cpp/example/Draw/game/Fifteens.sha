@@ -1,4 +1,4 @@
-*Первая игра без кода - "Пятнашки".
+*First code-free game - "Solitaire".
 Make(cpp)
 Add(MainForm,68437,49,210)
 {
@@ -28,7 +28,7 @@ Add(PaintBox,10740673,364,21)
 }
 Add(LinkTip,71189,28,112)
 {
- Link="Проверка состояния доски=multi://48587"
+ Link="Check the board state=multi://48587"
  Font=[MS Sans Serif,8,4,16711680,1]
 }
 Add(Math,18897,413,28)
@@ -46,7 +46,7 @@ Add(GetDataEx,15319643,217,217)
 }
 Add(InfoTip,11936,28,357)
 {
- Info=#261:С введением компонент для рисования простейших фигур и текста в картинках, в HiAsm стало возможно собирать небольшие игры! Поскольку концепция Конструктора все же лежит в несколько иной плоскости, то сборка игровых схем - работа достаточно сложная и трудоемкая.|
+ Info=#255:With the introduction of components for drawing simple shapes and text in images, HiAsm now allows building small games! Since the Builder concept still lies in a somewhat different plane, assembling game schemes is quite complex and labor-intensive work.|
  Font=[Microsoft Sans Serif,8,0,0,1]
  Transparent=1
  HAlign=0
@@ -60,7 +60,7 @@ Add(GetDataEx,9343031,427,217)
 }
 Add(LinkTip,75193,28,49)
 {
- Link="Вычисление возможности сдвига=multi://90393"
+ Link="Check whether a tile can move=multi://90393"
  Font=[MS Sans Serif,8,4,16711680,1]
 }
 Add(Matrix,56340,434,91)
@@ -98,12 +98,12 @@ Add(HubEx,1528683,203,245)
 }
 Add(Message,27156,504,308)
 {
- Message="Вы прошли игру!!!"
+ Message="You passed the game!!!"
  Caption="End Game"
 }
 Add(MultiElement,82920,406,245)
 {
- @Hint=#60:Перестановка местами двух ячеек матрици=Перестановка местами|
+ @Hint=#30:Swapping two matrix cells=Swap|
  link(Data1,41274:Result,[(412,202)(377,202)])
  link(Data2,9179712:Var2,[])
  link(Data3,8553378:Var1,[])
@@ -149,12 +149,12 @@ BEGIN_SDK
 END_SDK
 Add(LinkTip,6071,28,70)
 {
- Link="Перестановка фишек местами=multi://82920"
+ Link="Swap tiles=multi://82920"
  Font=[MS Sans Serif,8,4,16711680,1]
 }
 Add(LinkTip,12599,28,91)
 {
- Link="Отрисовка игрового поля=multi://38482"
+ Link="Draw the board=multi://38482"
  Font=[MS Sans Serif,8,4,16711680,1]
 }
 Add(Button,2936,49,252)
@@ -168,12 +168,12 @@ Add(Button,2936,49,252)
 }
 Add(LinkTip,63312,28,28)
 {
- Link="Формирование игрового поля=multi://45091"
+ Link="Set up the board=multi://45091"
  Font=[MS Sans Serif,8,4,16711680,1]
 }
 Add(MultiElement,45091,161,252)
 {
- @Hint=#56:Заполнение матрицы случайными числами=Заполнение матрицы|
+ @Hint=#46:Filling matrix with random numbers=Fill matrix|
  link(onEvent1,1528683:doWork2,[])
  link(Data1,15319643:Var1,[(167,226)])
 }
@@ -243,7 +243,7 @@ BEGIN_SDK
 END_SDK
 Add(MultiElement,48587,455,308)
 {
- @Hint=#53:Проверка позиций первых 15 фишек=Проверка расстановки|
+ @Hint=#55:Checking positions of first 15 pieces=Check arrangement|
  link(onEvent1,27156:doMessage,[])
  link(Data1,9343031:Var3,[(461,226)])
 }
@@ -325,7 +325,7 @@ Add(Hub,50478,112,245)
 }
 Add(MultiElement,38482,224,252)
 {
- @Hint=#45:Отрисовка матрицы на экране=Отрисовка матрицы|
+ @Hint=#40:Rendering matrix on screen=Render matrix|
  link(onEvent1,10740673:doRefresh,[(278,258)(278,27)])
  link(Data1,15319643:Var2,[])
  link(Data2,10740673:Bitmap,[(237,69)(370,69)])
@@ -432,11 +432,11 @@ Add(Label,38732,161,189)
  Width=145
  Height=20
  Font=[Microsoft Sans Serif,12,1,0,1]
- Caption="Игра "Пятнашки""
+ Caption="Fifteen Puzzle"
 }
 Add(MultiElement,8553378,420,147)
 {
- @Hint=#81:Вычисление позиции пустого поля относительно выбранной клетки=Вычисление пустышки|
+ @Hint=#74:Calculating empty field position relative to selected cell=Calculate empty|
  link(onEvent1,59364:doEvent1,[(462,153)(462,219)(298,219)(298,251)])
  link(Data1,9179712:Var3,[(426,121)])
  link(Data2,16169652:Var1,[(433,135)])

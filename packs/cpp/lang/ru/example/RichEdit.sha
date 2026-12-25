@@ -1,4 +1,4 @@
-﻿*Пример использования некоторых возможностей компонента RichEdit
+*Пример использования некоторых возможностей компонента RichEdit
 Make(cpp)
 Add(MainForm,6560,21,105)
 {
@@ -23,7 +23,7 @@ Add(Button,97963,70,105)
  Left=10
  Top=10
  Font=[Arial,8,0,0,1]
- Caption="Red"
+ Caption="Красный"
  Data=Integer(255)
  link(onClick,73391:doEvent1,[])
 }
@@ -57,7 +57,7 @@ Add(Button,52741,70,154)
  Left=10
  Top=35
  Font=[Arial,8,0,0,1]
- Caption="Blue"
+ Caption="Синий"
  Data=Integer(15178569)
  link(onClick,64747:doEvent1,[])
 }
@@ -74,7 +74,7 @@ Add(Button,70644,70,189)
  Left=10
  Top=70
  Font=[Arial,8,0,0,1]
- Caption="Save"
+ Caption="Сохранить"
  Data=String(d:\\t1.rtf)
  link(onClick,23272:doSave,[])
 }

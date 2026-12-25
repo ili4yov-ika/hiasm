@@ -1,4 +1,4 @@
-*Об использование программы смотрите в Подробной Справке по компоненту LPT.
+*For usage of the program see Detailed Help for LPT component.
 Make(cpp)
 Pos(0,0)
 Add(MainForm,9531,210,190)
@@ -7,7 +7,7 @@ Add(MainForm,9531,210,190)
  Top=284
  Width=283
  Height=135
- Caption="Тестирование LPT порта"
+ Caption="LPT port testing"
 }
 Add(Counter,29880,60,215)
 {
@@ -20,7 +20,7 @@ Add(Button,24416,10,215)
  Top=85
  Width=75
  Font=[Arial,8,0,0,1]
- Caption="Диод 4"
+ Caption="Diode 4"
  link(onClick,29880:doNext,[])
 }
 Add(Button,67137,10,135)
@@ -29,7 +29,7 @@ Add(Button,67137,10,135)
  Top=35
  Width=75
  Font=[Arial,8,0,0,1]
- Caption="Диод 2"
+ Caption="Diode 2"
  Data=Integer(1)
  link(onClick,10142:doNext,[])
 }
@@ -39,7 +39,7 @@ Add(Button,66041,10,175)
  Top=60
  Width=75
  Font=[Arial,8,0,0,1]
- Caption="Диод 3"
+ Caption="Diode 3"
  link(onClick,31125:doNext,[])
 }
 Add(Button,63340,10,95)
@@ -48,7 +48,7 @@ Add(Button,63340,10,95)
  Top=10
  Width=75
  Font=[Arial,8,0,0,1]
- Caption="Диод 1"
+ Caption="Diode 1"
  Data=Integer(1)
  link(onClick,71320:doNext,[])
 }

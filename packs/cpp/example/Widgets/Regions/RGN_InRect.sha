@@ -194,8 +194,8 @@ Add(GetDataEx,197501,350,378)
 }
 Add(Message,1948384,224,238)
 {
- Message="Используя курсор мыши, выделите прямоугольную область в окне программы.\r\nЕсли надпись хоть одним пикселем попадет в область, оно изменит цвет."
- Caption="Проверка попадания полигона в прямоугольник."
+ Message="Using a mouse's crank, select a rectangular area in the program window. \r\n If a single pixel goes into the area, it will change the color."
+ Caption="Checking that the area is in the rectangle."
 }
 Add(Timer,2156240,175,238)
 {

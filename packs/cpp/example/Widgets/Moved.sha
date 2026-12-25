@@ -1,4 +1,4 @@
-*"ѕрилипание" дочерней формы к главной
+*"Love" of a daughter's form to the main
 Make(cpp)
 Add(MainForm,47299,56,56)
 {
@@ -104,13 +104,13 @@ Add(Label,16414084,175,14)
  Width=245
  Height=14
  Font=[Arial,8,0,0,1]
- Caption="√лавна€ форма"
+ Caption="Main form"
  AutoSize=1
  Alignment=2
 }
 Add(InfoTip,14933400,273,21)
 {
- Info=#201:ƒанный пример показывает, как можно осуществить "прилипание" дорерних форм к главной, т.е. когда вы двигаете основную форму, то двигаетс€ и дочерн€€. ≈сли же перемещать дочернюю то ничего не происходит|
+ Info=#135:This example shows how you can "adhesive" the doron forms to the main shape, that is, when you move the main shape, the daughter moves.|
  Font=[Arial,8,0,0,1]
  Frame=1
  Transparent=1

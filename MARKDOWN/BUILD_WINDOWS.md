@@ -34,20 +34,22 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/run_all_checks.ps1
 
 В Windows используется тот же комплект Qt для LLVM-MinGW, что и для обычных C++-схем. Chromium предоставляется Microsoft Edge WebView2 Runtime. При первой сборке схемы HiAsm загружает зафиксированную версию SDK WebView2 из NuGet и сохраняет её в локальном кэше. Для сборки без сети задайте `HIASM_WEBVIEW2_SDK_DIR` с путём к распакованному пакету SDK, содержащему `build/native/include/WebView2.h`. На компьютере, где запускается собранная схема, нужен установленный Evergreen Runtime. [Развёртывание WebView2](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution)
 
+При запуске собранной схемы `WebBrowser` проверяет Microsoft Edge и WebView2 Runtime. Диалог перечисляет отсутствующие компоненты. При наличии WebView2 Runtime область просмотра может работать после сообщения об отсутствии Edge. Ошибка загрузки `WebView2Loader.dll` выводится отдельно.
+
 На Linux и macOS Chromium входит в Qt WebEngine. Установите расширение Qt WebEngine для используемого комплекта Qt. Для отдельного комплекта с той же архитектурой и ABI укажите `HIASM_WEB_QT_DIR`. Исходники сборки Chromium из SDK Qt находятся в `Src/qtwebengine/src/3rdparty/chromium`. [Требования Qt WebEngine 6.9](https://doc.qt.io/archives/qt-6.9/qtwebengine-platform-notes.html)
 
-Для `Flash` HiAsm ищет `ruffle.js` и файлы WebAssembly в `thirdparty/ruffle/web/packages/selfhosted/dist/`. Соберите эту папку по инструкции Ruffle или скачайте официальный комплект командой `python tools/fetch_ruffle_web.py build/deps/ruffle`. Для комплекта в другом каталоге задайте `HIASM_RUFFLE_DIR`. Установка HiAsm через CMake включает локальный `dist`, если он доступен. При сборке схемы HiAsm встраивает Ruffle в исполняемый файл. [Сборка Ruffle из исходников](https://github.com/ruffle-rs/ruffle/tree/master/web#building-from-source)
+Для `Flash` HiAsm ищет `ruffle.js` и файлы WebAssembly в `packs/cpp/thirdparty/ruffle/web/packages/selfhosted/dist/`. Соберите эту папку по инструкции Ruffle или скачайте официальный комплект командой `python tools/fetch_ruffle_web.py build/deps/ruffle`. Для комплекта в другом каталоге задайте `HIASM_RUFFLE_DIR`. Установка HiAsm через CMake включает локальный `dist`, если он доступен. При сборке схемы HiAsm встраивает Ruffle в исполняемый файл. [Сборка Ruffle из исходников](https://github.com/ruffle-rs/ruffle/tree/master/web#building-from-source)
 
 Подключите `doPlay` к событию схемы и задайте `FileName` или подайте значение на одноимённую точку. Относительный путь разрешается от рабочей папки программы. При запуске из IDE это папка схемы. Поддерживаются локальный SWF и HTTP(S), если сервер разрешает загрузку через CORS. Локальный проигрыватель получает доступ к выбранному SWF. Для фильма с отдельными внешними ресурсами используйте доступный по HTTP(S) адрес. `doPause` переключает паузу, `doStop` перезагружает фильм в остановленном состоянии.
 
-Покадровые точки требуют сборки Ruffle из `thirdparty/ruffle` с расширением HiAsm. Для чистой копии исходников из корня HiAsm выполните `git -c core.autocrlf=false apply tools/patches/ruffle-frame-api.patch`. В текущую копию расширение уже внесено. `doGoToFrame` начинает воспроизведение с заданного кадра главной дорожки. Нумерация начинается с нуля, как у элемента Delphi. `CurrentFrame` обновляется асинхронно и возвращает `-1`, пока номер недоступен. Официальный архив Self-Hosted подходит для воспроизведения. [API проигрывателя Ruffle](https://ruffle.rs/js-docs/master/interfaces/Player.PlayerV1.html)
+Покадровые точки требуют сборки Ruffle из `packs/cpp/thirdparty/ruffle` с расширением HiAsm. Для чистой копии исходников из корня HiAsm выполните `git -c core.autocrlf=false apply tools/patches/ruffle-frame-api.patch`. В текущую копию расширение уже внесено. `doGoToFrame` начинает воспроизведение с заданного кадра главной дорожки. Нумерация начинается с нуля, как у элемента Delphi. `CurrentFrame` обновляется асинхронно и возвращает `-1`, пока номер недоступен. Официальный архив Self-Hosted подходит для воспроизведения. [API проигрывателя Ruffle](https://ruffle.rs/js-docs/master/interfaces/Player.PlayerV1.html)
 
 ```powershell
 rustup target add wasm32-unknown-unknown
 cargo install wasm-bindgen-cli --version 0.2.127 --locked
 $env:CC_wasm32_unknown_unknown = 'C:/Qt/Tools/llvm-mingw1706_64/bin/clang.exe'
 $env:NODE_ENV = 'development'
-cd thirdparty/ruffle/web
+cd packs/cpp/thirdparty/ruffle/web
 npm.cmd ci --ignore-scripts
 npm.cmd run build --workspace=ruffle-core
 npm.cmd run build --workspace=ruffle-selfhosted

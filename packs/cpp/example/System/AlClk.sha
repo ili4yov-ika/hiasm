@@ -1,4 +1,4 @@
-*Часы с будильником#13#10_____________________#13#10Автор: Виктор Васильев
+*Clock with alarm#13#10_____________________#13#10Author: Viktor Vasilyev
 Make(cpp)
 Pos(0,0)
 Add(MainForm,8644,20,170)
@@ -7,7 +7,7 @@ Add(MainForm,8644,20,170)
  Top=200
  Width=118
  Height=92
- Caption="Часы"
+ Caption="Clock"
  BorderStyle=3
  Icon=[ZIP0E03000078DA75523B92C3200C7D7632E3D2E3665B5CE616BB47E206F6D17C942D533A555C6456AB2701C1712210203DFD10008D8E713C83746D812FDD2FCAA3F28F7203C7D0E203CD3631CFBE7150A5CBB22CAA119B10F18D832A2E469DCD42B15AAB432CC693BAC6EC12550C21A8223AAC28658966103B49F29D0606BB9C0CC4E9DECB9ACD493139F405F672A7027B0D152CAB06BC0D4C65B005F403E161A07C0B66F8C45D31ED7091CEF11CDF0C2C7ECA2FBDE52FF519D5F54BAA1F4F79CDEDD10648BEBF3B84629E1A54DA63FDA59CFA7BE8FFEBFB1CDEEFF0BE15C9A6F52F0D4B9FFE80EF071036BD9496DAFD0227B2FEA026B3FFAFF75CDB655FC6613CC6657CE6B17C5B9F3BB6A37FB6342310]
  TaskBar=1
@@ -33,7 +33,7 @@ Add(Button,40583,215,215)
  Top=30
  Width=75
  Font=[Arial,8,0,0,1]
- Caption="Будильник"
+ Caption="Alarm"
  link(onClick,63253:doWork2,[(267,221)(267,208)])
 }
 Add(Label,99780,355,130)
@@ -42,7 +42,7 @@ Add(Label,99780,355,130)
  Top=10
  Width=85
  Font=[Arial,8,0,0,1]
- Caption="Время"
+ Caption="Time"
  Alignment=2
 }
 Add(Beep,84933,360,195)
@@ -78,7 +78,7 @@ BEGIN_SDK
    Left=200
    Top=200
    Height=91
-   Caption="Установка будильника"
+   Caption="Set alarm"
    BorderStyle=3
    Visible=1
    Point(doVisible)
@@ -144,7 +144,7 @@ BEGIN_SDK
    Width=125
    Height=15
    Font=[Arial,8,0,0,1]
-   Caption="Включить будильник"
+   Caption="Enable alarm"
   }
   Add(Label,67554,255,25)
   {
@@ -152,7 +152,7 @@ BEGIN_SDK
    Top=5
    Width=35
    Font=[Arial,8,0,0,1]
-   Caption="Час. 0"
+   Caption="Hour. 0"
    Alignment=2
   }
   Add(If_else,27799,305,105)
@@ -168,7 +168,7 @@ BEGIN_SDK
    Width=140
    Height=15
    Font=[Arial,8,0,0,1]
-   Caption="Ежечасное оповещение"
+   Caption="Hourly notification"
   }
   Add(ScrollBar,8769,200,25)
   {
@@ -185,7 +185,7 @@ BEGIN_SDK
    Top=25
    Width=35
    Font=[Arial,8,0,0,1]
-   Caption="Мин. 0"
+   Caption="Minute. 0"
    Alignment=2
   }
 END_SDK

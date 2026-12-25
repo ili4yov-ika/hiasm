@@ -1,4 +1,4 @@
-*Упращенная модель солнца как пример построения эффекта плазмы в HiAsm#13#10___________#13#10Автор: MAV#13#10e-mail: andreimaw@yandex.ru
+*Simplified sun model as an example of building a plasma effect in HiAsm#13#10___________#13#10Author: MAV#13#10e-mail: andreimaw@yandex.ru
 Make(cpp)
 Add(MainForm,15261923,77,42)
 {
@@ -111,7 +111,7 @@ Add(Memory,7352122,553,84)
 }
 Add(MultiElement,16576874,252,252)
 {
- @Hint=#6:Звезда|
+ @Hint=#4:Star|
  link(onEvent1,10714674:doWork1,[])
 }
 BEGIN_SDK
@@ -446,7 +446,7 @@ BEGIN_SDK
 END_SDK
 Add(MultiElement,12182977,595,133)
 {
- @Hint=#13:Матрица звёзд|
+ @Hint=#11:Star matrix|
 }
 BEGIN_SDK
   Add(EditMulti,8326305,10,10)
@@ -673,7 +673,7 @@ Add(Hub,10276040,105,322)
 }
 Add(MultiElement,4161604,28,70)
 {
- @Hint=#87:Считывает разрешение экрана и соотношение сторон.  Устанавливает размер формы и аспект.|
+ @Hint=#68:Reads screen resolution and aspect ratio. Sets form size and aspect.|
  link(onEvent1,15261923:doWidth,[])
  link(onEvent2,15261923:doHeight,[])
 }

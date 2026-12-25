@@ -7,15 +7,15 @@ Add(MainForm,6678,70,224)
 }
 Add(Message,20231,238,224)
 {
- Message="Client disconnect!"
- Caption="Server"
+ Message="Клиент отключается!"
+ Caption="Сервер"
 }
 Add(Button,85596,336,133)
 {
  Left=200
  Top=40
  Font=[Arial,8,0,0,1]
- Caption="close"
+ Caption="закрыть"
  link(onClick,96010:doClose,[])
 }
 Add(TCP_Client,96010,427,126)
@@ -31,7 +31,7 @@ Add(Button,7637,70,91)
  Left=20
  Top=15
  Font=[Arial,8,0,0,1]
- Caption="open"
+ Caption="открытая"
  link(onClick,20680:doOpen,[(132,97)(132,132)])
 }
 Add(Button,53265,70,133)
@@ -39,7 +39,7 @@ Add(Button,53265,70,133)
  Left=20
  Top=40
  Font=[Arial,8,0,0,1]
- Caption="close"
+ Caption="закрыть"
  link(onClick,20680:doClose,[])
 }
 Add(Button,24613,70,175)
@@ -47,7 +47,7 @@ Add(Button,24613,70,175)
  Left=20
  Top=65
  Font=[Arial,8,0,0,1]
- Caption="send"
+ Caption="Отправить"
  Data=String(Hello!)
  link(onClick,20680:doSend,[(132,181)(132,146)])
 }
@@ -64,7 +64,7 @@ Add(Button,98765,336,175)
  Left=200
  Top=65
  Font=[Arial,8,0,0,1]
- Caption="send"
+ Caption="Отправить"
  Data=String(I am Client!!)
  link(onClick,96010:doSend,[(398,181)(398,146)])
 }
@@ -81,23 +81,23 @@ Add(Button,67336,336,91)
  Left=200
  Top=15
  Font=[Arial,8,0,0,1]
- Caption="open"
+ Caption="открытая"
  link(onClick,96010:doOpen,[(398,97)(398,132)])
 }
 Add(Message,4920,238,182)
 {
- Message="Client connect!"
- Caption="Server"
+ Message="Клиент подключается!"
+ Caption="Сервер"
 }
 Add(Message,90966,497,224)
 {
- Message="I'am disconnect!"
- Caption="Client"
+ Message="Я отключаюсь!"
+ Caption="Клиент"
 }
 Add(Message,36990,497,182)
 {
- Message="I'am connected!"
- Caption="Client"
+ Message="У меня есть связь!"
+ Caption="Клиент"
 }
 Add(Timer,92181,70,273)
 {

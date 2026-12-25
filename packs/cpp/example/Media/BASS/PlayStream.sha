@@ -106,7 +106,7 @@ BEGIN_SDK
   }
   Add(InfoTip,69284,203,110)
   {
-   Info=#6:Миандр|
+   Info=#6:Miandr|
    Font=[Arial,8,0,0,1]
    Width=99
    Height=60
@@ -157,7 +157,7 @@ Add(Hub,4502827,490,49)
 }
 Add(StrCat,64790,336,49)
 {
- Str2="Гц"
+ Str2="Р“С†"
  link(onStrCat,75448:doText,[])
 }
 Add(Math,68167,539,49)

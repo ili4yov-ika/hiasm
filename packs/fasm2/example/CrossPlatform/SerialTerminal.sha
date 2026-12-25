@@ -3,7 +3,7 @@ Add(MainForm,1,25,30)
 {
  Width=545
  Height=358
- Caption="Терминал последовательного порта — FASM2"
+ Caption="FASM2 serial terminal"
  link(onCreate,10:doEnumPorts,[])
 }
 Add(Label,2,25,86)
@@ -12,7 +12,7 @@ Add(Label,2,25,86)
  Top=10
  Width=35
  Height=22
- Caption="Порт"
+ Caption="Port"
 }
 Add(ComboBox,3,240,30)
 {
@@ -30,7 +30,7 @@ Add(Button,4,25,130)
  Top=6
  Width=127
  Height=24
- Caption="Подключиться"
+ Caption="Connect"
  Point(doCaption)
  link(onClick,10:doToggle,[])
 }
@@ -40,7 +40,7 @@ Add(Button,5,25,175)
  Top=6
  Width=91
  Height=24
- Caption="Обновить"
+ Caption="Refresh"
  link(onClick,10:doEnumPorts,[])
 }
 Add(Label,6,400,130)
@@ -49,7 +49,7 @@ Add(Label,6,400,130)
  Top=9
  Width=120
  Height=22
- Caption="Отключено"
+ Caption="Disabled"
 }
 Add(Memo,7,400,192)
 {
@@ -73,7 +73,7 @@ Add(Button,9,25,237)
  Top=270
  Width=97
  Height=24
- Caption="Отправить"
+ Caption="Send"
  link(onClick,10:doSendText,[])
 }
 Add(SerialPort,10,155,130)
@@ -89,11 +89,11 @@ Add(SerialPort,10,155,130)
 }
 Add(DoData,11,330,99)
 {
- Data=String(Подключено)
+ Data=String(Connected)
  link(onEventData,6:doText,[])
 }
 Add(DoData,12,330,139)
 {
- Data=String(Отключено)
+ Data=String(Disabled)
  link(onEventData,6:doText,[])
 }

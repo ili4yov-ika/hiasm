@@ -1,4 +1,4 @@
-*Автор: Sniper36#13#10E-mail: Sniper36@sibnet.ru#13#10-------------------------------------------#13#10Клиент для удаленного управления компьютером
+*РђРІС‚РѕСЂ: Sniper36#13#10E-mail: Sniper36@sibnet.ru#13#10-------------------------------------------#13#10РљР»РёРµРЅС‚ РґР»СЏ СѓРґР°Р»РµРЅРЅРѕРіРѕ СѓРїСЂР°РІР»РµРЅРёСЏ РєРѕРјРїСЊСЋС‚РµСЂРѕРј
 Make(cpp)
 Add(ChildGroupBox,7338188,238,49)
 {
@@ -26,7 +26,7 @@ Pos(90,0)
    Align=1
    Color=0
    Font=[MS Sans Serif,8,0,12632256,1]
-   Caption="Control"
+   Caption="РљРѕРЅС‚СЂРѕР»СЊ"
    Flat=0
    Point(doVisible)
   }
@@ -77,7 +77,7 @@ Pos(90,0)
    Top=53
    Width=171
    Align=2
-   Caption="Send"
+   Caption="РћС‚РїСЂР°РІРёС‚СЊ"
    Flat=0
    link(onClick,10104689:doWork2,[])
   }
@@ -87,7 +87,7 @@ Pos(90,0)
    Top=93
    Width=171
    Align=2
-   Caption="Disconnect"
+   Caption="Р Р°Р·СЉРµРґРёРЅРёС‚СЊ"
    Flat=0
    link(onClick,6190188:onEvent2,[(287,104)(287,16)])
   }
@@ -97,7 +97,7 @@ Pos(90,0)
    Top=113
    Width=171
    Align=2
-   Caption="Connect"
+   Caption="РџРѕРґРєР»СЋС‡РёС‚СЊСЃСЏ"
    Flat=0
    Point(doEnabled)
    link(onClick,6190188:onEvent3,[(305,139)(305,23)])
@@ -204,7 +204,7 @@ Pos(90,0)
   }
   Add(InfoTip,3127539,29,273)
   {
-   Info=#57:Здесь ничего интересного нет так что прибиратся нестал :)|
+   Info=#57:Р—РґРµСЃСЊ РЅРёС‡РµРіРѕ РёРЅС‚РµСЂРµСЃРЅРѕРіРѕ РЅРµС‚ С‚Р°Рє С‡С‚Рѕ РїСЂРёР±РёСЂР°С‚СЃСЏ РЅРµСЃС‚Р°Р» :)|
    Width=176
    Height=39
   }
@@ -225,7 +225,7 @@ Add(MainForm,6001376,42,133)
  Top=-2
  Width=567
  Height=464
- Caption="RADClient"
+ Caption="Р РђР”РљР›РР•РќРў"
  WindowsState=2
  Point(Close)
  Point(doVisible)
@@ -267,7 +267,7 @@ BEGIN_SDK
    Align=5
    Color=0
    Font=[MS Sans Serif,8,0,12632256,1]
-   Caption="Server messages"
+   Caption="РЎРµСЂРІРµСЂРЅС‹Рµ СЃРѕРѕР±С‰РµРЅРёСЏ"
    Flat=0
    Point(doVisible)
    Point(Width)
@@ -377,7 +377,7 @@ BEGIN_SDK
   }
   Add(MultiElementEx,1156370,196,91)
   {
-   @Hint=#27:Установка размеров Label'ов|
+   @Hint=#27:РЈСЃС‚Р°РЅРѕРІРєР° СЂР°Р·РјРµСЂРѕРІ Label'РѕРІ|
    link(onResult,5981547:doText,[])
    link(onEvent3,5981547:doLeft,[])
    link(onResult1,13409296:doLeft,[(247,111)(247,223)])
@@ -600,7 +600,7 @@ BEGIN_SDK
      Top=2
      Width=250
      Align=5
-     Caption="Close"
+     Caption="Р—Р°РєСЂС‹С‚СЊ"
      Data=Integer(0)
      link(onClick,11134940:onEvent1,[(244,55)(244,9)])
     }
@@ -717,7 +717,7 @@ BEGIN_SDK
   }
   Add(InfoTip,2785520,77,28)
   {
-   Info=#61:Хотел сделать Систему контроля компа в реальном времени(RTCS)|22:но проект закрылся. :(|
+   Info=#61:РҐРѕС‚РµР» СЃРґРµР»Р°С‚СЊ РЎРёСЃС‚РµРјСѓ РєРѕРЅС‚СЂРѕР»СЏ РєРѕРјРїР° РІ СЂРµР°Р»СЊРЅРѕРј РІСЂРµРјРµРЅРё(RTCS)|22:РЅРѕ РїСЂРѕРµРєС‚ Р·Р°РєСЂС‹Р»СЃСЏ. :(|
    Width=211
    Height=193
   }
@@ -728,8 +728,8 @@ Add(EventFromData,1223689,42,49)
 }
 Add(Message,9418056,84,49)
 {
- Message="Are you sure?"
- Caption="Close"
+ Message="РўС‹ СѓРІРµСЂРµРЅР°?"
+ Caption="Р—Р°РєСЂС‹С‚СЊ"
  Type=1
  Icon=2
  Point(onOK)

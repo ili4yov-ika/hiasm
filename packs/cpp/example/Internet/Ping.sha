@@ -1,4 +1,4 @@
-*определние IP адресов сетевых компьютеров по их имени
+*Determine IP addresses of network computers by their name
 Make(cpp)
 {
  Left=312

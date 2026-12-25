@@ -1,4 +1,4 @@
-*граф оболочка к мощному архиватору Rk (консольный)#13#10для работы строго необходим этот архиватор в папке с программой#13#10_____________________#13#10автор: angekok
+*shell wrapper for the powerful archiver Rk (console)#13#10this archiver is strictly required in the program folder#13#10_____________________#13#10author: angekok
 Pos(305,0)
 Add(MainForm,73015,254,77)
 {
@@ -19,7 +19,7 @@ Add(MainForm,73015,254,77)
 }
 Add(MultiElement,48029,-115,196)
 {
- @Hint=микросхема формирования построчной строки
+ @Hint=line-by-line string generation microchip
  link(Data1,18268:Var2,[(-109,160)(-68,160)])
 }
 BEGIN_SDK
@@ -85,7 +85,7 @@ Add(Button,13162,-305,7)
  Height=20
  Align=0
  TabOrder=0
- Caption=добавить фаил
+ Caption=add file
  Data=Null()
  link(onClick,19035:doExecute,[])
 }
@@ -97,7 +97,7 @@ Add(Button,83630,14,38)
  Height=20
  Align=0
  TabOrder=0
- Caption=новый архив
+ Caption=new archive
  Data=Null()
  link(onClick,25044:doEvent1,[(52,47)(52,47)])
 }
@@ -125,7 +125,7 @@ Add(DoData,78110,3,293)
 }
 Add(MultiElement,18268,-81,91)
 {
- @Hint=мошнейщий концентратор-маршрутизатор
+ @Hint=most powerful concentrator-router
  link(Data1,87573:String,[(-75,81)(-128,81)(-128,125)(-180,125)])
  link(Data2,48029:Var1,[(-68,68)(-125,68)(-125,238)(-109,238)])
 }
@@ -226,7 +226,7 @@ Add(Button,53287,-214,7)
  Height=20
  Align=0
  TabOrder=0
- Caption=название архива
+ Caption=archive name
  Data=Null()
  link(onClick,59213:doExecute,[])
 }
@@ -256,13 +256,13 @@ Add(Button,57881,-294,457)
  Height=20
  Align=0
  TabOrder=0
- Caption=открыть архив
+ Caption=open archive
  Data=Null()
  link(onClick,61315:doExecute,[])
 }
 Add(MultiElement,24126,-53,196)
 {
- @Hint=микросхема комманды создания архива
+ @Hint=archive creation command microchip
  link(Data1,18268:Var4,[(-47,170)(-54,170)])
  link(Data2,18268:Var6,[(-40,160)(-40,160)])
 }
@@ -370,13 +370,13 @@ Add(Button,1384,36,73)
  Height=20
  Align=0
  TabOrder=0
- Caption=извлечь фаил
+ Caption=extract file
  Data=Null()
  link(onClick,72352:doWork1,[(126,79)(126,266)])
 }
 Add(MultiElement,2070,-172,196)
 {
- @Hint=раздаточный счётчик
+ @Hint=distribution counter
  link(onEvent1,87573:doSelect,[(-130,202)(-130,157)(-213,157)(-213,111)])
  link(onEvent2,48029:doWork1,[(-128,209)(-128,202)])
  link(onEvent3,21694:doWork1,[(-67,216)(-67,202)])
@@ -435,7 +435,7 @@ Add(DoData,49033,94,347)
 }
 Add(MultiElement,21694,7,196)
 {
- @Hint=микросхема формирования основного списка и имени файла контекста
+ @Hint=microchip for generating the main list and context file name
  link(onEvent1,90924:doAdd,[(63,202)(63,167)])
  link(onEvent2,64065:doEvent1,[(52,209)(52,237)])
  link(Data1,18268:Var3,[(13,160)(-61,160)])
@@ -534,7 +534,7 @@ Add(StrList,90924,87,161)
 }
 Add(MultiElement,4370,205,310)
 {
- @Hint=микросхема распаковки всех файлов
+ @Hint=microchip for unpacking all files
  link(Data1,61455:Data4,[(211,300)(254,300)(254,361)(295,361)])
 }
 BEGIN_SDK
@@ -629,7 +629,7 @@ Add(Button,39281,-305,301)
 }
 Add(MultiElement,72352,158,260)
 {
- @Hint=микросхема распаковки выделенного файла
+ @Hint=microchip for unpacking the selected file
  link(Data1,61455:Data2,[(164,250)(241,250)(241,352)(281,352)])
  link(Data2,18268:Var1,[(171,192)(-75,192)])
 }
@@ -762,7 +762,7 @@ Add(Button,7185,-305,217)
  Height=20
  Align=0
  TabOrder=0
- Caption=упаковать
+ Caption=pack
  Data=Integer(1)
  link(onClick,55712:doEvent1,[(-254,223)(-261,223)])
 }
@@ -803,7 +803,7 @@ Add(Button,18261,-298,154)
  Height=20
  Align=0
  TabOrder=0
- Caption=очистить + список
+ Caption=clear + list
  Data=Null()
  link(onClick,39109:doEvent1,[])
 }
@@ -852,7 +852,7 @@ Add(Button,1104,144,310)
  Height=20
  Align=0
  TabOrder=0
- Caption=распаковать всё
+ Caption=unpack all
  Data=Null()
  link(onClick,4370:doWork1,[])
 }
@@ -904,7 +904,7 @@ Add(Memory,76520,143,434)
 }
 Add(MultiElement,35005,8,523)
 {
- @Hint=микросхема пост загрузки контекста
+ @Hint=microchip for post-context loading
  link(onEvent1,5739:doEvent1,[(60,529)(60,441)])
  link(onEvent2,53574:doText,[(86,536)(86,574)])
  link(Data1,61455:Data1,[(14,511)(274,511)])
@@ -1098,7 +1098,7 @@ Add(Button,20173,-172,497)
  Height=20
  Align=0
  TabOrder=0
- Caption=содержимое
+ Caption=content
  Data=Null()
  link(onClick,17041:doData,[(-37,503)(-37,503)])
 }

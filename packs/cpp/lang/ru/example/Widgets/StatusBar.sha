@@ -1,4 +1,4 @@
-*Amper - amper@xaker.ru
+*РђРјРїРµСЂ - Р°РјРїРµСЂ@xaker.ru
 Pos(0,0)
 Add(MainForm,1118796,238,98)
 {
@@ -6,14 +6,14 @@ Add(MainForm,1118796,238,98)
  Top=105
  Height=201
  Font=[Arial,8,0,0]
- Caption="Проверка строки состояния"
+ Caption="РџСЂРѕРІРµСЂРєР° СЃС‚СЂРѕРєРё СЃРѕСЃС‚РѕСЏРЅРёСЏ"
  BorderStyle=3
  Point(onMouseDown)
  link(onMouseDown,5903389:doEvent1,[(282,146)(282,223)])
 }
 Add(InfoTip,6731200,329,70)
 {
- Info='Надписи в StatusBar'е'
+ Info='РќР°РґРїРёСЃРё РІ StatusBar'Рµ'
  Font=[Arial,8,0,0]
  Width=211
  Height=81
@@ -21,15 +21,15 @@ Add(InfoTip,6731200,329,70)
 Add(StatusBar,16434685,168,105)
 {
  SizeGrip=1
- Text="Test StatusBar"
+ Text="РЎРѕСЃС‚РѕСЏРЅРёРµ РёСЃРїС‹С‚Р°РЅРёСЏ"
  TextAlign=1
- Panels='Ничего не нажато=300','Test StatusBar'
+ Panels='РќРёС‡РµРіРѕ РЅРµ РЅР°Р¶Р°С‚Рѕ=300','Test StatusBar'
  link(Text,8918120:Var,[(174,93)(146,93)])
  link(Panel,3069932:Value,[(181,93)(280,93)(280,119)(293,119)])
 }
 Add(LineBreak,1448123,14,161)
 {
- Caption="Устанавливает текст в StatusBar"
+ Caption="РЈСЃС‚Р°РЅР°РІР»РёРІР°РµС‚ С‚РµРєСЃС‚ РІ StatusBar"
  link(Out,13545459:doEvent1,[])
  Primary=[5228636,392,77]
 }
@@ -43,26 +43,26 @@ Add(GetIndexData,6505498,406,175)
 }
 Add(StrList,10377084,441,91)
 {
- Strings='Средняя кнопка'
+ Strings='РЎСЂРµРґРЅСЏСЏ РєРЅРѕРїРєР°'
 }
 Add(StrList,14808127,343,91)
 {
- Strings='Левая кнопка'
+ Strings='Р›РµРІР°СЏ РєРЅРѕРїРєР°'
 }
 Add(StrList,9722910,392,91)
 {
- Strings='Правая кнопка'
+ Strings='РџСЂР°РІР°СЏ РєРЅРѕРїРєР°'
 }
 Add(LineBreak,9522990,406,217)
 {
- Caption="Надпись в StatusBar'е"
+ Caption="РќР°РґРїРёСЃСЊ РІ StatusBar'Рµ"
  Type=1
  link(Data,6505498:Var,[])
  Primary=[8918120,-266,-147]
 }
 Add(StrList,2191902,490,91)
 {
- Strings='Ничего не нажато'
+ Strings='РќРёС‡РµРіРѕ РЅРµ РЅР°Р¶Р°С‚Рѕ'
 }
 Add(Hub,5903389,294,217)
 {
@@ -98,7 +98,7 @@ Add(Label,8250852,21,70)
  Height=20
  Font=[Arial,8,0,0]
  Transparent=0
- Caption="Кликни кнопкой мыши на форме"
+ Caption="РљР»РёРєРЅРё РєРЅРѕРїРєРѕР№ РјС‹С€Рё РЅР° С„РѕСЂРјРµ"
  AutoSize=1
  Alignment=2
 }
@@ -108,7 +108,7 @@ Add(Memory,3069932,287,70)
 }
 Add(InfoTip,15864711,7,7)
 {
- Info='Пример использования строки состояния'
+ Info='РџСЂРёРјРµСЂ РёСЃРїРѕР»СЊР·РѕРІР°РЅРёСЏ СЃС‚СЂРѕРєРё СЃРѕСЃС‚РѕСЏРЅРёСЏ'
  Font=[Arial,10,1,0]
  Frame=2
  Width=610

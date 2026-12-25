@@ -5,14 +5,14 @@ Add(RadioButton,1546786,196,385)
  Top=10
  Width=140
  Selected=0
- Caption="Не комбинировать"
+ Caption="Do Not Combine"
  link(onSelect,4879519:doWork6,[(240,391)(240,293)])
 }
 Add(MainForm,2953706,336,84)
 {
  Width=439
  Height=257
- Caption="Комбинирование регионов"
+ Caption="Combination of regions"
  Position=1
  link(onCreate,8596732:doCreateElliptic,[])
 }
@@ -59,7 +59,7 @@ Add(Hub,7001783,392,252)
 }
 Add(StrList,15096853,364,315)
 {
- Strings=#57:[Пересечение] попадают только общие точки двух регионов. |47:[Объединение] попадают все точки двух регионов.|69:[Исключающие] поподают все точки двух регионов, за исключением общих.|79:[Вычитание] поподают точки первого региона которые не общие со вторым регионом.|76:[Копия] попадают все точеки первого региона (точки второго не используются).|57:Два региона круглой формы с несколькими общими точками.  |
+ Strings=#46:[Intersection] Points shared by both regions. |36:[Union] All points in either region.|53:[Exclusive OR] Points that appear in only one region.|68:[Difference] Points in the first region that are outside the second.|40:[Copy] All points from the first region.|41:Two circular regions with some overlap.  |
  Point(doGetString)
  Point(onGetString)
  link(onGetString,6883854:doText,[])
@@ -173,5 +173,5 @@ Add(Label,11472371,175,154)
  Left=5
  Top=45
  Width=115
- Caption="Комбинировать:"
+ Caption="Combine"
 }

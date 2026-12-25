@@ -1,11 +1,11 @@
-*Пример использования OpenGL для орисовки фигуры и циклического изменения её положения#13#10_____________#13#10Автор: Леонид#13#10E-mail:
+*Example using OpenGL to draw a figure and cyclically change its position#13#10_____________#13#10Author: Leonid#13#10E-mail:
 Make(cpp)
 Add(MainForm,15261923,14,154)
 {
  Left=100
  Width=787
  Height=628
- Caption="Человечек"
+ Caption="Human"
  Point(MouseX)
  Point(MouseY)
  link(onCreate,16299401:doEvent1,[])
@@ -139,7 +139,7 @@ Add(Gl_Axis,11288049,294,126)
 }
 Add(MultiElement,12999939,1036,574)
 {
- @Hint=#10:Рука левая|37:Data2-поворот руки по оси (Отключено)|27:Data3-подъём руки в сторону|30:Data4-подъём руки вперёд-назад|37:Data5-поворот руки по оси (Отключено)|22:Data6-сгибание в локте|19:Data7-поворот кисти|20:Data8-вращение кисти|0:|18:DoWork1-нарисовать|19:OnEvent1-отрисовано|37:DoWork2, OnEvent2, Data1,Var1-масштаб|34:OnEvent3-Отрисовка предмета в руке|
+ @Hint=#8:Left arm|41:Data2-arm rotation around axis (Disabled)|23:Data3-arm lift sideways|31:Data4-arm lift forward-backward|41:Data5-arm rotation around axis (Disabled)|16:Data6-elbow bend|19:Data7-hand rotation|15:Data8-hand spin|0:|12:DoWork1-draw|14:OnEvent1-drawn|35:DoWork2, OnEvent2, Data1,Var1-scale|28:OnEvent3-draw object in hand|
  link(Data1,5479321:Var1,[(1042,564)(1020,564)(1020,616)(951,616)])
  link(Data3,11064295:Value,[])
  link(Data4,9145087:Result,[(1063,487)(622,487)])
@@ -460,25 +460,25 @@ BEGIN_SDK
   }
   Add(InfoTip,3540158,70,105)
   {
-   Info=#10:Не исполь-|6:зуется|
+   Info=#6:Unused|5:Speed|
    Width=50
    Height=235
   }
   Add(InfoTip,7007862,357,105)
   {
-   Info=#10:Не исполь-|6:зуется|
+   Info=#6:Unused|5:Speed|
    Width=50
    Height=235
   }
   Add(InfoTip,9953918,392,7)
   {
-   Info=#18:DoWork1-нарисовать|19:OnEvent1-отрисовано|37:DoWork2, OnEvent2, Data1,Var1-масштаб|34:OnEvent3-Отрисовка предмета в руке|
+   Info=#12:DoWork1-draw|14:OnEvent1-drawn|35:DoWork2, OnEvent2, Data1,Var1-scale|28:OnEvent3-draw object in hand|
    Width=211
    Height=60
   }
   Add(InfoTip,1468395,679,7)
   {
-   Info=#10:Рука левая|37:Data2-поворот руки по оси (Отключено)|27:Data3-подъём руки в сторону|30:Data4-подъём руки вперёд-назад|37:Data5-поворот руки по оси (Отключено)|22:Data6-сгибание в локте|19:Data7-поворот кисти|20:Data8-вращение кисти|
+   Info=#8:Left arm|41:Data2-arm rotation around axis (Disabled)|23:Data3-arm lift sideways|31:Data4-arm lift forward-backward|41:Data5-arm rotation around axis (Disabled)|16:Data6-elbow bend|19:Data7-hand rotation|15:Data8-hand spin|
    Width=204
    Height=109
   }
@@ -496,7 +496,7 @@ Add(Label,14830387,238,252)
  Width=65
  Height=17
  Font=[MS Sans Serif,10,1,0,1]
- Caption="Скорость"
+ Caption="Scale"
 }
 Add(Button,1011714,14,196)
 {
@@ -505,7 +505,7 @@ Add(Button,1011714,14,196)
  Width=90
  Height=30
  Font=[MS Sans Serif,12,1,0,1]
- Caption="Выход"
+ Caption="Exit"
  link(onClick,15261923:doClose,[(56,202)(56,190)(6,190)(6,181)])
 }
 Add(Math,1405647,427,441)
@@ -549,7 +549,7 @@ Add(Label,12487154,574,539)
  Width=69
  Height=20
  Font=[MS Sans Serif,10,1,0,1]
- Caption="Масштаб"
+ Caption="Right arm"
 }
 Add(Hub,6342834,476,294)
 {
@@ -560,7 +560,7 @@ Add(Hub,6342834,476,294)
 }
 Add(MultiElement,5479321,945,574)
 {
- @Hint=#11:Рука правая|37:Data2-поворот руки по оси (Отключено)|27:Data3-подъём руки в сторону|30:Data4-подъём руки вперёд-назад|37:Data5-поворот руки по оси (Отключено)|22:Data6-сгибание в локте|19:Data7-поворот кисти|20:Data8-вращение кисти|0:|18:DoWork1-нарисовать|19:OnEvent1-отрисовано|37:DoWork2, OnEvent2, Data1,Var1-масштаб|34:OnEvent3-Отрисовка предмета в руке|
+ @Hint=#8:Left leg|41:Data2-arm rotation around axis (Disabled)|23:Data3-arm lift sideways|31:Data4-arm lift forward-backward|41:Data5-arm rotation around axis (Disabled)|16:Data6-elbow bend|19:Data7-hand rotation|15:Data8-hand spin|0:|12:DoWork1-draw|14:OnEvent1-drawn|35:DoWork2, OnEvent2, Data1,Var1-scale|28:OnEvent3-draw object in hand|
  link(onEvent1,12999939:doWork1,[])
  link(onEvent2,12999939:doWork2,[])
  link(Data1,4847451:Var1,[(951,564)(929,564)(929,616)(853,616)])
@@ -868,25 +868,25 @@ BEGIN_SDK
   }
   Add(InfoTip,3600591,364,7)
   {
-   Info=#18:DoWork1-нарисовать|19:OnEvent1-отрисовано|37:DoWork2, OnEvent2, Data1,Var1-масштаб|34:OnEvent3-Отрисовка предмета в руке|
+   Info=#12:DoWork1-draw|14:OnEvent1-drawn|35:DoWork2, OnEvent2, Data1,Var1-scale|28:OnEvent3-draw object in hand|
    Width=218
    Height=53
   }
   Add(InfoTip,6080544,588,7)
   {
-   Info=#11:Рука правая|37:Data2-поворот руки по оси (Отключено)|27:Data3-подъём руки в сторону|30:Data4-подъём руки вперёд-назад|37:Data5-поворот руки по оси (Отключено)|22:Data6-сгибание в локте|19:Data7-поворот кисти|20:Data8-вращение кисти|
+   Info=#8:Left leg|41:Data2-arm rotation around axis (Disabled)|23:Data3-arm lift sideways|31:Data4-arm lift forward-backward|41:Data5-arm rotation around axis (Disabled)|16:Data6-elbow bend|19:Data7-hand rotation|15:Data8-hand spin|
    Width=197
    Height=137
   }
   Add(InfoTip,5551500,70,98)
   {
-   Info=#10:Не исполь-|6:зуется|
+   Info=#6:Unused|5:Speed|
    Width=50
    Height=242
   }
   Add(InfoTip,4146380,350,112)
   {
-   Info=#10:Не исполь-|6:зуется|
+   Info=#6:Unused|5:Speed|
    Width=57
    Height=228
   }
@@ -897,7 +897,7 @@ Add(Memory,14612952,721,441)
 }
 Add(MultiElement,5870067,777,574)
 {
- @Hint=#11:Ножка левая|24:Data2-поворот бедра по X|24:Data3-поворот бедра по Y|20:Data4-поворот колена|20:Data5-поворот ступни|0:|18:DoWork1-нарисовать|19:OnEvent1-отрисовано|0:|37:DoWork2, OnEvent2, Data1,Var1-масштаб|
+ @Hint=#26:Data2-hip rotation along X|26:Data3-hip rotation along Y|19:Data4-knee rotation|19:Data5-foot rotation|14:Torso and head|0:|12:DoWork1-draw|14:OnEvent1-drawn|0:|35:DoWork2, OnEvent2, Data1,Var1-scale|
  link(onEvent1,4847451:doWork1,[])
  link(onEvent2,4847451:doWork2,[])
  link(Data1,2795427:Var1,[(783,564)(761,564)(761,616)(713,616)])
@@ -1222,20 +1222,20 @@ BEGIN_SDK
   }
   Add(InfoTip,15676264,546,7)
   {
-   Info=#18:DoWork1-нарисовать|19:OnEvent1-отрисовано|37:DoWork2, OnEvent2, Data1,Var1-масштаб|
+   Info=#12:DoWork1-draw|14:OnEvent1-drawn|35:DoWork2, OnEvent2, Data1,Var1-scale|
    Width=225
    Height=46
   }
   Add(InfoTip,15658891,371,7)
   {
-   Info=#11:Ножка левая|24:Data2-поворот бедра по X|24:Data3-поворот бедра по Y|20:Data4-поворот колена|20:Data5-поворот ступни|
+   Info=#26:Data2-hip rotation along X|26:Data3-hip rotation along Y|19:Data4-knee rotation|19:Data5-foot rotation|14:Torso and head|
    Width=148
    Height=67
   }
 END_SDK
 Add(MultiElement,4847451,847,574)
 {
- @Hint=#17:Туловище и голова|34:Data2-наклон в бёдрах вперёд-назад|31:Data3-наклон в бёдрах в стороны|34:Data4-наклон  в талии вперёд-назад|30:Data5-наклон в талии в стороны|32:Data6-наклон головы вперёд-назад|29:Data7-не использовать(ошибка)|29:Data8-наклон головы в стороны|30:Data9-поворот головы в стороны|0:|18:DoWork1-нарисовать|19:OnEvent1-отрисовано|37:DoWork2, OnEvent2, Data1,Var1-масштаб|
+ @Hint=#31:Data2-hip tilt forward-backward|23:Data3-hip tilt sideways|33:Data4-waist tilt forward-backward|25:Data5-waist tilt sideways|32:Data6-head tilt forward-backward|22:Data7-not used (error)|24:Data8-head tilt sideways|28:Data9-head rotation sideways|9:Right leg|0:|12:DoWork1-draw|14:OnEvent1-drawn|35:DoWork2, OnEvent2, Data1,Var1-scale|
  link(onEvent1,5479321:doWork1,[(978,580)(929,580)])
  link(onEvent2,5479321:doWork2,[])
  link(Data1,5870067:Var1,[(853,564)(831,564)(831,616)(783,616)])
@@ -1893,20 +1893,20 @@ BEGIN_SDK
   }
   Add(InfoTip,749243,756,7)
   {
-   Info=#18:DoWork1-нарисовать|19:OnEvent1-отрисовано|37:DoWork2, OnEvent2, Data1,Var1-масштаб|
+   Info=#12:DoWork1-draw|14:OnEvent1-drawn|35:DoWork2, OnEvent2, Data1,Var1-scale|
    Width=232
    Height=46
   }
   Add(InfoTip,14358338,28,14)
   {
-   Info=#17:Туловище и голова|34:Data2-наклон в бёдрах вперёд-назад|31:Data3-наклон в бёдрах в стороны|34:Data4-наклон  в талии вперёд-назад|30:Data5-наклон в талии в стороны|32:Data6-наклон головы вперёд-назад|29:Data7-не использовать(ошибка)|29:Data8-наклон головы в стороны|30:Data9-поворот головы в стороны|
+   Info=#31:Data2-hip tilt forward-backward|23:Data3-hip tilt sideways|33:Data4-waist tilt forward-backward|25:Data5-waist tilt sideways|32:Data6-head tilt forward-backward|22:Data7-not used (error)|24:Data8-head tilt sideways|28:Data9-head rotation sideways|9:Right leg|
    Width=190
    Height=137
   }
 END_SDK
 Add(MultiElement,2795427,707,574)
 {
- @Hint=#12:Ножка правая|24:Data2-поворот бедра по X|24:Data3-поворот бедра по Y|20:Data4-поворот колена|20:Data5-поворот ступни|0:|18:DoWork1-нарисовать|19:OnEvent1-отрисовано|0:|37:DoWork2, OnEvent2, Data1,Var1-масштаб|
+ @Hint=#10:Right foot|26:Data3-hip rotation along Y|19:Data4-knee rotation|19:Data5-foot rotation|14:Torso and head|0:|12:DoWork1-draw|14:OnEvent1-drawn|0:|35:DoWork2, OnEvent2, Data1,Var1-scale|
  link(onEvent1,5870067:doWork1,[])
  link(onEvent2,5870067:doWork2,[])
  link(Data1,15951838:Result,[(713,564)(678,564)(678,616)(622,616)])
@@ -2218,20 +2218,20 @@ BEGIN_SDK
   }
   Add(InfoTip,5988580,371,7)
   {
-   Info=#12:Ножка правая|24:Data2-поворот бедра по X|24:Data3-поворот бедра по Y|20:Data4-поворот колена|20:Data5-поворот ступни|
+   Info=#10:Right foot|26:Data3-hip rotation along Y|19:Data4-knee rotation|19:Data5-foot rotation|14:Torso and head|
    Width=148
    Height=67
   }
   Add(InfoTip,11540511,532,7)
   {
-   Info=#18:DoWork1-нарисовать|19:OnEvent1-отрисовано|37:DoWork2, OnEvent2, Data1,Var1-масштаб|
+   Info=#12:DoWork1-draw|14:OnEvent1-drawn|35:DoWork2, OnEvent2, Data1,Var1-scale|
    Width=225
    Height=46
   }
 END_SDK
 Add(InfoTip,7961850,686,539)
 {
- Info=#9:Человечек|
+ Info=#5:Human|
  Font=[MS Sans Serif,12,1,0,1]
  Width=428
  Height=88

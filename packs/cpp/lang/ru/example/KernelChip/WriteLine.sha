@@ -3,7 +3,7 @@ Add(MainForm,2953706,21,105)
 {
  Width=340
  Height=251
- Caption="Set line value"
+ Caption="Установить линейное значение"
  BorderStyle=3
  link(onCreate,2669301:doSearch,[])
 }
@@ -19,7 +19,7 @@ Add(Button,13116887,147,399)
  Left=10
  Top=15
  Width=70
- Caption="Connect"
+ Caption="Подключиться"
  link(onClick,2822398:doConnect,[])
 }
 Add(Edit,6842903,203,350)
@@ -64,7 +64,7 @@ Add(Button,5398867,147,441)
  Left=10
  Top=45
  Width=70
- Caption="Disconnect"
+ Caption="Разъединить"
  link(onClick,2822398:doDisconnect,[(191,447)(191,412)])
 }
 Add(Button,12717045,147,546)
@@ -72,7 +72,7 @@ Add(Button,12717045,147,546)
  Left=10
  Top=95
  Width=70
- Caption="Write"
+ Caption="Написать"
  link(onClick,2431611:doWriteLine,[])
 }
 Add(KE_WriteLine,2431611,203,546)
@@ -89,7 +89,7 @@ Add(Label,1904324,266,609)
  Top=100
  Width=30
  Height=17
- Caption="value"
+ Caption="стоимость"
 }
 Add(Label,1639803,203,448)
 {
@@ -97,7 +97,7 @@ Add(Label,1639803,203,448)
  Top=100
  Width=24
  Height=17
- Caption="Line"
+ Caption="Линия"
 }
 Add(Edit,1863203,203,497)
 {
@@ -109,13 +109,13 @@ Add(RadioButton,2735310,301,497)
 {
  Left=230
  Top=85
- Caption="Off"
+ Caption="Выключить"
 }
 Add(RadioButton,3745559,252,497)
 {
  Left=230
  Top=105
- Caption="On"
+ Caption="Включено"
 }
 Add(DoData,2387784,266,553)
 {
@@ -139,8 +139,8 @@ Add(KE_DetectDevices,2669301,91,119)
 }
 Add(Message,14620155,266,175)
 {
- Message="Not found"
- Caption="KernelChip devices not found in you system!"
+ Message="Не найден"
+ Caption="Устройства Кернелчипа не найдены в вашей системе!"
  Icon=3
 }
 Add(If_else,16599267,147,175)

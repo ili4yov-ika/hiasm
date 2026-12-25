@@ -11,12 +11,12 @@ Add(Button,2,91,35)
  Top=48
  Width=150
  Height=28
- Caption="Поздороваться"
+ Caption="Say hello"
  link(onClick,3:doData,[])
 }
 Add(DoData,3,168,35)
 {
- Data=String(Привет из FASM2!)
+ Data=String(Hey, FASM2!)
  link(onEventData,4:doText,[])
 }
 Add(Label,4,245,35)
@@ -25,5 +25,5 @@ Add(Label,4,245,35)
  Top=14
  Width=230
  Height=24
- Caption="Нажмите кнопку"
+ Caption="Press the button"
 }

@@ -1,4 +1,4 @@
-*Работа с двоичными файлами
+*Working with binary files
 Make(cpp)
 Add(MainForm,1225,21,105)
 {
@@ -11,7 +11,7 @@ Add(Button,64489,98,105)
 {
  Left=25
  Top=40
- Hint="Записать данные в файл"
+ Hint="Write data to file"
  Font=[Times New Roman,9,0,0,1]
  Caption="save"
  link(onClick,20656:doEvent1,[])
@@ -92,14 +92,14 @@ Add(Button,36255,420,70)
 {
  Left=25
  Top=60
- Hint="Закрыть файл"
+ Hint="Close file"
  Font=[Times New Roman,9,0,0,1]
  Caption="close"
  link(onClick,54924:doClose,[])
 }
 Add(MathParse,58977,301,105)
 {
- @Hint=#38:Формирование двоичного числа от 0 до 7|
+ @Hint=#35:Forming a binary number from 0 to 7|
  DataCount=3
  MathStr="%1 +  %2*2 + %3*4"
  ResultType=0
@@ -123,7 +123,7 @@ Add(Hub,5035,455,105)
 }
 Add(MathParse,25707,301,301)
 {
- @Hint=#38:Формирование двоичного числа от 0 до 7|
+ @Hint=#35:Forming a binary number from 0 to 7|
  DataCount=3
  MathStr="%1 +  %2*2 + %3*4"
  ResultType=0
@@ -134,7 +134,7 @@ Add(MathParse,25707,301,301)
 }
 Add(MathParse,29733,301,196)
 {
- @Hint=#38:Формирование двоичного числа от 0 до 7|
+ @Hint=#35:Forming a binary number from 0 to 7|
  DataCount=3
  MathStr="%1 +  %2*2 + %3*4"
  ResultType=0
@@ -160,7 +160,7 @@ Add(Button,16503,420,21)
 {
  Left=25
  Top=20
- Hint="Открыть файл для записи"
+ Hint="Open file for writing"
  Font=[Times New Roman,9,0,0,1]
  Caption="open"
  link(onClick,54924:doOpen,[(527,27)(527,69)])
@@ -172,7 +172,7 @@ Add(FileStream,54924,574,63)
 }
 Add(Math,15383,504,105)
 {
- @Hint=#56:Перевод числа для возможности просмотра файла в блокноте|
+ @Hint=#42:Convert number for viewing file in Notepad|
  Op2=48
  ResultType=0
  link(onResult,86012:doPut,[])

@@ -34,7 +34,7 @@ Add(RadioButton,10622977,273,161)
  Width=80
  Font=[MS Sans Serif,8,1,0,1]
  TabOrder=-1
- Caption="Off"
+ Caption="Выключить"
  link(onSelect,3624183:doEvent1,[])
 }
 Add(RadioButton,3920621,273,98)
@@ -44,7 +44,7 @@ Add(RadioButton,3920621,273,98)
  Width=80
  Font=[MS Sans Serif,8,1,0,1]
  TabOrder=-1
- Caption="On"
+ Caption="Включено"
  link(onSelect,3309083:doEvent1,[])
 }
 Add(RadioButton,4519771,329,301)
@@ -54,7 +54,7 @@ Add(RadioButton,4519771,329,301)
  Width=80
  Font=[MS Sans Serif,8,1,0,1]
  TabOrder=-1
- Caption="Error"
+ Caption="Ошибка"
  link(onSelect,8713214:doEvent1,[])
 }
 Add(RadioButton,7407843,329,336)
@@ -64,7 +64,7 @@ Add(RadioButton,7407843,329,336)
  Width=80
  Font=[MS Sans Serif,8,1,0,1]
  TabOrder=-1
- Caption="Paused"
+ Caption="Приостановлено"
  link(onSelect,8857312:doEvent1,[])
 }
 Add(RadioButton,5541544,329,245)
@@ -75,7 +75,7 @@ Add(RadioButton,5541544,329,245)
  Font=[MS Sans Serif,8,1,0,1]
  TabOrder=-1
  Selected=0
- Caption="Marquee"
+ Caption="Марки"
  link(onSelect,4758544:doEvent1,[])
 }
 Add(Hub,3309083,343,98)

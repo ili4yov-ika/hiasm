@@ -1,4 +1,4 @@
-*—оздание и обработка движений игрока.
+*Creating and handling player movements.
 Make(cpp)
 Add(Label,24768,105,49)
 {
@@ -7,7 +7,7 @@ Add(Label,24768,105,49)
  Width=360
  Height=25
  Font=[Arial,8,0,0,1]
- Caption="”правление: стрелка вверх - вперед, стрелки вправо/влево - поворот"
+ Caption="Controls: up arrow - forward, left/right arrows - rotate"
 }
 Add(MathParse,60684,483,140)
 {
@@ -134,6 +134,6 @@ Add(Timer,11419,49,133)
 }
 Add(Memory,40878,427,77)
 {
- @Hint=#20:”гол поворота игрока|
+ @Hint=#21:Player rotation angle|
  Default=Integer(0)
 }

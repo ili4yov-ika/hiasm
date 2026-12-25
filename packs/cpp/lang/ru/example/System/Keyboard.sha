@@ -9,7 +9,7 @@ Add(MainForm,11894,21,105)
  Align=0
  Color=-16777201
  AlphaBlendValue=255
- Caption=Form
+ Caption=Форма
  BorderStyle=2
  WindowsState=0
  Icon=[]
@@ -67,7 +67,7 @@ Add(Label,98540,483,84)
  Align=0
  Color=-16777201
  Font=[Arial,8,0,0]
- Caption=Label
+ Caption=Надпись
  AutoSize=0
  Alignment=0
 }

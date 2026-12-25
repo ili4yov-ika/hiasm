@@ -34,7 +34,7 @@ Add(Button,7463829,63,70)
  Left=325
  Top=460
  TabOrder=-1
- Caption="�����"
+ Caption="Обзор"
  link(onClick,10328017:doBrowse,[])
 }
 Add(ListBox,6502079,210,70)
@@ -59,7 +59,7 @@ Add(Button,15978016,196,231)
  Left=390
  Top=460
  TabOrder=-1
- Caption="Next"
+ Caption="Следующий"
  link(onClick,8472551:doNextFrame,[(291,237)(291,209)])
 }
 Add(CheckBox,1883201,196,189)
@@ -68,7 +68,7 @@ Add(CheckBox,1883201,196,189)
  Top=460
  Width=80
  TabOrder=-1
- Caption="Animation"
+ Caption="Анимация"
  link(onCheck,2818618:doEvent,[])
 }
 Add(Hub,6726609,259,77)

@@ -1,4 +1,4 @@
-﻿*Создает в Windows 3 виртуальных рабочих стола, переключение между которыми осуществляется нажатием клавиш Ctrl+<Номер стола от 1 до 3>
+*Creates on Windows 3 virtual desktops that are switched by clicking Ctrl+.<Номер стола от 1 до 3>
 Pos(0,0)
 Add(MainForm,602,329,105)
 {
@@ -14,7 +14,7 @@ Add(KeyHook,16485,7,308)
 }
 Add(MultiElement,11621,203,175)
 {
- @Hint='Хранение окон рабочих столов'
+ @Hint='Storing desktop windows'
  link(Data1,9269999:Var1,[(209,128)])
  link(Data2,89554:Handle,[(216,167)(242,167)(242,227)(90,227)])
 }
@@ -131,7 +131,7 @@ Add(KeyMask,9811,147,308)
 }
 Add(MultiElement,78048,133,182)
 {
- @Hint='Не скрываем системные окна'
+ @Hint='We don't hide the system windows'
  link(onEvent1,11621:doWork2,[])
  link(Data1,89554:ClassName,[(139,172)(125,172)(125,219)(97,219)])
 }

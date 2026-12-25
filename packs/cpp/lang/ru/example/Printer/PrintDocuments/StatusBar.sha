@@ -1,10 +1,10 @@
-*Пример динамического изменения размеров элементов шаблона печати
+*РџСЂРёРјРµСЂ РґРёРЅР°РјРёС‡РµСЃРєРѕРіРѕ РёР·РјРµРЅРµРЅРёСЏ СЂР°Р·РјРµСЂРѕРІ СЌР»РµРјРµРЅС‚РѕРІ С€Р°Р±Р»РѕРЅР° РїРµС‡Р°С‚Рё
 Make(cpp)
 Add(MainForm,2953706,91,126)
 {
  Width=362
  Height=217
- Caption="Memory graph"
+ Caption="Р“СЂР°С„РёРє РїР°РјСЏС‚Рё"
  link(onCreate,9568852:doWork1,[(151,146)])
 }
 Add(DocumentTemplate,15557505,266,231)
@@ -29,7 +29,7 @@ BEGIN_SDK
    Y=52
    Width=43
    Height=25
-   Text="Page"
+   Text="РЎС‚СЂ."
    Font=[MS Sans Serif,8,1,0,1]
    Horizontal=0
   }
@@ -180,5 +180,5 @@ Add(Label,3600868,266,77)
  Top=5
  Width=110
  Height=17
- Caption="Online memory monitor"
+ Caption="РћРЅР»Р°Р№РЅРѕРІС‹Р№ РјРѕРЅРёС‚РѕСЂ РїР°РјСЏС‚Рё"
 }

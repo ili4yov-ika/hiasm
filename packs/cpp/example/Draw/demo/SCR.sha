@@ -1,4 +1,4 @@
-*Небольшая математическая заставка на рабочий стол.#13#10_____________#13#10Автор: svsoft#13#10E-mail: AleksandrVasilev@yandex.ru
+*Small math wallpaper for the desktop.#13#10_____________#13#10Author: svsoft#13#10E-mail: AleksandrVasilev@yandex.ru
 Make(cpp)
 Pos(94,0)
 Add(Version,13379,-38,224)
@@ -464,7 +464,7 @@ Add(MainForm,55395,207,217)
 {
  Left=21
  Top=105
- Caption="Кубус"
+ Caption="Cube"
  BorderStyle=0
  WindowsState=2
 }

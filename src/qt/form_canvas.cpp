@@ -234,6 +234,12 @@ QList<QIcon> previewIcons(const QString &value) {
 }
 
 QWidget *previewCppControl(const SchemeElement &element, const ElementConfig &config, const Values &v, QWidget *parent) {
+    if (element.name == "VideoPlayer") {
+        auto *preview = new QLabel(QStringLiteral("▶"), parent);
+        preview->setAlignment(Qt::AlignCenter);
+        preview->setStyleSheet(QStringLiteral("background: #000; color: #fff;"));
+        return preview;
+    }
     if (PackagePorts::designerWidgets.contains(element.name.toUtf8())) {
         auto properties = v;
         for (const auto &property : config.properties)

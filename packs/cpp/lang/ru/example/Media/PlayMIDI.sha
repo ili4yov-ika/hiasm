@@ -22,7 +22,7 @@ Add(Button,4529999,35,189)
  Top=35
  Width=60
  TabOrder=-1
- Caption="Zvezda"
+ Caption="Звезда"
  link(onClick,4556389:doEvent1,[])
 }
 Add(Button,2259683,35,231)
@@ -31,7 +31,7 @@ Add(Button,2259683,35,231)
  Top=35
  Width=60
  TabOrder=-1
- Caption="Stop"
+ Caption="Остановить"
  link(onClick,15575360:doEvent3,[(111,237)(111,293)])
 }
 Add(TempFileStream,16000666,217,196)
@@ -231,7 +231,7 @@ Add(Button,5154821,280,112)
  Top=35
  Width=60
  TabOrder=-1
- Caption="Pause"
+ Caption="Приостановить"
  link(onClick,4708640:doEvent1,[])
 }
 Add(Button,15429771,280,154)
@@ -240,7 +240,7 @@ Add(Button,15429771,280,154)
  Top=35
  Width=60
  TabOrder=-1
- Caption="Resume"
+ Caption="Повторить"
  link(onClick,3813935:doEvent1,[])
 }
 Add(Hub,4708640,329,112)

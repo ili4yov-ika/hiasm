@@ -1,4 +1,4 @@
-*¬ключение осей текущих координат курсора мыши на графике
+*Enable axes of current cursor coordinates on the graph
 Make(cpp)
 Add(MainForm,16184661,84,161)
 {

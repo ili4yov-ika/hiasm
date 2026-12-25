@@ -1,4 +1,4 @@
-*Автор: Sniper36#13#10E-mail: Sniper36@sibnet.ru#13#10-------------------------------------------#13#10Клиент для удаленного управления компьютером
+*Author: Sniper36#13#10E-mail: Sniper36@sibnet.ru#13#10-------------------------------------------#13#10Client for remote computer control
 Make(cpp)
 Add(ChildGroupBox,7338188,238,49)
 {
@@ -204,7 +204,7 @@ Pos(90,0)
   }
   Add(InfoTip,3127539,29,273)
   {
-   Info=#57:Здесь ничего интересного нет так что прибиратся нестал :)|
+   Info=#59:There is nothing interesting here so I won't clean it up :)|
    Width=176
    Height=39
   }
@@ -377,7 +377,7 @@ BEGIN_SDK
   }
   Add(MultiElementEx,1156370,196,91)
   {
-   @Hint=#27:Установка размеров Label'ов|
+   @Hint=#19:Setting Label sizes|
    link(onResult,5981547:doText,[])
    link(onEvent3,5981547:doLeft,[])
    link(onResult1,13409296:doLeft,[(247,111)(247,223)])
@@ -717,7 +717,7 @@ BEGIN_SDK
   }
   Add(InfoTip,2785520,77,28)
   {
-   Info=#61:Хотел сделать Систему контроля компа в реальном времени(RTCS)|22:но проект закрылся. :(|
+   Info=#59:Wanted to create a Real-Time Computer Control System (RTCS)|30:but the project was closed. :(|
    Width=211
    Height=193
   }

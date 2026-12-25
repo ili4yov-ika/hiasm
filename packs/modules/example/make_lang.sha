@@ -1,4 +1,4 @@
-*make.dll вызывающий ассоциированную с расширением программу
+*make.dll a programme associated with expansion
 Make(modules)
 ver(4.02 build 178)
 Add(MakeEntryPoint,3565775,21,105)

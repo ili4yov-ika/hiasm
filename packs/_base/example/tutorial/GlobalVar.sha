@@ -3,7 +3,7 @@ Add(InfoTip,900,24,18)
 {
  @Width=680
  @Height=145
- Info=#24:Общее состояние действий|0:|126:Два блока Code обращаются к одному ключу в хранилище текущего проекта. При новом запуске и в другом окне состояние независимо.|
+ Info=#24:General status of action|0:|161:The two blocks of the code address one key to the current project's storage facility. When a new launch and another window is launched, the state is independent.|
  HAlign=0
  Margin=12
 }

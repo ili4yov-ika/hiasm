@@ -1,4 +1,4 @@
-*Пример построения дерева с иконками и демонстрация основных функций
+*РџСЂРёРјРµСЂ РїРѕСЃС‚СЂРѕРµРЅРёСЏ РґРµСЂРµРІР° СЃ РёРєРѕРЅРєР°РјРё Рё РґРµРјРѕРЅСЃС‚СЂР°С†РёСЏ РѕСЃРЅРѕРІРЅС‹С… С„СѓРЅРєС†РёР№
 Make(cpp)
 Add(MainForm,2953706,21,105)
 {
@@ -18,7 +18,7 @@ Add(Button,1552708,42,161)
 {
  Left=25
  Top=15
- Caption="Add root"
+ Caption="Р”РѕР±Р°РІРёС‚СЊ РєРѕСЂРµРЅСЊ"
  Data=Integer(-1)
  link(onClick,13621009:doEvent1,[])
 }
@@ -45,7 +45,7 @@ Add(Button,3084178,21,280)
 {
  Left=25
  Top=45
- Caption="Add child"
+ Caption="Р”РѕР±Р°РІРёС‚СЊ СЂРµР±РµРЅРєР°"
  Data=Integer(2)
  link(onClick,8662565:doEvent1,[])
 }
@@ -88,7 +88,7 @@ Add(Button,5862129,42,406)
 {
  Left=25
  Top=120
- Caption="Delete"
+ Caption="РСЃРєР»СЋС‡РёС‚СЊ"
  Data=Integer(-1)
  link(onClick,15371814:doAdd,[])
 }
@@ -123,7 +123,7 @@ Add(Button,9470554,63,56)
 {
  Left=25
  Top=75
- Caption="Clear"
+ Caption="РћС‡РёСЃС‚РёС‚СЊ"
  link(onClick,4253574:doClear,[])
 }
 Add(TVT_DeleteNode,11753646,245,406)

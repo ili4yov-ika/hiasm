@@ -101,7 +101,7 @@ BEGIN_SDK
 END_SDK
 Add(InfoTip,2900301,196,49)
 {
- Info=#53:Для проверки работы сервера введите в браузере адрес:|
+ Info=#60:To check server operation, enter the address in the browser:|
  Width=274
 }
 Add(LinkTip,16509513,252,91)

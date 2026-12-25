@@ -471,7 +471,7 @@ Add(HubEx,6930636,721,224)
 }
 Add(InfoTip,12038798,742,28)
 {
- Info=#10:1 - кирпич|9:2 - игрок|12:3 - кислород|8:4 - jamp|8:5 - gear|
+ Info=#9:1 - brick|10:2 - player|10:3 - oxygen|8:4 - jamp|8:5 - gear|
  HAlign=0
  Width=134
  Height=74

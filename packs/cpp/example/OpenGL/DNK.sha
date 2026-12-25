@@ -1,4 +1,4 @@
-*Спираль ДНК
+*DNA Helix
 Make(cpp)
 Pos(2,0)
 Add(MainForm,15261923,19,49)
@@ -192,7 +192,7 @@ Add(GL_Color,10808679,1279,168)
 }
 Add(MultiElementEx,575588,320,119)
 {
- @Hint=#20:Движение по стрелкам|
+ @Hint=#21:Movement along arrows|
  link(onTrans,6293116:doTranslate,[])
 }
 BEGIN_SDK
@@ -357,7 +357,7 @@ Add(Gl_Translate,6293116,369,119)
 }
 Add(InfoTip,7166267,194,21)
 {
- Info=#22:Построение спирали ДНК|
+ Info=#20:Building a DNA helix|
  Font=[MS Sans Serif,18,1,0,1]
  Frame=1
  Transparent=1

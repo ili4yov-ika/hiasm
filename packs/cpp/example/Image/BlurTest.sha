@@ -1,4 +1,4 @@
-*Демонстрация работы графических фильтров Blur и Negative.#13#10(для быстрого теста нажмите кнопку Print Screen)
+*Demonstration of graphic filters Blur and Negative.#13#10(for quick test press Print Screen)
 Make(cpp)
 Add(MainForm,71085,28,161)
 {
@@ -67,7 +67,7 @@ Add(RadioButton,31483,406,35)
  Top=380
  Width=125
  Font=[Arial,8,0,0,1]
- Caption="Резкость(Sharpened)"
+ Caption="Sharpness (Sharpened)"
 }
 Add(Hub,25708,469,119)
 {
@@ -86,7 +86,7 @@ Add(RadioButton,62002,301,35)
  Width=110
  Font=[Arial,8,0,0,1]
  Selected=0
- Caption="Размытие(Blur)"
+ Caption="Blur"
 }
 Add(If_else,53798,350,126)
 {
@@ -101,7 +101,7 @@ Add(RadioButton,85640,350,35)
  Top=400
  Width=115
  Font=[Arial,8,0,0,1]
- Caption="Негатив(Negative)"
+ Caption="Negative"
 }
 Add(Negative,48478,406,126)
 {

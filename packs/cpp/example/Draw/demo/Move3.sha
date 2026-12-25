@@ -6,7 +6,7 @@ Add(MainForm,841979,98,343)
  Width=398
  Height=358
  Font=[Arial,8,0,0,1]
- Caption="Моделирование звеньев"
+ Caption="Link modeling"
  link(onCreate,1848554:doFor,[])
 }
 Add(PaintBox,15465076,301,161)
@@ -91,7 +91,7 @@ BEGIN_SDK
   BEGIN_SDK
     Add(EditMultiEx,8936834,3,3)
     {
-     WorkCount=#22:doDraw=Отрисовка шаров|
+     WorkCount=#23:doDraw=Sphere rendering|
      EventCount=#3:onX|3:onY|
      DataCount=#1:x|1:y|2:mx|2:my|
      Width=475
@@ -341,7 +341,7 @@ Add(Label,4436550,28,28)
  Width=65
  Height=13
  Font=[Arial,8,0,0,1]
- Caption="Гравитация"
+ Caption="Gravity"
 }
 Add(Label,7506722,280,28)
 {
@@ -350,7 +350,7 @@ Add(Label,7506722,280,28)
  Width=59
  Height=13
  Font=[Arial,8,0,0,1]
- Caption="Инерция"
+ Caption="Inertia"
 }
 Add(Label,16528695,280,70)
 {
@@ -359,7 +359,7 @@ Add(Label,16528695,280,70)
  Width=49
  Height=18
  Font=[Arial,8,0,0,1]
- Caption="Трение"
+ Caption="Friction"
 }
 Add(Label,12756395,28,70)
 {
@@ -368,7 +368,7 @@ Add(Label,12756395,28,70)
  Width=65
  Height=18
  Font=[Arial,8,0,0,1]
- Caption="Упругость"
+ Caption="Elasticity"
 }
 Add(ScrollBar,769750,322,70)
 {

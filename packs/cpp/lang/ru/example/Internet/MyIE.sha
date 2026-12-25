@@ -30,7 +30,7 @@ BEGIN_SDK
    Height=20
    Align=4
    Font=[Arial,8,0,0,1]
-   Caption="none"
+   Caption="нет"
    BevelInner=0
    BevelOuter=1
    Point(doColor)
@@ -62,7 +62,7 @@ BEGIN_SDK
    Hint="http://hiasm.spb.ru"
    Font=[Arial,8,0,0,1]
    Frame=1
-   Caption="Home"
+   Caption="Домой"
    Data=String(http://www.hiasm.com)
    link(onClick,22728:doEvent1,[(156,34)(156,69)])
   }
@@ -80,7 +80,7 @@ BEGIN_SDK
    Hint="http://hiasm.spb.ru/forum"
    Font=[Arial,8,0,0,1]
    Frame=1
-   Caption="Forum"
+   Caption="Форум"
    Data=String(http://www.hiasm.com/forum)
    link(onClick,22728:doEvent2,[])
   }
@@ -127,7 +127,7 @@ BEGIN_SDK
    Top=2
    Width=26
    Height=26
-   Hint="Forward"
+   Hint="Вперед"
    Font=[Arial,8,0,0,1]
    Frame=1
    Caption=""
@@ -140,7 +140,7 @@ BEGIN_SDK
    Top=2
    Width=26
    Height=26
-   Hint="Back"
+   Hint="Назад"
    Font=[Arial,8,0,0,1]
    Frame=1
    FrameColor=15780518
@@ -164,7 +164,7 @@ BEGIN_SDK
    Top=2
    Width=26
    Height=26
-   Hint="Refresh"
+   Hint="Обновить"
    Font=[Arial,8,0,0,1]
    Frame=1
    Caption=""

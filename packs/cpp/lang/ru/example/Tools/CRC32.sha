@@ -1,4 +1,4 @@
-*������ CRC ���������� ��������#13#10_______#13#10�����: jeka_kam@mail.ru
+*Расчет CRC различными методами#13#10_______#13#10Автор: jeka_kam@mail.ru
 Make(cpp)
 ver(4.03 build 180)
 Add(MainForm,4317713,42,28)
@@ -87,7 +87,7 @@ Add(Label,4171571,42,154)
  Top=10
  Width=297
  Height=17
- Caption="CRC-16 Standart init $0000 polynon $A001 Revert false ASCII"
+ Caption="CRC-16 Стэндарт в 0000 полинон $A001 Revert false ASCII"
 }
 Add(Label,9610502,42,147)
 {
@@ -111,7 +111,7 @@ Add(Label,4995289,42,133)
  Top=195
  Width=323
  Height=17
- Caption="CRC-CCITT (XModem) init $0000 polynon $1021 Revert false ASCII"
+ Caption="CRC-CCITT (XModem) в 0000 полинон 1021 долл."
 }
 Add(ComboBox,8661664,203,441)
 {
@@ -120,7 +120,7 @@ Add(ComboBox,8661664,203,441)
  Width=232
  Height=21
  Ctl3D=0
- Strings=#13:$Ab00CD01EF55|18:$AB 00 CD 01 ef 55|12:AB00CD01EF55|17:AB 00 CD 01 EF 55|
+ Strings=#13:$Ab00CD01EF55|17:AB 00 CD 01 ef 55|12:AB00CD01EF55|17:AB 00 CD 01 EF 55|
  Text=""
  DataType=1
  Point(EditText)
@@ -158,7 +158,7 @@ Add(Label,1225781,42,126)
  Top=55
  Width=296
  Height=17
- Caption="CRC-16 Standart init $0000 polynon $A001 Revert true  ASCII"
+ Caption="CRC-16 Стэндарт в 0000 полинон $A001 Revert правда ASCII"
 }
 Add(Label,9672137,42,119)
 {
@@ -166,7 +166,7 @@ Add(Label,9672137,42,119)
  Top=100
  Width=348
  Height=17
- Caption="CRC-16 Standart init $FFFF (ModBus) polynon $A001 Revert false  ASCII"
+ Caption="CRC-16 Стэндарт в $FFFF (ModBus)"
 }
 Add(Label,9409092,42,112)
 {
@@ -174,7 +174,7 @@ Add(Label,9409092,42,112)
  Top=145
  Width=341
  Height=17
- Caption="CRC-16 Standart init $FFFF (ModBus) polynon $A001 Revert true ASCII"
+ Caption="CRC-16 Стэндарт в $FFFF (ModBus) полинон $001"
 }
 Add(Label,9102363,42,105)
 {
@@ -182,13 +182,13 @@ Add(Label,9102363,42,105)
  Top=260
  Width=199
  Height=17
- Caption="CRC-CCITT (XModem)  Revert false HEX"
+ Caption="CRC-CCITT (XModem) Повторить ложный HEX"
 }
 Add(Button,10896142,84,315)
 {
  Left=285
  Top=485
- Caption="GO -->"
+ Caption="ГО -->"
  link(onClick,1598455:doEvent1,[])
 }
 Add(DoData,2831356,210,504)
@@ -250,17 +250,17 @@ Add(Label,11820039,42,98)
  Width=190
  Height=13
  Font=[Times New Roman,8,7,32768,204]
- Caption=" ���������� �������� ������ HEX"
+ Caption=" Допустимые варианты записи HEX"
 }
 Add(LinkTip,13666728,441,84)
 {
- @Hint=#30:������� ��������� ������� Ctrl|
+ @Hint=#30:Нажмите удерживая клавишу Ctrl|
  Link="http://www.lammertbies.nl/comm/info/crc-calculation.html"
  Font=[MS Sans Serif,8,0,16711680,1]
 }
 Add(InfoTip,8610752,420,56)
 {
- Info=#23:On-line CRC calculation|
+ Info=#34:Расчеты по КПР в онлайновом режиме|
  Font=[MS Sans Serif,8,1,0,1]
  Frame=3
  Width=330
@@ -273,7 +273,7 @@ Add(Label,4446685,42,91)
  Top=365
  Width=248
  Height=17
- Caption="CRC-32 init $FFFFFFFF polynon $EDB88320  ASCII"
+ Caption="CRC-32 init FFFFFFFFP Polinon $EDB88320 ASCII"
 }
 Add(Label,15418922,42,84)
 {
@@ -281,7 +281,7 @@ Add(Label,15418922,42,84)
  Top=420
  Width=243
  Height=17
- Caption="CRC-32 init $FFFFFFFF polynon $EDB88320  HEX"
+ Caption="CRC-32 init FFFFFFFFP Polinon $EDB88320 HEX"
 }
 Add(Edit,8284780,210,553)
 {
@@ -307,7 +307,7 @@ Add(Edit,8688258,210,637)
  Left=10
  Top=445
  Width=232
- Text="$AB 00 CD 01 EF 55"
+ Text="AB 00 CD 01 EF 55"
 }
 Add(Edit,8585205,329,679)
 {
@@ -380,7 +380,7 @@ Add(Label,6967786,35,280)
  Width=154
  Height=23
  Font=[Comic Sans MS,10,1,8388608,204]
- Caption="On-line CRC calculation"
+ Caption="Расчеты по КПР в онлайновом режиме"
  Underline=0
  link(onClick,1850770:doShellExec,[])
 }

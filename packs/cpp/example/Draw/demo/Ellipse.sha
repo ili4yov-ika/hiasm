@@ -1,4 +1,4 @@
-*ќтрисовка эллипсов с убывающей R составл€ющей цвета
+*Rendering ellipses with decreasing R color component
 Make(cpp)
 Add(MainForm,18192,56,98)
 {
@@ -50,7 +50,7 @@ Add(Img_Text,28603,168,287)
  X=50
  Y=475
  Font=[Courier New,11,1,65280,1]
- Text="ќтрисовка эллипсов с убывающей R составл€ющей цвета"
+ Text="Rendering ellipses with decreasing R color component"
  Point(Orientation)
  link(Bitmap,3001651:Var2,[])
  link(Orientation,6652827:Value,[])

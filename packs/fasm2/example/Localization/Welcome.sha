@@ -20,7 +20,7 @@ Add(Button,3,25,77)
  Top=50
  Width=130
  Height=28
- Caption="Открыть перевод"
+ Caption="Open translation"
  link(onClick,6:doExecute,[])
 }
 Add(Button,4,25,175)
@@ -29,7 +29,7 @@ Add(Button,4,25,175)
  Top=50
  Width=130
  Height=28
- Caption="Экспортировать TS"
+ Caption="Export TS"
  link(onClick,7:doExecute,[])
 }
 Add(Button,5,25,126)
@@ -38,19 +38,19 @@ Add(Button,5,25,126)
  Top=50
  Width=130
  Height=28
- Caption="Исходный текст"
+ Caption="Original text"
  link(onClick,8:doClear,[])
 }
 Add(ODialog,6,98,77)
 {
  Filter="Qt translation catalogs||*.ts;*.qm"
- Title="Выберите каталог перевода"
+ Title="Select translation directory"
  link(onExecute,8:doLoad,[])
 }
 Add(SDialog,7,98,175)
 {
  Filter="Qt Linguist catalog||*.ts"
- Title="Сохранить каталог для Qt Linguist"
+ Title="Save directory for Qt Linguist"
  link(onExecute,9:doExport,[])
 }
 Add(TranslationCatalog,8,194,88)

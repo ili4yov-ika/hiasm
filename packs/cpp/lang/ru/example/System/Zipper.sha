@@ -1,4 +1,4 @@
-*������ ������ � ����������� Zipper#13#10__________#13#10�����: Nic
+*Пример работы с компонентом Zipper#13#10__________#13#10Автор: Nic
 Make(cpp)
 Pos(37,0)
 Add(MainForm,11375753,649,133)
@@ -7,7 +7,7 @@ Add(MainForm,11375753,649,133)
  Top=105
  Width=772
  Height=428
- Caption="Zipper"
+ Caption="Зиппер"
  BorderStyle=1
  Point(Left)
  Point(Top)
@@ -38,7 +38,7 @@ Add(Button,358358,96,196)
  Left=10
  Top=135
  Width=65
- Caption="Add"
+ Caption="Добавить"
  link(onClick,8699084:doExecute,[])
 }
 Add(Edit,2629433,411,126)
@@ -50,7 +50,7 @@ Add(Edit,2629433,411,126)
 }
 Add(ODialog,8699084,138,196)
 {
- Title="Add file to list"
+ Title="Добавить файл в список"
  link(onExecute,4015847:doEvent1,[])
 }
 Add(Hub,2779771,180,280)
@@ -63,7 +63,7 @@ Add(Hub,2779771,180,280)
 }
 Add(StatusBar,14108451,481,203)
 {
- Strings=#18:Operation complete|36:The structure of ZIP file is damaged|31:Old compression method is used |22:Cannot read from file |17:Cannot open file |21:Cannot write to file |23:Cannot create new file |31:Error in runtime info function |11:User break |20:File already exists |31:Cannot delete the old zip file |33:Cannot rename the temporary file |33:Cannot create the temporary file |32:Target directory does not exist |35:Cannot open the temporary zip file |68:This is the first volume of spanned zip set, the last one is needed |45:Cannot find a volume of the spanned zip file |2:  |
+ Strings=#18:Операция завершена|30:Повреждена структура файла ZIP|33:Используется старый метод сжатия |30:Невозможно прочитать из файла |24:Невозможно открыть файл |27:Не удалось записать в файл |30:Невозможно создать новый файл |46:Ошибка в функции ввода данных в рабочее время |21:Перерыв пользователя |20:Файл уже существует |35:Невозможно удалить старый файл Zip |40:Невозможно переименовать временный файл |34:Невозможно создать временный файл |32:Целевого каталога не существует |38:Не удалось открыть временный файл zip |54:Это первый том тарированного набора, последний нужен. |47:Невозможно найти объем тарированного файла Zip |2:  |
  link(onText,14498505:doData,[(518,209)(518,209)])
 }
 Add(HubEx,627524,397,203)
@@ -114,7 +114,7 @@ BEGIN_SDK
   {
    Left=165
    Top=65
-   Caption="Cancel"
+   Caption="Отмена"
    link(onClick,6485354:onCancel,[])
   }
   Add(Label,13186431,245,42)
@@ -123,7 +123,7 @@ BEGIN_SDK
    Top=10
    Width=75
    Height=17
-   Caption="Process:"
+   Caption="Процесс:"
    Alignment=2
   }
   Add(If_else,9935051,98,133)
@@ -140,7 +140,7 @@ BEGIN_SDK
   }
   Add(InlineCode,8779013,35,189)
   {
-   @Hint=#41:������������ �� ������ ������������� ����|
+   @Hint=#41:Выравнивание по центру родительского окна|
    WorkPoints=#5:doSet|
    EventPoints=#6:onLeft|5:onTop|
    DataPoints=#1:L|1:T|1:W|1:H|2:LW|2:LH|
@@ -161,7 +161,7 @@ BEGIN_SDK
   }
   Add(Application,12137498,105,28)
   {
-   Info="Zipper"
+   Info="Зиппер"
    Wait=1
   }
 END_SDK
@@ -170,7 +170,7 @@ Add(Button,10204283,96,112)
  Left=10
  Top=65
  Width=65
- Caption="Create"
+ Caption="Создать"
  link(onClick,13989529:doExecute,[])
 }
 Add(Button,8536433,96,280)
@@ -178,7 +178,7 @@ Add(Button,8536433,96,280)
  Left=10
  Top=205
  Width=65
- Caption="Compress"
+ Caption="Компресс"
  link(onClick,2779771:doEvent1,[])
 }
 Add(Label,11151075,516,14)
@@ -187,7 +187,7 @@ Add(Label,11151075,516,14)
  Top=10
  Width=54
  Height=17
- Caption="Mask files:"
+ Caption="Масковые файлы:"
 }
 Add(Button,12183890,96,364)
 {
@@ -199,7 +199,7 @@ Add(Button,12183890,96,364)
 }
 Add(Browse,11427953,138,364)
 {
- Title="Select Folder for Extract"
+ Title="Выбрать папку для извлечения"
  link(onBrowse,6267579:doEvent1,[])
 }
 Add(Edit,16766626,474,112)
@@ -222,7 +222,7 @@ Add(HubEx,2115161,383,217)
 }
 Add(ODialog,7499055,138,154)
 {
- Title="Open Archive"
+ Title="Открыть архив"
  link(onExecute,2626670:doEvent1,[])
 }
 Add(HubEx,12985945,390,210)
@@ -252,7 +252,7 @@ Add(Button,278810,96,406)
  Left=10
  Top=310
  Width=65
- Caption="Delete"
+ Caption="Исключить"
  link(onClick,14149248:doEvent1,[])
 }
 Add(DoData,12883819,495,350)
@@ -266,7 +266,7 @@ Add(Label,794415,411,14)
  Top=10
  Width=62
  Height=17
- Caption="ZIP archive:"
+ Caption="архив ZIP:"
 }
 Add(Hub,14149248,180,406)
 {
@@ -288,7 +288,7 @@ Add(Button,1749935,96,154)
  Left=10
  Top=100
  Width=65
- Caption="Open"
+ Caption="Открыть"
  link(onClick,7499055:doExecute,[])
 }
 Add(Button,11668391,96,322)
@@ -331,11 +331,11 @@ Add(Label,13090421,467,14)
  Top=10
  Width=56
  Height=17
- Caption="Base Path:"
+ Caption="Базовый путь:"
 }
 Add(Browse,924601,138,238)
 {
- Title="Select Base Folder"
+ Title="Выбрать базовую папку"
  link(onBrowse,1276092:doEvent1,[])
 }
 Add(FilePart,9736937,369,70)
@@ -365,7 +365,7 @@ Add(Hub,6267579,180,364)
 Add(SDialog,13989529,138,112)
 {
  Filter=""
- Title="Create New Archive"
+ Title="Создать новый архив"
  link(onExecute,8582419:doEvent1,[])
 }
 Add(Button,8219243,96,448)
@@ -373,7 +373,7 @@ Add(Button,8219243,96,448)
  Left=10
  Top=345
  Width=65
- Caption="Close"
+ Caption="Закрыть"
  link(onClick,8177990:doEvent1,[])
 }
 Add(HubEx,479678,453,105)
@@ -395,7 +395,7 @@ Add(Hub,8177990,180,448)
 }
 Add(InfoTip,8540618,19,119)
 {
- Info=#6:Create|0:|0:|4:Open|0:|0:|3:Add|0:|0:|8:AddMulti|0:|0:|8:Compress|0:|0:|10:ExtractOne|0:|0:|10:ExtraclAll|0:|0:|6:Delete|0:|0:|5:Close|
+ Info=#7:Создать|0:|0:|7:Открыть|0:|0:|8:Добавить|0:|0:|8:AddMulti|0:|0:|8:Компресс|0:|0:|10:ExtractOne|0:|0:|10:ExtraclAll|0:|0:|9:Исключить|0:|0:|7:Закрыть|
  Font=[Arial,8,0,16711680,204]
  Frame=1
  Height=403
@@ -443,7 +443,7 @@ Add(DoData,11601578,593,280)
 }
 Add(Browse,11953475,138,322)
 {
- Title="Select Folder for Extract"
+ Title="Выбрать папку для извлечения"
  link(onBrowse,14773651:doEvent1,[])
 }
 Add(Hub,14773651,180,322)
@@ -461,7 +461,7 @@ Add(HubEx,1856392,264,273)
 }
 Add(InfoTip,3139768,502,399)
 {
- Info=#9:��������!|
+ Info=#9:Внимание!|
  Font=[MS Sans Serif,12,1,255,1]
  Transparent=1
  Width=232
@@ -469,7 +469,7 @@ Add(InfoTip,3139768,502,399)
 }
 Add(InfoTip,8392515,509,420)
 {
- Info=#84:��� ������ ���������� Zipper ���������� ������� DLL � ����������� � � ����� Windows|
+ Info=#84:Для работы компонента Zipper необходимо скачать DLL и скопировать её в папку Windows|
  Frame=1
  HAlign=0
  Width=218

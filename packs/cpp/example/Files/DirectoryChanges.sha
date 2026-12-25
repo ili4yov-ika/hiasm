@@ -1,4 +1,4 @@
-*Пример мониторинга изменений структуры папок
+*Example of monitoring folder structure changes
 Make(cpp)
 Pos(102,0)
 Add(MainForm,2953706,-74,56)
@@ -26,7 +26,7 @@ Add(CheckBox,3487901,45,735)
  Left=160
  Top=255
  Width=150
- Caption="Изменение доступа"
+ Caption="Access change"
  link(onCheck,9739652:doEvent,[])
 }
 Add(Button,13612687,-39,231)
@@ -103,7 +103,7 @@ Add(WinTools,9097451,-74,133)
 }
 Add(DirectoryChanges,2811533,199,231)
 {
- @Hint=#17:Следим за папками|
+ @Hint=#18:Monitoring folders|
  Flags=2
  link(onChange,1551666:doEvent,[])
  link(onError,6692379:doWork,[])
@@ -111,7 +111,7 @@ Add(DirectoryChanges,2811533,199,231)
 }
 Add(DirectoryChanges,2449296,199,441)
 {
- @Hint=#17:Следим за записью|
+ @Hint=#18:Monitoring writing|
  Flags=16
  link(onChange,16704996:doEvent,[])
  link(onError,5165264:doWork,[])
@@ -178,7 +178,7 @@ Add(LineBreakEx,5165264,248,448)
 }
 Add(DirectoryChanges,15280455,199,525)
 {
- @Hint=#17:Следим за чтением|
+ @Hint=#18:Monitoring reading|
  Flags=32
  link(onChange,11998594:doEvent,[])
  link(onError,4512529:doWork,[])
@@ -232,7 +232,7 @@ Add(StringTable,12581242,780,371)
  Top=5
  Width=645
  Height=220
- Columns=#8:Время=60|12:Операция=160|8:Файл=400|
+ Columns=#7:Time=60|13:Operation=160|8:File=400|
  Flat=1
  Point(doEnsureVisible)
 }
@@ -243,7 +243,7 @@ Add(IndexToChanel,8248625,136,49)
 }
 Add(PopupMenu,7518827,199,49)
 {
- Menu=#5:Выход|
+ Menu=#4:Exit|
  link(onClick,7551342:doWork2,[])
 }
 Add(IndexToChanel,12883681,276,49)
@@ -286,7 +286,7 @@ Add(HubEx,7551342,255,42)
 }
 Add(DirectoryChanges,2742038,199,343)
 {
- @Hint=#17:Следим за файлами|
+ @Hint=#16:Monitoring files|
  Flags=9
  link(onChange,16428924:doEvent,[(334,349)(334,300)])
  link(onError,15255920:doWork,[])
@@ -320,7 +320,7 @@ Add(GetDataEx,1453104,290,581)
 }
 Add(DirectoryChanges,3364308,199,609)
 {
- @Hint=#20:Следим за атрибутами|
+ @Hint=#21:Monitoring attributes|
  Flags=4
  link(onChange,11632590:doEvent,[])
  link(onError,14832850:doWork,[])
@@ -352,7 +352,7 @@ Add(CheckBox,16321318,45,637)
  Left=5
  Top=255
  Width=150
- Caption="Изменение атрибутов"
+ Caption="Changing attributes"
  link(onCheck,10803:doEvent,[])
 }
 Add(IndexToChanel,6905243,136,602)
@@ -385,7 +385,7 @@ Add(GetDataEx,7761002,290,679)
 }
 Add(DirectoryChanges,10715413,199,707)
 {
- @Hint=#28:Следим за изменением доступа|
+ @Hint=#24:Monitoring access change|
  Flags=256
  link(onChange,12293589:doEvent,[])
  link(onError,2750390:doWork,[])
@@ -508,7 +508,7 @@ Add(Hub,13077425,563,238)
 }
 Add(StrList,5821481,766,217)
 {
- Strings=#13:Создана папка|13:Удалена папка|19:Переименована папка|11:Создан файл|11:Удален файл|20:Изменен размер файла|17:Переименован файл|18:Перезаписана папка|16:Перезаписан файл|15:Прочитана папка|13:Прочитан файл|23:Изменены атрибуты папки|23:Изменены атрибуты файла|22:Изменен доступ к папке|22:Изменен доступ к файлу|
+ Strings=#14:Folder created|14:Folder deleted|14:Folder renamed|12:File created|12:File deleted|17:File size changed|12:File renamed|18:Folder overwritten|16:File overwritten|11:Folder read|9:File read|25:Folder attributes changed|23:File attributes changed|21:Folder access changed|19:File access changed|
  Point(doGetString)
  Point(String)
 }

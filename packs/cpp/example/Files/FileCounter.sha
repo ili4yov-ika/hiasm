@@ -1,4 +1,4 @@
-*Переименование файлов по маске с индексом
+*Rename files by mask with index
 Pos(0,0)
 Add(MainForm,64878,14,175)
 {
@@ -18,7 +18,7 @@ Add(StrCat,90902,329,175)
 }
 Add(Memory,20717,392,70)
 {
- @Hint='Имя исходного файла'
+ @Hint='Original file name'
 }
 Add(StrCat,64560,224,175)
 {
@@ -34,7 +34,7 @@ Add(FilePart,74126,126,84)
 }
 Add(Memory,20055,329,84)
 {
- @Hint='Путь к файлу'
+ @Hint='File path'
 }
 Add(Hub,39009,70,70)
 {
@@ -65,11 +65,11 @@ Add(Edit,91859,280,119)
  Height=21
  Font=[Arial,8,0,0]
  Text=""
- @Hint='Общая часть'
+ @Hint='Common part'
 }
 Add(InfoTip,98029,161,161)
 {
- Info='Соединяем все части имени файла'
+ Info='Concatenate all parts of the file name'
  Font=[Times New Roman,9,0,0]
  VAlign=2
  Width=225
@@ -77,11 +77,11 @@ Add(InfoTip,98029,161,161)
 }
 Add(Counter,34144,224,119)
 {
- @Hint='Счетчик файлов'
+ @Hint='File counter'
 }
 Add(StrCase,38059,175,175)
 {
- @Hint='Расширение файла'
+ @Hint='File extension'
  link(onModify,64560:doStrCat,[])
 }
 Add(DropFile,64529,14,70)

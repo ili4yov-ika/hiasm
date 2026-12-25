@@ -45,7 +45,13 @@ def main():
     sections = catalog.execute("SELECT name FROM elements WHERE tab=1 AND name LIKE '*%' ORDER BY pos").fetchall()
     assert [name for (name,) in sections] == ["*Widgets_" + section for section in (
         "Rush", "Graphics", "Dynamic", "Extended", "Managers", "Layouts", "Experiments",
-        "TupleTree", "MTTable", "Plotting", "Commands", "QtDesigner")]
+        "TupleTree", "MTTable", "Plotting", "Commands")]
+    graphical_widgets = catalog.execute(
+        "SELECT e.name FROM elements e JOIN groups g ON e.tab=g.id "
+        "WHERE g.name='Widgets' AND e.pos > (SELECT pos FROM elements WHERE name='*Widgets_Graphics') "
+        "AND e.pos < (SELECT pos FROM elements WHERE name='*Widgets_Dynamic')"
+    ).fetchall()
+    assert {("GraphicsView",), ("OpenGLWidget",)} <= set(graphical_widgets)
     retired = catalog.execute(
         "SELECT name FROM elements WHERE name IN ('ToolButton','DoubleSpinBox','DateTimeEdit','DateEdit')"
     ).fetchall()

@@ -3,14 +3,14 @@ Add(MainForm,2953706,21,105)
 {
  Width=388
  Height=434
- Caption="Cryptography"
+ Caption="Криптография"
 }
 Add(Button,2959279,161,126)
 {
  Left=145
  Top=380
  Layout="crypt_btn"
- Caption="Crypt"
+ Caption="Крипт"
  link(onClick,7295484:doCrypt,[])
 }
 Add(Cryptography,7295484,217,126)
@@ -27,7 +27,7 @@ Add(RichEdit,14009258,217,63)
  Height=145
  Layout="main"
  HeightScale=50
- Strings=#14:Hello world!!!|
+ Strings=#12:Привет, мир!|
 }
 Add(Label,12373954,147,14)
 {
@@ -36,7 +36,7 @@ Add(Label,12373954,147,14)
  Width=21
  Height=17
  Layout="key_layout"
- Caption="key"
+ Caption="ключ"
 }
 Add(Edit,10734190,266,63)
 {

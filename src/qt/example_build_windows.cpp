@@ -48,7 +48,10 @@ bool isInstalledExampleDirectory(const QString &directory, const QString &packsD
     if (root.isEmpty() || example.isEmpty() || !example.startsWith(root + '/', Qt::CaseInsensitive)) return false;
     const auto relative = QStringView(example).sliced(root.size() + 1);
     const auto parts = relative.split(u'/');
-    return parts.size() >= 2 && !parts.front().isEmpty() && parts.at(1).compare(u"example", Qt::CaseInsensitive) == 0;
+    if (parts.size() < 2 || parts.front().isEmpty()) return false;
+    if (parts.at(1).compare(u"example", Qt::CaseInsensitive) == 0) return true;
+    return parts.size() >= 4 && parts.at(1).compare(u"lang", Qt::CaseInsensitive) == 0 &&
+        !parts.at(2).isEmpty() && parts.at(3).compare(u"example", Qt::CaseInsensitive) == 0;
 }
 
 std::optional<InstalledExampleBuild> installedExampleBuild(const QString &output, const QString &packsDirectory) {

@@ -1,4 +1,4 @@
-*Пример работы с файлом Microsoft Excel как с базой данных#13#10______________________#13#10Авторы: Alexbootch & Dilma
+*Example of working with a Microsoft Excel file as a database#13#10______________________#13#10Authors: Alexbootch & Dilma
 Make(cpp)
 Add(MainForm,3171043,112,112)
 {
@@ -19,7 +19,7 @@ Add(Button,941652,112,189)
  Left=310
  Top=10
  Width=75
- Caption="Подключить"
+ Caption="Connect"
  link(onClick,2142462:doOpen,[])
 }
 Add(OLEdb_Query,11136757,280,189)
@@ -79,7 +79,7 @@ BEGIN_SDK
   }
   Add(FormatStr,5564056,224,98)
   {
-   Mask="Provider=MSDASQL;Data Source=Файлы Excel;DSN=Файлы Excel;DBQ=%1;"
+   Mask="Provider=MSDASQL;Data Source=Р¤Р°Р№Р»С‹ Excel;DSN=Р¤Р°Р№Р»С‹ Excel;DBQ=%1;"
    Point(FString)
   }
   Add(Hub,2766172,161,98)
@@ -94,7 +94,7 @@ BEGIN_SDK
   }
   Add(FormatStr,10216816,238,154)
   {
-   Mask="SELECT * FROM `%1`.`Лист1$` `Лист1$` ORDER BY `Лист1$`.Фамилия"
+   Mask="SELECT * FROM `%1`.`Р›РёСЃС‚1$` `Р›РёСЃС‚1$` ORDER BY `Р›РёСЃС‚1$`.Р¤Р°РјРёР»РёСЏ"
    Point(FString)
   }
 END_SDK

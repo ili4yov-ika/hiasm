@@ -337,6 +337,7 @@ if(WIN32 AND HIASM_GTK_VERSION STREQUAL "4" AND
 endif()
 install(DIRECTORY "${CMAKE_BINARY_DIR}/int" DESTINATION .)
 install(DIRECTORY "${CMAKE_BINARY_DIR}/packs" DESTINATION .
+    PATTERN "cpp/thirdparty" EXCLUDE
     PATTERN ".goutputstream*" EXCLUDE
     REGEX "/(new|example|tutorial|plugs)/build(/|$)" EXCLUDE
     REGEX "/(new|example|tutorial|plugs)/[^/]*[.](exe|o|obj|dll|so)$" EXCLUDE)

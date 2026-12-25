@@ -1,4 +1,4 @@
-*Проекция 4х мерного куба в 3D#13#10_____________#13#10Автор: Леонид#13#10E-mail:
+*Projection of 4D cube in 3D#13#10_____________#13#10Author: Leonid#13#10E-mail:
 Make(cpp)
 Add(MainForm,15261923,266,161)
 {
@@ -6,7 +6,7 @@ Add(MainForm,15261923,266,161)
  Top=105
  Width=434
  Height=449
- Caption="3-х мерная проекция 4-х мерного куба"
+ Caption="3D projection of 4D cube"
  Point(MouseX)
  Point(MouseY)
  link(onCreate,16299401:doEvent1,[])
@@ -579,7 +579,7 @@ Add(Button,12576601,224,357)
 {
  Left=180
  Top=395
- Caption="Стоп"
+ Caption="Stop"
  Point(doCaption)
  link(onClick,5023488:doNext,[])
 }
@@ -601,12 +601,12 @@ Add(Hub,15103720,364,357)
 }
 Add(Memory,8257153,119,329)
 {
- Default=String(Стоп)
+ Default=String(Stop)
  link(onData,7909050:doEvent1,[(159,335)(159,363)])
 }
 Add(Memory,15617250,119,378)
 {
- Default=String(Пуск)
+ Default=String(Start)
  link(onData,7909050:doEvent2,[(159,384)(159,370)])
 }
 Add(Hub,7909050,168,357)
@@ -628,47 +628,47 @@ Add(If_else,13697879,266,462)
 }
 Add(Memory,8440691,322,455)
 {
- Default=String(Программа выполнена с помощью конструктора HiAsm (hiasm.spb.ru))
+ Default=String(Built with HiAsm (hiasm.spb.ru))
  link(onData,1048269:doText,[])
 }
 Add(InfoTip,573159,812,441)
 {
- Info=#25:Не смещаемые вершины куба|
+ Info=#25:Non-movable cube vertices|
  Frame=3
  Width=708
  Height=67
 }
 Add(InfoTip,13202240,798,343)
 {
- Info=#22:Смещаемые вершины куба|
+ Info=#26:Displaceable cube vertices|
  Frame=3
  Width=701
  Height=74
 }
 Add(InfoTip,3990642,896,77)
 {
- Info=#65:Плавное (по sin, -sin, cos) расчёт смещения вершин по осям  X,Y,Z|
+ Info=#78:Smooth (via sin, -sin, cos) vertex displacement calculation along X, Y, Z axes|
  Frame=3
  Width=554
  Height=235
 }
 Add(InfoTip,16090033,77,329)
 {
- Info=#9:Пуск Стоп|
+ Info=#10:Start Stop|
  Frame=3
  Width=358
  Height=88
 }
 Add(InfoTip,5029440,182,441)
 {
- Info=#19:Отображение рекламы|
+ Info=#22:Display advertisements|
  Frame=3
  Width=246
  Height=67
 }
 Add(InfoTip,15780526,336,7)
 {
- Info=#13:Вращение осей|
+ Info=#13:Axis rotation|
  Frame=3
  Width=288
  Height=158

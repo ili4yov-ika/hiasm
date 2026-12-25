@@ -1,4 +1,4 @@
-*Демонстрация работы Windows технологии MailSlot, используемой для передачи коротких сообщений между компьютерами.
+*Demonstration of Windows MailSlot technology used for transferring short messages between computers.
 Pos(0,0)
 Add(MainForm,28199,21,105)
 {
@@ -91,7 +91,7 @@ Add(MailSlot_Client,44272,266,266)
 }
 Add(InfoTip,44763,126,77)
 {
- Info="Сервер.Создается на локальном компьютере для приема сообщений"
+ Info="Server. Created on the local computer to receive messages"
  Font=[Arial,8,0,0]
  Frame=0
  VAlign=0
@@ -101,7 +101,7 @@ Add(InfoTip,44763,126,77)
 }
 Add(InfoTip,17498,126,210)
 {
- Info="Клиент. Служит для отправки сообщений в MailSlot удаленного или локального компьютера."
+ Info="Client. Serves for sending messages to MailSlot of remote or local computer."
  Font=[Arial,8,0,0]
  Frame=0
  VAlign=0

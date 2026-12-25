@@ -39,12 +39,12 @@ Add(Label,16736062,560,63)
  Left=360
  Top=30
  Width=40
- Caption="угол: 0"
+ Caption="angle: 0"
  AutoSize=1
 }
 Add(StrCat,7225363,511,63)
 {
- Str1="угол: "
+ Str1="СѓРіРѕР»: "
  link(onStrCat,16736062:doText,[])
 }
 Add(Label,3890185,126,56)
@@ -52,7 +52,7 @@ Add(Label,3890185,126,56)
  Left=5
  Top=10
  Height=17
- Caption="слева:"
+ Caption="left:"
  AutoSize=1
 }
 Add(Edit,16279673,126,189)
@@ -68,7 +68,7 @@ Add(Label,13979721,126,98)
  Left=5
  Top=35
  Height=17
- Caption="сверху:"
+ Caption="top:"
  AutoSize=1
 }
 Add(Edit,10008463,133,231)
@@ -84,7 +84,7 @@ Add(Label,14871794,182,56)
  Left=105
  Top=10
  Height=17
- Caption="ширина:"
+ Caption="width:"
  AutoSize=1
 }
 Add(Edit,1703155,182,154)
@@ -100,7 +100,7 @@ Add(Label,4175453,182,98)
  Left=105
  Top=35
  Height=17
- Caption="высота: "
+ Caption="height: "
  AutoSize=1
 }
 Add(Edit,13628516,189,196)
@@ -182,7 +182,7 @@ Add(ListBox,5804276,350,105)
  Height=70
  Color=-16777201
  WinStyle=2
- Strings=#5:Центр|18:Верхний левый угол|19:Верхний правый угол|18:Нижний правый угол|17:Нижний левый угол|
+ Strings=#6:Center|15:Top left corner|16:Top right corner|19:Bottom right corner|18:Bottom left corner|
  Point(doSelect)
  link(onClick,1100385:doEvent1,[])
 }

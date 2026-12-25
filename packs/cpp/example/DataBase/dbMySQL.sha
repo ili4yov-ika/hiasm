@@ -1,8 +1,8 @@
-*Администрирование базы данных MySQL
+*Administering MySQL database
 Make(cpp)
 Add(ChildPanel,15746730,385,231)
 {
- @Hint=#26:Организация запроса к базе|
+ @Hint=#25:Organizing database query|
  link(onEvent1,13639393:doEvent1,[])
  link(Data1,4333721:Var2,[])
 }
@@ -96,7 +96,7 @@ Add(MainForm,86114,14,140)
 }
 Add(ChildPanel,3571251,203,217)
 {
- @Hint=#38:Отображение списка баз данных и таблиц|
+ @Hint=#39:Displaying list of databases and tables|
  link(onEvent1,13902095:doEvent1,[(247,223)(247,258)])
  link(onEvent2,30101:doSelectDB,[(341,230)(341,174)])
  link(onEvent3,9193725:doWork2,[])
@@ -407,7 +407,7 @@ Add(HubEx,13446818,308,294)
 }
 Add(ChildPanel,1086820,210,301)
 {
- @Hint=#17:Параметры запроса|
+ @Hint=#16:Query parameters|
  link(onEvent1,13446818:doWork2,[])
 }
 BEGIN_SDK
@@ -503,7 +503,7 @@ Add(Hub,13902095,259,252)
 }
 Add(InfoTip,10843319,112,21)
 {
- Info=#36:Администрирование базы данных MySQL |
+ Info=#29:Administering MySQL database |
  Font=[MS Sans Serif,18,1,0,1]
  Frame=1
  Transparent=1
@@ -512,29 +512,29 @@ Add(InfoTip,10843319,112,21)
 }
 Add(LinkTip,15486778,35,70)
 {
- Link="Отображение списка баз данных и таблиц=multi://3571251"
+ Link="List databases and tables=multi://3571251"
  Font=[MS Sans Serif,8,4,16711680,1]
 }
 Add(LinkTip,3889886,35,91)
 {
- Link="Организация запроса к базе=multi://15746730"
+ Link="Build a database query=multi://15746730"
  Font=[MS Sans Serif,8,4,16711680,1]
 }
 Add(LinkTip,11323509,35,112)
 {
- Link="Параметры запроса=multi://1086820"
+ Link="Query parameters=multi://1086820"
  Font=[MS Sans Serif,8,4,16711680,1]
 }
 Add(InfoTip,4107846,14,266)
 {
- Info=#123: Для работы программы вам необходимо ввести имя сервера, логин и пароль для доступа к базе данных после запуска приложения.|
+ Info=#125: To run the program, you must enter the server name, login, and password for database access after launching the application.|
  Transparent=1
  Width=176
  Height=74
 }
 Add(InfoTip,3139768,204,376)
 {
- Info=#9:Внимание!|
+ Info=#10:Attention!|
  Font=[MS Sans Serif,12,1,255,1]
  Transparent=1
  Width=232
@@ -547,7 +547,7 @@ Add(LinkTip,9279260,218,446)
 }
 Add(InfoTip,8392515,211,397)
 {
- Info=#93:Для работы компонент библиотеки MySQL необходимо скачать DLL и скопировать её в папку Windows|
+ Info=#95:To use the MySQL library component, you must download the DLL and copy it to the Windows folder|
  Frame=1
  HAlign=0
  Width=225

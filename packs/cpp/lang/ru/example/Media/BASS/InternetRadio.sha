@@ -3,7 +3,7 @@ Add(MainForm,15739648,35,84)
 {
  Width=445
  Height=264
- Caption="BASS internet radio"
+ Caption="Интернет-радиостанция BASS"
  Point(Handle)
  link(onCreate,4252681:doInit,[])
 }
@@ -19,14 +19,14 @@ Add(BASS_Version,10183901,168,98)
 }
 Add(Message,11232751,168,147)
 {
- Message="Error BASS initialization"
- Caption="Error"
+ Message="Ошибка инициализации BASS"
+ Caption="Ошибка"
  Icon=1
 }
 Add(Message,109118,224,147)
 {
- Message="Incorrect version of BASS library "
- Caption="Error"
+ Message="Неверная версия библиотеки BASS "
+ Caption="Ошибка"
  Icon=1
 }
 Add(BASS_StreamCreateURL,12045247,357,91)
@@ -42,7 +42,7 @@ Add(Button,6044672,308,91)
 {
  Left=5
  Top=5
- Caption="Play"
+ Caption="Воспроизвести"
  link(onClick,12045247:doCreate,[])
 }
 Add(ComboBox,5325196,350,28)
@@ -59,7 +59,7 @@ Add(BASS_ChannelPlay,9406897,462,49)
 }
 Add(Message,12393418,462,189)
 {
- Caption="Error"
+ Caption="Ошибка"
  Icon=1
 }
 Add(StrCat,13951091,406,189)
@@ -90,7 +90,7 @@ Add(Label,3855079,343,140)
  Top=40
  Width=37
  Height=17
- Caption="Status:"
+ Caption="Статус:"
 }
 Add(Label,11163659,406,140)
 {
@@ -120,7 +120,7 @@ Add(Label,10829890,581,154)
  Top=65
  Width=24
  Height=17
- Caption="Title"
+ Caption="Название"
 }
 Add(Label,14517957,581,105)
 {

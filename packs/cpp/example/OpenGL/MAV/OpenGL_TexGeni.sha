@@ -1,4 +1,4 @@
-*Получение "зеркальных, металических" бликов путём включения режима генерации текстур "сферическое наложение". По мотиваи уроков NeHe.#13#10#13#10Автор MAV#13#10andreimav@yandex.ru
+*Obtaining "mirror, metallic" highlights by enabling the "spherical overlay" texture generation mode. Based on NeHe lessons.#13#10#13#10Author MAV#13#10andreimav@yandex.ru
 Make(cpp)
 Add(GL_Main,12986311,238,175)
 {
@@ -119,18 +119,18 @@ Add(GL_Options,13361751,525,175)
 }
 Add(InlineCode,4182753,399,126)
 {
- @Hint=#67:Изменить для S,T режим генерации текстур на "сферическое наложение"|
+ @Hint=#57:Change S,T texture generation mode to "spherical overlay"|
  WorkPoints=#9:doTexGeni|
  EventPoints=#9:onTexGeni|
- Code=#15:unit HiAsmUnit;|0:|9:interface|0:|28:uses kol,Share,Debug,OpenGL;|0:|4:type|28: THiAsmClass = class(TDebug)|10:   private|0:|9:   public|25:     onTexGeni:THI_Event;|5:     |53:     procedure doTexGeni(var Data:TData; index:word);|5: end;|0:|14:implementation|0:|60:procedure THiAsmClass.doTexGeni(var Data:TData; index:word);|5:begin|69: // Изменить для S режим генерации текстур на "сферическое наложение"|54:  glTexGeni(GL_S, GL_TEXTURE_GEN_MODE, GL_SPHERE_MAP);|71:  // Изменить для T режим генерации текстур на "сферическое наложение" |54:  glTexGeni(GL_T, GL_TEXTURE_GEN_MODE, GL_SPHERE_MAP);|25:  _hi_OnEvent(onTexGeni);|5: end;|0:|4:end.|
+ Code=#15:unit HiAsmUnit;|0:|9:interface|0:|28:uses kol,Share,Debug,OpenGL;|0:|4:type|28: THiAsmClass = class(TDebug)|10:   private|0:|9:   public|25:     onTexGeni:THI_Event;|5:     |53:     procedure doTexGeni(var Data:TData; index:word);|5: end;|0:|14:implementation|0:|60:procedure THiAsmClass.doTexGeni(var Data:TData; index:word);|5:begin|69: // РР·РјРµРЅРёС‚СЊ РґР»СЏ S СЂРµР¶РёРј РіРµРЅРµСЂР°С†РёРё С‚РµРєСЃС‚СѓСЂ РЅР° "СЃС„РµСЂРёС‡РµСЃРєРѕРµ РЅР°Р»РѕР¶РµРЅРёРµ"|54:  glTexGeni(GL_S, GL_TEXTURE_GEN_MODE, GL_SPHERE_MAP);|71:  // РР·РјРµРЅРёС‚СЊ РґР»СЏ T СЂРµР¶РёРј РіРµРЅРµСЂР°С†РёРё С‚РµРєСЃС‚СѓСЂ РЅР° "СЃС„РµСЂРёС‡РµСЃРєРѕРµ РЅР°Р»РѕР¶РµРЅРёРµ" |54:  glTexGeni(GL_T, GL_TEXTURE_GEN_MODE, GL_SPHERE_MAP);|25:  _hi_OnEvent(onTexGeni);|5: end;|0:|4:end.|
  link(onTexGeni,1785700:EnableGEN,[])
 }
 Add(InlineCode,1785700,441,126)
 {
- @Hint=#46:Включить генерацию координат текстуры для S,T |
+ @Hint=#45:Enable texture coordinate generation for S,T |
  WorkPoints=#9:EnableGEN|
  EventPoints=#11:onEnableGEN|
- Code=#15:unit HiAsmUnit;|0:|9:interface|0:|28:uses kol,Share,Debug,OpenGL;|0:|4:type|28: THiAsmClass = class(TDebug)|10:   private|0:|9:   public|27:     onEnableGEN:THI_Event;|5:     |53:     procedure EnableGEN(var Data:TData; index:word);|5: end;|0:|14:implementation|0:|60:procedure THiAsmClass.EnableGEN(var Data:TData; index:word);|5:begin|79:  glEnable(GL_TEXTURE_GEN_S);    // Включим генерацию координат текстуры для S |79:  glEnable(GL_TEXTURE_GEN_T);    // Включим генерацию координат текстуры для T |27:  _hi_OnEvent(onEnableGEN);|5: end;|0:|4:end.|
+ Code=#15:unit HiAsmUnit;|0:|9:interface|0:|28:uses kol,Share,Debug,OpenGL;|0:|4:type|28: THiAsmClass = class(TDebug)|10:   private|0:|9:   public|27:     onEnableGEN:THI_Event;|5:     |53:     procedure EnableGEN(var Data:TData; index:word);|5: end;|0:|14:implementation|0:|60:procedure THiAsmClass.EnableGEN(var Data:TData; index:word);|5:begin|79:  glEnable(GL_TEXTURE_GEN_S);    // Р’РєР»СЋС‡РёРј РіРµРЅРµСЂР°С†РёСЋ РєРѕРѕСЂРґРёРЅР°С‚ С‚РµРєСЃС‚СѓСЂС‹ РґР»СЏ S |79:  glEnable(GL_TEXTURE_GEN_T);    // Р’РєР»СЋС‡РёРј РіРµРЅРµСЂР°С†РёСЋ РєРѕРѕСЂРґРёРЅР°С‚ С‚РµРєСЃС‚СѓСЂС‹ РґР»СЏ T |27:  _hi_OnEvent(onEnableGEN);|5: end;|0:|4:end.|
  link(onEnableGEN,9906668:doWork1,[])
 }
 Add(Hub,609645,623,175)
@@ -148,7 +148,7 @@ Add(Gl_Text,3060881,665,119)
 }
 Add(InlineCode,1170453,707,126)
 {
- @Hint=#47:Отключить генерацию координат текстуры для S,T |
+ @Hint=#46:Disable texture coordinate generation for S,T |
  WorkPoints=#10:DisableGEN|
  EventPoints=#12:onDisableGEN|
  Code=#15:unit HiAsmUnit;|0:|9:interface|0:|28:uses kol,Share,Debug,OpenGL;|0:|4:type|28: THiAsmClass = class(TDebug)|10:   private|0:|9:   public|28:     onDisableGEN:THI_Event;|5:     |54:     procedure DisableGEN(var Data:TData; index:word);|5: end;|0:|14:implementation|0:|61:procedure THiAsmClass.DisableGEN(var Data:TData; index:word);|5:begin|32:    glDisable(GL_TEXTURE_GEN_S);|32:    glDisable(GL_TEXTURE_GEN_T);|30:    _hi_OnEvent(onDisableGEN);|5: end;|0:|4:end.|
@@ -181,7 +181,7 @@ Add(MainForm,5471030,154,56)
 }
 Add(MultiElement,4161604,98,84)
 {
- @Hint=#87:Считывает разрешение экрана и соотношение сторон.  Устанавливает размер формы и аспект.|
+ @Hint=#68:Reads screen resolution and aspect ratio. Sets form size and aspect.|
  link(onEvent1,5471030:doWidth,[])
  link(onEvent2,5471030:doHeight,[])
 }
@@ -261,7 +261,7 @@ Add(GL_GTools,16008003,749,126)
 }
 Add(MultiElement,3747819,665,175)
 {
- @Hint=#17:Загрузка текстуры|
+ @Hint=#15:Texture loading|
 }
 BEGIN_SDK
   Add(EditMulti,9346793,21,21)
@@ -310,7 +310,7 @@ BEGIN_SDK
 END_SDK
 Add(MultiElement,7274590,238,245)
 {
- @Hint=#3:Фон|
+ @Hint=#10:Background|
  link(onEvent1,10714674:doWork1,[(303,251)(303,132)])
  link(Data1,14496503:Var3,[(244,233)])
 }
@@ -341,7 +341,7 @@ BEGIN_SDK
   }
   Add(MultiElement,9982782,119,61)
   {
-   @Hint=#27:Плоскость для создания фона|
+   @Hint=#33:Plane for creating the background|
    link(onEvent1,16293158:doPopMatrix,[])
    link(Data1,11728578:Data1,[(125,34)(27,34)])
   }
@@ -446,7 +446,7 @@ BEGIN_SDK
 END_SDK
 Add(MultiElement,9906668,483,126)
 {
- @Hint=#25:Вращение объекта по оси Y|
+ @Hint=#33:Object rotation around the Y axis|
  link(onEvent1,3678625:doPushMatrix,[])
 }
 BEGIN_SDK
@@ -478,13 +478,13 @@ BEGIN_SDK
 END_SDK
 Add(InfoTip,9351212,21,161)
 {
- Info=#34:Выход из прилохения по нажатию Esc|
+ Info=#32:Exit application by pressing Esc|
  Width=113
  Height=95
 }
 Add(InfoTip,14518825,231,42)
 {
- Info=#109:Получение "зеркальных, металических" бликов путём включения режима генерации текстур "сферическое наложение".|
+ Info=#100:Obtaining "mirror, metallic" highlights by enabling the "spherical overlay" texture generation mode.|
  Font=[MS Sans Serif,14,1,32768,1]
  Width=470
  Height=60

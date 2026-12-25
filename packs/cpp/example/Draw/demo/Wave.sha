@@ -77,7 +77,7 @@ Add(Img_Text,6455406,532,119)
 {
  Y=250
  Font=[MS Sans Serif,8,0,16777215,1]
- Text="HiAsm изменит твою жизнь и твой разум..."
+ Text="HiAsm will change your life and your mind..."
  Point(X)
  link(Bitmap,16062449:Var3,[(538,100)])
 }

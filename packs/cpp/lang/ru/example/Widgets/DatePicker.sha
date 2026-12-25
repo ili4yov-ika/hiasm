@@ -1,4 +1,4 @@
-*Пример работы компонента DatePicker в режимах выбора даты и выбора времени
+*РџСЂРёРјРµСЂ СЂР°Р±РѕС‚С‹ РєРѕРјРїРѕРЅРµРЅС‚Р° DatePicker РІ СЂРµР¶РёРјР°С… РІС‹Р±РѕСЂР° РґР°С‚С‹ Рё РІС‹Р±РѕСЂР° РІСЂРµРјРµРЅРё
 Make(cpp)
 Add(MainForm,7925207,105,105)
 {
@@ -6,7 +6,7 @@ Add(MainForm,7925207,105,105)
  Top=105
  Width=355
  Height=100
- Caption="-= DatePicker =-"
+ Caption="- Р”Р°С‚Р° РџРёРєРєРµСЂ = -"
  Icon=[ZIP5E07000078DA636060044209090610C9E0C1CEC020C6C0C0A001C4402106030688380828B0338C3CD0D2D4422D73FE83C1B1C3C78867D0D41CA02CA98854F7303000ADA682BF483287EAFEC2653BA9FEA2D01CAAF90BE20E52107E73080222CD21DB3D54CFA4040150319E7026C91C2009540F895FECE6100C109839105D94BB0729C5A29B43241A2AC53BB2DF1F3030938C0FE0C03000006F39BB68]
  Position=1
  link(onCreate,14119056:doData,[(167,125)(167,223)])
@@ -118,7 +118,7 @@ Add(Label,1375568,119,14)
  Top=5
  Width=105
  Font=[MS Sans Serif,8,1,0,1]
- Caption="Предустановка"
+ Caption="РџСЂРµРґСѓСЃС‚Р°РЅРѕРІРєР°"
  AutoSize=1
  Alignment=2
 }
@@ -129,7 +129,7 @@ Add(Label,10215645,161,14)
  Width=95
  Height=17
  Font=[MS Sans Serif,8,1,0,1]
- Caption="Выбор"
+ Caption="Р’С‹Р±РѕСЂ"
  AutoSize=1
  Alignment=2
 }

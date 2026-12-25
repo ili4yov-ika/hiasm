@@ -1,4 +1,4 @@
-*Пример работы компонента Host
+*Host component operation example
 Make(cpp)
 Add(MainForm,5276837,70,252)
 {
@@ -19,7 +19,7 @@ Add(Button,3606861,70,203)
  Left=10
  Top=105
  TabOrder=-1
- Caption="Найти"
+ Caption="Find"
  link(onClick,14922019:doEvent1,[])
 }
 Add(Host,9007392,203,203)
@@ -35,14 +35,14 @@ Add(Memory,13595080,210,56)
 }
 Add(InfoTip,6914608,196,21)
 {
- Info=#24:Задайте хостовое имя для|25:которого нужно узнать IP.|
+ Info=#21:Specify host name for|30:which you need to find the IP.|
  Font=[MS Sans Serif,8,0,32768,1]
  Width=155
  Height=74
 }
 Add(InfoTip,12688977,14,21)
 {
- Info=#29:Задайте IP адрес для которого|26:нужно узнать Хостовое имя.|
+ Info=#28:Specify IP address for which|31:you need to find the host name.|
  Font=[MS Sans Serif,8,0,8388608,1]
  Width=176
  Height=74
@@ -54,7 +54,7 @@ Add(Label,4705794,126,161)
  Width=139
  Height=18
  Font=[Georgia,8,1,32768,204]
- Caption="Найденные данные"
+ Caption="Found data"
 }
 Add(HubEx,9783563,266,196)
 {

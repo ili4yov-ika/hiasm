@@ -29,7 +29,7 @@ Add(Button,11312604,119,147)
  Left=30
  Top=15
  TabOrder=-1
- Caption="Open"
+ Caption="Открыть"
  link(onClick,12344087:doOpenLink,[(228,153)(228,265)])
 }
 Add(Button,4128219,119,189)
@@ -37,7 +37,7 @@ Add(Button,4128219,119,189)
  Left=30
  Top=40
  TabOrder=-1
- Caption="Close"
+ Caption="Закрыть"
  link(onClick,12344087:doCloseLink,[(219,195)(219,272)])
 }
 Add(Button,16435339,119,231)
@@ -45,7 +45,7 @@ Add(Button,16435339,119,231)
  Left=30
  Top=80
  TabOrder=-1
- Caption="Get 1"
+ Caption="Возьмите 1"
  Data=String(Text1)
  link(onClick,9514449:doWork1,[(165,237)])
 }
@@ -54,7 +54,7 @@ Add(Button,11150203,119,273)
  Left=30
  Top=110
  TabOrder=-1
- Caption="Get 2"
+ Caption="Возьмите 2"
  Data=String(Text2)
  link(onClick,9514449:doWork2,[])
 }
@@ -63,7 +63,7 @@ Add(Button,10810816,119,406)
  Left=95
  Top=80
  TabOrder=-1
- Caption="Put 1"
+ Caption="Положите 1"
  Data=String(Text1)
  link(onClick,16155591:doAdd,[])
 }
@@ -72,7 +72,7 @@ Add(Button,15309567,119,462)
  Left=95
  Top=110
  TabOrder=-1
- Caption="Put 2"
+ Caption="Сделать 2"
  Data=String(Text2)
  link(onClick,10124916:doAdd,[])
 }
@@ -102,7 +102,7 @@ Add(CheckBox,5539552,119,357)
  Width=110
  TabOrder=-1
  Checked=0
- Caption="Auto Update"
+ Caption="Автообновить"
  link(onCheck,12344087:doAutoUpdate,[(239,363)(239,300)])
 }
 Add(MT_Add,16155591,168,406)
@@ -121,26 +121,26 @@ Add(HubEx,289436,210,399)
 }
 Add(Message,12663095,378,168)
 {
- Caption="Opened"
+ Caption="Открыто"
 }
 Add(Message,1739619,378,210)
 {
- Caption="Closed"
+ Caption="Закрыто"
 }
 Add(Message,16655346,378,252)
 {
- Caption="Error"
+ Caption="Ошибка"
 }
 Add(Message,10085185,378,294)
 {
- Caption="Executed"
+ Caption="Выполняется"
 }
 Add(Button,15304288,119,315)
 {
  Left=95
  Top=15
  TabOrder=-1
- Caption="Execute"
+ Caption="Выполнить"
  Data=String(Hello, Dima !)
  link(onClick,12344087:doExecute,[(189,321)(189,293)])
 }

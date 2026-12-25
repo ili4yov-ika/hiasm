@@ -214,7 +214,7 @@ BEGIN_SDK
   BEGIN_SDK
     Add(HCEditor,12014862,6,6)
     {
-     VarCount=#28:Body=Содержит тело документа|47:Head=Содержит заголовок документа(если он есть)|
+     VarCount=#38:Body=Contains the body of the document|48:Head=Contains the title of the document (if any)|
      DataCount=#3:Src|
      Width=104
      Height=88

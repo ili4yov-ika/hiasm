@@ -54,7 +54,7 @@ Add(Button,15259803,119,105)
  Left=155
  Top=65
  TabOrder=-1
- Caption="Install"
+ Caption="Установить"
  link(onClick,6607378:doExecute,[])
 }
 Add(Button,2424401,112,273)

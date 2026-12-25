@@ -1,4 +1,4 @@
-*Отрисовка ф-ции
+*Function rendering
 Make(cpp)
 Add(PaintBox,5501852,161,91)
 {
@@ -48,7 +48,7 @@ Add(Img_Line,43560,413,189)
 }
 Add(InfoTip,3379,259,133)
 {
- Info=#65:Если в св-ве MathStr поменять местами %1 и %2, то получится ваза!|
+ Info=#58:If you swap %1 and %2 in MathStr property, you get a vase!|
  Font=[Arial,8,0,0,1]
  Width=141
  Height=95

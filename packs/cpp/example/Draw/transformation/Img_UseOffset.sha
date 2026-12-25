@@ -80,7 +80,7 @@ Add(Label,3890185,126,56)
  Top=50
  Height=17
  Layout="gor_10"
- Caption="слева:"
+ Caption="left:"
  AutoSize=1
 }
 Add(Edit,16279673,126,189)
@@ -98,7 +98,7 @@ Add(Label,13979721,126,98)
  Top=75
  Height=17
  Layout="gor_11"
- Caption="сверху:"
+ Caption="top:"
  AutoSize=1
 }
 Add(Edit,10008463,133,231)
@@ -116,7 +116,7 @@ Add(Label,14871794,182,56)
  Top=50
  Height=17
  Layout="gor_10"
- Caption="ширина:"
+ Caption="width:"
  AutoSize=1
 }
 Add(Edit,1703155,182,154)
@@ -134,7 +134,7 @@ Add(Label,4175453,182,98)
  Top=75
  Height=17
  Layout="gor_11"
- Caption="высота: "
+ Caption="height: "
  AutoSize=1
 }
 Add(Edit,13628516,189,196)

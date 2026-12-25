@@ -14,7 +14,7 @@ Add(MainForm,15386222,70,154)
  Top=105
  Width=501
  Height=412
- Caption="Series markers"
+ Caption="Сезонные маркеры"
  link(onCreate,14310219:doFor,[])
 }
 Add(For,14310219,126,168)
@@ -61,7 +61,7 @@ Add(PlotMarker,4841519,322,168)
  HAlign=1
  VAlign=2
  X=15
- Text="Linear function"
+ Text="Линейная функция"
 }
 Add(EventFromData,38789,224,245)
 {

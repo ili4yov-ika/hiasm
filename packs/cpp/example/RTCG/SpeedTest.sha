@@ -115,7 +115,7 @@ Add(Label,4934633,336,105)
  Top=10
  Width=251
  Height=42
- Caption="Цикл из 100 000 итераций в схеме, собранной по технологии RTCG выполняется примерно за 12 тысячных секунд"
+ Caption="A loop of 100,000 iterations in a scheme assembled using RTCG technology takes approximately 12 thousandths of a second"
  AutoSize=1
 }
 Add(Label,13593925,336,154)
@@ -124,7 +124,7 @@ Add(Label,13593925,336,154)
  Top=85
  Width=250
  Height=32
- Caption="Таже схема в рамках классического пакета выполняется за 12-13 секунд..."
+ Caption="The same scheme within the classic package takes 12-13 seconds..."
  AutoSize=1
 }
 Add(Label,1622881,203,217)
@@ -132,6 +132,6 @@ Add(Label,1622881,203,217)
  Left=5
  Top=150
  Width=250
- Caption="т.е. более чем в 1000 раз медленнее"
+ Caption="i.e., more than 1000 times slower"
  AutoSize=1
 }

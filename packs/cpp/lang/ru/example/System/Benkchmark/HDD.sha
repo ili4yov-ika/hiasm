@@ -1,14 +1,14 @@
 Make(cpp)
 Add(MainForm,10690639,315,112)
 {
- Caption="HDD benchmark"
+ Caption="Контрольный показатель в области ОДЗ"
  BorderStyle=3
 }
 Add(Button,12689665,266,210)
 {
  Left=5
  Top=20
- Caption="Start"
+ Caption="Запустить"
  link(onClick,14553000:doData,[])
 }
 Add(ListBox,12557048,518,154)
@@ -22,7 +22,7 @@ Add(Button,13716277,455,378)
 {
  Left=5
  Top=60
- Caption="Copy"
+ Caption="Копировать"
  link(onClick,4101020:doString,[])
 }
 Add(Clipboard,9415504,574,378)

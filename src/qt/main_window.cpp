@@ -1019,12 +1019,14 @@ void HiasmQtMainWindow::createDocks() {
     auto *catalogLayout = new QVBoxLayout(ui_.catalogDockContents);
     catalogLayout->setContentsMargins(0, 0, 0, 0);
     catalogLayout->addWidget(catalog);
-    for (const auto &pack : {"_base", "cpp", "web", "modules"}) {
+    for (const auto &pack : {"_base", "cpp", "fasm2", "web", "modules"}) {
         for (const auto &root : nativePackRoots()) {
             const auto package = packageDirectory(root, pack);
             const auto examples = packageDirectory(package, "example");
             if (examples.isEmpty()) continue;
-            catalog->addDirectory(QString::fromLatin1(pack), examples);
+            const auto name = QString::fromLatin1(pack);
+            catalog->addExamples(name == "_base" ? QStringLiteral("Core") : name, examples,
+                                 packageDirectory(QDir(package).filePath("lang/ru"), "example"));
             break;
         }
     }

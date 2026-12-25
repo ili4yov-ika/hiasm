@@ -1,4 +1,4 @@
-*Просмотр картинок
+*РџСЂРѕСЃРјРѕС‚СЂ РєР°СЂС‚РёРЅРѕРє
 Make(cpp)
 Add(MainForm,41807,56,224)
 {
@@ -6,7 +6,7 @@ Add(MainForm,41807,56,224)
  Top=259
  Width=405
  Height=263
- Caption="Picture viewer"
+ Caption="РџСЂРѕСЃРјРѕС‚СЂ РєР°СЂС‚РёРЅРєРё"
  BorderStyle=3
  TaskBar=1
 }
@@ -25,7 +25,7 @@ Add(Button,6334,56,91)
  Width=75
  Font=[Arial,8,0,0,1]
  TabOrder=-1
- Caption="Open"
+ Caption="РћС‚РєСЂС‹С‚СЊ"
  link(onClick,5049552:doExecute,[])
 }
 Add(ImageLoader,4434340,203,91)
@@ -36,7 +36,7 @@ Add(ImageLoader,4434340,203,91)
 }
 Add(InfoTip,72034,49,7)
 {
- Info=#17:Просмотр картинок|
+ Info=#17:РџСЂРѕСЃРјРѕС‚СЂ РєР°СЂС‚РёРЅРѕРє|
  Font=[Times New Roman,16,1,0,1]
  Frame=1
  Width=302
@@ -61,21 +61,21 @@ Add(Image,71505,350,98)
 }
 Add(InfoTip,89592,42,49)
 {
- Info=#11:Из файла...|
+ Info=#11:РР· С„Р°Р№Р»Р°...|
  Font=[Times New Roman,9,0,0,1]
  Width=288
  Height=214
 }
 Add(InfoTip,22169,49,70)
 {
- Info=#10:выбранного|
+ Info=#10:РІС‹Р±СЂР°РЅРЅРѕРіРѕ|
  Font=[Times New Roman,9,0,0,1]
  Width=113
  Height=67
 }
 Add(InfoTip,64047,49,140)
 {
- Info=#19:брошенного на форму|
+ Info=#19:Р±СЂРѕС€РµРЅРЅРѕРіРѕ РЅР° С„РѕСЂРјСѓ|
  Font=[Times New Roman,9,0,0,1]
  VAlign=2
  Width=134
@@ -83,7 +83,7 @@ Add(InfoTip,64047,49,140)
 }
 Add(InfoTip,85395,189,140)
 {
- Info=#16:Из буфера обмена|
+ Info=#16:РР· Р±СѓС„РµСЂР° РѕР±РјРµРЅР°|
  Font=[Times New Roman,9,0,0,1]
  VAlign=2
  HAlign=2

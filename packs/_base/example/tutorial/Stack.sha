@@ -3,7 +3,7 @@ Add(InfoTip,900,24,18)
 {
  @Width=680
  @Height=145
- Info=#16:Стек: Push и Pop|0:|127:Последнее добавленное значение извлекается первым. Пустой стек проверяется до обращения к back: это важно для защиты от ошибок.|
+ Info=#19:Stack: Push and Pop|0:|140:The last value added is recovered first. The empty glass is checked before turning to the back: this is important to protect against errors.|
  HAlign=0
  Margin=12
 }

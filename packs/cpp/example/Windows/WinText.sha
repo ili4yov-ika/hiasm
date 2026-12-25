@@ -1,4 +1,4 @@
-﻿*Вывод текста во все видимые формы
+*All visible forms of text
 Make(cpp)
 Add(MainForm,36790,35,126)
 {

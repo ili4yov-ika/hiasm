@@ -1,4 +1,4 @@
-*Отображение простой круговой диаграммы на три значения
+*Display a simple pie chart with three values
 Make(cpp)
 Add(MainForm,2953706,21,105)
 {

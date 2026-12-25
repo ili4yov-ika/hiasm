@@ -66,6 +66,8 @@ def audit_palettes(root):
             members = {name for name, in db.execute("SELECT e.name FROM elements e JOIN groups g ON e.tab=g.id WHERE g.name<>''")}
         assert texts.keys() == {"groups", "sections", "hints"}, name
         assert set(texts["groups"]) == groups, name
+        if "Core" in groups:
+            assert texts["groups"]["Core"] == ["Core", "Core"], name
         assert set(texts["sections"]) == {item for item in members if item.startswith("*")}, name
         entry_points = set()
         for template in (package / "new").glob("*.sha"):
@@ -78,9 +80,25 @@ def audit_palettes(root):
                 assert english.strip() and russian.strip() and not re.search("[А-Яа-яЁё]", english), (name, key)
 
 
+def audit_example_languages(root):
+    for name in ("_base", "cpp", "fasm2", "modules", "web"):
+        package = root / "packs" / name
+        english = package / "example"
+        russian = package / "lang/ru/example"
+        relative = {path.relative_to(english) for path in english.rglob("*.sha")}
+        localized = {path.relative_to(russian) for path in russian.rglob("*.sha")}
+        assert relative and relative == localized, (name, relative - localized, localized - relative)
+        for path in relative:
+            entries = [re.search(rb"(?m)^(?:\xef\xbb\xbf)?Make\(([^)]+)\)", (directory / path).read_bytes())
+                       for directory in (english, russian)]
+            if all(entries):
+                assert entries[0][1].lower() == entries[1][1].lower(), (name, path)
+
+
 def main():
     app, root, lrelease = (Path(arg).resolve() for arg in sys.argv[1:4])
     audit_palettes(root)
+    audit_example_languages(root)
     with sqlite3.connect(":memory:") as db:
         db.executescript((root / "packs/cpp/elements.sql").read_text(encoding="utf-8-sig"))
         names = db.execute("SELECT e.name FROM elements e JOIN groups g ON e.tab=g.id "

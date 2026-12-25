@@ -90,8 +90,9 @@ foreach(copied conf code icon new example lang)
         file(REMOVE_RECURSE "${HIASM_BINARY_DIR}/packs/cpp/${copied}")
     endif()
 endforeach()
-# Keep generated example executables out of runtime distributions.
+# Leave package dependency checkouts and generated examples out of the runtime copy.
 file(COPY "${HIASM_PACKS_DIR}/" DESTINATION "${HIASM_BINARY_DIR}/packs"
+    PATTERN "cpp/thirdparty" EXCLUDE
     PATTERN ".goutputstream*" EXCLUDE
     REGEX "/(new|example|tutorial|plugs)/build(/|$)" EXCLUDE
     REGEX "/(new|example|tutorial|plugs)/[^/]*[.](exe|o|obj|dll|so)$" EXCLUDE)

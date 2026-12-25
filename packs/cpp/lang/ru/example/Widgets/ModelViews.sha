@@ -1,0 +1,88 @@
+Make(cpp)
+Add(MainForm,1,30,30)
+{
+ Caption="Модели и история"
+ Width=720
+ Height=535
+}
+Add(ListView,2,115,98)
+{
+ Items=#11:Инструменты|7:Проекты|
+ Left=12
+ Top=12
+ Width=147
+ Height=130
+}
+Add(ModelTreeView,3,162,98)
+{
+ Items=#6:Проект|10:	Исходники|8:	Ресурсы|
+ Left=174
+ Top=12
+ Width=180
+ Height=130
+}
+Add(TableView,4,209,98)
+{
+ Headers="Имя	Значение"
+ Items=#10:Ширина	320|10:Высота	240|
+ Left=12
+ Top=155
+ Width=342
+ Height=142
+}
+Add(ColumnView,5,256,98)
+{
+ Items=#11:Инструменты|9:	Редактор|7:	Сборка|
+ Left=370
+ Top=12
+ Width=324
+ Height=130
+}
+Add(TextBrowser,6,303,98)
+{
+ Html=#21:<b>Изучите данные</b>|54:<p>Кнопка «Записать» добавляет действие в историю.</p>|
+ Left=370
+ Top=155
+ Width=324
+ Height=142
+}
+Add(UndoView,7,304,212)
+{
+ EmptyLabel="Начало истории"
+ Left=12
+ Top=312
+ Width=682
+ Height=148
+}
+Add(Button,8,109,211)
+{
+ Caption="Записать"
+ link(onClick,11:doData,[])
+ Left=12
+ Top=466
+ Width=107
+ Height=28
+}
+Add(Button,9,202,263)
+{
+ Caption="Отменить"
+ link(onClick,7:doUndo,[])
+ Left=133
+ Top=466
+ Width=107
+ Height=28
+}
+Add(Button,10,201,303)
+{
+ Caption="Повторить"
+ link(onClick,7:doRedo,[])
+ Left=254
+ Top=466
+ Width=107
+ Height=28
+}
+Add(DoData,11,204,207)
+{
+ Data=String(Изменение проекта)
+ link(onEventData,7:doPush,[])
+}

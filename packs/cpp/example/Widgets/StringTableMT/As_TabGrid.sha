@@ -1,4 +1,4 @@
-*ѕример работы StringTableMT с внешними  контролами в режиме TabGtrid
+*Example of StringTableMT with external controls in TabGtrid mode
 Make(cpp)
 Add(MainForm,14059777,28,98)
 {
@@ -774,7 +774,7 @@ Add(LineBreakEx,10628137,392,560)
 }
 Add(InfoTip,13356219,14,14)
 {
- Info=#0:|13:StringTableMT|32:режим: TabGrid с EditControl-ами|
+ Info=#0:|13:StringTableMT|31:Mode: TabGrid with EditControl-|
  Font=[MS Sans Serif,12,1,8388608,1]
  Frame=3
  Width=358
@@ -782,7 +782,7 @@ Add(InfoTip,13356219,14,14)
 }
 Add(InfoTip,6538180,14,462)
 {
- Info=#0:|329:в режиме TabGrid с EditControl-ами работают стрелки клавиатуры или выбор пункта мышью. ¬ход в режим редактировани€ -- либо Enter, либо F2, либо двойной клик мышью. ¬ыход -- либо ESC, либо любой Scroll, либо выбор любой другой €чейки мышью без применени€ редакции. ¬ режиме Edit, дл€ применени€ изменений, необходимо нажать Enter.|
+ Info=#0:|300:In TabGrid mode with EditControl, keyboard arrows or mouse selection are available. Entering the editing mode is either Enter or F2 or double mouse clicks. The output is either ESC or any Scrol, or selecting any other mouse cell without using an editorial. In Edit mode, click Enter to apply changes.|
  Font=[MS Sans Serif,12,1,32768,1]
  Frame=3
  Width=358

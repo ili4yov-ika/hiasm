@@ -1,4 +1,4 @@
-﻿*Выключение компьютера по таймеру
+*Выключение компьютера по таймеру
 Make(cpp)
 Add(MainForm,86883,90,190)
 {
@@ -6,7 +6,7 @@ Add(MainForm,86883,90,190)
  Top=252
  Width=307
  Height=141
- Caption="Turn off"
+ Caption="Выключить"
  BorderStyle=3
  TaskBar=1
  SavePosName="MyProject"
@@ -32,7 +32,7 @@ Add(Label,50680,15,65)
  Width=35
  Height=21
  Font=[Arial,8,0,0,1]
- Caption="Minute"
+ Caption="Минута"
 }
 Add(ScrollBar,35539,165,40)
 {
@@ -88,7 +88,7 @@ Add(Label,15520,15,30)
  Width=35
  Height=21
  Font=[Arial,8,0,0,1]
- Caption="Hours"
+ Caption="Часы работы"
 }
 Add(ExitWindows,65381,397,103)
 {

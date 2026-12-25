@@ -1,4 +1,4 @@
-*ѕример динамического изменени€ размеров элементов шаблона печати
+*Example of dynamic size changes of template print elements
 Make(cpp)
 Add(MainForm,2953706,91,126)
 {

@@ -3,7 +3,7 @@ Add(InfoTip,900,24,18)
 {
  @Width=680
  @Height=145
- Info=#20:Разветвитель событий|0:|116:Хаб последовательно вызывает три действия. Порядок проводов onEvent1, onEvent2 и onEvent3 определяет порядок вывода.|
+ Info=#6:Factor|0:|90:The order of the wires onEvent1, onEvent2 and onEvent3 determines the order of the output.|
  HAlign=0
  Margin=12
 }

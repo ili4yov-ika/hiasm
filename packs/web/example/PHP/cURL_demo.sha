@@ -43,7 +43,7 @@ Add(HTML_Collector,2416759,406,546)
 BEGIN_SDK
   Add(HCEditor,5585738,21,21)
   {
-   VarCount=#28:Body=Содержит тело документа|47:Head=Содержит заголовок документа(если он есть)|
+   VarCount=#38:Body=Contains the body of the document|48:Head=Contains the title of the document (if any)|
    DataCount=#5:ErrNo|5:Error|
    Width=587
    Height=305
@@ -52,7 +52,7 @@ BEGIN_SDK
   Add(StringBuilder,4300486,175,217)
   {
    Mask="<b>Error</b> # %a%: %b%"
-   Args=#17:Mask=Маска строки|1:a|1:b|
+   Args=#16:Mask=Format mask|1:a|1:b|
    link(onBuild,5585738:onPrint,[(407,223)(407,27)])
    link(a,5585738:ErrNo,[(188,119)(27,119)])
    link(b,5585738:Error,[(195,119)(34,119)])
@@ -66,7 +66,7 @@ Add(HTML_Collector,40486,497,497)
 BEGIN_SDK
   Add(HCEditor,5585738,21,21)
   {
-   VarCount=#28:Body=Содержит тело документа|47:Head=Содержит заголовок документа(если он есть)|
+   VarCount=#38:Body=Contains the body of the document|48:Head=Contains the title of the document (if any)|
    DataCount=#1:a|
    Width=587
    Height=305
@@ -75,7 +75,7 @@ BEGIN_SDK
   Add(StringBuilder,4300486,175,217)
   {
    Mask="Result: <pre>%a%</pre>"
-   Args=#17:Mask=Маска строки|1:a|
+   Args=#16:Mask=Format mask|1:a|
    link(onBuild,5585738:onPrint,[(407,223)(407,27)])
    link(a,5585738:a,[(188,119)(27,119)])
   }
@@ -108,7 +108,7 @@ Add(Echo,2621824,693,448)
 Add(StringBuilder,10880207,532,448)
 {
  Mask="Download complete: size %Len%, type %type%. Return code: %Code%.<br/>\r\n<br/>\r\nData:<br/>\r\n<br/>\r\n\r\n"
- Args=#17:Mask=Маска строки|4:Code|3:Len|4:Type|
+ Args=#16:Mask=Format mask|4:Code|3:Len|4:Type|
  link(onBuild,2621824:doEcho,[])
  link(Code,11698674:CURLINFO_HTTP_CODE,[])
  link(Len,11698674:CURLINFO_CONTENT_LENGTH_DOWNLOAD,[])

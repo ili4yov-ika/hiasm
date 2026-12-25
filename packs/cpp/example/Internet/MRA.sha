@@ -104,7 +104,7 @@ Add(MRA_Groups,13865441,447,385)
 }
 Add(ChildFormEx,518667,881,224)
 {
- @Hint=#9:Сообщение|
+ @Hint=#7:Message|
  Mode=1
  link(onSendMessage,906960:doSendMessage,[])
  link(onRecieveOk,12380152:doValue,[])
@@ -142,12 +142,12 @@ BEGIN_SDK
   }
   Add(FormatStr,15845045,147,63)
   {
-   Mask="Сообщения на %1"
+   Mask="Messages on %1"
    link(onFString,7559025:doCaption,[])
   }
   Add(ChildPanel,10636538,315,350)
   {
-   @Hint=#6:Кнопки|
+   @Hint=#7:Buttons|
    link(onEvent1,13735680:doData,[])
    link(onEvent2,11571725:doData,[(358,363)(358,454)])
   }
@@ -170,7 +170,7 @@ BEGIN_SDK
      Top=5
      Width=75
      Height=25
-     Caption="Отправить"
+     Caption="Send"
      link(onClick,7074914:onEvent1,[(226,125)(226,27)])
     }
     Add(Button,9019579,98,168)
@@ -516,7 +516,7 @@ BEGIN_SDK
   }
   Add(ChildForm,1885874,83,56)
   {
-   @Hint=#11:Авторизация|
+   @Hint=#13:Authorization|
    FirstUsage=0
   }
   BEGIN_SDK
@@ -817,7 +817,7 @@ Add(Message,1475523,552,224)
 }
 Add(ChildForm,14509258,391,70)
 {
- @Hint=#12:Отправка SMS|
+ @Hint=#8:Send SMS|
  FirstUsage=0
 }
 BEGIN_SDK
@@ -948,7 +948,7 @@ Add(HubEx,4221577,489,378)
 }
 Add(ChildForm,11891307,398,427)
 {
- @Hint=#12:Новая группа|
+ @Hint=#9:New group|
  link(onEvent1,7441569:doAdd,[])
 }
 BEGIN_SDK
@@ -1066,6 +1066,6 @@ Add(Message,9937495,678,595)
 Add(FormatStr,1415630,629,595)
 {
  DataCount=1
- Mask="В вашем ящике %1 новых сообщений "
+ Mask="You have %1 new messages in your mailbox "
  link(onFString,9937495:doMessage,[])
 }
