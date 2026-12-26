@@ -74,6 +74,13 @@ jobs:
           cmake -S . -B build/ci -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR"
           cmake --build build/ci --parallel 4
 
+      - name: Download legacy HiAsm installer
+        run: |
+          installer="$RUNNER_TEMP/HiAsm_4_05b186_AltBuild_v2050_28-11-15_01.exe"
+          curl --fail --silent --show-error --location --retry 3 --connect-timeout 30 --max-time 300 --output "$installer" 'https://archive.org/download/hi-asm-4-05b-186-alt-build-v-2050-28-11-15-01/HiAsm_4_05b186_AltBuild_v2050_28-11-15_01.exe'
+          test -s "$installer"
+          echo "HIASM_LEGACY_INSTALLER=$installer" >> "$GITHUB_ENV"
+
       - name: Run CTest
         env:
           QT_QPA_PLATFORM: offscreen

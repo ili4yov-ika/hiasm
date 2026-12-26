@@ -70,6 +70,14 @@ jobs:
           "HIASM_CMAKE=$cmake" >> $env:GITHUB_ENV
           "HIASM_NINJA=$ninja" >> $env:GITHUB_ENV
 
+      - name: Download legacy HiAsm installer
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP 'HiAsm_4_05b186_AltBuild_v2050_28-11-15_01.exe'
+          curl.exe --fail --silent --show-error --location --retry 3 --connect-timeout 30 --max-time 300 --output $installer 'https://archive.org/download/hi-asm-4-05b-186-alt-build-v-2050-28-11-15-01/HiAsm_4_05b186_AltBuild_v2050_28-11-15_01.exe'
+          if ($LASTEXITCODE -ne 0) { throw 'Legacy HiAsm download failed' }
+          if ((Get-Item -LiteralPath $installer).Length -eq 0) { throw 'Legacy HiAsm installer is empty' }
+          "HIASM_LEGACY_INSTALLER=$installer" >> $env:GITHUB_ENV
+
       - name: Validate package databases
         if: matrix.configuration == 'Debug'
         run: ./tools/validate_databases.ps1 -Python python
