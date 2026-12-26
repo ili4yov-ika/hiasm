@@ -10,6 +10,19 @@ import sys
 from tempfile import TemporaryDirectory
 import xml.etree.ElementTree as ET
 import zipfile
+from qt_media_ports_test import read_samples, write_samples
+from qt_package_ports_test import Scheme
+
+
+def write_catalog(path, rows):
+    root = ET.Element("TS", version="2.1", language="de", sourcelanguage="en")
+    context = ET.SubElement(root, "context")
+    ET.SubElement(context, "name").text = "HiAsmProject"
+    for source, translation in rows.items():
+        message = ET.SubElement(context, "message")
+        ET.SubElement(message, "source").text = source
+        ET.SubElement(message, "translation").text = translation
+    ET.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
 
 
 def main():
@@ -19,8 +32,8 @@ def main():
     env.pop("HIASM_PACKS_DIR", None)
     env["HIASM_FASM1"] = "unused-fasm1.exe"
 
-    def run(*args, expected=0, message=b""):
-        result = subprocess.run([app, *args], env=env, capture_output=True, timeout=30)
+    def run(*args, expected=0, message=b"", timeout=30):
+        result = subprocess.run([app, *args], env=env, capture_output=True, timeout=timeout)
         assert result.returncode == expected and message in result.stderr, (args, result.stderr, result.stdout)
         return result.stdout.strip()
 
@@ -32,10 +45,16 @@ def main():
         with sqlite3.connect(database.as_uri() + "?mode=ro", uri=True) as db:
             assert db.execute("SELECT count(*) FROM elements WHERE name='MainForm'").fetchone() == (1,)
             assert db.execute("SELECT count(*) FROM elements WHERE name='MainForm64'").fetchone() == (0,)
-            for group, count in (("CrossPlatform", 11), ("Localization", 3), ("Ports", 1)):
+            for group, count in (("CrossPlatform", 11), ("Localization", 4), ("Ports", 1)):
                 assert db.execute(
                     "SELECT count(*) FROM elements JOIN groups ON tab=groups.id WHERE groups.name=?", (group,)
                 ).fetchone() == (count,)
+            with sqlite3.connect((app.parent / "packs/cpp/elements.db").as_uri() + "?mode=ro", uri=True) as cpp:
+                elements = "SELECT e.name FROM elements e JOIN groups g ON e.tab=g.id WHERE g.name=?"
+                for group in ("Controls", "Graphics", "Files", "Internet", "Tools", "Strings", "Arrays", "Media"):
+                    assert set(cpp.execute(elements, (group,))) <= set(db.execute(elements, (group,))), group
+            widgets = {name for name, in db.execute(elements, ("Widgets",))}
+            assert {"ListBox", "CalendarWidget", "Image", "PaintBox", "TreeView", "RichEdit", "ChildForm"} <= widgets
         env["HIASM_USER_PACKS_DIR"] = str(work / "his")
         installed = Path(os.fsdecode(run("--install-package", pack / "fasm2.his")))
         assert installed == work / "his/fasm2"
@@ -94,6 +113,7 @@ def main():
             assert native_asm.read_text(encoding="ascii") == native_text
         check_appearance(run, work, sdk)
         check_layout_and_text(run, work, sdk)
+        check_components(run, work, env)
         examples = pack / "example"
         for sample in sorted(examples.rglob("*.sha")):
             output = work / (sample.stem + ".asm")
@@ -114,6 +134,99 @@ def main():
                     if scheme == native:
                         subprocess.run([executable], check=True, timeout=10)
             check_sections(run, work, examples, Path(sys.argv[3]))
+
+
+def check_components(run, work, env):
+    folder = work / "shared-components"
+    folder.mkdir()
+    scheme = Scheme()
+    scheme.nodes[0] = "Make(FASM2)"
+    add, link = scheme.add, scheme.link
+    log = folder / "result.txt"
+    picture = folder / "drawing.bmp"
+    settings = folder / "options.ini"
+    audio = folder / "signal.wav"
+    averaged = folder / "averaged.wav"
+    settings.write_text("[Options]\nName=FASM2\n", encoding="utf-8")
+    write_samples(audio, (40, 60, -10, -30), 8000)
+    title = r'FASM2 "child" C:\notes & <calendar> 🚀'
+    write_catalog(folder / "child.de.ts", {title: "Kalenderfenster"})
+    add("MainForm64", 1, "Width=360", "Height=220", 'Caption="FASM2 components"')
+    add("MMTimer", 2, "Interval=30", "AutoStop=1", link("onTimer", 3, "doEvent1"))
+    scheme.hub(3, (6, "doData"), (8, "doSum"), (10, "doBuild"), (13, "doBuild"), (15, "doRead"),
+               (18, "doDraw"), (19, "doSave"), (20, "doOpen"), (21, "doSumm"),
+               (25, "doData"), (26, "doData"), (32, "doImport"), (27, "doWork1"), (34, "doWork1"), (31, "Check"),
+               (27, "doWork2"), (4, "doSave"), (1, "doClose"))
+    add("Memo", 4, "Text=#4:base|", f'FileName="{log.as_posix()}"')
+    add("CalendarWidget", 5)
+    add("DoData", 6, "Data=String(Hi)", link("onEventData", 7, "doConvert"))
+    add("Stream2Hex", 7, "Mode=2", link("onResult", 4, "doAdd"))
+    add("ArraySum", 8, "ArrayType=1", link("Array", 9, "Array"), link("onSum", 4, "doAdd"))
+    add("IntegerArray", 9, "IntArray=['x'=2,'y'=3]")
+    add("URLBuilder", 10, "Args=#5:query|", link("query", 11, "Value"), link("onBuild", 4, "doAdd"))
+    add("Memory", 11, "Default=String(hello world)")
+    add("StringBuilder", 13, 'Mask="Value: %key%"', "Args=#3:key|", link("key", 11, "Value"),
+        link("onBuild", 4, "doAdd"))
+    add("INI", 15, f'FileName="{settings.as_posix()}"', 'Section="Options"', 'Key="Name"', "Type=1",
+        link("onResult", 4, "doAdd"))
+    add("Bitmap", 17, "HWidth=16", "HHeight=12", "FillColor=#FFFFFF")
+    add("Img_Rectangle", 18, "Point1=65537", "Point2=524300", "Style=1", link("Bitmap", 17, "Bitmap"))
+    add("PictureStream", 19, f'FileName="{picture.as_posix()}"', link("Bitmap", 17, "Bitmap"))
+    add("FileStream", 20, f'FileName="{audio.as_posix()}"')
+    add("VolumeSummator", 21, "Level=2", link("Stream", 20, "Stream"), link("onResult", 22, "doCopyFromStream"))
+    add("FileStream", 22, f'FileName="{averaged.as_posix()}"', "AutoCopy=0", "Mode=1", "Point(doCopyFromStream)")
+    add("Memo", 23, link("onChange", 24, "doData"))
+    add("DoData", 24, "Data=String(unexpected change)", link("onEventData", 4, "doAdd"))
+    add("DoData", 25, "Data=String(silent update)", link("onEventData", 23, "doText2"))
+    add("DoData", 26, link("Data", 23, "Text"), link("onEventData", 4, "doAdd"))
+    add("ChildForm", 27, "Theme=2")
+    scheme.nodes.append("BEGIN_SDK")
+    add("EditMulti", 28, "WorkCount=2", link("doWork1", 29, "doRestore"), link("doWork2", 29, "doClose"))
+    add("MainForm", 29, f'Caption="{title}"', "Visible=1", "Width=360", "Height=220")
+    add("CalendarWidget", 30, "Left=15", "Top=20")
+    scheme.nodes.append("END_SDK")
+    checks = [
+        'for (auto *child : QApplication::topLevelWidgets()) {',
+        '  if (child->objectName() != "MainForm29" || !child->isVisible() || child->windowTitle() != "Kalenderfenster") continue;',
+        '  auto *calendar = child->findChild<QCalendarWidget *>("CalendarWidget30");',
+        '  if (calendar && calendar->pos() == QPoint(15, 20))',
+        '    emitEvent("Ready", QStringLiteral("calendar on child form"));',
+        '}',
+        'auto *panel = script->parent()->findChild<QWidget *>("Panel34");',
+        'if (panel && panel->findChild<QCalendarWidget *>("CalendarWidget37", Qt::FindDirectChildrenOnly))',
+        '  emitEvent("Ready", QStringLiteral("calendar on panel"));',
+        'return {};',
+    ]
+    add("InlineCode", 31, "WorkPoints=#5:Check|", "EventPoints=#5:Ready|",
+        "Code=#" + "".join(f"{len(line)}:{line}|" for line in checks), link("Ready", 4, "doAdd"))
+    add("TsImport", 32, 'FileName="./child.de.ts"', "FileName$Relative=1", link("onImport", 4, "doAdd"))
+    add("TranslationCatalog", 33, 'NameDir="./child.de.ts"', "NameDir$Relative=1")
+    add("Panel", 34, "Width=285", "Height=185", link("onEvent1", 4, "doAdd"))
+    scheme.nodes.append("BEGIN_SDK")
+    add("EditMulti", 35, "WorkCount=1", "EventCount=1", link("doWork1", 36, "doData"))
+    add("DoData", 36, "Data=String(Panel event)", link("onEventData", 35, "onEvent1"))
+    add("CalendarWidget", 37, "Left=13", "Top=11")
+    scheme.nodes.append("END_SDK")
+    source = folder / "Components.sha"
+    source.write_text(scheme.text(), encoding="utf-8")
+    asm = source.with_suffix(".asm")
+    run("--generate", source, asm)
+    assembly = asm.read_text(encoding="ascii")
+    assert "format PE64 GUI" in assembly and "invoke HiasmRunComponents" in assembly
+    companion, = folder.glob("hiasm_components_*.cpp")
+    assert companion.with_suffix(".dll").name in assembly
+    assert "MainForm1" in companion.read_text(encoding="utf-8")
+    if os.name == "nt":
+        exe = source.with_suffix(".exe")
+        run("--build", source, exe, timeout=120)
+        assert companion.with_suffix(".dll").is_file()
+        assert subprocess.run([exe], cwd=folder, env=env, timeout=15).returncode == 0
+        lines = log.read_text(encoding="utf-8-sig").splitlines()
+        assert lines == [
+            "base", "4869", "5", "query=hello%20world", "Value: hello world", "FASM2", "silent update", "de",
+            "Panel event", "calendar on child form", "calendar on panel"], lines
+        assert picture.read_bytes().startswith(b"BM")
+        assert read_samples(averaged) == (4000, 2, (50, -20))
 
 
 def check_appearance(run, work, sdk):
@@ -314,6 +427,39 @@ Add(DoData,13,0,0)
  Data=Integer(-123)
  link(onEventData,5:doAppend,[])
 }}
+Add(Panel,14,0,0)
+{{
+ Width=140
+ Height=110
+ link(onEvent1,9:doText,[])
+}}
+BEGIN_SDK
+ Add(EditMulti,15,0,0)
+ {{
+  EventCount=1
+ }}
+ Add(Panel,16,0,0)
+ {{
+  Left=15
+  Top=10
+  Width=105
+  Height=60
+  link(onEvent1,15:onEvent1,[])
+ }}
+ BEGIN_SDK
+  Add(EditMulti,17,0,0)
+  {{
+   EventCount=1
+  }}
+  Add(Button,18,0,0)
+  {{
+   Left=6
+   Top=8
+   Data=String(Nested click)
+   link(onClick,17:onEvent1,[])
+  }}
+ END_SDK
+END_SDK
 """, encoding="utf-8")
     run("--generate", scheme, assembly)
     source = assembly.read_text(encoding="ascii")
@@ -340,7 +486,7 @@ Add(DoData,13,0,0)
         "h_control_10": "expected_caption",
     }
     data = "\n".join(f"expected_{key} du {wide(value)}" for key, value in
-                     (("caption", caption), ("quiet", quiet), ("memo", caption + "-123")))
+                     (("caption", caption), ("quiet", quiet), ("memo", caption + "-123"), ("panel_event", "Nested click")))
     assertions = []
     for window, expected in expectations.items():
         assertions.extend((
@@ -406,6 +552,17 @@ proc probe_layout_text
  invoke lstrcmpW,addr caption,expected_quiet
  test eax,eax
  jnz .enter_error
+ invoke GetParent,[h_control_18]
+ cmp rax,[h_control_16]
+ jne .panel_error
+ invoke GetParent,[h_control_16]
+ cmp rax,[h_control_14]
+ jne .panel_error
+ invoke SendMessageW,[h_control_18],BM_CLICK,0,0
+ invoke GetWindowTextW,[h_control_9],addr caption,80
+ invoke lstrcmpW,addr caption,expected_panel_event
+ test eax,eax
+ jnz .panel_error
  invoke ExitProcess,0
 .geometry_error:
  invoke ExitProcess,2
@@ -415,6 +572,8 @@ proc probe_layout_text
  invoke ExitProcess,4
 .enter_error:
  invoke ExitProcess,5
+.panel_error:
+ invoke ExitProcess,6
 {errors}
 endp
 """
@@ -435,10 +594,10 @@ def check_sections(run, work, examples, lrelease):
     root = Path(os.environ["SystemRoot"])
     runtime_env = dict(os.environ, PATH=f"{root / 'System32'};{root}")
 
-    def run_scheme(name, source):
+    def run_scheme(name, source, destination=work):
         scheme = work / (name + ".sha")
         scheme.write_text(source, encoding="utf-8")
-        executable = scheme.with_suffix(".exe")
+        executable = destination / (name + ".exe")
         run("--build", scheme, executable)
         task = subprocess.run([executable], env=runtime_env, cwd=work, capture_output=True, timeout=12)
         assert task.returncode == 0, (name, task.returncode, task.stdout, task.stderr)
@@ -597,7 +756,56 @@ END_SDK
     }
     subprocess.run([lrelease, work / "Welcome.de.ts", "-qm", work / "Welcome.de.qm"],
                    check=True, capture_output=True, timeout=10)
-    assert run_scheme("QmCheck", scheme.replace("Welcome.de.ts", "Welcome.de.qm")).count("Willkommen bei HiAsm!") == 2
+    old_scheme = scheme.replace("Make(FASM2)", "Make(FASM)").replace(
+        'FileName="Welcome.de.ts"', 'NameFile="./Welcome.de.qm"\n NameFile$Relative=1')
+    destination = work / "legacy-qm"
+    destination.mkdir()
+    assert run_scheme("QmCheck", old_scheme, destination).count("Willkommen bei HiAsm!") == 2
+    check_native_localization(run_scheme, work)
+
+
+def check_native_localization(run_scheme, work):
+    caption = r'Open "A" & <tag> C:\data 🚀'
+    write_catalog(work / "initial.de.ts", {
+        caption: 'Öffnen "A" & <tag> C:\\daten 🚀',
+        "Line one\nLine two": "Zeile eins\nZeile zwei",
+        "First\nSecond": "Erste\nZweite",
+        "First": "Erste",
+        "Open project": "Projekt öffnen",
+    })
+    write_catalog(work / "imported.de.ts", {caption: "Importiert"})
+    target = work / "native-localization"
+    target.mkdir()
+    scheme = Scheme()
+    scheme.nodes[0] = "Make(FASM2)"
+    add, link = scheme.add, scheme.link
+    add("MainForm", 1, "Visible=1", link("onCreate", 2, "doEvent1"))
+    scheme.hub(2, (6, "doWrite"), (7, "doWrite"), (8, "doData"), (9, "doWrite"), (10, "doExport"),
+               (11, "doData"), (12, "doData"), (13, "doTranslate"), (1, "doClose"))
+    add("Label", 3, f'Caption="{caption}"', "Point(Caption)")
+    add("Memo", 4, "Text=#8:Line one|8:Line two|")
+    add("ComboBox", 5, "Style=2", 'Text="First"', "Strings=#5:First|6:Second|",
+        "Point(EditText)", "Point(doSelectString)")
+    add("Write", 6, link("Data", 3, "Caption"))
+    add("Write", 7, link("Data", 4, "Text"))
+    add("DoData", 8, "Data=String(Zweite)", link("onEventData", 5, "doSelectString"))
+    add("Write", 9, link("Data", 5, "EditText"))
+    add("TsExport", 10, 'FileName=".\\Interface.ts"', "FileName$Relative=1", 'Language="ru"')
+    add("DoData", 11, f"Data=String({(work / 'imported.de.ts').as_posix()})", link("onEventData", 14, "doImport"))
+    add("DoData", 12, "Data=String(invalid.qm)", link("onEventData", 14, "doImport"))
+    add("TranslateText", 13, f'Source="{caption}"', link("onText", 15, "doWrite"))
+    add("TsImport", 14, 'FileName="unavailable.ts"', link("onImport", 15, "doWrite"),
+        link("onError", 15, "doWrite"))
+    add("Write", 15)
+    add("TranslationCatalog", 16, 'NameDir=".\\initial.de.ts"', "NameDir$Relative=1")
+    add("Button", 17, 'Caption="Open project"')
+    output = run_scheme("NativeLocalization", scheme.text(), target).splitlines()
+    assert output == ['Öffnen "A" & <tag> C:\\daten 🚀', "Zeile eins", "Zeile zwei", "Zweite", "de",
+                      "Choose a .ts catalog.", "Importiert"], output
+    rows = {m.findtext("source"): m.findtext("translation") for m in ET.parse(work / "Interface.ts").iter("message")}
+    assert rows[caption] == ""
+    assert "Line one\nLine two" in rows and "First\nSecond" in rows
+    assert rows["Open project"] == "Открыть проект", rows
 
 
 if __name__ == "__main__":

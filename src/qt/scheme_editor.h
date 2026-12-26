@@ -71,6 +71,8 @@ public:
     void editCompositeComponent();
     bool insertElement(const QString &name);
     bool armPlacement(const QString &name, const QIcon &icon);
+    void showDiagram();
+    void showSource();
     void showSourceLine(int line);
     std::optional<int> buildMode() const;
     void setBuildMode(int mode);
@@ -85,6 +87,7 @@ public:
     bool connectPorts(int fromId, const QString &fromPoint, int toId, const QString &toPoint);
     bool changeSelectedProperty(int row, const QString &value);
     bool changeSelectedProperty(const QString &name, const QString &value);
+    bool changeSelectedPath(const QString &name, const QString &value, bool relative);
     QStringList selectedTranslations() const;
     std::optional<bool> selectedTranslationState(const QString &name) const;
     bool changeSelectedTranslation(const QString &name, bool enabled);
@@ -135,6 +138,7 @@ protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
 
 private:
+    bool changeSelectedProperty(const QString &name, const QString &value, std::optional<bool> pathRelative);
     friend class ExternalFormEditor;
     using TextEdits = QList<QPair<SchemeTextSpan, QString>>;
     struct ConnectionChoice {

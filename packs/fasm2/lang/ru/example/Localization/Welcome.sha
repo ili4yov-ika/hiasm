@@ -12,7 +12,6 @@ Add(Label,2,422,100)
  Width=405
  Height=28
  Caption="Welcome to HiAsm!"
- MakeTrans(Caption)
 }
 Add(Button,3,25,77)
 {
@@ -43,9 +42,9 @@ Add(Button,5,25,126)
 }
 Add(ODialog,6,98,77)
 {
- Filter="Qt translation catalogs||*.ts;*.qm"
- Title="Выберите каталог перевода"
- link(onExecute,8:doLoad,[])
+ Filter="Каталог Qt Linguist||*.ts"
+ Title="Выберите файл TS"
+ link(onExecute,13:doImport,[])
 }
 Add(SDialog,7,98,175)
 {
@@ -55,9 +54,8 @@ Add(SDialog,7,98,175)
 }
 Add(TranslationCatalog,8,194,88)
 {
- link(onLoaded,10:doData,[])
+ AutoLoad=1
  link(onCleared,10:doData,[])
- link(onError,12:doText,[])
 }
 Add(TsExport,9,194,175)
 {
@@ -82,4 +80,9 @@ Add(Memo,12,422,175)
  Width=408
  Height=43
  ReadOnly=0
+}
+Add(TsImport,13,194,44)
+{
+ link(onImport,10:doData,[])
+ link(onError,12:doText,[])
 }

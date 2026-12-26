@@ -10,7 +10,9 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QLibraryInfo>
 #include <QLocale>
+#include <QReadWriteLock>
 #include <QSaveFile>
 #include <QSet>
 #include <QTranslator>
@@ -130,8 +132,15 @@ inline QString exportTs(const QString &name, QString language, QString sourceLan
         appendText(msg, "source", source);
         if (!comment.isEmpty()) appendText(msg, "comment", comment);
         auto translation = document.createElement("translation");
-        translation.setAttribute("type", "unfinished");
         msg.appendChild(translation);
+        const auto russian = message.value("ru").toString();
+        if (!plural && (language == "ru" || language.startsWith("ru_") || language.startsWith("ru-")) &&
+            sourceLanguage == "en" && !russian.isEmpty()) {
+            msg.removeChild(translation);
+            appendText(msg, "translation", russian);
+            continue;
+        }
+        translation.setAttribute("type", "unfinished");
         if (plural) translation.appendChild(document.createElement("numerusform"));
     }
     QSaveFile file(path);
@@ -141,50 +150,43 @@ inline QString exportTs(const QString &name, QString language, QString sourceLan
     return {};
 }
 
-class Catalog {
+class Catalog : public QTranslator {
 public:
     QString load(const QString &name) {
-        if (name.trimmed().isEmpty()) return QStringLiteral("Choose a TS or QM catalog.");
-        const auto path = filePath(name);
-        const QFileInfo file(path);
-        if (!file.isFile()) return QStringLiteral("Catalog not found: %1").arg(path);
-        const auto extension = file.suffix().toLower();
-        if (extension == "qm") {
-            auto next = std::make_unique<QTranslator>();
-            if (!next->load(path)) return QStringLiteral("Cannot load the QM catalog.");
-            language_ = next->language();
-            qm_ = std::move(next);
-            ts_.clear();
-            return {};
-        }
-        if (extension != "ts") return QStringLiteral("Choose a TS or QM catalog.");
-        QDomDocument document;
-        const auto error = readTs(path, document);
-        if (!error.isEmpty()) return error;
-        const auto root = document.documentElement();
-        Table next;
-        for (auto context = root.firstChildElement("context"); !context.isNull(); context = context.nextSiblingElement("context")) {
-            const auto contextName = tsText(context.firstChildElement("name"));
-            for (auto msg = context.firstChildElement("message"); !msg.isNull(); msg = msg.nextSiblingElement("message")) {
-                const auto translation = msg.firstChildElement("translation");
-                if (translation.isNull() || translation.hasAttribute("type") || msg.attribute("numerus") == "yes") continue;
-                const auto variant = translation.firstChildElement("lengthvariant");
-                const auto translated = tsText(variant.isNull() ? translation : variant);
-                if (!translated.isEmpty())
-                    next[contextName][tsText(msg.firstChildElement("source"))].insert(
-                        tsText(msg.firstChildElement("comment")), translated);
+        const auto path = name.trimmed();
+        if (path.isEmpty()) {
+            for (const auto &directory : {QStringLiteral("../locale"), QStringLiteral("locale")}) {
+                const auto resolved = HiasmLinguist::filePath(directory);
+                if (!QFileInfo(resolved).isDir()) continue;
+                const auto error = loadDirectory(resolved);
+                if (error.isEmpty()) return {};
             }
+            return QStringLiteral("No translation for %1 in %2.").arg(QLocale().name(), HiasmLinguist::filePath("../locale"));
         }
-        language_ = root.attribute("language");
-        ts_ = std::move(next);
-        qm_.reset();
-        return {};
+        const auto resolved = HiasmLinguist::filePath(path);
+        return QFileInfo(resolved).isDir() ? loadDirectory(resolved) : loadFile(resolved);
     }
 
-    void clear() { qm_.reset(); ts_.clear(); language_.clear(); }
-    QString language() const { return language_; }
+    QString importTs(const QString &name) {
+        if (QFileInfo(name.trimmed()).suffix().compare("ts", Qt::CaseInsensitive) != 0)
+            return QStringLiteral("Choose a .ts catalog.");
+        return loadFile(HiasmLinguist::filePath(name.trimmed()));
+    }
+
+    void clear() { replace({}, {}, {}); }
+    QString language() const { const QReadLocker locker(&lock_); return language_; }
+
+    bool isEmpty() const override {
+        const QReadLocker locker(&lock_);
+        return !qm_ && ts_.isEmpty();
+    }
+
+    QString translate(const char *context, const char *source, const char *comment, int count) const override {
+        return lookup(QString::fromUtf8(context), QString::fromUtf8(source), QString::fromUtf8(comment), count);
+    }
 
     QString lookup(const QString &context, const QString &source, const QString &comment = {}, int count = -1) const {
+        const QReadLocker locker(&lock_);
         if (qm_) {
             const auto contextUtf8 = context.toUtf8(), sourceUtf8 = source.toUtf8(), commentUtf8 = comment.toUtf8();
             return qm_->translate(contextUtf8.constData(), sourceUtf8.constData(),
@@ -205,8 +207,92 @@ public:
 
 private:
     using Table = QHash<QString, QHash<QString, QHash<QString, QString>>>;
+
+    QString loadDirectory(const QString &path) {
+        const QDir root(path);
+        auto languages = QLocale().uiLanguages();
+        languages.prepend(QLocale().name());
+        QSet<QString> searched;
+        for (auto language : languages) {
+            language.replace(u'-', u'_');
+            while (!language.isEmpty() && !searched.contains(language)) {
+                searched.insert(language);
+                for (const auto *extension : {"qm", "ts"}) {
+                    const auto suffix = language + u'.' + QString::fromLatin1(extension);
+                    auto candidates = root.entryList({suffix, "*_" + suffix, "*." + suffix}, QDir::Files, QDir::Name);
+                    const auto preferred = QCoreApplication::applicationName() + u'_' + suffix;
+                    if (candidates.removeOne(preferred)) candidates.prepend(preferred);
+                    for (const auto &file : candidates) {
+                        if (file.startsWith("qtbase_") || file.startsWith("qt_")) continue;
+                        return loadFile(root.filePath(file));
+                    }
+                }
+                const auto separator = language.lastIndexOf(u'_');
+                language = separator < 0 ? QString() : language.left(separator);
+            }
+        }
+        return QStringLiteral("No translation for %1 in %2.").arg(QLocale().name(), path);
+    }
+
+    void replace(QString language, Table table, std::unique_ptr<QTranslator> compiled, const QString &directory = {}) {
+        if (qtBase_) QCoreApplication::removeTranslator(qtBase_.get());
+        QCoreApplication::removeTranslator(this);
+        qtBase_.reset();
+        if (!language.isEmpty()) {
+            auto base = std::make_unique<QTranslator>();
+            const QLocale locale(language);
+            if ((!directory.isEmpty() && base->load(locale, "qtbase", "_", directory)) ||
+                base->load(locale, "qtbase", "_", QLibraryInfo::path(QLibraryInfo::TranslationsPath))) {
+                QCoreApplication::installTranslator(base.get());
+                qtBase_ = std::move(base);
+            }
+        }
+        {
+            const QWriteLocker locker(&lock_);
+            language_ = std::move(language);
+            ts_ = std::move(table);
+            qm_ = std::move(compiled);
+        }
+        if (!isEmpty()) QCoreApplication::installTranslator(this);
+    }
+
+    QString loadFile(const QString &path) {
+        const QFileInfo file(path);
+        if (!file.isFile()) return QStringLiteral("Catalog not found: %1").arg(path);
+        const auto extension = file.suffix().toLower();
+        if (extension == "qm") {
+            auto next = std::make_unique<QTranslator>();
+            if (!next->load(path)) return QStringLiteral("Cannot load the QM catalog.");
+            const auto language = next->language();
+            replace(language, {}, std::move(next), file.absolutePath());
+            return {};
+        }
+        if (extension != "ts") return QStringLiteral("Choose a TS or QM catalog.");
+        QDomDocument document;
+        const auto error = readTs(path, document);
+        if (!error.isEmpty()) return error;
+        const auto root = document.documentElement();
+        Table next;
+        for (auto context = root.firstChildElement("context"); !context.isNull(); context = context.nextSiblingElement("context")) {
+            const auto contextName = tsText(context.firstChildElement("name"));
+            for (auto msg = context.firstChildElement("message"); !msg.isNull(); msg = msg.nextSiblingElement("message")) {
+                const auto translation = msg.firstChildElement("translation");
+                if (translation.isNull() || translation.hasAttribute("type") || msg.attribute("numerus") == "yes") continue;
+                const auto variant = translation.firstChildElement("lengthvariant");
+                const auto translated = tsText(variant.isNull() ? translation : variant);
+                if (!translated.isEmpty())
+                    next[contextName][tsText(msg.firstChildElement("source"))].insert(
+                        tsText(msg.firstChildElement("comment")), translated);
+            }
+        }
+        replace(root.attribute("language"), std::move(next), {}, file.absolutePath());
+        return {};
+    }
+
+    mutable QReadWriteLock lock_;
     Table ts_;
     std::unique_ptr<QTranslator> qm_;
+    std::unique_ptr<QTranslator> qtBase_;
     QString language_;
 };
 
@@ -218,9 +304,10 @@ inline Catalog &catalog() {
 inline void loadAtStartup(const QByteArray &list) {
     const auto files = QJsonDocument::fromJson(list).array();
     for (const auto &file : files) {
-        const auto name = file.toString();
+        const auto name = file.isObject() ? QDir::current().absoluteFilePath(file.toObject().value("schemePath").toString())
+                                          : file.toString();
         const auto error = catalog().load(name);
-        if (!error.isEmpty()) qWarning().noquote() << name << error;
+        if (!error.isEmpty() && !name.isEmpty()) qWarning().noquote() << name << error;
     }
 }
 

@@ -36,9 +36,9 @@ def verify_catalog(root):
                           "WHERE g.name='Media' ORDER BY e.pos").fetchall()
         catalog = tuple("*" + info if name.startswith("*") else name for name, info in rows)
         assert catalog == PARTS, catalog
-        assert db.execute("SELECT 1 FROM elements e JOIN groups g ON e.tab=g.id WHERE e.name='VideoPlayer' "
-                          "AND g.name='Widgets' AND e.pos > (SELECT pos FROM elements WHERE name='*Widgets_Graphics') "
-                          "AND e.pos < (SELECT pos FROM elements WHERE name='*Widgets_Dynamic')").fetchone()
+        widgets = [name for name, in db.execute("SELECT e.name FROM elements e JOIN groups g ON e.tab=g.id "
+                                                "WHERE g.name='Widgets' ORDER BY e.pos")]
+        assert widgets[widgets.index("CalendarWidget") + 1] == "VideoPlayer"
         assert not db.execute("SELECT 1 FROM groups WHERE name='BASS'").fetchone()
         planned = {name for name, in db.execute("SELECT name FROM planned_elements WHERE group_name='Media'")}
         assert planned == BASS_PLANNED, planned

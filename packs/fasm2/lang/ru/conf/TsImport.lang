@@ -1,0 +1,5 @@
+Imports a Qt Linguist TS file=Импортирует файл TS из Qt Linguist
+TS file path=Путь к файлу TS
+Loads a TS catalog and activates its translations=Загружает каталог TS и применяет его переводы
+Outputs the imported catalog language=Передаёт язык загруженного каталога
+Reports the import error=Передаёт ошибку импорта

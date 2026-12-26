@@ -23,7 +23,7 @@ inline bool supportsFasm2Element(std::string_view type) {
     return fasm2ThemedControl(type) ||
            type == "Hub" || type == "DoData" || type == "Timer" ||
            type == "PlatformInfo" || fasm2PlatformFlag(type) || fasm2PlatformContainer(type) ||
-           type == "TsExport" || type == "TranslationCatalog" || type == "TranslateText" ||
+           type == "TsExport" || type == "TsImport" || type == "TranslationCatalog" || type == "TranslateText" ||
            type == "Write" || type == "SerialPort" ||
            type == "ODialog" || type == "SDialog";
 }

@@ -2,6 +2,7 @@
 #include "package_ports.h"
 #include "element_config.h"
 #include "package_paths.h"
+#include "path_property.h"
 #include "../../packs/cpp/qt/widget_theme_colors.h"
 #include <QJsonDocument>
 #include <QJsonArray>
@@ -16,6 +17,7 @@
 #include <QtMath>
 #include <QSet>
 #include <QStringDecoder>
+#include <QXmlStreamReader>
 
 #include "../RTCG/CGTShare.h"
 #include <deque>
@@ -42,6 +44,7 @@ struct Property {
     unsigned char dataType = data_null;
     QByteArray darkColor;
     QByteArray codeExpression;
+    bool schemeRelativePath = false;
 
     void decode() {
         text = value;
@@ -359,6 +362,7 @@ bool supportedQtPort(const Node &n, const QByteArray &name) {
                         "Str","FileName","IconID","Parent","Child"}},
         {"PagePanel", {"doCaption","doImageIndex","onChange"}},
         {"MainForm", {"onCreate","onClose","onActivate","onDeactivate","onMouseDown","onResize","doCaption","doClose","doMinimize","doRestore","doVisible","doEnabled","doHint","doShowModal","Handle","Width","Height"}},
+        {"Write", {"doWrite", "Data"}},
         {"Message", {"doMessage","doType","doIcon","doDefButton","onMessage","onOK","onCANCEL","onABORT","onRETRY","onIGNORE","onYES","onNO","Message","Caption"}},
         {"Button", {"onClick","doCaption","doEnabled"}}, {"BitBtn", {"onClick","doCaption"}}, {"Panel", {"onClick","doCaption","doBringToFront"}}, {"GroupBox", {"onClick"}}, {"Label", {"Caption","doText","Text","onClick"}},
         {"CheckBox", {"doCheck","onCheck","onClick","Checked"}},
@@ -431,7 +435,7 @@ bool supportedQtPort(const Node &n, const QByteArray &name) {
         {"LedLadder", {"doPosition","doMax","doMinMid","doMidMax","doCount","doSpacing","doGradient","doFonColor","doSegColorMin","doNoSegColorMin","doSegColorMid","doNoSegColorMid","doSegColorMax","doNoSegColorMax","onClick","Position"}},
         {"ComboBox", {"doAdd","doClear","doDelete","doText","doLoad","doSave","doSelect","doEditText","doEditTextNoEvents","doSelectString","doAddDir","doReplace","onChange","onClick","onChangeText","onSelect","String","Text","Count","EndIdx","EditText","Index","Str","FileName"}},
         {"ListBox", {"doAdd","doClear","doDelete","doText","doLoad","doSave","doSelect","doSelectAll","doSelectString","doAddDir","doReplace","doInsert","doAppend","doEnsureVisible","doUp","doDown","onChange","onClick","onSelect","Text","Count","EndIdx","String","Index","Str","Value","FileName"}},
-        {"Memo", {"doAdd","doAppend","doClear","doDelete","doText","doLoad","doSave","doSetSelect","doSetSelStart","doSetSelLength","doEnsureVisible","onChange","Text","Array","Count","EndIdx","SelText","Position","Str","FileName"}},
+        {"Memo", {"doAdd","doAppend","doClear","doDelete","doText","doText2","doLoad","doSave","doSetSelect","doSetSelStart","doSetSelLength","doEnsureVisible","onChange","Text","Array","Count","EndIdx","SelText","Position","Str","FileName"}},
         {"WebBrowser", {"doNavigate","doRefresh","doBack","doForward","doFromText","doPrint","doPreview","doSavePage","doStop",
                         "onNavigate","onTitle","onStatus","onProgress","onQuit","CurrentURL","Page","URL","Navigate","NewWindow"}},
         {"Flash", {"doPlay","doPause","doStop","doGoToFrame","doBgColor","onPlay","onPause","onStop","CurrentFrame","FileName"}},
@@ -464,7 +468,9 @@ bool supportedQtPort(const Node &n, const QByteArray &name) {
         if (name == "doPopup" || name == "doPopupHere" || name == "doClear" || name == "doInit" || name == "onEndPopup") return false;
         return ports.value("PopupMenuEx").contains(name);
     }
-    return n.custom || n.classIndex == CI_MultiElement || n.classIndex == CI_EditMulti || n.name == "Hub" || ports.value(n.name).contains(name);
+    return n.custom || n.classIndex == CI_MultiElement || n.classIndex == CI_EditMulti ||
+           n.name == "Hub" || ports.value(n.name).contains(name) ||
+           std::any_of(n.ports.cbegin(), n.ports.cend(), [&](const Port &port) { return port.mirror && port.name == name; });
 }
 
 TCodeGenTools callbacks() {
@@ -737,32 +743,36 @@ static QJsonArray collectCppTranslators(SchemeDiagram &diagram, const QString &p
     return definitions;
 }
 
-static bool interfaceTextProperty(const SchemeElement &element, const ElementConfig &config, const ConfigProperty &property) {
-    static const QSet<QByteArray> widgetText{"caption", "text", "hint", "title", "description", "placeholdertext",
-        "tooltip", "statustip", "whatsthis", "accessiblename", "accessibledescription", "emptylabel", "label",
-        "strings", "items", "lines", "columns", "headers", "tabs", "html", "stringsstrlst"};
-    const auto name = property.name.toLower();
-    if (!config.editClass.isEmpty() && widgetText.contains(name)) return true;
-
-    // These elements display text without a representation in the form designer.
-    static const QHash<QString, QSet<QByteArray>> displayText{
-        {"Message", {"caption", "message"}}, {"RT_Message", {"caption", "message"}},
-        {"hcMessage", {"caption", "message"}}, {"InputBox", {"caption", "prompt", "text"}},
-        {"ODialog", {"title"}}, {"SDialog", {"title"}}, {"Browse", {"title"}},
-        {"hcOpenDialog", {"title"}}, {"hcSaveDialog", {"title"}}, {"Printer", {"title"}},
-        {"BaloonToolTips", {"title"}}, {"TrayIcon", {"title", "text", "hint"}},
-        {"StatusBar", {"text", "strings"}}, {"StatusBarEx", {"text", "strings", "hintpbar"}},
-        {"Menu", {"menu"}}, {"MenuEx", {"menu"}}, {"XPMenu", {"menu"}},
-        {"PopupMenu", {"menu"}}, {"PopupMenuEx", {"menu"}},
-        {"CMD_PopupMenu", {"menu"}}, {"CMD_ToolBar", {"menu"}},
-        {"Img_Text", {"text"}}, {"Img_TextInRect", {"text"}}, {"Gl_Text", {"text"}},
-        {"PlotMarker", {"text"}}, {"Print_Text", {"text"}}};
-    const auto found = displayText.constFind(element.name);
-    return found != displayText.constEnd() && found->contains(name);
+static QHash<QString, QString> russianWidgetTexts(const QString &package) {
+    if (package.isEmpty()) return {};
+    QFile file(QDir(package).filePath("lang/ru/widgets.ts"));
+    if (!file.open(QIODevice::ReadOnly)) return {};
+    QHash<QString, QString> translations;
+    QXmlStreamReader xml(&file);
+    if (!xml.readNextStartElement() || xml.name() != u"TS") return {};
+    while (xml.readNextStartElement()) {
+        if (xml.name() != u"context") { xml.skipCurrentElement(); continue; }
+        QString context;
+        while (xml.readNextStartElement()) {
+            if (xml.name() == u"name") { context = xml.readElementText(); continue; }
+            if (xml.name() != u"message" || context != "HiAsmProject") { xml.skipCurrentElement(); continue; }
+            QString source, translation;
+            while (xml.readNextStartElement()) {
+                if (xml.name() == u"source") source = xml.readElementText();
+                else if (xml.name() == u"translation" && !xml.attributes().hasAttribute("type"))
+                    translation = xml.readElementText();
+                else xml.skipCurrentElement();
+            }
+            if (!source.isEmpty() && !translation.isEmpty()) translations.insert(source, translation);
+        }
+    }
+    return xml.hasError() ? QHash<QString, QString>{} : translations;
 }
 
 QJsonArray collectLinguistMessages(const SchemeDiagram &diagram, const QString &packs, const QString &pack) {
     QJsonArray messages;
+    const auto russian = russianWidgetTexts(pack == "cpp" ? packageDirectory(packs, "cpp") :
+                                           pack == "fasm2" ? nativePackagePath("cpp") : QString());
     QHash<QString, ElementConfig> configs;
     QSet<QList<QString>> seen;
     for (const auto &layer : diagram.layers) {
@@ -789,8 +799,10 @@ QJsonArray collectLinguistMessages(const SchemeDiagram &diagram, const QString &
                 const QList<QString> key{context, source, disambiguation, plural ? QStringLiteral("plural") : QString()};
                 if (seen.contains(key)) return;
                 seen.insert(key);
-                messages.append(QJsonObject{{"context", context}, {"source", source},
-                    {"comment", disambiguation}, {"plural", plural}});
+                QJsonObject message{{"context", context}, {"source", source}, {"comment", disambiguation}, {"plural", plural}};
+                if (context == "HiAsmProject" && !plural && disambiguation.isEmpty() && russian.contains(source))
+                    message.insert("ru", russian.value(source));
+                messages.append(message);
             };
             if (textElement) {
                 QHash<QByteArray, QByteArray> values;
@@ -817,15 +829,37 @@ QJsonArray collectLinguistMessages(const SchemeDiagram &diagram, const QString &
                     }
                     continue;
                 }
+                if (element.name == "CommandCenter" && p.name == "Commands" && p.type == data_array) {
+                    if (const auto commands = decodeSchemeArray(QString::fromUtf8(rawProperty(p)).trimmed())) {
+                        for (const auto &command : *commands) {
+                            const auto separator = command.name.indexOf(u'=');
+                            append(context, command.name.mid(separator + 1).toUtf8());
+                        }
+                    }
+                    continue;
+                }
                 if (p.type != data_str && p.type != data_list && p.type != data_data) continue;
                 const bool filter = (element.name == "ODialog" || element.name == "SDialog") && p.name == "Filter";
-                const bool whole = interfaceTextProperty(element, config, p) ||
+                const bool panels = (element.name == "StatusBar" || element.name == "StatusBarEx") && p.name == "Panels";
+                const bool whole = interfaceTextProperty(element.name, config, p.name) ||
                     element.translatedProperties.contains(QString::fromUtf8(p.name), Qt::CaseInsensitive);
-                if (!filter && !whole) continue;
+                if (!filter && !panels && !whole) continue;
                 const auto value = property(p);
+                if (panels) {
+                    for (auto line : value.text.split('\n')) {
+                        const auto separator = line.lastIndexOf('=');
+                        bool fixed = false;
+                        if (separator >= 0) line.mid(separator + 1).toInt(&fixed);
+                        if (fixed) line.truncate(separator);
+                        append(context, line);
+                    }
+                }
                 if (filter) {
                     static const QRegularExpression separators(QStringLiteral(R"(\|\|?|\r?\n)"));
-                    const auto fields = QString::fromUtf8(value.text).split(separators);
+                    auto filterText = QString::fromUtf8(value.text);
+                    if (filterText.startsWith(u'"') && filterText.endsWith(u'"'))
+                        filterText = filterText.mid(1, filterText.size() - 2);
+                    const auto fields = filterText.split(separators);
                     for (qsizetype i = 0; i + 1 < fields.size(); i += 2)
                         append(context, fields.at(i).toUtf8());
                     if (value.text.isEmpty() && pack == "fasm2") append(context, "All files");
@@ -835,6 +869,11 @@ QJsonArray collectLinguistMessages(const SchemeDiagram &diagram, const QString &
         }
     }
     return messages;
+}
+
+static QByteArray cppStringLiteral(const QString &text) {
+    const auto literal = QJsonDocument(QJsonArray{text}).toJson(QJsonDocument::Compact);
+    return literal.mid(1, literal.size() - 2);
 }
 
 static void appendJsonArray(QByteArray &source, const QJsonArray &array) {
@@ -1036,7 +1075,7 @@ void expandSchemeLinks(SchemeDiagram &diagram, bool coreProject) {
 }
 
 GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
-                                  const QString &library, const QString &projectName, bool trace) {
+                                  const QString &library, const QString &projectName, bool trace, bool windowsTarget) {
     static const QRegularExpression make(QStringLiteral(R"(^\s*Make\((cpp|_base|web|modules)\)\s*$)"),
                                          QRegularExpression::MultilineOption);
     const auto pack = make.match(source).captured(1);
@@ -1049,7 +1088,7 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
     if (diagram.errorLine) fail(QStringLiteral("Invalid scheme at line %1").arg(diagram.errorLine));
     expandSchemeLinks(diagram, coreProject);
     const auto unfiltered = diagram;
-    if (pack == "cpp") PackagePorts::pruneInactivePlatformSchemes(diagram);
+    if (pack == "cpp") PackagePorts::pruneInactivePlatformSchemes(diagram, windowsTarget);
     const auto &root = diagram.layers.first().elements;
     const bool nativeForm = std::any_of(root.cbegin(), root.cend(), [&](const SchemeElement &element) {
         return projectType(element.name, pack) == ProjectType::Form;
@@ -1108,7 +1147,7 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         n.custom = config.custom && pack == "cpp";
         const auto platformFlag = pack == "cpp" ? PackagePorts::platformFlags.value(n.name) : PackagePorts::PlatformFlag::None;
         if (platformFlag != PackagePorts::PlatformFlag::None)
-            n.props.push_back({"qtPlatformMatch", data_int, {}, PackagePorts::matchesPlatform(platformFlag) ? "1" : "0", {}});
+            n.props.push_back({"qtPlatformMatch", data_int, {}, PackagePorts::matchesPlatform(platformFlag, windowsTarget) ? "1" : "0", {}});
         if (pack == "cpp" && e.child < 0 && PackagePorts::containerFlag(n.name) != PackagePorts::PlatformFlag::None)
             fail(QStringLiteral("%1 is missing its child scheme").arg(e.name));
         const bool genericPoly = n.name == "PolymorphMulti";
@@ -1151,7 +1190,8 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
             n.child = n.childSdks.first();
             n.props.push_back({poly ? "qtPolyClassCount" : "qtPageClassCount", data_int, {}, QByteArray::number(classes.size()), {}});
         } else if (e.child >= 0) {
-            if (config.className != "MultiElement" && config.className != "MultiElementEx") fail(QStringLiteral("Unsupported nested container: %1").arg(e.name));
+            if (n.name != "Panel" && config.className != "MultiElement" && config.className != "MultiElementEx")
+                fail(QStringLiteral("Unsupported nested container: %1").arg(e.name));
             if (e.childLayers.size() != 1) fail(QStringLiteral("Unexpected multiple child schemes: %1").arg(e.name));
             const auto mode = n.name == "MultiElementEx" ? e.value("Mode").toInt() : 0;
             n.child = &sdks[e.child];
@@ -1165,7 +1205,7 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
                 n.child->dynamicContainer = true;
                 n.generatorName = "qtDynamicMultiElementEx";
                 n.props.push_back({"qtPolyClassCount", data_int, {}, "1", {}});
-            } else n.classIndex = CI_MultiElement;
+            } else if (n.name != "Panel") n.classIndex = CI_MultiElement;
         } else if (config.className == "EditMulti" || config.className == "EditMultiEx") {
             if (!n.parent->owner) fail(QStringLiteral("Unexpected top-level EditMulti"));
             if (n.parent->dynamicContainer) n.generatorName = "qtDynamicEditMultiEx";
@@ -1205,6 +1245,8 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         if (n.name == "PagePanel") n.props.push_back({"qtPageClassName", data_str, {}, n.parent->pageClass, {}});
         if (n.name == "MainForm")
             n.props.push_back({"qtPolyForm", data_int, {}, n.parent->polyContainer ? "1" : "0", {}});
+        if (n.name == "Panel")
+            n.props.push_back({"qtPanelChildren", data_int, {}, n.child ? "1" : "0", {}});
         if ((n.name == "EditPolyMulti" && n.parent->polyContainer) || (n.name == "EditMultiEx" && n.parent->dynamicContainer))
             n.props.push_back({"qtPolyClassName", data_str, {}, n.parent->pageClass, {}});
         if (n.name == "TreeView" || n.name == "TreeViewEx")
@@ -1275,11 +1317,12 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
             if (n.classIndex == CI_EditMulti) {
                 const int mirror = p.kind % 2 ? p.kind + 1 : p.kind - 1;
                 auto *owner = n.parent->owner;
-                if (owner->name == "DockWidget" && named(owner->ports, p.name))
-                    fail(QStringLiteral("DockWidget already has a point named %1").arg(QString::fromUtf8(p.name)));
+                const bool directContainer = owner->name == "DockWidget" || owner->name == "Panel";
+                if (directContainer && named(owner->ports, p.name))
+                    fail(QStringLiteral("%1 already has a point named %2").arg(QString::fromUtf8(owner->name), QString::fromUtf8(p.name)));
                 owner->ports.push_back({p.name, owner, mirror, p.type});
-                if (owner->name == "DockWidget") {
-                    // Forward the frame points without going through the dock's own work handlers.
+                if (directContainer) {
+                    // Forward the frame points while preserving the widget's own points.
                     n.ports.back().mirror = &owner->ports.back();
                     owner->ports.back().mirror = &n.ports.back();
                 } else if (config.className == "EditMultiEx") {
@@ -1314,11 +1357,23 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
                 if (!theme.isEmpty()) p.value = theme.toUtf8();
             }
             p.decode();
-            if (!nativeForm || (translators.isEmpty() && linguist.isEmpty()) ||
-                !e.translatedProperties.contains(QString::fromUtf8(p.name), Qt::CaseInsensitive) ||
+            const auto name = QString::fromUtf8(p.name);
+            if (pack == "cpp" && p.type == data_str && PathProperty::isPath(name) && !p.text.isEmpty() &&
+                e.value(name + PathProperty::modeSuffix) == "1") {
+                const auto path = PathProperty::normalizedRelativePath(QString::fromUtf8(p.text));
+                p.text = path.toUtf8();
+                if (n.name == "TranslationCatalog" || n.name == "TsExport" || n.name == "TsImport") {
+                    p.schemeRelativePath = true;
+                    p.codeExpression = "QDir::current().absoluteFilePath(QString::fromUtf8(" +
+                        cppStringLiteral(path) + "))";
+                    continue;
+                }
+            }
+            const bool marked = e.translatedProperties.contains(name, Qt::CaseInsensitive);
+            const bool automatic = !linguist.isEmpty() && interfaceTextProperty(e.name, config, p.name);
+            if (!nativeForm || (translators.isEmpty() && linguist.isEmpty()) || (!marked && !automatic) || p.text.isEmpty() ||
                 (p.type != data_str && p.type != data_list && !(p.type == data_data && p.dataType == data_str))) continue;
-            const auto literal = QJsonDocument(QJsonArray{QString::fromUtf8(p.text)}).toJson(QJsonDocument::Compact);
-            p.codeExpression = "hiasm_project_translate(" + literal.mid(1, literal.size() - 2) + ')';
+            p.codeExpression = "hiasm_project_translate(" + cppStringLiteral(QString::fromUtf8(p.text)) + ')';
         }
         if (n.name == "InlineCode" || n.name == "VBScript" || n.name == "VBJScript" || n.name == "Gentee") {
             const auto *prop = named(n.props, n.name == "InlineCode" || n.name == "Gentee" ? QByteArray("Code") : QByteArray("Script"));
@@ -1383,7 +1438,8 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         result.type == ProjectType::ControlPanel || result.type == ProjectType::ComExtension)
         fail(QStringLiteral("This project requires Windows"));
 #endif
-    if (target && target->number && target->number != nativeTarget) fail(QStringLiteral("Select the Native target platform."));
+    if (target && target->number && target->number != (windowsTarget ? 1 : nativeTarget))
+        fail(QStringLiteral("Select the Native target platform."));
     for (auto &sdk : sdks) if (sdk.polyContainer && sdk.host) {
         auto *frame = sdk.elements.first();
         frame->props.push_back({"qtPolyHostId", data_int, {}, QByteArray::number(sdk.host->id), {}});
@@ -1472,7 +1528,7 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         static const QList<QByteArray> guiUtilities{"Counter", "StrList", "MT_String", "MT_IndexToChanel", "GetDataEx", "HubEx",
             "Case", "Memory", "Switch", "IndexToChanel", "ChanelToIndex", "Registry",
             "BlockFind", "DirTools", "FileSearch", "FileAttributes", "PointXY",
-            "FilePart", "WinExec", "Trim", "StrCat", "ChangeMon"};
+            "FilePart", "WinExec", "Trim", "StrCat", "ChangeMon", "Write"};
         const bool controlClient = n.name == "RedrawManager" || n.name == "DropFileManager" ||
             n.name == "DropTextManager" || n.name == "FontManager" || n.name == "UseExtCursor" ||
             n.name == "UseWinAnimation" || n.name == "RGN_Form";
@@ -1490,11 +1546,20 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
             fail(QStringLiteral("Unsupported element for this project: %1").arg(QString::fromUtf8(n.name)));
         if (result.gui && PackagePorts::designerWidgets.contains(n.name)) {
             QJsonObject properties;
-            for (const auto &p : n.props)
-                properties.insert(QString::fromUtf8(p.name), QString::fromUtf8(p.text));
+            QJsonArray translatedWidgetProperties;
+            for (const auto &p : n.props) {
+                const auto name = QString::fromUtf8(p.name);
+                properties.insert(name, QString::fromUtf8(p.text));
+                if (p.codeExpression.startsWith("hiasm_project_translate(")) translatedWidgetProperties.append(name);
+            }
             const auto json = QJsonDocument(properties).toJson(QJsonDocument::Compact);
             n.props.push_back({"qtDesignerProperties", data_str, {}, json, {}});
             n.props.back().decode();
+            if (!translatedWidgetProperties.isEmpty()) {
+                const auto fields = QJsonDocument(translatedWidgetProperties).toJson(QJsonDocument::Compact);
+                n.props.back().codeExpression = "hiasm_translate_widget_json(" + cppStringLiteral(QString::fromUtf8(json)) +
+                    ',' + cppStringLiteral(QString::fromUtf8(fields)) + ')';
+            }
             if (n.name == "DockWidget") {
                 const bool ownsContent = n.child && std::any_of(n.child->elements.cbegin(), n.child->elements.cend(),
                     [](const Node *child) { return child->name != "DockContent" && child->classIndex != CI_EditMulti; });
@@ -1809,10 +1874,12 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         if (linguist.contains("TranslationCatalog")) {
             for (auto &element : model.nodes) {
                 if (element.name != "TranslationCatalog") continue;
-                const auto *file = named(element.props, "FileName");
+                const auto *file = named(element.props, "NameDir");
                 const auto *load = named(element.props, "AutoLoad");
-                if (file && !file->text.isEmpty() && load && load->number == 0)
-                    catalogs.append(QString::fromUtf8(file->text));
+                if (file && load && load->number == 0) {
+                    const auto name = QString::fromUtf8(file->text);
+                    catalogs.append(file->schemeRelativePath ? QJsonValue(QJsonObject{{"schemePath", name}}) : QJsonValue(name));
+                }
             }
         }
         const auto catalogFiles = catalogs.isEmpty() ? QByteArray() : QJsonDocument(catalogs).toJson(QJsonDocument::Compact).toBase64();
@@ -1863,7 +1930,7 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         fail(QStringLiteral("RTCG (%1): %2").arg(status).arg(model.errors.join(u'\n')));
     result.source = static_cast<const char *>(request.result);
     if (result.gui && (!translators.isEmpty() || !linguist.isEmpty())) {
-        QByteArray translationSource = "#include <QJsonDocument>\n#include <string>\n";
+        QByteArray translationSource = "#include <QCoreApplication>\n#include <QJsonArray>\n#include <QJsonObject>\n#include <QJsonDocument>\n#include <string>\n";
         if (!linguist.isEmpty()) translationSource += "#include \"linguist_translations.h\"\n";
         if (!translators.isEmpty()) translationSource += "#include \"project_translation.h\"\n";
         if (linguist.contains("TsExport")) {
@@ -1874,18 +1941,28 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         translationSource += "static std::string hiasm_project_translate(const char *source) {\n"
             "    const auto text = QString::fromUtf8(source);\n";
         if (!linguist.isEmpty())
-            translationSource += "    const auto translated = HiasmLinguist::catalog().lookup(QStringLiteral(\"HiAsmProject\"), text);\n"
-                "    if (!translated.isNull()) return translated.toStdString();\n";
+            translationSource += "    const auto translated = QCoreApplication::translate(\"HiAsmProject\", source);\n"
+                "    if (translated != text) return translated.toStdString();\n";
         if (!translators.isEmpty()) {
             translationSource += "    static const auto translations = HiasmHelpers::projectTranslations(";
             appendJsonArray(translationSource, translators);
             translationSource += ");\n    return translations.value(text, text).toStdString();\n}\n";
         } else translationSource += "    return text.toStdString();\n}\n";
+        translationSource += "[[maybe_unused]] static QString hiasm_translate_widget_json(const char *values, const char *fields) {\n"
+            "    auto object = QJsonDocument::fromJson(values).object();\n"
+            "    const auto keys = QJsonDocument::fromJson(fields).array();\n"
+            "    for (const auto &key : keys) {\n"
+            "        const auto name = key.toString();\n"
+            "        const auto text = object.value(name).toString().toUtf8();\n"
+            "        object.insert(name, QString::fromStdString(hiasm_project_translate(text.constData())));\n"
+            "    }\n"
+            "    return QString::fromUtf8(QJsonDocument(object).toJson(QJsonDocument::Compact));\n}\n";
         result.source.prepend(translationSource);
     }
     if (result.gui) {
         QSet<QByteArray> used;
         for (const auto &node : model.nodes) used.insert(node.name);
+        if (used.contains("Write")) result.source.prepend("#include <iostream>\n");
         result.sdkControl = used.contains("HiAsmSDK");
         result.activeX = used.contains("UseActiveX");
         result.taskProgress = used.contains("TaskProgressBar");

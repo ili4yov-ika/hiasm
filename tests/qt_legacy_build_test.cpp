@@ -225,17 +225,18 @@ bool debugLegacyScheme(HiasmQtMainWindow &ide, const QString &scheme) {
         }
         if (QByteArray(name) == "actionDebug") {
             if (!waitFor([&] { return step->isEnabled(); }, 5000) || trace->topLevelItemCount() != 1 ||
-                trace->topLevelItem(0)->text(1) != "2.onClick") {
+                trace->topLevelItem(0)->text(1) != "Button2.onClick" ||
+                trace->topLevelItem(0)->text(2) != "Hub3.doEvent1") {
                 std::fprintf(stderr, "Debug session did not pause at the first event\n%s\n", qPrintable(log->toPlainText()));
                 return false;
             }
             step->click();
             if (!waitFor([&] { return step->isEnabled(); }, 5000) || trace->topLevelItemCount() != 2 ||
-                trace->topLevelItem(1)->text(1) != "3.onEvent1") return false;
+                trace->topLevelItem(1)->text(1) != "Hub3.onEvent1") return false;
             resume->click();
         }
         if (!waitFor([&] { return action->isEnabled(); }, 5000) || trace->topLevelItemCount() != 3 ||
-            trace->topLevelItem(2)->text(2) != "1.doClose") {
+            trace->topLevelItem(2)->text(2) != "MainForm1.doClose") {
             std::fprintf(stderr, "%s: incomplete HiAsm 4 trace (%d records)\n%s\n",
                 name, trace->topLevelItemCount(), qPrintable(log->toPlainText()));
             return false;

@@ -10,7 +10,7 @@ func doStart
   println('  const auto separator = line.lastIndexOf(QLatin1Char(61));')
   println('  bool fixed = false;')
   println('  const int width = separator < 0 ? 0 : line.mid(separator + 1).toInt(&fixed);')
-  println('  auto *panel = new QLabel(fixed ? line.left(separator) : line, status);')
+  println('  auto *panel = new QLabel(qt_project_ui_text(fixed ? line.left(separator) : line), status);')
   println('  panel->setTextFormat(Qt::PlainText);')
   println('  panel->setAlignment(alignments[qBound(0, int(', get('TextAlign'), '), 2)] | Qt::AlignVCenter);')
   println('  if (fixed && width > 0) panel->setFixedWidth(width);')

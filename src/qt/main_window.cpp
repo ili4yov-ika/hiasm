@@ -12,6 +12,7 @@
 #include "package_paths.h"
 #include "package_manifest.h"
 #include "package_ports.h"
+#include "path_property.h"
 #include "legacy_build.h"
 #include "workspace_panels.h"
 #include <QListWidget>
@@ -69,6 +70,7 @@
 #include <QSqlError>
 #include <QSqlQuery>
 #include <QUuid>
+#include <QUrl>
 #include <QTreeWidget>
 #include <QTreeWidgetItem>
 #include <memory>
@@ -197,6 +199,27 @@ QString trMain(const char *text) {
     return QCoreApplication::translate("MainWindow", text);
 }
 
+bool nonLocalPath(const QUrl &url) {
+    // A drive letter is not a URL scheme.
+    return url.scheme().size() > 1 && !url.isLocalFile();
+}
+
+QString localPath(const QString &path) {
+    const QUrl url(path);
+    return QDir::fromNativeSeparators(url.isLocalFile() ? url.toLocalFile() : PathProperty::normalizedRelativePath(path));
+}
+
+std::optional<QString> formattedPropertyPath(const QString &path, const QDir &base, bool relative) {
+    if (path.isEmpty()) return QString();
+    if (nonLocalPath(QUrl(path))) return relative ? std::nullopt : std::optional<QString>(path);
+    const auto full = QDir::cleanPath(base.absoluteFilePath(localPath(path)));
+    if (!relative) return QDir::toNativeSeparators(full);
+    auto result = base.relativeFilePath(full);
+    if (QDir::isAbsolutePath(result)) return std::nullopt;
+    if (result != "." && result != ".." && !result.startsWith("../")) result.prepend("./");
+    return QDir::toNativeSeparators(result);
+}
+
 SchemeFileFormat schemeFileFormat(const QByteArray &contents) {
     SchemeFileFormat format;
     const auto firstBreak = contents.indexOf('\r');
@@ -279,6 +302,12 @@ void HiasmQtMainWindow::createActions() {
         const auto name = action->objectName().mid(6).toLower();
         action->setIcon(QIcon(":/hiasm/actions/" + name + ".png"));
     }
+    connect(ui_.actionShowDiagram, &QAction::triggered, this, [this] {
+        if (auto *editor = currentEditor()) editor->showDiagram();
+    });
+    connect(ui_.actionShowSource, &QAction::triggered, this, [this] {
+        if (auto *editor = currentEditor()) editor->showSource();
+    });
     connect(ui_.actionFormEdit, &QAction::triggered, this, [this](bool enabled) {
         if (auto *editor = currentEditor()) editor->setFormView(enabled);
     });
@@ -1207,8 +1236,7 @@ void HiasmQtMainWindow::updatePalette() {
             QList<PaletteRow> rows;
             while (query.next()) {
                 const auto name = decodePackageText(query.value(2).toByteArray());
-                if (pack == "fasm2" && (!supportsFasm2Element(name.toStdString()) ||
-                    !elementConfig(root, pack, name).error.isEmpty())) continue;
+                if (pack == "fasm2" && !name.startsWith('*') && !elementConfig(root, pack, name).error.isEmpty()) continue;
                 rows.append({query.value(0).toInt(), decodePackageText(query.value(1).toByteArray()),
                              name, decodePackageText(query.value(3).toByteArray())});
             }
@@ -1322,6 +1350,97 @@ void HiasmQtMainWindow::updatePalette() {
 
 SchemeEditor *HiasmQtMainWindow::currentEditor() const {
     return qobject_cast<SchemeEditor *>(ui_.tabs->currentWidget());
+}
+
+std::shared_ptr<QTemporaryDir> HiasmQtMainWindow::draftWorkspace(SchemeEditor *editor) {
+    auto workspace = draftWorkspaces_.value(editor);
+    if (!workspace) {
+        workspace = std::make_shared<QTemporaryDir>(QDir::temp().filePath("hiasm-project-XXXXXX"));
+        if (!workspace->isValid()) return {};
+        draftWorkspaces_.insert(editor, workspace);
+    }
+    return workspace;
+}
+
+void HiasmQtMainWindow::addPathPropertyEditors(QTreeWidgetItem *item, const QString &name,
+                                               const QString &value, const QString &mode) {
+    const auto revision = propertyRevision_;
+    const QPointer<SchemeEditor> editor(currentEditor());
+    const auto baseDirectory = [this, editor]() -> std::optional<QDir> {
+        if (!editor) return std::nullopt;
+        if (!editor->fileName().isEmpty()) return QFileInfo(editor->fileName()).absoluteDir();
+        if (const auto workspace = draftWorkspace(editor)) return QDir(workspace->path());
+        statusBar()->showMessage(trMain("Could not create the temporary project directory."), 5000);
+        return std::nullopt;
+    };
+    const auto path = value.size() >= 2 && value.startsWith(u'"') && value.endsWith(u'"')
+        ? value.mid(1, value.size() - 2) : value;
+    const bool relative = mode == "1" || (mode.isEmpty() && !path.isEmpty() &&
+        !nonLocalPath(QUrl(path)) && QDir::isRelativePath(localPath(path)));
+
+    auto *input = new QLineEdit(path, ui_.properties);
+    input->setAccessibleName(item->text(0));
+    input->setFrame(false);
+    item->setText(1, path);
+    ui_.properties->setItemWidget(item, 1, input);
+
+    const auto relativeLabel = trMain("(relative path)");
+    auto *modeItem = new QTreeWidgetItem(item, {relativeLabel, relative ? QStringLiteral("True") : QStringLiteral("False")});
+    modeItem->setData(0, Qt::UserRole + 1, name + PathProperty::modeSuffix);
+    modeItem->setToolTip(0, trMain("Resolve the path from the scheme directory."));
+    auto *combo = new QComboBox(ui_.properties);
+    combo->setAccessibleName(relativeLabel);
+    combo->setFocusPolicy(Qt::TabFocus);
+    combo->addItems({QStringLiteral("True"), QStringLiteral("False")});
+    combo->setCurrentIndex(relative ? 0 : 1);
+    ui_.properties->setItemWidget(modeItem, 1, combo);
+    item->setExpanded(true);
+
+    const auto commit = [this, editor, revision, input, combo, baseDirectory, name, path, relative](const QString &text, bool useRelative) {
+        if (!editor || revision != propertyRevision_) return;
+        const auto base = baseDirectory();
+        if (!base) return;
+        const auto formatted = formattedPropertyPath(text, *base, useRelative);
+        // A refresh destroys the controls, so commit after their signal completes.
+        if (!formatted) {
+            combo->setCurrentIndex(relative ? 0 : 1);
+            input->setText(path);
+            statusBar()->showMessage(trMain("This path cannot be made relative to the scheme directory."), 5000);
+            return;
+        }
+        input->setText(*formatted);
+        input->setModified(false);
+        if (useRelative == relative && *formatted == path) return;
+        QTimer::singleShot(0, this, [this, editor, revision, name, path = *formatted, useRelative] {
+            if (editor && revision == propertyRevision_) editor->changeSelectedPath(name, path, useRelative);
+        });
+    };
+    connect(combo, &QComboBox::activated, this, [input, commit](int index) { commit(input->text(), index == 0); });
+    connect(input, &QLineEdit::editingFinished, this, [input, combo, commit] {
+        if (input->isModified()) commit(input->text(), combo->currentIndex() == 0);
+    });
+
+    const bool directory = PathProperty::isDirectory(name);
+    const auto title = directory ? trMain("Choose a directory") : trMain("Choose a file");
+    auto *picker = input->addAction(style()->standardIcon(QStyle::SP_DialogOpenButton), QLineEdit::TrailingPosition);
+    picker->setObjectName(directory ? "choosePropertyDirectory" : "choosePropertyFile");
+    picker->setToolTip(title);
+    connect(picker, &QAction::triggered, this, [this, input, combo, baseDirectory, commit, directory, title] {
+        const auto base = baseDirectory();
+        if (!base) return;
+        const auto text = input->text();
+        const auto initial = text.isEmpty() || nonLocalPath(QUrl(text))
+            ? base->absolutePath() : base->absoluteFilePath(localPath(text));
+        const QFileInfo target(initial);
+        const QPointer<QLineEdit> field(input);
+        QFileDialog dialog(this, title);
+        dialog.setFileMode(directory ? QFileDialog::Directory : QFileDialog::AnyFile);
+        dialog.setOption(QFileDialog::ShowDirsOnly, directory);
+        dialog.setDirectory(target.isDir() ? target.absoluteFilePath() : target.absolutePath());
+        if (!directory && !target.isDir()) dialog.selectFile(target.fileName());
+        if (dialog.exec() == QDialog::Accepted && field)
+            commit(dialog.selectedFiles().value(0), combo->currentIndex() == 0);
+    });
 }
 
 void HiasmQtMainWindow::editProperty(const QString &name) {
@@ -1521,6 +1640,8 @@ void HiasmQtMainWindow::updateProperties() {
     const auto selectedName = ui_.properties->currentItem() ? ui_.properties->currentItem()->text(0) : QString();
     const auto selectedKey = ui_.properties->currentItem() ? ui_.properties->currentItem()->data(0, Qt::UserRole + 1).toString() : QString();
     const auto scroll = ui_.properties->verticalScrollBar()->value();
+    ui_.actionShowDiagram->setEnabled(currentEditor() != nullptr);
+    ui_.actionShowSource->setEnabled(currentEditor() != nullptr);
     ui_.actionFormEdit->setEnabled(currentEditor() != nullptr);
     ui_.actionFormEdit->setChecked(currentEditor() && currentEditor()->isFormEditorOpen());
     ui_.properties->clear();
@@ -1541,9 +1662,9 @@ void HiasmQtMainWindow::updateProperties() {
         const auto methodColor = preferenceColor(settings, "appearance/colors/methodProperty");
         const bool legacyColors = !nativePackRoots().contains(packRoot);
         const bool fasmTheme = pack == "fasm2" && fasm2ThemedControl(rows.first().second.toStdString());
-        const bool themedColors = !legacyColors && (pack == "cpp" || fasmTheme);
+        const bool themedColors = !legacyColors && (pack == "cpp" || pack == "fasm2");
         const auto supportsDarkColor = [=](const QString &name) {
-            return themedColors && (pack == "cpp" || name.compare("Color", Qt::CaseInsensitive) == 0);
+            return themedColors && (!fasmTheme || name.compare("Color", Qt::CaseInsensitive) == 0);
         };
         const auto darkSuffix = QString::fromLatin1(HiasmColors::darkSuffix);
         QHash<QString,ConfigProperty> properties;
@@ -1606,6 +1727,13 @@ void HiasmQtMainWindow::updateProperties() {
                     item->setFont(0, font);
                 }
                 if (p.setter && showPropertyPoints) checkbox(item, QStringLiteral("do") + name);
+                if (p.type == data_str && PathProperty::isPath(name)) {
+                    const auto key = name + PathProperty::modeSuffix;
+                    const auto mode = std::find_if(rows.cbegin() + SchemeEditor::firstPropertyRow, rows.cend(),
+                        [&](const auto &row) { return row.first.compare(key, Qt::CaseInsensitive) == 0; });
+                    addPathPropertyEditors(item, name, value, mode == rows.cend() ? QString() : mode->second);
+                    return item;
+                }
                 if (p.type == 3 || p.type == 5 || p.type == 19 || p.type == data_array || imageProperty(p.type)) {
                     const bool data = p.type == 3;
                     const bool array = p.type == data_array;
@@ -1676,7 +1804,7 @@ void HiasmQtMainWindow::updateProperties() {
                     connect(action, &QAction::triggered, this, [this, name] { editProperty(name); });
                 }
                 if (p.type == 8) {
-                    const bool paired = themedColors && !name.startsWith(u'@');
+                    const bool paired = supportsDarkColor(name) && !name.startsWith(u'@');
                     if (paired) {
                         auto colors = input->palette();
                         colors.setColor(QPalette::Base, dark ? Qt::black : Qt::white);
@@ -1776,6 +1904,10 @@ void HiasmQtMainWindow::updateProperties() {
             }
             for (const auto &[name, value] : saved) {
                 if (name.startsWith('@') || properties.contains(name.toCaseFolded())) continue;
+                if (name.endsWith(PathProperty::modeSuffix, Qt::CaseInsensitive)) {
+                    const auto key = name.chopped(PathProperty::modeSuffix.size());
+                    if (PathProperty::isPath(key) && properties.value(key.toCaseFolded()).type == data_str) continue;
+                }
                 if (name.endsWith(darkSuffix, Qt::CaseInsensitive) && supportsDarkColor(name.chopped(darkSuffix.size())) &&
                     properties.value(name.chopped(darkSuffix.size()).toCaseFolded()).type == 8) continue;
                 addProperty(name, value, {});
@@ -2088,19 +2220,24 @@ bool HiasmQtMainWindow::recordTrace(const QByteArray &line, LaunchMode mode) {
     const QByteArray prefix("\036HIASM_EVENT\t");
     if (!line.startsWith(prefix)) return false;
     const auto fields = line.sliced(prefix.size()).trimmed().split('\t');
-    if (fields.size() != 5) return false;
+    const bool named = fields.size() == 7;
+    if (!named && fields.size() != 5) return false;
     bool sourceOk, targetOk;
     const int source = fields.at(0).toInt(&sourceOk), target = fields.at(2).toInt(&targetOk);
-    if (!sourceOk || !targetOk || (fields.at(4) != "0" && fields.at(4) != "1")) return false;
+    if (!sourceOk || !targetOk || (fields.last() != "0" && fields.last() != "1")) return false;
     const auto sourcePort = QString::fromUtf8(fields.at(1)), targetPort = QString::fromUtf8(fields.at(3));
-    addTrace(source, sourcePort, target, targetPort, mode == LaunchMode::Debug && fields.at(4) == "1", mode);
+    addTrace(source, sourcePort, target, targetPort, mode == LaunchMode::Debug && fields.last() == "1", mode,
+             named ? QString::fromUtf8(fields.at(4)) : QString(), named ? QString::fromUtf8(fields.at(5)) : QString());
     return true;
 }
 
 void HiasmQtMainWindow::addTrace(int source, const QString &sourcePort, int target, const QString &targetPort,
-                                  bool paused, LaunchMode mode) {
+                                bool paused, LaunchMode mode, const QString &sourceName, const QString &targetName) {
+    const auto endpoint = [this](int id, const QString &name, const QString &port) {
+        return QStringLiteral("%1%2.%3").arg(name.isEmpty() ? traceElementNames_.value(id) : name, QString::number(id), port);
+    };
     auto *item = new QTreeWidgetItem(ui_.debugTrace, {QString::number(++traceSequence_),
-        QStringLiteral("%1.%2").arg(source).arg(sourcePort), QStringLiteral("%1.%2").arg(target).arg(targetPort)});
+        endpoint(source, sourceName, sourcePort), endpoint(target, targetName, targetPort)});
     item->setData(1, Qt::UserRole, source);
     item->setData(2, Qt::UserRole, target);
     item->setData(1, Qt::UserRole + 1, sourcePort);
@@ -2168,14 +2305,10 @@ void HiasmQtMainWindow::startBuild(LaunchMode mode) {
     std::shared_ptr<QTemporaryDir> workspace;
     QString input = fileName;
     if (input.isEmpty() || externalSource || protectedDraft) {
-        workspace = draftWorkspaces_.value(editor);
+        workspace = draftWorkspace(editor);
         if (!workspace) {
-            workspace = std::make_shared<QTemporaryDir>(QDir::temp().filePath("hiasm-project-XXXXXX"));
-            if (!workspace->isValid()) {
-                showBuildError(fileName, trMain("Could not create the temporary project directory."));
-                return;
-            }
-            draftWorkspaces_.insert(editor, workspace);
+            showBuildError(fileName, trMain("Could not create the temporary project directory."));
+            return;
         }
         const auto temporaryName = fileName.isEmpty() ? QStringLiteral("Project.sha") :
             externalSource ? QFileInfo(fileName).completeBaseName() + ".sha" : QFileInfo(fileName).fileName();
@@ -2236,6 +2369,11 @@ void HiasmQtMainWindow::startBuild(LaunchMode mode) {
         ui_.debugOutput->appendPlainText(trMain("Building with the changes in the editor. The example file stays unchanged."));
     ui_.debugTrace->clear();
     traceSequence_ = 0;
+    traceElementNames_.clear();
+    if (tracing)
+        for (const auto &layer : diagram.layers)
+            for (const auto &element : layer.elements)
+                traceElementNames_.try_emplace(element.id, element.name);
     if (debugEditor_) debugEditor_->clearTracedConnection();
     debugEditor_ = tracing ? editor : nullptr;
     debugRevision_ = editor->document()->revision();

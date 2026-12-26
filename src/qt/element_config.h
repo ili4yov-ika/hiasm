@@ -53,6 +53,7 @@ struct ElementConfig {
 ElementConfig elementConfig(const QString &packs, const QString &pack, const QString &element);
 ElementConfig legacyElementConfig(const QString &packs, const QString &pack, const QString &element);
 ElementConfig localizedElementConfig(const QString &packs, const QString &pack, const QString &element, const QString &language);
+bool interfaceTextProperty(const QString &element, const ElementConfig &config, const QByteArray &property);
 
 class PackagePalette {
 public:

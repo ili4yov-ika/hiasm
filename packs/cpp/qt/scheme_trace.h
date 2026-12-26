@@ -9,7 +9,8 @@
 
 namespace HiasmTrace {
 
-inline void event(int source, const char *sourcePort, int target, const char *targetPort) {
+inline void event(int source, const char *sourcePort, int target, const char *targetPort,
+                  const char *sourceName = "", const char *targetName = "") {
     static const char mode = [] {
         const auto *value = std::getenv("HIASM_TRACE_MODE");
         return value ? value[0] : '\0';
@@ -20,7 +21,8 @@ inline void event(int source, const char *sourcePort, int target, const char *ta
     static bool continuing = false;
     const std::lock_guard<std::mutex> lock(mutex);
     const bool paused = mode == 'd' && !continuing;
-    std::fprintf(stderr, "\036HIASM_EVENT\t%d\t%s\t%d\t%s\t%d\n", source, sourcePort, target, targetPort, int(paused));
+    std::fprintf(stderr, "\036HIASM_EVENT\t%d\t%s\t%d\t%s\t%s\t%s\t%d\n",
+                 source, sourcePort, target, targetPort, sourceName, targetName, int(paused));
     std::fflush(stderr);
     if (paused) {
         char command[32];

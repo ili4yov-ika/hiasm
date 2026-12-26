@@ -108,6 +108,22 @@ proc hiasm_edit_enter window,msg,wparam,lparam,subclass,handler
   ret
 endp
 
+; Nested controls send notifications and color requests to their immediate parent.
+proc hiasm_panel_notifications window,msg,wparam,lparam,subclass,form
+  cmp edx,WM_COMMAND
+  je .forward
+  cmp edx,WM_CTLCOLOREDIT
+  jb .default
+  cmp edx,WM_CTLCOLORSTATIC
+  ja .default
+.forward:
+  invoke SendMessageW,[form],edx,r8,r9
+  ret
+.default:
+  invoke DefSubclassProc,rcx,edx,r8,r9
+  ret
+endp
+
 ; WM_SETTEXT only reports EN_CHANGE for some controls. Block the native
 ; notification during an edit and dispatch one event for an effective change.
 proc hiasm_set_text window,text,handler

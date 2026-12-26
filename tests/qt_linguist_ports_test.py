@@ -19,8 +19,8 @@ def fixture(work):
     log, ts, qm, bad = (work / name for name in ("log.txt", "project.ts", "project.de.qm", "bad.ts"))
     bad.write_text("<not-a-catalog/>", encoding="utf-8")
     add("MainForm", 1, 'Caption="Localization test"')
-    add("Label", 2, 'Caption="Ready & <start>"', "MakeTrans(Caption)")
-    add("TsExport", 3, f'FileName="{ts.with_suffix("").as_posix()}"', 'Language="de"')
+    add("Label", 2, 'Caption="Ready & <start>"')
+    add("TsExport", 3, 'FileName="./project"', 'FileName$Relative=1', 'Language="de"')
     add("TranslationCatalog", 4, f'FileName="{ts.as_posix()}"', link("onError", 14, "doData"))
     add("TranslateText", 5, 'Source="Open"', 'Context="Items"', 'Disambiguation="verb"',
         link("onText", 8, "doAdd"))
@@ -31,7 +31,8 @@ def fixture(work):
     add("Timer", 10, "Interval=25", "AutoStop=1", link("onTimer", 11, "doEvent1"))
     s.hub(11, (3, "doExport"), (9, "doData"), (5, "doTranslate"), (7, "doTranslate"),
           (12, "doData"), (6, "doTranslate"), (13, "doData"), (5, "doTranslate"),
-          (4, "doClear"), (5, "doTranslate"), (8, "doSave"), (23, "doEvent1"), (1, "doClose"))
+          (27, "Check"), (4, "doClear"), (5, "doTranslate"), (20, "Russian"), (31, "doLoad"),
+          (4, "doClear"), (32, "doImport"), (8, "doSave"), (23, "doEvent1"), (1, "doClose"))
     add("DoData", 12, f"Data=String({qm.as_posix()})", link("onEventData", 4, "doLoad"))
     add("DoData", 13, f"Data=String({bad.as_posix()})", link("onEventData", 4, "doLoad"))
     add("DoData", 14, "Data=String(load error)", link("onEventData", 8, "doAdd"))
@@ -40,14 +41,30 @@ def fixture(work):
                     ' Caption="Nested"', "}", "END_SDK"])
     add("Edit", 18, 'Text="Search by name"')
     add("ComboBox", 19, 'Strings=#5:Small|5:Large|')
-    add("InlineCode", 20, "WorkPoints=#7:English|6:German|",
-        'Code=QLocale::setDefault(QLocale(point == "German" ? "de_DE" : "en_US"));')
+    add("InlineCode", 20, "WorkPoints=#7:English|6:German|7:Russian|",
+        'Code=QLocale::setDefault(QLocale(point == "German" ? "de_DE" : point == "Russian" ? "ru_RU" : "en_US"));')
     for node, name in [(21, "auto-ru.ts"), (22, "auto-de.ts")]:
         add("TsExport", node, f'FileName="{(work / name).as_posix()}"')
     s.hub(23, (20, "English"), (21, "doExport"), (20, "German"), (22, "doExport"))
     add("ToolBar", 24, "Buttons=['^+!Open project=Open an existing project'=[],'-'=[]]")
     add("ODialog", 25, 'Title="Select a document"', 'Filter="Text documents||*.txt||All files||*.*"')
     add("Menu", 26, "Menu=#4:File|4:Open|")
+    def lines(*rows):
+        return "#" + "".join(f"{len(row)}:{row}|" for row in rows)
+
+    add("InlineCode", 27, "WorkPoints=#5:Check|", "EventPoints=#8:Observed|", "Code=" + lines(
+        'for (auto *window : QApplication::topLevelWidgets()) {',
+        '  auto *button = window->findChild<QObject *>("CommandLinkButton28");',
+        '  auto *toolbar = window->findChild<QWidget *>("ToolBar24");',
+        '  if (!button || !toolbar) continue;',
+        '  const auto tool = toolbar->findChild<QToolButton *>();',
+        '  emitEvent("Observed", button->property("text").toString() + "/" + tool->text());',
+        '  break;', '}', 'return {};'), link("Observed", 8, "doAdd"))
+    add("CommandLinkButton", 28, 'Caption="Open project"', 'Description="Open an existing project"')
+    add("TranslationCatalog", 31, 'AutoLoad=1', link("onLoaded", 8, "doAdd"), link("onError", 8, "doAdd"))
+    import_path = os.path.join(".", "locale", "demo_ru.ts")
+    add("TsImport", 32, f'FileName="{import_path}"', 'FileName$Relative=1',
+        link("onImport", 8, "doAdd"), link("onError", 8, "doAdd"))
     return s.text(), log, ts, qm
 
 
@@ -103,12 +120,15 @@ def main():
         db.executescript((root / "packs/cpp/elements.sql").read_text(encoding="utf-8-sig"))
         names = db.execute("SELECT e.name FROM elements e JOIN groups g ON e.tab=g.id "
                            "WHERE g.name='Localization' ORDER BY e.pos").fetchall()
-    assert names == [("TsExport",), ("TranslationCatalog",), ("TranslateText",)]
+        widgets = [name for name, in db.execute("SELECT name FROM elements WHERE tab=1 AND name NOT LIKE '*%' ORDER BY pos")]
+        assert widgets[widgets.index("CalendarWidget") + 1] == "VideoPlayer"
+        assert all((root / f"packs/cpp/lang/ru/conf/{name}.lang").is_file() for name in widgets)
+    assert names == [("TsExport",), ("TranslationCatalog",), ("TranslateText",), ("TsImport",)]
     env = dict(os.environ, QT_QPA_PLATFORM="offscreen")
     env["PATH"] = str(app.parent) + os.pathsep + str(lrelease.parent) + os.pathsep + env.get("PATH", "")
 
-    def run(*command, timeout=20):
-        result = subprocess.run(command, env=env, capture_output=True, timeout=timeout)
+    def run(*command, timeout=20, cwd=None):
+        result = subprocess.run(command, env=env, cwd=cwd, capture_output=True, timeout=timeout)
         if result.returncode:
             raise RuntimeError(f"{command}: " + (result.stdout + result.stderr).decode("utf-8", "replace"))
 
@@ -117,11 +137,16 @@ def main():
         text, log, ts, qm = fixture(work)
         source = work / "localization.sha"
         source.write_text(text, encoding="utf-8")
-        program = work / ("localization.exe" if os.name == "nt" else "localization")
+        program = work / "bin" / ("localization.exe" if os.name == "nt" else "localization")
+        program.parent.mkdir()
+        locale = work / "locale"
+        locale.mkdir()
+        (locale / "demo_ru.ts").write_bytes((root / "packs/cpp/lang/ru/widgets.ts").read_bytes())
         run(app, "--build", source, program, timeout=160)
-        run(program)
+        run(program, cwd=work)
         output = log.read_text(encoding="utf-8-sig").splitlines()
-        assert output == ["Ready & <start>", "Open", "Draft", "load error", "2 file(s)", "load error", "Open", "Open"], output
+        assert output == ["Ready & <start>", "Open", "Draft", "load error", "2 file(s)", "load error",
+                          "Open", "Open project/Open project", "Open", "ru", "ru"], output
 
         document = ET.parse(ts)
         catalog = document.getroot()
@@ -138,11 +163,14 @@ def main():
             automatic = ET.parse(work / file_name).getroot()
             assert automatic.attrib == {"version": "2.1", "language": language, "sourcelanguage": "en"}, automatic.attrib
             assert set(entries(automatic)) == set(rows)
+            if language == "ru":
+                assert entries(automatic)[("HiAsmProject", "Open project", "")].findtext("translation") == "Открыть проект"
         ready = ("HiAsmProject", "Ready & <start>", "")
         verb = ("Items", "Open", "verb")
         plural = rows[("Items", "%n file(s)", "")]
         assert plural.get("numerus") == "yes" and plural.find("translation/numerusform") is not None
-        for key, translation in [(ready, "Bereit & <Start>"), (verb, "Öffnen")]:
+        for key, translation in [(ready, "Bereit & <Start>"), (verb, "Öffnen"),
+                                 (("HiAsmProject", "Open project", ""), "Projekt öffnen")]:
             element = rows[key].find("translation")
             element.attrib.clear()
             element.text = translation
@@ -154,9 +182,10 @@ def main():
             ET.SubElement(translated_plural, "numerusform").text = form
         document.write(ts, encoding="utf-8", xml_declaration=True)
         run(lrelease, "-nounfinished", ts, "-qm", qm)
-        run(program)
+        run(program, cwd=work)
         output = log.read_text(encoding="utf-8-sig").splitlines()
-        assert output == ["Bereit & <Start>", "Öffnen", "Draft", "2 Dateien", "load error", "Öffnen", "Open"], output
+        assert output == ["Bereit & <Start>", "Öffnen", "Draft", "2 Dateien", "load error", "Öffnen",
+                          "Projekt öffnen/Projekt öffnen", "Open", "ru", "ru"], output
         updated = entries(ET.parse(ts).getroot())
         assert updated[ready].findtext("translation") == "Bereit & <Start>"
         assert updated[verb].findtext("translatorcomment") == "Action, not adjective"
@@ -166,9 +195,11 @@ def main():
         extra = text + 'Add(Label,30,20,20)\n{\n Caption="Added"\n MakeTrans(Caption)\n}\n'
         for name in ("TsExport", "TranslationCatalog", "TranslateText"):
             extra = extra.replace(f"Add({name},", f"Add(Qt{name},")
+        extra = extra.replace(f'FileName="{ts.as_posix()}"', f'NameFile="{ts.as_posix()}"')
+        extra = extra.replace("AutoLoad=1", f'AutoLoad=1\n NameDir="{os.path.join(".", "locale")}"\n NameDir$Relative=1')
         source.write_text(extra, encoding="utf-8")
         run(app, "--build", source, program, timeout=160)
-        run(program)
+        run(program, cwd=work)
         assert log.read_text(encoding="utf-8-sig").splitlines() == output
         updated = entries(ET.parse(ts).getroot())
         assert updated[ready].findtext("translation") == "Bereit & <Start>"

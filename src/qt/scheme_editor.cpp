@@ -8,6 +8,7 @@
 #include "legacy_build.h"
 #include "package_paths.h"
 #include "package_ports.h"
+#include "path_property.h"
 #include "project_type.h"
 #include "property_image_editor.h"
 #include "../../packs/cpp/qt/widget_theme_colors.h"
@@ -20,6 +21,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QStyleOptionButton>
+#include <QTabBar>
 #include <QMenu>
 #include <QPainter>
 #include <array>
@@ -597,6 +599,11 @@ static QString dockSdk(int frame, int content) {
                           "  Add(DockContent,%2,56,56)\n  {\n  }\nEND_SDK\n").arg(frame).arg(content);
 }
 
+static bool canCreateChild(const QString &pack, const SchemeElement &element) {
+    return !element.linkOwner && ((pack == "cpp" && element.name == "DockWidget") ||
+                                 PackagePorts::nestedPanel(pack, element.name));
+}
+
 bool SchemeEditor::insertElement(const QString &name, std::optional<QPoint> at) {
     if (ui_.editorViews->currentWidget() == ui_.sourcePage || diagramDirty_ || diagram_.errorLine) return false;
     const auto &layer = diagram_.layers.at(navigation_.last().layer);
@@ -639,9 +646,9 @@ bool SchemeEditor::insertElement(const QString &name, std::optional<QPoint> at) 
     const auto placement = formPosition ? QStringLiteral(" Left=%1\n Top=%2\n")
         .arg(formPosition->x()).arg(formPosition->y()) : QString();
     const bool pageControl = packName() == "cpp" && PackagePorts::pageContainer(name.toUtf8());
-    const bool polymorph = packName() == "cpp" && name == "PolymorphMulti";
+    const bool polymorph = (pack == "cpp" || pack == "fasm2") && name == "PolymorphMulti";
     const bool directPlacement = config.sub.isEmpty() || pageControl ||
-        (packName() == "cpp" && PackagePorts::designerWidgets.contains(name.toUtf8()));
+        PackagePorts::designerWidget(pack, name.toUtf8());
     auto initial = directPlacement ? placement : QString();
     if (pageControl) initial += QStringLiteral(" Childrens=#4:Page|\n Selected=\"Page\"\n");
     if (polymorph) initial += QStringLiteral(" Childrens=#5:Class|\n Selected=\"base\"\n");
@@ -743,6 +750,14 @@ bool SchemeEditor::changeSelectedProperty(int row, const QString &value) {
 }
 
 bool SchemeEditor::changeSelectedProperty(const QString &name, const QString &value) {
+    return changeSelectedProperty(name, value, std::nullopt);
+}
+
+bool SchemeEditor::changeSelectedPath(const QString &name, const QString &value, bool relative) {
+    return changeSelectedProperty(name, u'"' + value + u'"', relative);
+}
+
+bool SchemeEditor::changeSelectedProperty(const QString &name, const QString &value, std::optional<bool> pathRelative) {
     const auto selected = scene_->selectedItems();
     if (selected.size() != 1 || diagramDirty_ || diagram_.errorLine || value.contains(u'\n') ||
         value.contains(u'\r') || value.contains(QChar::ParagraphSeparator)) return false;
@@ -751,24 +766,26 @@ bool SchemeEditor::changeSelectedProperty(const QString &name, const QString &va
     const auto *target = name.startsWith(u'@') ? inspected : linkedOriginal(inspectedLayer(), *inspected);
     if (!target) return false;
     const auto &e = *target;
-    const auto found = std::find_if(e.properties.cbegin(), e.properties.cend(), [&](const auto &property) {
-        return property.first.compare(name, Qt::CaseInsensitive) == 0;
-    });
-    const auto index = std::distance(e.properties.cbegin(), found);
-    const auto property = qMakePair(name, found == e.properties.cend() ? QString() : found->second);
-    if (found != e.properties.cend() && property.second == value) return true;
-    const bool existing = index < e.propertyValues.size();
-    const SchemeTextSpan span = existing ? e.propertyValues.at(index) : SchemeTextSpan{e.bodyEnd, 0};
-    QList<QPair<SchemeTextSpan, QString>> edits{{span, existing ? value : " " + property.first + "=" + value + "\n"}};
+    QList<QPair<SchemeTextSpan, QString>> edits;
+    const auto setValue = [&](const QString &key, const QString &text) {
+        const auto i = e.propertyIndex(key);
+        if (i < 0) edits.append({{e.bodyEnd, 0}, " " + key + "=" + text + "\n"});
+        else if (e.properties.at(i).second != text) edits.append({e.propertyValues.at(i), text});
+    };
+    if (pathRelative.has_value())
+        setValue(name + PathProperty::modeSuffix, *pathRelative ? QStringLiteral("1") : QStringLiteral("0"));
+    setValue(name, value);
+    if (edits.isEmpty()) return true;
 
     // A frame owns the same interface in two SDKs. Remove links to discarded
     // ports in both layers in the same undo operation as the property change.
-    if (!isFormView() && navigation_.size() > 1 && selected.first()->data(FrameRole).toBool() && property.first.endsWith("Count")) {
+    if (!isFormView() && navigation_.size() > 1 && selected.first()->data(FrameRole).toBool() && name.endsWith("Count")) {
         const auto pack = packName();
         const auto config = elementConfig(editorPackRoot(pack), pack, e.name);
         auto changed = e.properties;
-        if (existing) changed[index].second = value;
-        else changed.append({property.first, value});
+        const auto index = e.propertyIndex(name);
+        if (index >= 0) changed[index].second = value;
+        else changed.append({name, value});
         QSet<QString> removed;
         for (const auto &port : elementPorts(config, e.properties)) removed.insert(QString::fromUtf8(port.name).toCaseFolded());
         for (const auto &port : elementPorts(config, changed)) removed.remove(QString::fromUtf8(port.name).toCaseFolded());
@@ -1181,20 +1198,21 @@ void SchemeEditor::drawLayer(bool retainView) {
 void SchemeEditor::enterChild(int index, int childIndex) {
     const auto layer = navigation_.last().layer;
     const auto &original = diagram_.layers.at(layer).elements.at(index);
-    const bool dock = packName() == "cpp" && original.name == "DockWidget";
+    const auto pack = packName();
+    const bool dock = pack == "cpp" && original.name == "DockWidget";
     QSize dockSize = dock && isFormView() ? form_->dockSize(index) : QSize{};
-    if (dock && original.childLayers.isEmpty() && !original.linkOwner) {
-        // Schemes saved before docks became containers acquire their SDK on first use.
+    if (original.childLayers.isEmpty() && canCreateChild(pack, original)) {
         auto ids = schemeIds(diagram_);
         int frame = 1;
         while (ids.contains(frame)) ++frame;
         int content = frame + 1;
         while (ids.contains(content)) ++content;
         const auto end = original.declaration.start + original.declaration.length;
-        auto addition = dockSdk(frame, content);
+        auto addition = dock ? dockSdk(frame, content) :
+            QStringLiteral("BEGIN_SDK\n  Add(EditMulti,%1,14,14)\n  {\n  }\nEND_SDK\n").arg(frame);
         if (end && source().at(end - 1) != u'\n') addition.prepend(u'\n');
         applySourceEdits({{{end, 0}, addition}});
-        if (isFormView()) dockSize = form_->dockSize(index);
+        if (dock && isFormView()) dockSize = form_->dockSize(index);
     }
     const auto &e = diagram_.layers.at(layer).elements.at(index);
     if (e.childLayers.isEmpty()) return;
@@ -1219,8 +1237,7 @@ int SchemeEditor::selectedCompositeIndex() const {
     if (selected.size() != 1) return -1;
     const int index = selected.first();
     const auto &element = diagram_.layers.at(navigation_.last().layer).elements.at(index);
-    const bool dock = packName() == "cpp" && element.name == "DockWidget" && !element.linkOwner;
-    return element.childLayers.isEmpty() && !dock ? -1 : index;
+    return element.childLayers.isEmpty() && !canCreateChild(packName(), element) ? -1 : index;
 }
 
 void SchemeEditor::editCompositeComponent() {
@@ -1261,9 +1278,9 @@ void SchemeEditor::updateNavigation() {
     bool canEnter = ui_.editorViews->currentWidget() == ui_.sourcePage;
     if (!diagram_.errorLine) {
         const auto &elements = diagram_.layers.at(navigation_.last().layer).elements;
-        const bool cpp = packName() == "cpp";
-        canEnter |= std::any_of(elements.cbegin(), elements.cend(), [cpp](const auto &element) {
-            return element.child >= 0 || (cpp && element.name == "DockWidget" && !element.linkOwner);
+        const auto pack = packName();
+        canEnter |= std::any_of(elements.cbegin(), elements.cend(), [&](const auto &element) {
+            return element.child >= 0 || canCreateChild(pack, element);
         });
     }
     ui_.childLevels->setEnabled(canEnter);
@@ -1313,9 +1330,10 @@ void SchemeEditor::populateChildLevels() {
         const auto &elements = diagram_.layers.at(navigation_.last().layer).elements;
         for (int i = 0; i < elements.size(); ++i) {
             const auto &element = elements.at(i);
-            if (element.child < 0 && !(packName() == "cpp" && element.name == "DockWidget" && !element.linkOwner)) continue;
+            const auto pack = packName();
+            if (element.child < 0 && !canCreateChild(pack, element)) continue;
             const auto title = QStringLiteral("%1 [%2]").arg(element.name).arg(element.id);
-            const bool polymorph = element.name == "PolymorphMulti" && packName() == "cpp";
+            const bool polymorph = element.name == "PolymorphMulti" && (pack == "cpp" || pack == "fasm2");
             const bool pagesSupported = packName() == "cpp" && PackagePorts::pageContainer(element.name.toUtf8());
             if (polymorph || pagesSupported || ((element.name == "ChildFormPoly" ||
                               element.name == "ChildPanelPoly") && element.childLayers.size() > 1)) {
@@ -1394,8 +1412,11 @@ void SchemeEditor::refreshForm() {
     const auto pack = packName();
     const int layer = navigation_.last().layer;
     QString host;
-    if (navigation_.size() > 1)
-        host = QString::fromUtf8(elementConfig(editorPackRoot(pack), pack, navigation_.last().name).sub);
+    if (navigation_.size() > 1) {
+        const auto &owner = navigation_.last().name;
+        host = PackagePorts::nestedPanel(pack, owner) ? QStringLiteral("EditMulti") :
+            QString::fromUtf8(elementConfig(editorPackRoot(pack), pack, owner).sub);
+    }
     formAvailable_ = !diagram_.errorLine && form_->setLayer(diagram_, layer, pack, host, navigation_.last().dockSize);
     updateFormPresentation();
     if (formAvailable_) {
@@ -1893,11 +1914,20 @@ bool SchemeEditor::protectedElement(int index) const {
         (pack == "_base" && (element.name == "hcTplForm" || element.name == "hcTplDialog"));
 }
 
-void SchemeEditor::showSourceLine(int line) {
+void SchemeEditor::showDiagram() {
+    ui_.editorViews->setCurrentWidget(ui_.diagramPage);
+    ui_.canvas->setFocus();
+}
+
+void SchemeEditor::showSource() {
     ui_.editorViews->setCurrentWidget(ui_.sourcePage);
+    ui_.sourceEditor->setFocus();
+}
+
+void SchemeEditor::showSourceLine(int line) {
+    showSource();
     const auto block = document()->findBlockByNumber(qMax(0, line - 1));
     if (block.isValid()) ui_.sourceEditor->setTextCursor(QTextCursor(block));
-    ui_.sourceEditor->setFocus();
 }
 
 std::optional<int> SchemeEditor::buildMode() const {
@@ -2263,6 +2293,7 @@ void SchemeEditor::updateStudioPreferences() {
         ui_.editorViews->setTabVisible(ui_.editorViews->indexOf(ui_.formPage), !floating);
         if (!floating && wasOpen) ui_.editorViews->setCurrentWidget(ui_.formPage);
     }
+    ui_.editorViews->tabBar()->setVisible(settings.value("appearance/editorViewTabs", false).toBool());
     ui_.canvas->setRenderHint(QPainter::Antialiasing, settings.value("editor/smoothWires", true).toBool());
     const auto showHints = settings.value("editor/linkHints", true).toBool();
     if (showHints != preferredLinkHintsVisible_) linkHintsVisible_ = showHints;
@@ -2671,7 +2702,7 @@ bool SchemeEditor::eventFilter(QObject *watched, QEvent *event) {
                         return true;
                     }
                 }
-                if (element.child >= 0) {
+                if (element.child >= 0 || canCreateChild(packName(), element)) {
                     enterChild(item->data(0).toInt());
                     return true;
                 }

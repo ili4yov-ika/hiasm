@@ -1,8 +1,13 @@
 include('qtPackageArgs')
 
 func doLoad(_data)
-  println('{ const auto error = HiasmLinguist::catalog().load(',
-    PortText('FileName', PortPayload(_data, get('FileName'))), '.trimmed());')
+  fvar(path)
+  path = PortText('FileName', cstr(get('NameDir')))
+  if(linked('NameDir'))
+    path = PortText('NameDir', cstr(get('NameDir')))
+  end
+  println('{ const auto path = qt_text(', PortPayload(_data, 'QString()'), ').trimmed();')
+  println('const auto error = HiasmLinguist::catalog().load(path.isEmpty() ? ', path, ' : path);')
   println('if (error.isEmpty()) {')
   event(onLoaded, 'HiasmLinguist::catalog().language()')
   println('} else {')

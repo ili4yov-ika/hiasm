@@ -28,4 +28,5 @@ QJsonArray collectLinguistMessages(const SchemeDiagram &diagram, const QString &
 
 // Throws std::runtime_error with a diagnostic when the project cannot be built.
 GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
-                                  const QString &library, const QString &projectName, bool trace = false);
+                                  const QString &library, const QString &projectName, bool trace = false,
+                                  bool windowsTarget = false);

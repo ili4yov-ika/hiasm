@@ -241,7 +241,7 @@ TValue *map_section_arg(void *node, TArgs *args, Context &context) {
 	return new TValue(value.c_str());
 }
 
-static std::string tracePortLiteral(const char *name) {
+static std::string traceStringLiteral(const char *name) {
 	std::string literal = "\"";
 	constexpr char hex[] = "0123456789abcdef";
 	for (const auto *byte = reinterpret_cast<const unsigned char *>(name); *byte; ++byte) {
@@ -253,9 +253,12 @@ static std::string tracePortLiteral(const char *name) {
 }
 
 static std::string traceEventCall(id_point source, id_point target) {
-	return "HiasmTrace::event(" + std::to_string(cgt->elGetEID(cgt->ptGetParent(source))) + ", " +
-		tracePortLiteral(cgt->ptGetName(source)) + ", " + std::to_string(cgt->elGetEID(cgt->ptGetParent(target))) +
-		", " + tracePortLiteral(cgt->ptGetName(target)) + ')';
+	const auto from = cgt->ptGetParent(source);
+	const auto to = cgt->ptGetParent(target);
+	return "HiasmTrace::event(" + std::to_string(cgt->elGetEID(from)) + ", " +
+		traceStringLiteral(cgt->ptGetName(source)) + ", " + std::to_string(cgt->elGetEID(to)) + ", " +
+		traceStringLiteral(cgt->ptGetName(target)) + ", " + traceStringLiteral(cgt->elGetCodeName(from)) + ", " +
+		traceStringLiteral(cgt->elGetCodeName(to)) + ')';
 }
 
 TValue *map_event(void *node, TArgs *args, Context &context) {

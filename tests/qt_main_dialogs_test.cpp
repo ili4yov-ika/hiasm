@@ -4,6 +4,7 @@
 #include "scheme_editor.h"
 
 #include <QApplication>
+#include <QCalendarWidget>
 #include <QClipboard>
 #include <QComboBox>
 #include <QContextMenuEvent>
@@ -249,6 +250,12 @@ int testToolsMenu(const QTemporaryDir &temp, const QString &snapshotFolder) {
     if (ids != QStringList{"actionStudioSettings", "actionCommandEditor", "actionCompilers", "actionInstallPackage", "actionPackages",
                            "actionElementEditor", "actionSchemeStatistics", "actionScreenshot"}) return fail("Tools menu order");
 
+    auto *projects = window.findChild<QTabWidget *>("tabs");
+    const auto editorViews = [](QWidget *editor) { return editor->findChild<QTabWidget *>("editorViews"); };
+    auto *initialViews = editorViews(projects->currentWidget());
+    if (!initialViews->tabBar()->isHidden() || !projects->tabBar()->isVisible())
+        return fail("Editor tabs are hidden by default while project tabs are visible");
+
     const auto snapshot = [&](QWidget *widget, const QString &name) {
         if (!snapshotFolder.isEmpty()) widget->grab().save(QDir(snapshotFolder).filePath(name + ".png"));
     };
@@ -284,29 +291,45 @@ int testToolsMenu(const QTemporaryDir &temp, const QString &snapshotFolder) {
         margin->setValue(16);
         categories->setCurrentRow(3);
         snapshot(&dialog, "preferencesInterface");
+        auto *editorTabs = dialog.findChild<QCheckBox *>("appearance/editorViewTabs");
+        if (!editorTabs || editorTabs->isChecked()) return false;
+        editorTabs->setChecked(true);
         categories->setCurrentRow(4);
         snapshot(&dialog, "preferencesForm");
         const auto *format = dialog.findChild<QComboBox *>("form/editFormat");
         if (!format || format->currentData() != "fixed" || format->findData("floating") < 0 ||
             !dialog.findChild<QCheckBox *>("form/alignment")) return false;
         return true;
-    })) return fail("Environment settings dialog");
+    }) || !initialViews->tabBar()->isVisible()) return fail("Environment settings dialog and editor tab visibility");
 
     QFile scheme(temp.filePath("Service.sha"));
     if (!scheme.open(QIODevice::WriteOnly)) return fail("Create statistics scheme");
     scheme.write("Make(cpp)\nAdd(MainForm,1,10,10)\n{\n}\nAdd(Button,2,100,70)\n{\n link(onClick,3:doText,[])\n}\nAdd(Edit,3,200,70)\n{\n}\n");
     scheme.close();
     if (!window.openScheme(scheme.fileName())) return fail("Open statistics scheme");
-    auto *editor = window.findChild<QTabWidget *>("tabs")->currentWidget();
+    auto *editor = projects->currentWidget();
+    auto *views = editorViews(editor);
+    if (!views->tabBar()->isVisible()) return fail("Newly opened projects use the editor tab preference");
     if (editor->findChild<QSlider *>("zoomSlider")->value() != 135 ||
         editor->findChild<QGraphicsView *>("canvas")->scene()->backgroundBrush().style() != Qt::SolidPattern)
         return fail("Environment preferences applied to scheme");
     auto *source = editor->findChild<QPlainTextEdit *>("sourceEditor");
-    editor->findChild<QTabWidget *>("editorViews")->setCurrentWidget(editor->findChild<QWidget *>("sourcePage"));
+    action("actionShowSource")->trigger();
+    if (views->currentWidget() != editor->findChild<QWidget *>("sourcePage")) return fail("Show source from View menu");
     const auto *gutter = source->findChild<QWidget *>("sourceLineNumbers");
     if (!gutter || !gutter->isVisible() || source->viewport()->x() - gutter->geometry().right() != 17)
         return fail("Source editor line numbers and left margin");
-    editor->findChild<QTabWidget *>("editorViews")->setCurrentWidget(editor->findChild<QWidget *>("diagramPage"));
+    if (!run("actionStudioSettings", "studioPreferences", [](QDialog &dialog) {
+        dialog.findChild<QListWidget *>("settingsCategories")->setCurrentRow(3);
+        auto *editorTabs = dialog.findChild<QCheckBox *>("appearance/editorViewTabs");
+        if (!editorTabs || !editorTabs->isChecked()) return false;
+        editorTabs->setChecked(false);
+        return true;
+    }) || !views->tabBar()->isHidden() || !initialViews->tabBar()->isHidden() ||
+        views->currentWidget() != editor->findChild<QWidget *>("sourcePage"))
+        return fail("Hide editor tabs in all open projects without changing the current view");
+    action("actionShowDiagram")->trigger();
+    if (views->currentWidget() != editor->findChild<QWidget *>("diagramPage")) return fail("Show diagram from View menu");
 
     if (!run("actionCommandEditor", "commandEditor", [](QDialog &dialog) {
         auto *target = dialog.findChild<QComboBox *>("commandLayoutTarget");
@@ -447,6 +470,56 @@ int testToolsMenu(const QTemporaryDir &temp, const QString &snapshotFolder) {
     const auto project = legacyProject("delphi", readSchemeDiagram(QString::fromUtf8(legacySource)));
     if (project.compiler != "fpc.exe" || project.sourceExtension != "pas" || compilerSelection("cpp") != "native" ||
         !showCompilers().last()->isChecked()) return fail("Select FPC for Delphi without changing the C++ profile");
+    QFile fasm(temp.filePath("Components.sha"));
+    if (!fasm.open(QIODevice::WriteOnly)) return fail("Create test FASM2 project");
+    fasm.write("Make(FASM2)\nAdd(MainForm,1,10,10)\n{\n Width=380\n Height=240\n}\n");
+    fasm.close();
+    if (!window.openScheme(fasm.fileName())) return fail("Open FASM2 project with a shared widget");
+    const auto *palette = window.findChild<QScrollArea *>("palette");
+    const auto grids = palette->findChildren<QListWidget *>();
+    const auto paletteItem = [&](const char *name) -> QPair<QListWidget *, QListWidgetItem *> {
+        for (auto *grid : grids) {
+            const auto items = grid->findItems(QString::fromLatin1(name), Qt::MatchExactly);
+            if (!items.isEmpty() && !items.first()->icon().isNull()) return {grid, items.first()};
+        }
+        return {};
+    };
+    for (const auto *name : {"CalendarWidget", "ChildForm", "FTPS_Client", "ArraySum", "VolumeSummator"}) {
+        if (!paletteItem(name).first) return fail("Shared FASM2 palette items and icons");
+    }
+    auto *fasmEditor = qobject_cast<SchemeEditor *>(projects->currentWidget());
+    fasmEditor->setFormView(true);
+    auto *designer = fasmEditor->findChild<QWidget *>("formDesigner");
+    auto *client = designer->findChild<QWidget *>("formClient");
+    const auto [calendarGrid, calendarItem] = paletteItem("CalendarWidget");
+    calendarGrid->itemClicked(calendarItem);
+    QTest::mouseClick(designer, Qt::LeftButton, Qt::NoModifier, client->mapTo(designer, QPoint(27, 35)));
+    const auto root = readSchemeDiagram(fasmEditor->source()).layers.first();
+    if (root.elements.size() != 2 || root.elements.last().name != "CalendarWidget" ||
+        root.elements.last().value("Left") != "27" || root.elements.last().value("Top") != "35" ||
+        !designer->findChild<QCalendarWidget *>("control_2"))
+        return fail("Click to place the FASM2 calendar on the form");
+
+    fasmEditor->setFormView(false);
+    const auto [childGrid, childItem] = paletteItem("ChildForm");
+    childGrid->itemDoubleClicked(childItem);
+    const auto child = readSchemeDiagram(fasmEditor->source()).layers.first().elements.last();
+    if (child.name != "ChildForm" || child.child < 0) return fail("Insert a child form in FASM2");
+    fasmEditor->editCompositeComponent();
+    fasmEditor->setFormView(true);
+    if (fasmEditor->currentLayerIndex() != child.child || !fasmEditor->hasEditableForm())
+        return fail("Open the nested FASM2 form editor");
+    calendarGrid->itemDoubleClicked(calendarItem);
+    const auto nested = readSchemeDiagram(fasmEditor->source()).layers.at(child.child).elements;
+    if (nested.size() != 3 || nested.at(0).name != "EditMulti" || nested.at(1).name != "MainForm" ||
+        nested.last().name != "CalendarWidget" || !designer->findChild<QCalendarWidget *>(QStringLiteral("control_%1").arg(nested.last().id)))
+        return fail("Insert a calendar in the nested FASM2 form editor");
+
+    fasmEditor->setFormView(false);
+    fasmEditor->goToParentComponent();
+    if (!fasmEditor->insertElement("PolymorphMulti") ||
+        readSchemeDiagram(fasmEditor->source()).layers.first().elements.last().childLayers.size() != 2)
+        return fail("Insert a polymorphic container in FASM2");
     return 0;
 }
 
@@ -564,16 +637,120 @@ int testQuickPanels(const QTemporaryDir &temp) {
         return fail("Panel contents and visibility must survive reopening HiAsm");
     return 0;
 }
+
+int testPathProperties(const QTemporaryDir &temp) {
+    const auto textName = QStringLiteral("текст.txt");
+    const auto filePath = temp.filePath(textName);
+    QFile text(filePath);
+    QFile scheme(temp.filePath("Paths.sha"));
+    if (!text.open(QIODevice::WriteOnly) || !scheme.open(QIODevice::WriteOnly) ||
+        !QDir(temp.path()).mkdir("locale"))
+        return fail("Creating path properties fixture");
+    text.close();
+    scheme.write("Make(cpp)\nAdd(MainForm,1,10,10)\n{\n}\nAdd(TsExport,2,60,10)\n{\n}\n"
+                 "Add(TranslationCatalog,3,100,10)\n{\n}\n");
+    scheme.close();
+    HiasmQtMainWindow window;
+    window.show();
+    if (!window.openScheme(scheme.fileName())) return fail("Opening path properties fixture");
+    auto *tabs = window.findChild<QTabWidget *>("tabs");
+    auto *properties = window.findChild<QTreeWidget *>("properties");
+    const auto editor = [&] { return qobject_cast<SchemeEditor *>(tabs->currentWidget()); };
+    const auto select = [&](int index) {
+        auto *scene = editor()->findChild<QGraphicsView *>("canvas")->scene();
+        scene->clearSelection();
+        for (auto *item : scene->items())
+            if (!item->parentItem() && item->data(0).isValid() && item->data(0).toInt() == index) {
+                item->setSelected(true);
+                break;
+            }
+    };
+    const auto row = [&](const QString &name) -> QTreeWidgetItem * {
+        return properties->findItems(name, Qt::MatchExactly | Qt::MatchRecursive).value(0);
+    };
+    const auto input = [&](const QString &name) {
+        return qobject_cast<QLineEdit *>(properties->itemWidget(row(name), 1));
+    };
+    const auto mode = [&](const QString &name) -> QComboBox * {
+        const auto *parent = row(name);
+        return parent ? qobject_cast<QComboBox *>(properties->itemWidget(parent->child(0), 1)) : nullptr;
+    };
+    const auto toggle = [&](const QString &name, int index) {
+        auto *combo = mode(name);
+        combo->setCurrentIndex(index);
+        combo->activated(index);
+        QApplication::processEvents();
+    };
+    const auto pick = [&](const QString &property, const QString &path, QFileDialog::FileMode expected, bool accept = true) {
+        const auto *field = input(property);
+        if (!field || field->actions().size() != 1) return false;
+        bool opened = false;
+        QTimer::singleShot(0, &window, [&] {
+            if (auto *dialog = qobject_cast<QFileDialog *>(QApplication::activeModalWidget())) {
+                opened = dialog->fileMode() == expected;
+                if (opened && accept) {
+                    dialog->selectFile(path);
+                    static_cast<QDialog *>(dialog)->accept();
+                }
+                if (dialog->result() != QDialog::Accepted) dialog->reject();
+            }
+        });
+        field->actions().first()->trigger();
+        QApplication::processEvents();
+        return opened;
+    };
+
+    select(1);
+    if (!mode("FileName") || mode("FileName")->currentText() != "False" ||
+        !pick("FileName", filePath, QFileDialog::AnyFile) || input("FileName")->text() != QDir::toNativeSeparators(filePath))
+        return fail("Choosing a Unicode file should store an absolute path");
+    const auto absoluteSource = editor()->source();
+    toggle("FileName", 0);
+    if (input("FileName")->text() != QDir::toNativeSeparators("./" + textName))
+        return fail("Relative mode should rebase the current value");
+    window.findChild<QAction *>("actionUndo")->trigger();
+    if (editor()->source() != absoluteSource || mode("FileName")->currentText() != "False")
+        return fail("Undo should restore the file path and mode together");
+    window.findChild<QAction *>("actionRedo")->trigger();
+    auto *field = input("FileName");
+    field->setText("manual.ts");
+    field->setModified(true);
+    QTest::keyClick(field, Qt::Key_Return);
+    QApplication::processEvents();
+    if (input("FileName")->text() != QDir::toNativeSeparators("./manual.ts"))
+        return fail("Manually entered paths should use the current mode");
+
+    select(2);
+    if (!mode("NameDir") || mode("NameDir")->currentText() != "False" || !input("NameDir")->text().isEmpty())
+        return fail("An empty catalog path should keep its default behavior");
+    toggle("NameDir", 0);
+    if (!window.saveCurrent()) return fail("Saving the empty path with relative mode enabled");
+    HiasmQtMainWindow reopened;
+    if (!reopened.openScheme(scheme.fileName())) return fail("Reopening relative path settings");
+    const auto *reopenedEditor = qobject_cast<SchemeEditor *>(reopened.findChild<QTabWidget *>("tabs")->currentWidget());
+    const auto catalog = readSchemeDiagram(reopenedEditor->source()).layers.first().elements.at(2);
+    if (catalog.value("NameDir$Relative") != "1" || catalog.value("NameDir") != "\"\"")
+        return fail("An empty relative path preference must survive saving");
+    if (!pick("NameDir", temp.filePath("locale"), QFileDialog::Directory) ||
+        input("NameDir")->text() != QDir::toNativeSeparators("./locale"))
+        return fail("Choosing a folder should honor relative mode");
+    const auto relativeSource = editor()->source();
+    if (!pick("NameDir", temp.path(), QFileDialog::Directory, false) || editor()->source() != relativeSource)
+        return fail("Cancelling the path dialog must leave the scheme unchanged");
+    return 0;
+}
 }
 
 int main(int argc, char **argv) {
     const bool tools = argc >= 2 && QByteArray(argv[1]) == "--tools";
-    if (tools) QApplication::setAttribute(Qt::AA_DontUseNativeDialogs);
+    const bool paths = argc >= 2 && QByteArray(argv[1]) == "--path-properties";
+    if (tools || paths) QApplication::setAttribute(Qt::AA_DontUseNativeDialogs);
     QApplication app(argc, argv);
     QTemporaryDir temp;
     if (!temp.isValid()) return fail("Temporary directory unavailable");
     QSettings::setDefaultFormat(QSettings::IniFormat);
     QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, temp.path());
+    if (paths) return testPathProperties(temp);
     if (app.arguments().contains("--quick-panels")) return testQuickPanels(temp);
     QTranslator translator;
     if (tools) {

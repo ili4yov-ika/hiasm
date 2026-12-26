@@ -8,3 +8,5 @@ The active catalog was cleared=Активный каталог очищен
 Reports the load error=Сообщает об ошибке загрузки
 Current catalog language=Язык активного каталога
 System locale name=Название системной локали
+
+Catalog directory or TS/QM file (empty: ../locale)=Каталог переводов или файл TS/QM. По умолчанию используется ../locale

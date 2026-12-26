@@ -157,6 +157,15 @@ func doText(_data)
   println('hiasm_text_set(GTK_TEXT_VIEW(hiasm_widget("Memo', _id_, '").get()), hiasm_text(', Arg(_data), ').c_str());')
 end
 
+func doText2(_data)
+  if(is_qt_project())
+    println('{ auto *target = ', qtTarget(), '; const QSignalBlocker blocker(target);')
+    println('target->setPlainText(qt_text(', Arg(_data), ')); }')
+  else
+    doText(_data)
+  end
+end
+
 func doClear(_data)
   if(is_qt_project())
     println(qtTarget(), '->clear();')

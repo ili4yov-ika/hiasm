@@ -447,6 +447,7 @@
     "MacOSFlagContainer": ["Nested scheme for macOS", "Вложенная схема для macOS"],
     "OtherOSFlagContainer": ["Nested scheme for other operating systems", "Вложенная схема для другой ОС"],
     "TsExport": ["Exports scheme strings for Qt Linguist", "Экспортирует строки схемы в Qt Linguist"],
+    "TsImport": ["Imports a Qt Linguist TS file", "Импортирует файл TS из Qt Linguist"],
     "TranslationCatalog": ["Loads Qt translation catalogs", "Загружает каталоги переводов Qt"],
     "TranslateText": ["Translates text from the active Qt catalog", "Переводит текст из активного каталога Qt"],
     "MediaPlayer": ["Playing WAV, MP3, WMA and AVI files", "Проигрывание WAV, MP3, WMA и AVI файлов"],

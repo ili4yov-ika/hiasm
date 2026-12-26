@@ -112,6 +112,21 @@ FASM_EXPORT void FasmLoad(const wchar_t *path, Event loaded, Event failed) {
     else emitText(failed, error);
 }
 
+FASM_EXPORT void FasmImportTs(const wchar_t *path, Event imported, Event failed) {
+    const auto error = HiasmLinguist::catalog().importTs(text(path).trimmed());
+    if (error.isEmpty()) emitText(imported, HiasmLinguist::catalog().language());
+    else emitText(failed, error);
+}
+
+FASM_EXPORT const wchar_t *FasmPathArgument(std::uintptr_t value, ValueKind kind, const wchar_t *fallback) {
+    const auto *path = reinterpret_cast<const wchar_t *>(value);
+    return kind == Text && !text(path).trimmed().isEmpty() ? path : fallback;
+}
+
+FASM_EXPORT wchar_t *FasmResolveSchemePath(const wchar_t *path) {
+    return ownedText(QDir::current().absoluteFilePath(text(path)));
+}
+
 FASM_EXPORT void FasmClear() { HiasmLinguist::catalog().clear(); }
 
 FASM_EXPORT wchar_t *FasmLanguage() { return ownedText(HiasmLinguist::catalog().language()); }
@@ -128,6 +143,17 @@ FASM_EXPORT void FasmExport(const wchar_t *path, const wchar_t *language, const 
 
 FASM_EXPORT wchar_t *FasmTranslate(const wchar_t *context, const wchar_t *source, const wchar_t *comment, int count) {
     return ownedText(HiasmLinguist::catalog().text(text(context), text(source), text(comment), count));
+}
+
+FASM_EXPORT wchar_t *FasmTranslateUi(const wchar_t *source, int multiline) {
+    auto key = text(source);
+    if (multiline) key.replace(QStringLiteral("\r\n"), QStringLiteral("\n"));
+    auto translated = HiasmLinguist::catalog().text(QStringLiteral("HiAsmProject"), key, {}, -1);
+    if (multiline) {
+        translated.replace(QStringLiteral("\r\n"), QStringLiteral("\n"));
+        translated.replace(QStringLiteral("\n"), QStringLiteral("\r\n"));
+    }
+    return ownedText(translated);
 }
 
 FASM_EXPORT wchar_t *FasmWindowText(HWND window) {
@@ -173,17 +199,22 @@ FASM_EXPORT void FasmDialog(HWND parent, int save, const wchar_t *title, const w
     filter.replace(QStringLiteral("\r\n"), QString(QChar(0)));
     filter.replace(u'|', QChar(0));
     auto fields = filter.split(QChar(0), Qt::SkipEmptyParts);
-    for (qsizetype i = 1; i < fields.size(); i += 2)
-        fields[i].replace(u' ', u';');
+    auto &catalog = HiasmLinguist::catalog();
+    const auto context = QStringLiteral("HiAsmProject");
+    for (qsizetype i = 0; i + 1 < fields.size(); i += 2) {
+        fields[i] = catalog.text(context, fields[i], {}, -1);
+        fields[i + 1].replace(u' ', u';');
+    }
     filter = fields.join(QChar(0)) + QChar(0);
     filter += QChar(0);
+    const auto translatedTitle = catalog.text(context, text(title), {}, -1);
     const auto file = text(initial);
     std::wstring name(32768, 0);
     file.left(qsizetype(name.size()) - 1).toWCharArray(name.data());
     OPENFILENAMEW dialog{};
     dialog.lStructSize = sizeof(dialog);
     dialog.hwndOwner = parent;
-    dialog.lpstrTitle = title;
+    dialog.lpstrTitle = reinterpret_cast<const wchar_t *>(translatedTitle.utf16());
     dialog.lpstrFilter = reinterpret_cast<const wchar_t *>(filter.utf16());
     dialog.lpstrFile = name.data();
     dialog.lpstrInitialDir = directory;

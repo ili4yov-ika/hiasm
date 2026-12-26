@@ -1,4 +1,10 @@
+include('qtPackageArgs')
+
 func doWrite(_data)
+  if(is_qt_project())
+    println('std::cout << qt_mst_value(', PortInput('Data', PortPayload(_data, 'QVariant()')), ').toString().toStdString() << std::endl;')
+    return()
+  end
   // A linked Data input is read first, as ReadData does in the Delphi element; otherwise the incoming data is written.
   if(linked('Data') or isnull(_data))
     println('std::cout << ', d('Data'), ' << std::endl;')

@@ -9,6 +9,10 @@
 
 namespace PackagePorts {
 
+inline bool nestedPanel(const QString &pack, const QString &name) {
+    return pack == "fasm2" && name == "Panel";
+}
+
 inline const QSet<QByteArray> network{"Host", "HTTP_Get", "HTTPS_Get", "FTPS_Client",
     "NetInterfaces", "HTTP_PostBuilder", "URLBuilder"};
 inline const QSet<QByteArray> sockets{"TCP_Server", "TCP_ServerEx", "TCP_Client", "UDP"};
@@ -35,7 +39,7 @@ inline const QSet<QByteArray> logical{"Math", "CounterEx", "Random", "MathParse"
     "Between", "For", "Repeat", "IntToBits", "BitsToInt", "FastMathParse"};
 inline const QSet<QByteArray> arrays{"IntegerArray", "RealArray", "CharArray", "ArrayEnum", "ArrayRW", "Matrix",
     "MatrixRW", "ArrayFilterRepeats", "ArrayCountRepeats", "ArraySort", "ArrayFind", "ArraySum", "ArrayMathStat"};
-inline const QSet<QByteArray> tools{"Hub", "GetIndexData", "DoData", "EventFromData", "Memory", "ChanelToIndex",
+inline const QSet<QByteArray> tools{"StringBuilder", "Hub", "GetIndexData", "DoData", "EventFromData", "Memory", "ChanelToIndex",
     "IndexToChanel", "Case", "Switch", "Stack", "SampleDelta", "MemFifo", "ChangeMon", "GlobalVar",
     "TimeCounter", "KeyMask", "Informer", "Project", "VisualStrings", "MultiSetParam", "EnvVars",
     "PointXY", "Rect", "PointInRect", "PointInRectParam", "CrossLine", "Convertor", "ConvertorEx", "DateConvertor",
@@ -49,7 +53,7 @@ inline const QSet<QByteArray> fileTools{"Dir", "DirTools", "FileTools", "FilePar
     "FileAttributes", "ShortCut", "Ini", "GlobalVar", "GVarContainer", "Browse", "FilesContextMenu",
     "FileSecurity", "ChangeFileSecurity", "FSOwner", "SIDConvertor", "SIDInfo"};
 inline const QSet<QByteArray> fileStreams{"FileStream", "MemoryStream", "DataToFile", "StreamCopy",
-    "StreamConvertor", "TempFileStream", "SharedStream", "StreamArray", "StreamPack", "StreamUnPack",
+    "StreamConvertor", "Stream2Hex", "TempFileStream", "SharedStream", "StreamArray", "StreamPack", "StreamUnPack",
     "ZLIB", "LZH", "LZMA"};
 inline const QSet<QByteArray> storage{"SStorage_DS", "STG_Enumerator", "STG_Pack", "STG_Merge",
     "STG_CreateFolder", "STG_Rename", "STG_MoveTo", "STG_CopyTo", "STG_Delete", "STG_GetSize",
@@ -59,12 +63,16 @@ inline const QSet<QByteArray> multimedia{"MediaPlayer", "PlaySound", "WaveArray"
 inline const QSet<QByteArray> audioProcessors{"SoundBuffer", "VolumeDetector", "VolumeSummator",
     "VolumeSmoothing", "VolumeEdge", "VolumeComparator"};
 inline const QSet<QByteArray> serial{"COM", "COMEX", "EnumCOM", "SerialPort"};
-inline const QSet<QByteArray> linguist{"TsExport", "TranslationCatalog", "TranslateText"};
+inline const QSet<QByteArray> linguist{"TsExport", "TsImport", "TranslationCatalog", "TranslateText"};
 inline const QSet<QByteArray> designerWidgets{
     "ToolButton", "CommandLinkButton", "DialogButtonBox", "ListView", "ModelTreeView", "TableView", "ColumnView",
     "UndoView", "Frame", "MdiArea", "DockWidget", "FontComboBox", "DoubleSpinBox", "TimeEdit", "DateEdit",
     "DateTimeEdit", "Dial", "KeySequenceEdit", "TextBrowser", "GraphicsView", "CalendarWidget", "LCDNumber", "OpenGLWidget"
 };
+
+inline bool designerWidget(const QString &pack, const QByteArray &name) {
+    return (pack == "cpp" || pack == "fasm2") && designerWidgets.contains(name);
+}
 
 inline int dockAlignment(int area) {
     constexpr int sides[]{HiasmAlign::Left, HiasmAlign::Right, HiasmAlign::Top, HiasmAlign::Bottom};
@@ -86,7 +94,8 @@ inline PlatformFlag containerFlag(const QByteArray &name) {
     return name.endsWith(suffix) ? platformFlags.value(name.chopped(suffix.size())) : PlatformFlag::None;
 }
 
-inline bool matchesPlatform(PlatformFlag flag) {
+inline bool matchesPlatform(PlatformFlag flag, bool windowsTarget = false) {
+    if (windowsTarget) return flag == PlatformFlag::Win32;
 #if defined(Q_OS_WIN)
     constexpr auto platform = PlatformFlag::Win32;
 #elif defined(Q_OS_MACOS)
@@ -106,7 +115,7 @@ inline bool platformControl(const QByteArray &name) {
     return platformFlags.contains(name) || containerFlag(name) != PlatformFlag::None || name == "PlatformFlagFrame";
 }
 
-inline void pruneInactivePlatformSchemes(SchemeDiagram &diagram) {
+inline void pruneInactivePlatformSchemes(SchemeDiagram &diagram, bool windowsTarget = false) {
     enum class LayerContents { All, Frame, None };
     QList<LayerContents> modes(diagram.layers.size(), LayerContents::All);
     for (qsizetype i = 0; i < diagram.layers.size(); ++i) {
@@ -117,7 +126,7 @@ inline void pruneInactivePlatformSchemes(SchemeDiagram &diagram) {
                 for (const int child : element.childLayers) modes[child] = LayerContents::None;
             } else {
                 const auto flag = containerFlag(element.name.toUtf8());
-                if (flag != PlatformFlag::None && !matchesPlatform(flag))
+                if (flag != PlatformFlag::None && !matchesPlatform(flag, windowsTarget))
                     for (const int child : element.childLayers) modes[child] = LayerContents::Frame;
             }
         }

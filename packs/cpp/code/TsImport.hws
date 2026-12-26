@@ -1,0 +1,12 @@
+include('qtPackageArgs')
+
+func doImport(_data)
+  println('{ const auto path = qt_text(', PortPayload(_data, 'QString()'), ').trimmed();')
+  println('const auto error = HiasmLinguist::catalog().importTs(path.isEmpty() ? ',
+    PortText('FileName', cstr(get('FileName'))), ' : path);')
+  println('if (error.isEmpty()) {')
+  event(onImport, 'HiasmLinguist::catalog().language()')
+  println('} else {')
+  event(onError, 'error')
+  println('} }')
+end

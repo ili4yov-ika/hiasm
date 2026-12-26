@@ -133,6 +133,7 @@ if(BUILD_TESTING)
     target_include_directories(qt_main_dialogs_test PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(qt_main_dialogs_test PRIVATE hiasm-qt-window Qt6::Test)
     add_test(NAME qt_main_dialogs COMMAND qt_main_dialogs_test)
+    add_test(NAME qt_path_properties COMMAND qt_main_dialogs_test --path-properties)
     add_test(NAME qt_tools_menu COMMAND qt_main_dialogs_test --tools)
     add_test(NAME qt_quick_panels COMMAND qt_main_dialogs_test --quick-panels)
     qt_add_executable(qt_scheme_editor_test "${PROJECT_SOURCE_DIR}/tests/qt_scheme_editor_test.cpp")
@@ -151,7 +152,7 @@ if(BUILD_TESTING)
     target_include_directories(qt_external_form_test PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(qt_external_form_test PRIVATE hiasm-qt-window)
     add_test(NAME qt_external_form COMMAND qt_external_form_test "${PROJECT_SOURCE_DIR}/packs/cpp")
-    set(qt_tests qt_form_hierarchy qt_form_editor qt_floating_form qt_main_window qt_main_window_scheme qt_main_dialogs qt_tools_menu qt_quick_panels qt_scheme_editor
+    set(qt_tests qt_form_hierarchy qt_form_editor qt_floating_form qt_main_window qt_main_window_scheme qt_main_dialogs qt_path_properties qt_tools_menu qt_quick_panels qt_scheme_editor
         qt_core_image qt_core_expander qt_core_sdkedit qt_core_layout qt_external_form)
     set_tests_properties(${qt_tests} PROPERTIES TIMEOUT 15
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen")

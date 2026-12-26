@@ -108,32 +108,10 @@ QString packPath() {
     return {};
 }
 
-int compile(const QString &scheme, const QString &output, bool generateOnly, bool debug) {
-    QFile file(scheme);
-    if (!file.open(QIODevice::ReadOnly)) fail(scheme + ": " + file.errorString());
-    const auto bytes = file.readAll();
-    if (bytes.contains('\0') || (bytes.startsWith("\xef\xbb\xbf") && !bytes.isValidUtf8()))
-        fail(QStringLiteral("Invalid scheme encoding"));
-    QString text = decodePackageText(bytes);
-    text.replace(QStringLiteral("\r\n"), QStringLiteral("\n")).replace(u'\r', u'\n');
-    const auto package = resolveSchemePack(schemePackage(text));
-    if (package == "fasm2" && buildFasmScheme(text, QFileInfo(scheme).completeBaseName(), output, generateOnly, debug))
-        return 0;
-    if (!package.isEmpty() && package != "cpp" && package != "_base" && package != "web" && package != "modules") {
-        const auto diagram = readSchemeDiagram(text);
-        if (diagram.errorLine) fail(QStringLiteral("Invalid scheme at line %1").arg(diagram.errorLine));
-        const auto legacy = legacyProject(package, diagram);
-        if (!legacy.directory.isEmpty()) {
-            if (generateOnly) fail(QStringLiteral("HiAsm 4 produces a multi-file project. Use --build to compile it."));
-            if (debug && !legacyDebugEntry(package, legacy.entry))
-                fail(QStringLiteral("Scheme debugging is unavailable for this HiAsm 4 project type."));
-            buildLegacyScheme(legacy, diagram, QFileInfo(scheme).completeBaseName(), output, debug);
-            QTextStream(stdout) << output << Qt::endl;
-            return 0;
-        }
-        fail(QStringLiteral("Package %1 is not configured. Check HIASM4_ROOTS or packs/_hiasm4/paths.ini.").arg(package));
-    }
-    const QString packs = packPath();
+void compileCpp(const QString &text, const QString &name, const QString &output, bool generateOnly, bool debug,
+                bool componentModule = false) {
+    const auto cppPackage = componentModule ? nativePackagePath("cpp") : QString();
+    const QString packs = cppPackage.isEmpty() ? packPath() : QFileInfo(cppPackage).absolutePath();
     const QString compilerDir = QDir(packs).absoluteFilePath("cpp/compiler");
 #ifdef Q_OS_WIN
     const QString libName = "/CodeGen.dll";
@@ -148,8 +126,30 @@ int compile(const QString &scheme, const QString &output, bool generateOnly, boo
     QString library = compilerDir + libName;
     if (!QFileInfo::exists(library))
         library = QCoreApplication::applicationDirPath() + "/packs/cpp/compiler" + libName;
-    const auto generated = generateCppScheme(text, packs, library, QFileInfo(scheme).completeBaseName(), debug);
-    if (generateOnly || textArtifact(generated.type)) { writeFile(output, generated.source); return 0; }
+    auto generated = generateCppScheme(text, packs, library, name, debug, componentModule);
+    if (componentModule) {
+        const QByteArray entry = "int main(int argc, char **argv)";
+        if (generated.type != ProjectType::Form || generated.source.count(entry) != 1)
+            fail(QStringLiteral("FASM2 components require a MainForm entry."));
+        generated.source.replace(entry, "static int hiasmFasm2Main(int argc, char **argv)");
+        generated.source += "\n#include <windows.h>\n#include <shellapi.h>\n"
+            "extern \"C\" __declspec(dllexport) int HiasmRunComponents() {\n"
+            "    int argc = 0;\n"
+            "    auto *arguments = CommandLineToArgvW(GetCommandLineW(), &argc);\n"
+            "    if (!arguments) return 1;\n"
+            "    QList<QByteArray> encoded;\n"
+            "    for (int i = 0; i < argc; ++i) encoded.append(QString::fromWCharArray(arguments[i]).toLocal8Bit());\n"
+            "    LocalFree(arguments);\n"
+            "    QList<char *> argv;\n"
+            "    for (auto &argument : encoded) argv.append(argument.data());\n"
+            "    argv.append(nullptr);\n"
+            "    return hiasmFasm2Main(argc, argv.data());\n"
+            "}\n";
+    }
+    if (generateOnly || textArtifact(generated.type)) {
+        writeFile(output, generated.source);
+        return;
+    }
 
     QTemporaryDir temp;
     if (!temp.isValid()) fail(temp.errorString());
@@ -187,6 +187,7 @@ int compile(const QString &scheme, const QString &output, bool generateOnly, boo
                     "-DHIASM_SUFFIX=" + artifactSuffix(generated.type),
                     QString("-DHIASM_CORE=") + (generated.core ? "ON" : "OFF"),
                     QString("-DHIASM_CONSOLE=") + (generated.gui ? "OFF" : "ON")};
+    if (componentModule) configure << "-DHIASM_FASM2_COMPONENTS=ON";
     if (generated.sdkControl) configure << "-DHIASM_SDK_CONTROL=ON";
     if (generated.activeX) configure << "-DHIASM_ACTIVEX=ON";
     if (generated.taskProgress) configure << "-DHIASM_TASK_PROGRESS=ON";
@@ -231,7 +232,7 @@ int compile(const QString &scheme, const QString &output, bool generateOnly, boo
 #endif
     execute(cmake, configure, env);
     execute(cmake, {"--build", build, "--config", config}, env);
-    const auto executable = build + "/program" + artifactSuffix(generated.type);
+    const auto executable = build + "/program" + (componentModule ? QStringLiteral(".dll") : artifactSuffix(generated.type));
 #ifdef Q_OS_WIN
     const auto destination = QFileInfo(output).absoluteDir();
     if (!destination.mkpath("."))
@@ -266,9 +267,40 @@ int compile(const QString &scheme, const QString &output, bool generateOnly, boo
         if (chunk.isEmpty() || result.write(chunk) != chunk.size()) fail(QStringLiteral("Failed to copy executable"));
     }
     if (!result.setPermissions(binary.permissions()) || !result.commit()) fail(result.errorString());
-    QTextStream(stdout) << output << Qt::endl;
+    if (!componentModule) QTextStream(stdout) << output << Qt::endl;
+}
+
+int compile(const QString &scheme, const QString &output, bool generateOnly, bool debug) {
+    QFile file(scheme);
+    if (!file.open(QIODevice::ReadOnly)) fail(scheme + ": " + file.errorString());
+    const auto bytes = file.readAll();
+    if (bytes.contains('\0') || (bytes.startsWith("\xef\xbb\xbf") && !bytes.isValidUtf8()))
+        fail(QStringLiteral("Invalid scheme encoding"));
+    QString text = decodePackageText(bytes);
+    text.replace(QStringLiteral("\r\n"), QStringLiteral("\n")).replace(u'\r', u'\n');
+    const auto package = resolveSchemePack(schemePackage(text));
+    const auto name = QFileInfo(scheme).completeBaseName();
+    if (package == "fasm2" && buildFasmScheme(text, name, output, generateOnly, debug)) return 0;
+    if (!package.isEmpty() && package != "cpp" && package != "_base" && package != "web" && package != "modules") {
+        const auto diagram = readSchemeDiagram(text);
+        if (diagram.errorLine) fail(QStringLiteral("Invalid scheme at line %1").arg(diagram.errorLine));
+        const auto legacy = legacyProject(package, diagram);
+        if (legacy.directory.isEmpty())
+            fail(QStringLiteral("Package %1 is not configured. Check HIASM4_ROOTS or packs/_hiasm4/paths.ini.").arg(package));
+        if (generateOnly) fail(QStringLiteral("HiAsm 4 produces a multi-file project. Use --build to compile it."));
+        if (debug && !legacyDebugEntry(package, legacy.entry))
+            fail(QStringLiteral("Scheme debugging is unavailable for this HiAsm 4 project type."));
+        buildLegacyScheme(legacy, diagram, name, output, debug);
+        QTextStream(stdout) << output << Qt::endl;
+    } else {
+        compileCpp(text, name, output, generateOnly, debug);
+    }
     return 0;
 }
+}
+
+void buildFasm2ComponentModule(const QString &source, const QString &name, const QString &output, bool generateOnly) {
+    compileCpp(source, name, output, generateOnly, false, true);
 }
 
 int buildSchemeCommand(const QStringList &args, bool generateOnly, bool debug) {

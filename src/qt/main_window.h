@@ -85,6 +85,8 @@ private:
     void addEditor(SchemeEditor *editor);
     void createFromTemplate(const QString &templatePath);
     SchemeEditor *currentEditor() const;
+    std::shared_ptr<QTemporaryDir> draftWorkspace(SchemeEditor *editor);
+    void addPathPropertyEditors(QTreeWidgetItem *item, const QString &name, const QString &value, const QString &mode);
     bool saveEditor(SchemeEditor *editor, const QString &fileName, bool copy = false);
     bool saveEditorAs(SchemeEditor *editor);
     bool confirmClose(SchemeEditor *editor);
@@ -98,7 +100,8 @@ private:
     void setDebugPaused(bool paused);
     void resumeDebugging(bool step);
     bool recordTrace(const QByteArray &line, LaunchMode mode);
-    void addTrace(int source, const QString &sourcePort, int target, const QString &targetPort, bool paused, LaunchMode mode);
+    void addTrace(int source, const QString &sourcePort, int target, const QString &targetPort, bool paused, LaunchMode mode,
+                  const QString &sourceName = {}, const QString &targetName = {});
     void focusTrace(QTreeWidgetItem *item);
     void showBuildError(const QString &scheme, const QString &message, int line = 0);
     void updateProjectPanels();
@@ -114,6 +117,7 @@ private:
     QPointer<SchemeEditor> buildErrorEditor_;
     QPointer<SchemeEditor> debugEditor_;
     std::unique_ptr<LegacyDebugSession> legacyDebug_;
+    QHash<int, QString> traceElementNames_;
     int debugRevision_ = -1;
     quint64 traceSequence_ = 0;
     bool debugPaused_ = false;

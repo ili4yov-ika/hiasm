@@ -9,6 +9,7 @@ Clears the list=Очищает список
 Appends text without inserting a line break=Добавляет текст без вставки перевода строки
 Removes a line from the list. The line number is retrieved from the stream (0 is the first line)=Удаляет строку из списка. Номер строки извлекается из потока (0 - первая строка)
 Initializes the list with strings in the form: <String1,String2,...>=Инициализирует список строками в виде: <Строка1,Строка2,...>
+Sets the text without firing onChange=Задаёт текст без вызова onChange
 Loads a list of strings from a file=Загружает список строк из файла
 Saves a list of strings to a file=Сохраняет список строк в файле
 Replaces selected text=Заменяет выделенный текст

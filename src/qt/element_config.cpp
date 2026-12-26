@@ -1,7 +1,9 @@
 #include "element_config.h"
 #include "appearance.h"
 #include "scheme_diagram.h"
+#include "package_ports.h"
 #include "package_paths.h"
+#include "../RTCG/fasm2_elements.h"
 #include <QCoreApplication>
 #include <QCursor>
 #include <QDir>
@@ -31,11 +33,21 @@ void load(ElementConfig &config, const QDir &packs, const QString &pack, const Q
         return;
     }
     if (visited.contains(name.toLower()) || !config.error.isEmpty()) return;
-    visited.insert(name.toLower());
     const auto directory = packageDirectory(packs.path(), pack);
-    const auto fileStem = pack == "cpp" && name.compare(QStringLiteral("MemFifo"), Qt::CaseInsensitive) == 0
-        ? QStringLiteral("MemFifo") : name;
+    auto fileStem = name;
+    if (pack == "cpp" || pack == "fasm2")
+        for (const auto *canonical : {"MemFifo", "Ini"})
+            if (name.compare(canonical, Qt::CaseInsensitive) == 0) fileStem = QString::fromLatin1(canonical);
     QFile file(directory + "/conf/" + fileStem + ".ini");
+    if (pack == "fasm2" && !legacy &&
+        (!file.exists() || (name != "PlatformFlagFrame" && !supportsFasm2Element(name.toStdString())))) {
+        const auto cpp = nativePackagePath("cpp");
+        if (!cpp.isEmpty() && QFileInfo::exists(cpp + "/conf/" + fileStem + ".ini")) {
+            load(config, QFileInfo(cpp).absoluteDir(), "cpp", name, visited, false, language);
+            return;
+        }
+    }
+    visited.insert(name.toLower());
     if (!file.exists() && pack == "cpp" && !legacy) {
         const auto custom = directory + "/user-elements/" + name + ".ini";
         if (QFileInfo::exists(custom)) {
@@ -167,6 +179,30 @@ ElementConfig localizedElementConfig(const QString &packs, const QString &pack, 
     QSet<QString> visited;
     load(result, QDir(packs), pack, element, visited, false, language);
     return result;
+}
+
+bool interfaceTextProperty(const QString &element, const ElementConfig &config, const QByteArray &property) {
+    static const QSet<QByteArray> widgetText{"caption", "text", "hint", "title", "description", "placeholdertext",
+        "tooltip", "statustip", "whatsthis", "accessiblename", "accessibledescription", "emptylabel", "label",
+        "strings", "items", "lines", "columns", "headers", "tabs", "html", "stringsstrlst", "autocompstrings"};
+    const auto name = property.toLower();
+    if (!config.editClass.isEmpty() && widgetText.contains(name)) return true;
+
+    // These elements display text without a representation in the form designer.
+    static const QHash<QString, QSet<QByteArray>> displayText{
+        {"Message", {"caption", "message"}}, {"RT_Message", {"caption", "message"}},
+        {"hcMessage", {"caption", "message"}}, {"InputBox", {"caption", "prompt", "text"}},
+        {"ODialog", {"title"}}, {"SDialog", {"title"}}, {"Browse", {"title"}},
+        {"hcOpenDialog", {"title"}}, {"hcSaveDialog", {"title"}}, {"Printer", {"title"}},
+        {"BaloonToolTips", {"title"}}, {"TrayIcon", {"title", "text", "hint"}},
+        {"StatusBar", {"text", "strings"}}, {"StatusBarEx", {"text", "strings", "hintpbar"}},
+        {"Menu", {"menu"}}, {"MenuEx", {"menu"}}, {"XPMenu", {"menu"}},
+        {"PopupMenu", {"menu"}}, {"PopupMenuEx", {"menu"}},
+        {"Img_Text", {"text"}}, {"Img_TextInRect", {"text"}}, {"Gl_Text", {"text"}},
+        {"PlotMarker", {"text"}}, {"PlotSeriesMarker", {"textlist"}}, {"MST_HTML", {"titletext", "notetext"}},
+        {"Print_Text", {"text"}}};
+    const auto found = displayText.constFind(element);
+    return found != displayText.constEnd() && found->contains(name);
 }
 
 PackagePalette::PackagePalette(const QString &directory, const QString &language)
@@ -352,7 +388,7 @@ QList<ConfigPort> schemeElementPorts(const QString &packs, const QString &pack, 
             const bool polymorphic = config.className == "EditPoliMulti";
             for (auto &p : ports)
                 if (!polymorphic || !p.name.startsWith("##")) p.kind = p.kind % 2 ? p.kind + 1 : p.kind - 1;
-            if (pack == "cpp" && element.name == "DockWidget") {
+            if ((pack == "cpp" && element.name == "DockWidget") || PackagePorts::nestedPanel(pack, element.name)) {
                 auto native = elementPorts(owner, element.properties);
                 for (const auto &port : ports)
                     if (std::none_of(native.cbegin(), native.cend(), [&](const ConfigPort &p) {
@@ -375,6 +411,10 @@ QIcon elementIcon(const QString &packs, const QString &pack, const QString &name
         const auto base = directory + "/icon/" + name;
         for (const auto *suffix : {".ico", ".png"})
             if (QFileInfo::exists(base + suffix)) return QIcon(base + suffix);
+    }
+    if (pack == "fasm2") {
+        const auto cpp = nativePackagePath("cpp");
+        if (!cpp.isEmpty()) return elementIcon(QFileInfo(cpp).absolutePath(), "cpp", name);
     }
     return {};
 }

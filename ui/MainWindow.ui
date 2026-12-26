@@ -165,7 +165,10 @@
     <addaction name="actionPackages"/><addaction name="actionElementEditor"/><addaction name="separator"/>
     <addaction name="actionSchemeStatistics"/><addaction name="actionScreenshot"/>
    </widget>
-   <widget class="QMenu" name="viewMenu"><property name="title"><string>View</string></property><addaction name="actionFormEdit"/><addaction name="actionExternalFormEdit"/></widget>
+   <widget class="QMenu" name="viewMenu"><property name="title"><string>View</string></property>
+    <addaction name="actionShowDiagram"/><addaction name="actionShowSource"/>
+    <addaction name="actionFormEdit"/><addaction name="actionExternalFormEdit"/>
+   </widget>
    <widget class="QMenu" name="helpMenu"><property name="title"><string>Help</string></property><addaction name="actionHelp"/><addaction name="actionAbout"/></widget>
    <addaction name="fileMenu"/><addaction name="editMenu"/><addaction name="editorMenu"/><addaction name="runMenu"/><addaction name="serviceMenu"/><addaction name="viewMenu"/><addaction name="helpMenu"/>
   </widget>
@@ -222,6 +225,8 @@
   <action name="actionAddLinkHint"><property name="text"><string>Element hint</string></property></action>
   <action name="actionShowLinkHints"><property name="text"><string>Show LH</string></property><property name="checkable"><bool>true</bool></property></action>
   <action name="actionRemoveLinkHint"><property name="text"><string>Remove LH</string></property></action>
+  <action name="actionShowDiagram"><property name="text"><string>Diagram</string></property></action>
+  <action name="actionShowSource"><property name="text"><string>Source</string></property></action>
   <action name="actionFormEdit"><property name="text"><string>Form editor</string></property><property name="checkable"><bool>true</bool></property></action>
   <action name="actionExternalFormEdit"><property name="text"><string>External Delphi form editor</string></property></action>
   <action name="actionBindEdges"><property name="text"><string>Snap to edges</string></property><property name="checkable"><bool>true</bool></property><property name="enabled"><bool>false</bool></property></action>

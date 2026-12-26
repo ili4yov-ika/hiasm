@@ -98,10 +98,13 @@ int checkDebugging(HiasmQtMainWindow &window, const QString &scheme) {
     debugButton->click();
     DEBUG_CHECK(waitUntil([&] { return step->isEnabled() || debug->isEnabled(); }) && step->isEnabled());
     DEBUG_CHECK(stop->isEnabled() && resume->isEnabled() && trace->topLevelItemCount() == 1 && highlighted());
-    DEBUG_CHECK(trace->topLevelItem(0)->text(1) == "1.onCreate" && trace->topLevelItem(0)->text(2) == "2.doEvent1");
+    DEBUG_CHECK(trace->topLevelItem(0)->text(1) == "MainForm1.onCreate" &&
+        trace->topLevelItem(0)->text(2) == "Hub2.doEvent1");
+    DEBUG_CHECK(status->text() == "Paused at MainForm1.onCreate");
     step->click();
     DEBUG_CHECK(waitUntil([&] { return step->isEnabled() || debug->isEnabled(); }) && step->isEnabled());
-    DEBUG_CHECK(trace->topLevelItemCount() == 2 && trace->topLevelItem(1)->text(1) == "2.onEvent1");
+    DEBUG_CHECK(trace->topLevelItemCount() == 2 && trace->topLevelItem(1)->text(1) == "Hub2.onEvent1" &&
+        trace->topLevelItem(1)->text(2) == "DoData3.doData");
     resume->click();
     DEBUG_CHECK(waitUntil([&] { return debug->isEnabled(); }) && !stop->isEnabled());
     DEBUG_CHECK(trace->topLevelItemCount() == 4 && log->toPlainText().contains("Process exited with code 0."));
@@ -112,6 +115,7 @@ int checkDebugging(HiasmQtMainWindow &window, const QString &scheme) {
     action("actionTrace")->trigger();
     DEBUG_CHECK(waitUntil([&] { return debug->isEnabled(); }) && !step->isEnabled());
     DEBUG_CHECK(trace->topLevelItemCount() == 4 && !highlighted());
+    DEBUG_CHECK(trace->topLevelItem(3)->text(2) == "MainForm1.doClose");
     trace->itemActivated(trace->topLevelItem(0), 0);
     DEBUG_CHECK(highlighted());
 

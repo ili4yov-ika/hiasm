@@ -67,6 +67,7 @@ private:
         QRect requested;
         bool frozen = false;
         QWidget *dockContent = nullptr;
+        bool panelContainer = false;
     };
     struct Group { QWidget *parent; QList<int> controls; QScrollArea *scroll; };
     void arrange();

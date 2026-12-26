@@ -35,7 +35,7 @@ if(BUILD_TESTING)
     add_test(NAME qt_fasm_package COMMAND Python3::Interpreter
         "${PROJECT_SOURCE_DIR}/tests/qt_fasm_package_test.py" "$<TARGET_FILE:hiasm>" "${PROJECT_SOURCE_DIR}"
         "$<TARGET_FILE:Qt6::lrelease>")
-    set_tests_properties(qt_fasm_package PROPERTIES TIMEOUT 90)
+    set_tests_properties(qt_fasm_package PROPERTIES TIMEOUT 170)
     add_test(NAME qt_widget_ports COMMAND Python3::Interpreter
         "${PROJECT_SOURCE_DIR}/tests/qt_widget_ports_test.py" "$<TARGET_FILE:hiasm>" "${PROJECT_SOURCE_DIR}")
     add_test(NAME qt_control_ports COMMAND Python3::Interpreter

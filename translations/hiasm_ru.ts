@@ -24,6 +24,11 @@
     <message><source>Could not save the screenshot.</source><translation>Не удалось сохранить скриншот.</translation></message>
     <message><source>Screenshot saved to %1.</source><translation>Скриншот сохранён в %1.</translation></message>
     <message><source>Choose color</source><translation>Выбор цвета</translation></message>
+    <message><source>Choose a file</source><translation>Выбор файла</translation></message>
+    <message><source>Choose a directory</source><translation>Выбор папки</translation></message>
+    <message><source>(relative path)</source><translation>(относительный путь)</translation></message>
+    <message><source>Resolve the path from the scheme directory.</source><translation>Отсчитывать путь от папки схемы.</translation></message>
+    <message><source>This path cannot be made relative to the scheme directory.</source><translation>Этот путь нельзя сделать относительным к папке схемы.</translation></message>
     <message><source>(for the dark theme)</source><translation>(для тёмной темы)</translation></message>
     <message><source>Use the light theme color</source><translation>Как в светлой теме</translation></message>
     <message><source>Data editor</source><translation>Редактор данных</translation></message>
@@ -168,6 +173,8 @@
     <message><source>Created %1. Configuration: %2. RTCG: %3.</source><translation>Создан элемент %1. Конфигурация — %2. Исходник RTCG — %3.</translation></message>
     <message><source>Custom elements</source><translation>Пользовательские элементы</translation></message>
     <message><source>View</source><translation>Вид</translation></message>
+    <message><source>Diagram</source><translation>Схема</translation></message>
+    <message><source>Source</source><translation>Исходник</translation></message>
     <message><source>Help</source><translation>Справка</translation></message>
     <message><source>Main toolbar</source><translation>Основная панель</translation></message>
     <message><source>Core</source><translation>Core</translation></message>
@@ -493,6 +500,8 @@ Double-click to open the nested scheme</source><translation>%1 (%2)
     <message><source>Size</source><translation>Размер</translation></message>
     <message><source>Zero uses the current theme's splitter size.</source><translation>Ноль использует размер разделителя из текущей темы.</translation></message>
     <message><source>Show captions</source><translation>Показывать заголовки</translation></message>
+    <message><source>Show editor tabs</source><translation>Показывать вкладки редактора</translation></message>
+    <message><source>Show the Diagram, Source and Form tabs above the workspace.</source><translation>Показывать вкладки «Схема», «Исходник» и «Форма» над рабочим полем.</translation></message>
     <message><source>Place immediately</source><translation>Авто нажатие</translation></message>
     <message><source>Add at the default position when an element is clicked.</source><translation>Щелчок по элементу сразу добавляет его на схему или форму.</translation></message>
     <message><source>Automatically collapse other groups</source><translation>Авто сворачивание</translation></message>

@@ -1,3 +1,5 @@
+include('qtStringArgs')
+
 func Build()
   fvar(s, out, start, i, j, p, name)
   s = get('Mask')
@@ -10,7 +12,11 @@ func Build()
       if(len(out) > 0)
         out = out && ' + '
       end
-      out = out && cstr(p)
+      if(is_qt_project())
+        out = out && StringText(cstr(p), '""')
+      else
+        out = out && cstr(p)
+      end
     end
     j = pos(s, '%', i + 1)
     if(j < 0)
@@ -22,7 +28,15 @@ func Build()
         if(len(out) > 0)
           out = out && ' + '
         end
-        out = out && 'std::string(hiasm_text(' && get(name) && '))'
+        if(is_qt_project())
+          if(linked(name))
+            out = out && StringText(d(name), '""')
+          else
+            out = out && 'QString()'
+          end
+        else
+          out = out && 'std::string(hiasm_text(' && get(name) && '))'
+        end
       end
       start = j + 1
       i = pos(s, '%', start)
@@ -33,20 +47,36 @@ func Build()
     if(len(out) > 0)
       out = out && ' + '
     end
-    out = out && cstr(p)
+    if(is_qt_project())
+      out = out && StringText(cstr(p), '""')
+    else
+      out = out && cstr(p)
+    end
   end
   if(len(out) == 0)
-    out = 'std::string()'
+    if(is_qt_project())
+      out = 'QString()'
+    else
+      out = 'std::string()'
+    end
   end
   return(out)
 end
 
 func doBuild(_data)
+  if(is_qt_project())
+    println(StringResult('QString()'), ' = ', Build(), ';')
+    StringOutput(onBuild, StringResult('QString()'))
+    return()
+  end
   println('auto hiasm_sb', _id_, ' = ', Build(), ';')
   event(onBuild, 'hiasm_sb' && _id_)
 end
 
 func Result()
+  if(is_qt_project() and linked('doBuild'))
+    return(StringResult('QString()'))
+  end
   if(linked('doBuild'))
     return('hiasm_sb' && _id_)
   else

@@ -10,6 +10,7 @@
 #include "package_ports.h"
 #include "studio_tools.h"
 #include "../RTCG/CGTShare.h"
+#include "../RTCG/fasm2_elements.h"
 #include "../../packs/cpp/qt/custom_widgets.h"
 #include "../../packs/cpp/qt/designer_widgets.h"
 #include "../../packs/cpp/qt/widget_theme_colors.h"
@@ -1448,11 +1449,13 @@ bool FormCanvas::setLayer(const SchemeDiagram &diagram, int layer, const QString
     };
     int frameLayer = layer;
     int frameIndex = formIndex_;
-    if (pack == "cpp" && hostName == "DockContent") {
+    const bool dockHost = pack == "cpp" && hostName == "DockContent";
+    const bool panelHost = pack == "fasm2" && hostName == "EditMulti";
+    if (dockHost || panelHost) {
         for (int i = layer - 1; i >= 0; --i) {
             const auto &siblings = diagram.layers.at(i).elements;
-            const auto owner = std::find_if(siblings.cbegin(), siblings.cend(), [layer](const SchemeElement &e) {
-                return e.name == "DockWidget" && e.child == layer;
+            const auto owner = std::find_if(siblings.cbegin(), siblings.cend(), [&](const SchemeElement &e) {
+                return e.child == layer && (dockHost ? e.name == "DockWidget" : PackagePorts::nestedPanel(pack, e.name));
             });
             if (owner == siblings.cend()) continue;
             frameLayer = i;
@@ -1461,7 +1464,7 @@ bool FormCanvas::setLayer(const SchemeDiagram &diagram, int layer, const QString
         }
     }
     const auto &host = diagram.layers.at(frameLayer).elements.at(frameIndex);
-    const bool dockLayer = frameLayer != layer;
+    const bool dockLayer = dockHost && frameLayer != layer;
     const auto cfg = configFor(host);
     const auto systemScheme = QGuiApplication::styleHints()->colorScheme();
     const auto &appearance = applicationAppearance();
@@ -1574,9 +1577,10 @@ bool FormCanvas::setLayer(const SchemeDiagram &diagram, int layer, const QString
             auto cfg = configFor(e);
             const bool pageControl = pack == "cpp" && PackagePorts::pageContainer(e.name.toUtf8());
             const bool dock = pack == "cpp" && e.name == "DockWidget";
+            const bool panel = PackagePorts::nestedPanel(pack, e.name) && !e.linkOwner;
             int propLayer = current.layer, propIndex = i;
-            if ((e.child >= 0 || dock) && current.layer == layer) childIndices_.append(i);
-            if (e.child >= 0 && !pageControl && !dock) {
+            if ((e.child >= 0 || dock || panel) && current.layer == layer) childIndices_.append(i);
+            if (e.child >= 0 && !pageControl && !dock && !panel) {
                 if (cfg.sub.isEmpty()) continue;
                 propLayer = e.child;
                 propIndex = hostIndex(diagram.layers.at(propLayer), QString::fromUtf8(cfg.sub), root, pack);
@@ -1592,7 +1596,8 @@ bool FormCanvas::setLayer(const SchemeDiagram &diagram, int layer, const QString
             const auto kind = pageControl ? e.name : previewKind(target.name, cfg);
             if (kind == "Form" || kind == "Dialog" || target.name == "MainForm" ||
                 (cfg.editClass.isEmpty() && !cfg.className.startsWith("HCWE_"))) continue;
-            auto *widget = pack == "cpp" ? previewCppControl(resolved, cfg, properties, current.parent) : nullptr;
+            const bool cppControl = pack == "cpp" || (pack == "fasm2" && !fasm2ThemedControl(target.name.toStdString()));
+            auto *widget = cppControl ? previewCppControl(resolved, cfg, properties, current.parent) : nullptr;
             if (!widget) widget = previewControl(kind, properties, current.parent);
             if (!widget) continue;
             auto *dockContent = dock ? HiasmDesigner::createDockContent(widget) : nullptr;
@@ -1610,12 +1615,15 @@ bool FormCanvas::setLayer(const SchemeDiagram &diagram, int layer, const QString
             int align = properties.value("Align").toInt();
             if (!align && dock && e.child >= 0) align = PackagePorts::dockAlignment(properties.value("Area").toInt());
             controls_.append({widget, propLayer, propIndex, align, geometryFor(properties),
-                              dock || e.value("@Freeze") == "1" || target.linkOwner.has_value(), dockContent});
+                              dock || e.value("@Freeze") == "1" || target.linkOwner.has_value(), dockContent, panel});
             group.controls.append(index);
             if (current.layer == layer) activeControls_[i] = index;
             if (dockContent && e.child >= 0) {
                 const int host = hostIndex(diagram.layers.at(e.child), QStringLiteral("DockContent"), root, pack);
                 pending.append({e.child, host, dockContent, nullptr});
+            } else if (panel && e.child >= 0) {
+                const int frame = hostIndex(diagram.layers.at(e.child), QStringLiteral("EditMulti"), root, pack);
+                pending.append({e.child, frame, widget, nullptr});
             } else if (e.child >= 0 && !pageControl) {
                 auto *scroll = qobject_cast<QScrollArea *>(widget);
                 pending.append({e.child, propIndex, scroll && scroll->widget() ? scroll->widget() : widget, scroll});
@@ -1722,7 +1730,7 @@ std::optional<FormCanvas::Placement> FormCanvas::positionFor(const QString &name
     if (!identifier.match(name).hasMatch()) return {};
     const auto root = editorPackRoot(pack_);
     auto config = elementConfig(root, pack_, name);
-    if (!config.sub.isEmpty() && !(pack_ == "cpp" && PackagePorts::designerWidgets.contains(name.toUtf8()))) {
+    if (!config.sub.isEmpty() && !PackagePorts::designerWidget(pack_, name.toUtf8())) {
         if (!config.createsSdkOnInsertion()) return {};
         config = elementConfig(root, pack_, QString::fromUtf8(config.sub));
     }
@@ -1732,7 +1740,8 @@ std::optional<FormCanvas::Placement> FormCanvas::positionFor(const QString &name
     if (!properties.contains("Width") || !properties.contains("Height")) return {};
     const int hit = at ? hitControl(*at) : selected_;
     if (hit >= 0 && hit != formIndex_ && activeControls_.at(hit) >= 0) {
-        if (auto *content = controls_.at(activeControls_.at(hit)).dockContent) {
+        const auto &control = controls_.at(activeControls_.at(hit));
+        if (auto *content = control.panelContainer ? control.widget : control.dockContent) {
             const auto pos = at ? widgetPoint(content, *at) : content->rect().center();
             if (content->rect().contains(pos)) return Placement{pos, hit};
             return {};

@@ -819,6 +819,40 @@ int checkDockEditor() {
     return 0;
 }
 
+int checkFasm2PanelEditor() {
+    SchemeEditor editor(QStringLiteral("Make(FASM2)\nAdd(MainForm,1,0,0)\n{\n Width=380\n Height=260\n}\n"
+                                      "Add(Panel,2,70,20)\n{\n Left=65\n Top=40\n Width=200\n Height=100\n}\n"), {}, {});
+    editor.resize(720, 440);
+    editor.show();
+    editor.setFormView(true);
+    QApplication::processEvents();
+    auto *canvas = editor.findChild<FormCanvas *>("formDesigner");
+    auto *panel = canvas->findChild<QWidget *>("control_2");
+    CHECK(panel && panel->geometry() == QRect(65, 40, 200, 100));
+    const auto position = panel->mapTo(canvas, QPoint(27, 38));
+    CHECK(editor.armPlacement("Edit", {}));
+    drag(canvas, position, position);
+    CHECK(editor.currentLayerIndex() == 1 && editor.hasEditableForm());
+    const auto diagram = readSchemeDiagram(editor.source());
+    CHECK(!diagram.errorLine && diagram.layers.size() == 2 && diagram.layers.at(0).elements.at(1).name == "Panel");
+    const auto &contents = diagram.layers.at(1).elements;
+    CHECK(contents.size() == 2 && contents.first().name == "EditMulti");
+    const auto &child = contents.last();
+    CHECK(child.name == "Edit" && child.value("Left") == "27" && child.value("Top") == "38");
+    const auto name = QStringLiteral("control_%1").arg(child.id);
+    auto *edit = canvas->findChild<QLineEdit *>(name);
+    CHECK(edit && edit->geometry().topLeft() == QPoint(27, 38));
+    const auto from = edit->mapTo(canvas, edit->rect().center());
+    drag(canvas, from, from + QPoint(10, 10));
+    CHECK(editor.source().contains(" Left=37\n Top=48\n"));
+    editor.goToParentComponent();
+    CHECK(editor.currentLayerIndex() == 0);
+    panel = canvas->findChild<QWidget *>("control_2");
+    edit = panel ? panel->findChild<QLineEdit *>(name) : nullptr;
+    CHECK(edit && edit->parentWidget() == panel && edit->geometry().topLeft() == QPoint(37, 48));
+    return 0;
+}
+
 int checkToolbar() {
     const QStringList requested{"actionBindEdges", "actionBindCenter", "actionBindPadding", "actionParentComponent",
         "actionEditComponent", "actionDelete", "actionDebug", "actionTrace", "actionStudioSettings", "actionHelp", "actionAbout"};
@@ -1422,6 +1456,7 @@ END_SDK
     if (argc >= 4) CHECK(framePreview.grab().save(app.arguments().at(3)));
     CHECK(checkCustomWidgetPreviews() == 0);
     CHECK(checkDockEditor() == 0);
+    CHECK(checkFasm2PanelEditor() == 0);
     CHECK(checkDesignerWidgetPreviews() == 0);
     CHECK(checkFasm2FormTheme() == 0);
     CHECK(checkFormThemes() == 0);

@@ -1,3 +1,15 @@
+include('qtStringArgs')
+
+func StreamState()
+  return(PortState('HiasmFiles::StreamConversion'))
+end
+
+func doStart
+  if(is_qt_project())
+    PortStart('HiasmFiles::StreamConversion')
+  end
+end
+
 func Data(value)
   if(linked('Data'))
     return(d('Data'))
@@ -34,14 +46,26 @@ func Expr(value)
 end
 
 func doConvert(_data)
+  if(is_qt_project())
+    fvar(value)
+    value = StringArg(d('Data'), PortPayload(_data, 'QVariant()'))
+    StringOutput(onResult, StreamState() && '->convert(qt_mst_value(' && value && '), ' && get('Mode') && ', ' && cstr(get('Symbol')) && ')')
+    return()
+  end
   println('hiasm_str_state(', _id_, ') = ', Expr(_data), ';')
   event(onResult, 'hiasm_str_state(' && _id_ && ')')
 end
 
 func Position()
+  if(is_qt_project())
+    return(StreamState() && '->position')
+  end
   return('static_cast<int>(hiasm_str_state(' && _id_ && ').size())')
 end
 
 func CheckSum()
+  if(is_qt_project())
+    return(StreamState() && '->checksum')
+  end
   return('[](const std::string &s) { unsigned sum = 0; for(unsigned char c : s) sum += c; return static_cast<int>(sum & 0xFF); }(hiasm_str_state(' && _id_ && '))')
 end

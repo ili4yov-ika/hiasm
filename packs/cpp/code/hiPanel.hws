@@ -15,6 +15,7 @@ func doStart
 end
 
 func qtStart
+  fvar(sdk)
   println('{')
   println('auto *panel = new HiasmClickable<HiasmPanel>(widgetParent);')
   println('panel->caption = qt_text(', cstr(d('Caption')), ');')
@@ -42,7 +43,11 @@ func qtStart
     block.declvl()
     println('};')
   end
-  if(sys.inner_parent())
+  if(get('qtPanelChildren') != 0)
+    println('QWidget *widgetParent = panel;')
+    sdk = this.get_sdk(0)
+    sdk.run_all('dostart')
+  elseif(sys.inner_parent())
     println('QWidget *widgetParent = panel;')
     sys.run_all('dostart')
   end

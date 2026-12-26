@@ -4,6 +4,7 @@
 #include "scheme_diagram.h"
 #include "../RTCG/CGTShare.h"
 #include "../RTCG/fasm2_elements.h"
+#include "path_property.h"
 #include "../../packs/cpp/qt/widget_theme_colors.h"
 
 #include <QColor>
@@ -243,8 +244,14 @@ QJsonObject legacySnapshot(const LegacyProject &project, const SchemeDiagram &di
                     if (!dark.trimmed().isEmpty())
                         props.append(QJsonObject{{"name", "Color.Dark"}, {"type", data_color}, {"int", fasmColor(dark)}});
                 }
-                if (nativeAssembler && element.translatedProperties.contains(QString::fromUtf8(p.name), Qt::CaseInsensitive))
-                    value.insert("translate", true);
+                if (nativeAssembler) {
+                    const auto key = QString::fromUtf8(p.name);
+                    if (element.translatedProperties.contains(key, Qt::CaseInsensitive) ||
+                        ((p.type == data_str || p.type == data_list) && interfaceTextProperty(element.name, config, p.name)))
+                        value.insert("translate", true);
+                    if (PathProperty::isPath(key) && element.value(key + PathProperty::modeSuffix) == "1")
+                        value.insert("relativePath", true);
+                }
                 props.append(value);
             }
             QJsonObject json{{"class", element.name}, {"sub", QString::fromUtf8(config.sub)},
@@ -278,6 +285,9 @@ QJsonObject legacySnapshot(const LegacyProject &project, const SchemeDiagram &di
             for (const auto &p : portConfig.ports)
                 if (scheme.explicitPorts.contains(QString::fromUtf8(p.name), Qt::CaseInsensitive)) ports.append(p);
         }
+        const auto framePortCount = ports.size();
+        if (nativeAssembler && mirror && scheme.name == "Panel")
+            ports.append(elementPorts(element.config, scheme.properties));
         const auto requested = [&](const QByteArray &name) {
             if (scheme.explicitPorts.contains(QString::fromUtf8(name), Qt::CaseInsensitive)) return true;
             // Some HiAsm 4 files store a connection to an optional port without Point().
@@ -288,17 +298,18 @@ QJsonObject legacySnapshot(const LegacyProject &project, const SchemeDiagram &di
             }
             return false;
         };
-        for (const auto &p : ports) {
+        for (qsizetype i = 0; i < ports.size(); ++i) {
+            const auto &p = ports.at(i);
             if (p.kind < 1 || p.kind > 4) continue;
             if (p.optional && !requested(p.name)) continue;
-            const auto kind = mirror ? ((p.kind - 1) ^ 1) + 1 : p.kind;
+            const auto kind = mirror && i < framePortCount ? ((p.kind - 1) ^ 1) + 1 : p.kind;
             QByteArray dpe, legacyName = p.name;
             if (!p.propertySuffix.isEmpty())
                 legacyName += QByteArray::number(property(scheme, element.config, p.propertySuffix).toInt());
             static const QList<QByteArray> multiNames{"doWork", "OnEvent", "getVar", "_Data"};
             static const QList<QByteArray> frameNames{"onEvent", "doWork", "Var", "Data"};
-            if (portConfig.className == "EditMultiEx") dpe = multiNames.at(kind - 1);
-            else if (portConfig.className == "EditMulti") dpe = frameNames.at(p.kind - 1);
+            if (i < framePortCount && portConfig.className == "EditMultiEx") dpe = multiNames.at(kind - 1);
+            else if (i < framePortCount && portConfig.className == "EditMulti") dpe = frameNames.at(p.kind - 1);
             else if (element.classIndex == CI_DPElement || element.classIndex == CI_DPLElement) {
                 const auto fields = element.config.sub.split(',').value(kind - 1).split('|');
                 dpe = element.classIndex == CI_DPElement ? fields.value(1) : fields.value(0);

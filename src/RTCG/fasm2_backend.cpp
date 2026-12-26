@@ -20,6 +20,7 @@ struct Node {
     id_element element;
     string type;
     int number;
+    int parentPanel;
 };
 
 struct Widget {
@@ -47,7 +48,7 @@ const std::map<string, Widget> widgets{
     {"CheckBox", {"BUTTON", "BS_AUTOCHECKBOX or WS_TABSTOP", "Caption", "onCheck", "BN_CLICKED"}},
     {"RadioButton", {"BUTTON", "BS_AUTORADIOBUTTON or WS_TABSTOP", "Caption", "onSelect", "BN_CLICKED"}},
     {"GroupBox", {"BUTTON", "BS_GROUPBOX", "Caption", nullptr, nullptr}},
-    {"Panel", {"STATIC", "SS_LEFT or WS_BORDER", "Caption", nullptr, nullptr}},
+    {"Panel", {"STATIC", "SS_LEFT or WS_BORDER or SS_NOTIFY", "Caption", "onClick", "STN_CLICKED"}},
 };
 
 class Generator {
@@ -73,11 +74,16 @@ public:
         const auto formFont = fontSpec(form, true);
         for (const auto &node : nodes)
             if (node.type == "TranslationCatalog" && propInt(node.element, "AutoLoad") == 0) {
-                const auto file = propText(node.element, "FileName");
-                if (!file.empty()) {
-                    translations = true;
-                    catalogs << " invoke " << runtime("FasmLoad") << ',' << literal(file) << ",0,0\n";
+                translations = true;
+                const auto path = propText(node.element, "NameDir");
+                auto file = literal(path);
+                if (!path.empty() && propInt(node.element, "__relative_NameDir")) {
+                    catalogs << " invoke " << runtime("FasmResolveSchemePath") << ',' << file
+                             << "\n mov [initial_text],rax\n";
+                    file = "[initial_text]";
                 }
+                catalogs << " invoke " << runtime("FasmLoad") << ',' << file << ",0,0\n";
+                freeInitial(catalogs, file);
             }
         for (const auto &node : nodes) {
             if (const auto widget = widgets.find(node.type); widget != widgets.end()) {
@@ -135,7 +141,7 @@ public:
             << "hiasm_form_has_font = " << (propInt(form, "__fontPoints") > 0) << '\n'
             << "hiasm_form_style = WS_CLIPCHILDREN or " << formStyles[border] << '\n'
             << "section '.data' data readable writeable\n"
-            << "hinstance dq 0\nh_main dq 0\ninitial_text dq 0\nready db 0\nalign 8\n"
+            << "hinstance dq 0\nh_main dq 0\ninitial_text dq 0\ninitial_items dq 0\nready db 0\nalign 8\n"
             << "message MSG\nwindow_class WNDCLASS\nclass_name du 'HiAsmForm',0\n"
             << "hiasm_theme_data\nalign 8\ntheme_styles:\n" << styles.str() << "theme_styles_end:\n"
             << "hiasm_layout_data\nhiasm_text_data\nalign 8\nhiasm_form_spec HiasmFont " << formFont
@@ -217,12 +223,15 @@ private:
     id_element form = nullptr;
     Text data;
 
-    void collect(id_sdk sdk, id_element owner = nullptr) {
+    void collect(id_sdk sdk, id_element owner = nullptr, int parentPanel = 0) {
+        const std::string_view ownerType = owner ? api.elGetClassName(owner) : "";
         for (int i = 0; i < api.sdkGetCount(sdk); ++i) {
             const auto element = api.sdkGetElement(sdk, i);
             if (api.elGetFlag(element) & ELEMENT_FLG_IS_SYSTEM) continue;
             const string type = api.elGetClassName(element);
-            if (type == "PlatformFlagFrame" && owner && !frames.count(owner)) {
+            const bool frame = (type == "PlatformFlagFrame" && fasm2PlatformContainer(ownerType)) ||
+                               (type == "EditMulti" && ownerType == "Panel");
+            if (frame && !frames.count(owner)) {
                 frames.emplace(owner, element);
                 frameOwners.emplace(element, owner);
             } else if (!supportsFasm2Element(type)) {
@@ -232,12 +241,17 @@ private:
                 if (owner || form) throw std::runtime_error("FASM2 Win64 requires one root MainForm");
                 form = element;
             }
-            nodes.push_back({element, type, int(nodes.size() + 1)});
+            const int number = int(nodes.size() + 1);
+            nodes.push_back({element, type, number, parentPanel});
             if (const auto child = api.elGetSDK(element)) {
-                if (!fasm2PlatformContainer(type))
+                if (type == "Panel") {
+                    collect(child, element, number);
+                    if (!frames.count(element))
+                        throw std::runtime_error("FASM2 Panel requires EditMulti");
+                } else if (!fasm2PlatformContainer(type)) {
                     throw std::runtime_error("Unsupported FASM2 Win64 container: " + type);
-                if (type == "Win32FlagContainer") {
-                    collect(child, element);
+                } else if (type == "Win32FlagContainer") {
+                    collect(child, element, parentPanel);
                     if (!frames.count(element))
                         throw std::runtime_error("FASM2 platform container requires PlatformFlagFrame");
                 }
@@ -287,12 +301,14 @@ private:
         if (node.type == "Timer") return name == "onTimer" || name == "onStop";
         if (fasm2PlatformFlag(node.type)) return name == "onTrue" || name == "onFalse";
         if (fasm2PlatformContainer(node.type)) return name.compare(0, 7, "onEvent") == 0;
-        if (node.type == "PlatformFlagFrame") return name.compare(0, 6, "doWork") == 0;
+        if (node.type == "PlatformFlagFrame" || node.type == "EditMulti") return name.compare(0, 6, "doWork") == 0;
+        if (node.type == "Panel" && name.compare(0, 7, "onEvent") == 0) return true;
         if (node.type == "PlatformInfo")
             return name == "onWindows" || name == "onLinux" || name == "onMacOS" || name == "onOther";
         if (node.type == "TranslateText") return name == "onText";
         if (node.type == "TranslationCatalog") return name == "onLoaded" || name == "onCleared" || name == "onError";
         if (node.type == "TsExport") return name == "onExport" || name == "onError";
+        if (node.type == "TsImport") return name == "onImport" || name == "onError";
         if (node.type == "ODialog" || node.type == "SDialog") return name == "onExecute" || name == "onCancel";
         if (node.type == "SerialPort") return name.compare(0, 2, "on") == 0;
         if (node.type == "Write") return false;
@@ -374,12 +390,17 @@ private:
         return *node;
     }
 
-    Argument input(Text &out, id_element element, const string &name, const Argument &fallback) {
+    id_point dataLink(id_element element, const string &name) {
         for (int i = 0; i < api.elGetPtCount(element); ++i) {
             const auto point = api.elGetPt(element, i);
             if (api.ptGetType(point) != pt_Data || name != api.ptGetName(point)) continue;
-            const auto link = api.ptGetRLinkPoint(point);
-            if (!link) break;
+            return api.ptGetRLinkPoint(point);
+        }
+        return nullptr;
+    }
+
+    Argument input(Text &out, id_element element, const string &name, const Argument &fallback) {
+        if (const auto link = dataLink(element, name)) {
             if (!resolvingData.insert(link).second)
                 throw std::runtime_error("Cyclic FASM2 data points");
             auto result = variable(out, findNode(api.ptGetParent(link)), api.ptGetName(link));
@@ -419,6 +440,11 @@ private:
             const auto window = node.type == "MainForm" ? string("h_main") : handle(node);
             out << " fastcall hiasm_window_text,[" << window << "]\n mov " << buffer << ",rax\n";
             return {buffer, text};
+        } else if (node.type == "Panel" && name.compare(0, 3, "Var") == 0) {
+            if (const auto frame = frames.find(node.element); frame != frames.end())
+                return input(out, frame->second, name, {});
+        } else if (node.type == "EditMulti" && name.compare(0, 4, "Data") == 0) {
+            return input(out, frameOwners.at(node.element), name, {});
         } else if (node.type == "TranslateText" && name == "Translation") {
             return {translation(out, node.element, false), text};
         } else if (node.type == "TranslationCatalog") {
@@ -431,16 +457,19 @@ private:
         throw std::runtime_error("Unsupported FASM2 Win64 data output: " + node.type + '.' + name);
     }
 
-    string initialText(Text &out, id_element element, const char *name) {
-        const auto original = literal(propText(element, name));
-        if (!translations || !propInt(element, string("__translate_") + name)) return original;
-        out << " invoke " << runtime("FasmTranslate") << ',' << literal("HiAsmProject") << ','
-            << original << ",0,-1\n mov [initial_text],rax\n";
-        return "[initial_text]";
+    string initialText(Text &out, id_element element, const char *name, const string &destination = "[initial_text]") {
+        const auto text = propText(element, name);
+        const auto original = literal(text);
+        if (!translations || text.empty() || !propInt(element, string("__translate_") + name)) return original;
+        const auto prop = property(element, name);
+        const bool multiline = prop && api.propGetType(prop) == data_list;
+        out << " invoke " << runtime("FasmTranslateUi") << ',' << original << ',' << multiline
+            << "\n mov " << destination << ",rax\n";
+        return destination;
     }
 
     static void freeInitial(Text &out, const string &text) {
-        if (text == "[initial_text]") out << " invoke LocalFree,[initial_text]\n";
+        if (text == "[initial_text]" || text == "[initial_items]") out << " invoke LocalFree," << text << '\n';
     }
 
     static string handle(const Node &node) { return "h_control_" + std::to_string(node.number); }
@@ -480,7 +509,11 @@ private:
         const auto window = handle(node);
         const auto className = literal(widget.windowClass);
         const auto caption = initialText(init, node.element, widget.caption);
-        init << " invoke CreateWindowExW,0," << className << ',' << caption << ",WS_CHILD or " << widget.style;
+        const bool panel = node.type == "Panel" && frames.count(node.element);
+        const auto parent = node.parentPanel ? "h_control_" + std::to_string(node.parentPanel) : "h_main";
+        init << " invoke CreateWindowExW," << (panel ? "WS_EX_CONTROLPARENT" : "0") << ',' << className << ',' << caption
+             << ",WS_CHILD or " << widget.style;
+        if (panel) init << " or WS_CLIPCHILDREN";
         if (propInt(node.element, "Visible") == 0) init << " or WS_VISIBLE";
         if (propInt(node.element, "Enabled") != 0) init << " or WS_DISABLED";
         if (node.type == "Memo" && propInt(node.element, "ReadOnly") == 0) init << " or ES_READONLY";
@@ -501,15 +534,19 @@ private:
                << std::max(1, propInt(node.element, "Width")) << ',' << std::max(1, propInt(node.element, "Height")) << ','
                << (comboStyle != 0) << ",0," << fontSpec(node.element) << "\n"
                << "label " << window << ":qword at " << row << ".window\n";
-        init << ",0,0,1,1,[h_main]," << id << ",[hinstance],0\n test rax,rax\n jz .error\n mov [" << window << "],rax\n";
+        init << ",0,0,1,1,[" << parent << "]," << id << ",[hinstance],0\n test rax,rax\n jz .error\n mov [" << window << "],rax\n";
         init << " fastcall hiasm_theme_attach,[" << window << "],theme_control_" << id << '\n';
+        if (panel)
+            init << " invoke SetWindowSubclass,[" << window << "],hiasm_panel_notifications,1,[h_main]\n";
         if (node.type == "Edit")
             if (const auto handler = event(node.element, "onEnter"))
                 init << " invoke SetWindowSubclass,[" << window << "],hiasm_edit_enter,1," << *handler << '\n';
         if (node.type == "ComboBox") {
-            const auto items = propText(node.element, "Strings");
-            if (!items.empty())
-                init << " invoke " << runtime("FasmComboItems") << ",[" << window << "]," << literal(items) << '\n';
+            if (!propText(node.element, "Strings").empty()) {
+                const auto items = initialText(init, node.element, "Strings", "[initial_items]");
+                init << " invoke " << runtime("FasmComboItems") << ",[" << window << "]," << items << '\n';
+                freeInitial(init, items);
+            }
             init << " fastcall hiasm_combo_text,[" << window << "]," << caption << ",0\n";
         }
         freeInitial(init, caption);
@@ -591,18 +628,34 @@ private:
         return true;
     }
 
+    string localizationPath(Text &out, id_element element, const string &propertyName, const string &inputName,
+                            bool preferInput = false) {
+        const auto path = propText(element, propertyName);
+        auto fallback = textValue(path);
+        if (!path.empty() && propInt(element, "__relative_" + propertyName))
+            fallback.value = returned(out, "FasmResolveSchemePath", ',' + fallback.value);
+        const auto connection = input(out, element, inputName, fallback);
+        const auto file = coerce(out, connection, Fasm2::Text, fallback.value);
+        if (preferInput && dataLink(element, inputName)) return file;
+        return returned(out, "FasmPathArgument", ',' + incoming.value + ',' + incoming.kind + ',' + file, false);
+    }
+
     bool localizationWork(Text &out, const Node &node, const string &name) {
         const auto target = node.element;
         if (node.type == "TsExport" && name == "doExport") {
-            const auto file = inputText(out, target, "FileName", propText(target, "FileName"), true);
+            const auto file = localizationPath(out, target, "FileName", "FileName", true);
             const auto language = inputText(out, target, "Language", propText(target, "Language"));
             const char *messages = nullptr;
             api.GetParam(PARAM_FASM_TS_MESSAGES, &messages);
             out << " invoke " << runtime("FasmExport") << ',' << file << ',' << language << ','
                 << literal(propText(target, "SourceLanguage")) << ',' << literal(messages ? messages : "[]") << ','
                 << callback(target, "onExport") << ',' << callback(target, "onError") << '\n';
+        } else if (node.type == "TsImport" && name == "doImport") {
+            const auto file = localizationPath(out, target, "FileName", "FileName");
+            out << " invoke " << runtime("FasmImportTs") << ',' << file << ','
+                << callback(target, "onImport") << ',' << callback(target, "onError") << '\n';
         } else if (node.type == "TranslationCatalog" && name == "doLoad") {
-            const auto file = inputText(out, target, "FileName", propText(target, "FileName"), true);
+            const auto file = localizationPath(out, target, "NameDir", dataLink(target, "NameDir") ? "NameDir" : "FileName");
             out << " invoke " << runtime("FasmLoad") << ',' << file << ','
                 << callback(target, "onLoaded") << ',' << callback(target, "onError") << '\n';
         } else if (node.type == "TranslationCatalog" && name == "doClear") {
@@ -661,9 +714,9 @@ private:
             forward(out, target, "onWindows", textValue("Windows"));
         } else if (fasm2PlatformFlag(node.type) && name == "doCheck") {
             forward(out, target, node.type == "Win32Flag" ? "onTrue" : "onFalse");
-        } else if (fasm2PlatformContainer(node.type) && name.compare(0, 6, "doWork") == 0) {
+        } else if ((fasm2PlatformContainer(node.type) || node.type == "Panel") && name.compare(0, 6, "doWork") == 0) {
             if (const auto frame = frames.find(target); frame != frames.end()) forward(out, frame->second, name);
-        } else if (node.type == "PlatformFlagFrame" && name.compare(0, 7, "onEvent") == 0) {
+        } else if ((node.type == "PlatformFlagFrame" || node.type == "EditMulti") && name.compare(0, 7, "onEvent") == 0) {
             forward(out, frameOwners.at(target), name);
         } else if (node.type == "Write" && name == "doWrite") {
             const auto arg = input(out, target, "Data", incoming);

@@ -5,7 +5,11 @@
 #include "property_image_editor.h"
 #include "scheme_diagram.h"
 #include "scheme_codegen.h"
+#include "scheme_build.h"
+#include "element_config.h"
+#include "package_ports.h"
 #include "../RTCG/CGTShare.h"
+#include "../RTCG/fasm2_elements.h"
 
 #include <QBuffer>
 #include <QCoreApplication>
@@ -124,7 +128,7 @@ private:
 
 struct Property {
     QByteArray name, text, dataText;
-    int integer = 0, dataType = 0, dataInt = 0;
+    int integer = 0, dataType = 0, dataInt = 0, type = 0;
 };
 
 struct Node;
@@ -147,7 +151,7 @@ Property readProperty(const QJsonObject &object, Resources &resources) {
     Property result;
     result.name = object.value("name").toString().toLatin1();
     result.text = object.value("str").toString().toUtf8();
-    const auto type = object.value("type").toInt();
+    result.type = object.value("type").toInt();
     result.integer = object.value("int").toInt();
     const auto data = object.value("data").toObject();
     result.dataType = data.value("type").toInt();
@@ -155,8 +159,9 @@ Property readProperty(const QJsonObject &object, Resources &resources) {
     result.dataText = data.value("str").toString().toUtf8();
     if (result.dataType == data_real)
         result.dataText = QByteArray::number(data.value("real").toDouble(), 'g', 15);
-    if (type == data_icon || type == data_bitmap || type == data_stream || type == data_wave || type == data_jpeg)
-        result.integer = resources.add(type, object.value("resource").toString());
+    if (result.type == data_icon || result.type == data_bitmap || result.type == data_stream ||
+        result.type == data_wave || result.type == data_jpeg)
+        result.integer = resources.add(result.type, object.value("resource").toString());
     return result;
 }
 
@@ -188,7 +193,9 @@ struct Model {
                 const auto property = value.toObject();
                 node.properties.append(readProperty(property, resources));
                 if (property.value("translate").toBool())
-                    node.properties.append({"__translate_" + node.properties.last().name, {}, {}, 1});
+                    node.properties.append({"__translate_" + property.value("name").toString().toUtf8(), {}, {}, 1});
+                if (property.value("relativePath").toBool())
+                    node.properties.append({"__relative_" + property.value("name").toString().toUtf8(), {}, {}, 1});
                 if (property.value("explicitFont").toBool()) {
                     const auto font = property.value("font").toObject();
                     node.properties.append({"__fontFamily", font.value("name").toString().toUtf8(), {}});
@@ -247,6 +254,7 @@ TCodeGenTools callbacks() {
     api.ptGetParent = [](id_point p) -> id_element { return static_cast<Point *>(p)->node; };
     api.ptGetRLinkPoint = [](id_point p) -> id_point { return static_cast<Point *>(p)->link; };
     api.propGetName = [](id_prop p) { return static_cast<Property *>(p)->name.data(); };
+    api.propGetType = [](id_prop p) { return static_cast<Property *>(p)->type; };
     api.propToInteger = [](id_prop p) { return static_cast<Property *>(p)->integer; };
     api.propToString = [](id_prop p) { return static_cast<Property *>(p)->text.data(); };
     api.dtType = [](id_data p) { return static_cast<unsigned char>(static_cast<Property *>(p)->dataType); };
@@ -269,21 +277,74 @@ QString rtcgLibrary(const QDir &package) {
         if (QFileInfo::exists(candidate)) return candidate;
     fail(QStringLiteral("RTCG is missing for the FASM2 package"));
 }
+
+bool needsCppComponents(const SchemeDiagram &diagram) {
+    const auto cpp = nativePackagePath("cpp");
+    if (cpp.isEmpty()) return false;
+    for (const auto &layer : diagram.layers)
+        for (const auto &element : layer.elements) {
+            const auto name = element.name.compare("Ini", Qt::CaseInsensitive) == 0 ? QStringLiteral("Ini") : element.name;
+            if (name != "PlatformFlagFrame" && name != "EditMulti" && !supportsFasm2Element(name.toStdString()) &&
+                QFileInfo::exists(cpp + "/conf/" + name + ".ini")) return true;
+        }
+    return false;
 }
 
-bool buildFasmScheme(const QString &source, const QString &name, const QString &output, bool generateOnly, bool debug) {
-    const auto directory = nativeFasm2Package();
-    if (directory.isEmpty()) return false;
-    if (debug) fail(QStringLiteral("The FASM2 RTCG backend does not support scheme tracing yet."));
-    const QDir package(directory);
-    auto diagram = readSchemeDiagram(source, "fasm2");
-    if (diagram.errorLine) fail(QStringLiteral("Invalid scheme at line %1").arg(diagram.errorLine));
+QString componentScheme(QString source, const SchemeDiagram &diagram, const QString &packs) {
+    QList<QPair<SchemeTextSpan, QString>> edits;
+    for (const auto &layer : diagram.layers) {
+        for (const auto &element : layer.elements) {
+            if (!fasm2ThemedControl(element.name.toStdString())) continue;
+            QString additions;
+            const auto add = [&](const QString &key, const QString &value) {
+                if (!value.isEmpty() && element.propertyIndex(key) < 0) additions += " " + key + "=" + value + "\n";
+            };
+            const auto config = elementConfig(packs, "fasm2", element.name);
+            for (const auto &property : config.properties)
+                if (property.name == "Width" || property.name == "Height")
+                    add(QString::fromUtf8(property.name), QString::fromUtf8(property.initial));
+            if (element.name == "MainForm") {
+                edits.append({element.nameText, element.name});
+                add("ClientSize", "0");
+            } else if (element.name == "Memo") {
+                add("Strings", element.value("Text"));
+                if (element.translatedProperties.contains("Text", Qt::CaseInsensitive))
+                    additions += " MakeTrans(Strings)\n";
+            } else if (element.name == "ComboBox" &&
+                       (element.value("Style") == "2" || element.value("Style") == "DropdownList")) {
+                // CBS_DROPDOWNLIST has no editable field.
+                const int readOnly = element.propertyIndex("ReadOnly");
+                if (readOnly < 0) add("ReadOnly", "0");
+                else edits.append({element.propertyValues.at(readOnly), QStringLiteral("0")});
+            }
+            if (!additions.isEmpty()) edits.append({{element.bodyEnd, 0}, additions});
+        }
+    }
+    std::sort(edits.begin(), edits.end(), [](const auto &a, const auto &b) { return a.first.start > b.first.start; });
+    for (const auto &[span, text] : edits) source.replace(span.start, span.length, text);
+    static const QRegularExpression make(R"rx(^\s*Make\((?:FASM2|FASM)\)[ \t]*$)rx",
+        QRegularExpression::MultilineOption | QRegularExpression::CaseInsensitiveOption);
+    return source.replace(make, QStringLiteral("Make(cpp)"));
+}
+
+QByteArray componentEntry(const QByteArray &library) {
+    return "include 'fasm2.inc'\nformat PE64 GUI 6.0\nentry start\ninclude 'win64w.inc'\n"
+           "section '.code' code readable executable\n"
+           "proc start\n invoke HiasmRunComponents\n invoke ExitProcess,eax\nendp\n"
+           "section '.idata' import data readable writeable\n"
+           "library kernel32,'KERNEL32.DLL',components,'" + library + "'\n"
+           "import kernel32,ExitProcess,'ExitProcess'\n"
+           "import components,HiasmRunComponents,'HiasmRunComponents'\n";
+}
+
+QPair<QByteArray, QByteArray> nativeAssembly(SchemeDiagram &diagram, const QString &directory,
+                                             const QString &projectName) {
     expandSchemeLinks(diagram, false);
     routeCoreHelpers(diagram, false);
     LegacyProject project;
     project.directory = directory;
     project.entry = "MainForm";
-    Model model(legacySnapshot(project, diagram, name, {}, true));
+    Model model(legacySnapshot(project, diagram, projectName, {}, true));
     for (const auto &layer : diagram.layers) {
         if (std::none_of(layer.elements.cbegin(), layer.elements.cend(),
                          [](const auto &element) { return element.name == "TsExport"; })) continue;
@@ -291,7 +352,7 @@ bool buildFasmScheme(const QString &source, const QString &name, const QString &
             .toJson(QJsonDocument::Compact);
         break;
     }
-    QLibrary compiler(rtcgLibrary(package));
+    QLibrary compiler(rtcgLibrary(QDir(directory)));
     using Build = int (*)(TBuildProcessRec *);
     const auto build = reinterpret_cast<Build>(compiler.resolve("buildProcessProc"));
     if (!build) fail(compiler.errorString());
@@ -308,13 +369,40 @@ bool buildFasmScheme(const QString &source, const QString &name, const QString &
             assembly.replace(directive, read(":/hiasm/fasm2/" + QString::fromLatin1(name) + ".inc") + '\n');
     }
 
-    const auto resources = model.resources.bytes;
+    return {assembly, model.resources.bytes};
+}
+}
+
+bool buildFasmScheme(const QString &source, const QString &name, const QString &output, bool generateOnly, bool debug) {
+    const auto directory = nativeFasm2Package();
+    if (directory.isEmpty()) return false;
+    if (debug) fail(QStringLiteral("The FASM2 RTCG backend does not support scheme tracing yet."));
+    const QDir package(directory);
+    auto diagram = readSchemeDiagram(source, "fasm2");
+    if (diagram.errorLine) fail(QStringLiteral("Invalid scheme at line %1").arg(diagram.errorLine));
+    auto activeDiagram = diagram;
+    PackagePorts::pruneInactivePlatformSchemes(activeDiagram, true);
+    const bool components = needsCppComponents(activeDiagram);
+    const QFileInfo target(output);
+    const auto identifier = QCryptographicHash::hash(target.completeBaseName().toUtf8(), QCryptographicHash::Sha256).toHex().first(16);
+    const auto stem = QByteArray("hiasm_components_") + identifier;
+    const auto moduleName = stem + ".dll";
+    QByteArray assembly, resources;
+    QString componentSource;
+    if (components) {
+        componentSource = componentScheme(source, diagram, QFileInfo(directory).absolutePath());
+        assembly = componentEntry(moduleName);
+        if (generateOnly) buildFasm2ComponentModule(componentSource, name,
+            target.absoluteDir().filePath(QString::fromLatin1(stem) + ".cpp"), true);
+    } else {
+        const auto generated = nativeAssembly(diagram, directory, name);
+        assembly = generated.first;
+        resources = generated.second;
+    }
     const bool hasResources = resources.size() > 32;
     if (generateOnly) {
         if (hasResources) {
-            const QFileInfo target(output);
-            const auto resourceName = QByteArray("hiasm_") +
-                QCryptographicHash::hash(target.completeBaseName().toUtf8(), QCryptographicHash::Sha256).toHex().first(16) + ".res";
+            const auto resourceName = QByteArray("hiasm_") + identifier + ".res";
             assembly += "section '.rsrc' data readable resource from '" + resourceName + "'\n";
             save(target.absoluteDir().filePath(QString::fromLatin1(resourceName)), resources);
         }
@@ -344,6 +432,8 @@ bool buildFasmScheme(const QString &source, const QString &name, const QString &
         fail(QStringLiteral("FASM2: %1").arg(process.errorString()));
     if (process.exitStatus() != QProcess::NormalExit || process.exitCode() != 0)
         fail(QStringLiteral("FASM2 exited with code %1").arg(process.exitCode()));
+    if (components)
+        buildFasm2ComponentModule(componentSource, name, target.absoluteDir().filePath(QString::fromLatin1(moduleName)), false);
     if (assembly.contains(",'hiasm-fasm2-runtime.dll'")) {
         const QDir application(QCoreApplication::applicationDirPath());
         const auto destination = QFileInfo(output).absoluteDir();

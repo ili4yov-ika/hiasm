@@ -282,6 +282,8 @@ bool editStudioPreferences(QWidget *parent) {
             {{trTools("Docked"), "docked"}, {trTools("Floating"), "floating"}}},
         {Interface, "appearance/paletteClose", trTools("Close after selection"), false, {}, 0, 0, palette},
         {Interface, "appearance/tabHeaders", trTools("Show captions"), true, {}, 0, 0, tabs},
+        {Interface, "appearance/editorViewTabs", trTools("Show editor tabs"), false,
+            trTools("Show the Diagram, Source and Form tabs above the workspace."), 0, 0, tabs},
         {Interface, "appearance/tabMode", trTools("Activation"), "click", {}, 0, 0, tabs,
             {{trTools("On click"), "click"}, {trTools("On hover"), "hover"}}},
         {Interface, "appearance/showMenu", trTools("Show menu"), true, trTools("Press Alt to show a hidden menu temporarily."), 0, 0, other},

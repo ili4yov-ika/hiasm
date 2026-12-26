@@ -1730,7 +1730,8 @@ INSERT INTO groups (id,name,info,pos) VALUES (19,'Localization','Localization',5
 INSERT INTO elements (name,info,tab,pos,hash) VALUES
   ('TsExport','Exports scheme strings for Qt Linguist',19,1,''),
   ('TranslationCatalog','Loads Qt translation catalogs',19,2,''),
-  ('TranslateText','Translates text from the active Qt catalog',19,3,'');
+  ('TranslateText','Translates text from the active Qt catalog',19,3,''),
+  ('TsImport','Imports a Qt Linguist TS file',19,4,'');
 
 INSERT INTO elements (name,info,tab,pos,hash) VALUES
   ('CommandLinkButton','Command link with a description',1,81,''),
@@ -1740,10 +1741,10 @@ INSERT INTO elements (name,info,tab,pos,hash) VALUES
   ('Dial','Rotary numeric control',1,85,''),
   ('KeySequenceEdit','Keyboard-shortcut recorder',1,86,''),
   ('CalendarWidget','Full calendar with date selection',1,87,''),
+  ('VideoPlayer','Plays video files and streams with LibVLC',1,88,''),
   ('LCDNumber','Seven-segment numeric display',1,250,''),
   ('GraphicsView','Interactive view of a 2D scene',1,251,''),
   ('OpenGLWidget','OpenGL rendering surface',1,252,''),
-  ('VideoPlayer','Plays video files and streams with LibVLC',1,253,''),
   ('ToolBox','Expandable pages with nested schemes',1,350,''),
   ('StackedWidget','Stack of pages with nested schemes',1,351,''),
   ('MdiArea','Workspace for multiple subwindows',1,352,''),

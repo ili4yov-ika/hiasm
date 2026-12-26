@@ -1,4 +1,5 @@
 #include "scheme_diagram.h"
+#include "path_property.h"
 #include "../SchemeSyntax.h"
 
 #include <QRegularExpression>
@@ -51,6 +52,7 @@ static QString cppElementName(const QString &name) {
     if (name == "QtTsExport") return QStringLiteral("TsExport");
     if (name == "QtTranslationCatalog") return QStringLiteral("TranslationCatalog");
     if (name == "QtTranslateText") return QStringLiteral("TranslateText");
+    if (name.compare("Ini", Qt::CaseInsensitive) == 0) return QStringLiteral("Ini");
     return name;
 }
 
@@ -81,6 +83,7 @@ SchemeDiagram readSchemeDiagram(const QString &source, const QString &defaultPac
         auto &layer = diagram.layers[stack.last()];
         if (directive.startsWith(QStringLiteral("Make("))) {
             pack = directive.mid(5, directive.size() - 6).trimmed().toLower();
+            if (pack == "fasm" && defaultPack.compare("fasm2", Qt::CaseInsensitive) == 0) pack = "fasm2";
         } else if (directive.startsWith(QStringLiteral("Add("))) {
             const auto match = add.match(directive);
             bool validId, validX, validY;
@@ -160,7 +163,16 @@ SchemeDiagram readSchemeDiagram(const QString &source, const QString &defaultPac
                     {match.captured(3).toInt(), match.captured(4).toInt()}, match.captured(5).trimmed(),
                     {start, qMin(lineStart, source.size()) - start}});
             } else if (const auto equals = line.indexOf(u'='); equals > 0) {
-                layer.elements.last().properties.append({line.first(equals).trimmed(), line.sliced(equals + 1)});
+                auto key = line.first(equals).trimmed();
+                if ((pack == "cpp" || pack == "fasm2") && layer.elements.last().name == "TranslationCatalog") {
+                    const bool relative = key.endsWith(PathProperty::modeSuffix, Qt::CaseInsensitive);
+                    const auto pathKey = relative ? key.chopped(PathProperty::modeSuffix.size()) : key;
+                    if (PathProperty::isPath(pathKey) && !PathProperty::isDirectory(pathKey)) {
+                        key = QStringLiteral("NameDir");
+                        if (relative) key += PathProperty::modeSuffix;
+                    }
+                }
+                layer.elements.last().properties.append({key, line.sliced(equals + 1)});
                 layer.elements.last().propertyValues.append({lineStart - line.size() + equals, line.size() - equals - 1});
             }
         }
