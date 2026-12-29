@@ -70,6 +70,15 @@ jobs:
           "HIASM_CMAKE=$cmake" >> $env:GITHUB_ENV
           "HIASM_NINJA=$ninja" >> $env:GITHUB_ENV
 
+      - name: Download legacy HiAsm installer
+        if: matrix.configuration == 'Release'
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP 'HiAsm_4_05b186_AltBuild_v2050_28-11-15_01.exe'
+          curl.exe --fail --silent --show-error --location --retry 3 --connect-timeout 30 --max-time 300 --output $installer 'https://archive.org/download/hi-asm-4-05b-186-alt-build-v-2050-28-11-15-01/HiAsm_4_05b186_AltBuild_v2050_28-11-15_01.exe'
+          if ($LASTEXITCODE -ne 0) { throw 'Legacy HiAsm download failed' }
+          if ((Get-Item -LiteralPath $installer).Length -eq 0) { throw 'Legacy HiAsm installer is empty' }
+          "HIASM_LEGACY_INSTALLER=$installer" >> $env:GITHUB_ENV
+
       - name: Prepare HiAsm 4 compatibility fixtures
         if: matrix.configuration == 'Release'
         run: |
@@ -79,10 +88,9 @@ jobs:
                              (Test-Path -LiteralPath "$_/Elements" -PathType Container) } |
               Select-Object -First 1
           if (!$installed) {
-              $installer = Join-Path $env:RUNNER_TEMP 'HiAsm_4_05b186_AltBuild_v2050_28-11-15_01.exe'
+              $installer = $env:HIASM_LEGACY_INSTALLER
               $fixtures = Join-Path $env:RUNNER_TEMP 'hiasm4-fixtures'
-              curl.exe --fail --silent --show-error --location --retry 2 --retry-max-time 720 --connect-timeout 30 --max-time 600 --output $installer 'https://archive.org/download/hi-asm-4-05b-186-alt-build-v-2050-28-11-15-01/HiAsm_4_05b186_AltBuild_v2050_28-11-15_01.exe'
-              if ($LASTEXITCODE -eq 0) {
+              if (Test-Path -LiteralPath $installer -PathType Leaf) {
                   $expected = '1F503C5A7B0373B43A81EA2E5CFEB8A816A0582F9A14F804B698428FB852BE80'
                   if ((Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash -ne $expected) {
                       throw 'HiAsm 4 archive SHA-256 mismatch'
