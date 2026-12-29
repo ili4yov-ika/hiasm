@@ -4,6 +4,8 @@
 #include "Code.h"
 #include <map>
 #include <regex>
+#include <set>
+#include <stdexcept>
 #include <string>
 
 #define RET_EMPTY return new TValue("empty");
@@ -284,9 +286,10 @@ TValue *map_event(void *node, TArgs *args, Context &context) {
 			TArgs *_args = new TArgs;
 			// dynamic point index
 			const char *event_name = cgt->pt_dpeGetName(rp);
-			if(strlen(event_name) == 0)
+			const bool webIndex = cgWebSection() && event_name && *event_name;
+			if(!event_name || !*event_name)
 				event_name = cgt->ptGetName(rp);
-			else {
+			else if(!webIndex) {
 				if(cgt->elGetClassIndex(cgt->ptGetParent(rp)) == CI_DPLElement) {
 					_args->add(new TValue(cgt->ptGetName(rp)));
 				}
@@ -300,6 +303,10 @@ TValue *map_event(void *node, TArgs *args, Context &context) {
 				if(type)
 					v->setCodeType(type);
 				_args->add(v);
+			}
+			if(webIndex) {
+				if(_args->empty()) _args->add(new TValue());
+				_args->add(new TValue(cgt->ptGetIndex(rp)));
 			}
 			
 #ifdef BUILDING_DLL
@@ -376,6 +383,33 @@ TValue *convert(TValue *val, int type, Context &context) {
 	return val;
 }
 
+static TValue *readPointValue(id_point point, TValue *argument = nullptr) {
+	static thread_local std::set<id_point> resolving;
+	if(!resolving.insert(point).second)
+		throw std::runtime_error("Cyclic data points in RTCG");
+	struct RestorePoint {
+		std::set<id_point> &set;
+		id_point point;
+		~RestorePoint() { set.erase(point); }
+	} restore{resolving, point};
+	id_element source = cgt->ptGetParent(point);
+	TArgs args;
+	const char *entry = cgt->pt_dpeGetName(point);
+	if(entry && *entry) {
+		if(cgWebSection())
+			args.add(new TValue());
+		if(cgt->elGetClassIndex(source) == CI_DPLElement && !cgWebSection())
+			args.add(new TValue(cgt->ptGetName(point)));
+		else
+			args.add(new TValue(cgt->ptGetIndex(point)));
+	} else {
+		entry = cgt->ptGetName(point);
+	}
+	if(argument) args.add(argument->duplicate());
+	auto *value = erun->run(source, entry, &args);
+	return value ? value : new TValue();
+}
+
 TValue *map_d(void *node, TArgs *args, Context &context) {
 	CG_LOG_BEGIN
 
@@ -390,26 +424,7 @@ TValue *map_d(void *node, TArgs *args, Context &context) {
 		type = cgt->ptGetDataType(p);
 		id_point link = rtcgRealLink(p);
 		if(link) {
-			TArgs *linkArgs = new TArgs();
-			const char *event_name = cgt->pt_dpeGetName(link);
-			if(strlen(event_name) == 0)
-				event_name = cgt->ptGetName(link);
-			else {
-				if(cgt->elGetClassIndex(cgt->ptGetParent(link)) == CI_DPLElement) {
-					linkArgs->add(new TValue(cgt->ptGetName(link)));
-				}
-				else {
-					linkArgs->add(new TValue(cgt->ptGetIndex(link)));
-				}
-			}
-#ifdef BUILDING_DLL
-			std::string event_name_copy(event_name ? event_name : "");
-			event_name = const_cast<char *>(event_name_copy.c_str());
-#endif
-			if (args->size() == 2)
-				linkArgs->add(args->value(1)->duplicate());
-			TValue *ret = erun->run(cgt->ptGetParent(link), event_name, linkArgs);
-			delete linkArgs;
+			TValue *ret = readPointValue(link, args->size() == 2 ? args->value(1) : nullptr);
 			int t = cgt->ptGetDataType(link);
 			if(t)
 				ret->setCodeType(t);
@@ -419,6 +434,12 @@ TValue *map_d(void *node, TArgs *args, Context &context) {
 	}
 
 	id_prop prop = cgt->getPropByName(context.element, name);
+	if (cgWebSection()) {
+		const auto &incoming = *context.incomingArgs;
+		if(prop && (!p || !cgt->isDefProp(context.element, prop) || incoming.empty()))
+			return TValue::fromProperty(context.element, prop);
+		return context.dataArgsIndex < incoming.size() ? incoming.at(context.dataArgsIndex++)->value->duplicate() : new TValue();
+	}
 	if(prop && (!cgt->isDefProp(context.element, prop) || !context.haveData()))
 		CG_LOG_RETURN(TValue::fromProperty(context.element, prop))
 
@@ -426,7 +447,10 @@ TValue *map_d(void *node, TArgs *args, Context &context) {
 }
 
 TValue *map_linked(void *node, TArgs *args, Context &context) {
-	id_point p = cgt->elGetPtName(context.element, args->value(0)->toStr());
+	auto *value = args->value(0);
+	const auto *proc = cgWebSection() ? value->toProc() : nullptr;
+	const char *name = proc ? proc->scriptName() : nullptr;
+	id_point p = cgt->elGetPtName(context.element, name ? name : value->toStr());
 	bool result = p && rtcgRealLink(p) != nullptr;
 	if(p)
 		return new TValue(result);
@@ -457,6 +481,7 @@ static bool valueIsEmpty(TValue *value) {
 		case DATA_INT:
 		case DATA_REAL:
 		case DATA_ARRAY:
+		case DATA_OBJECT:
 			return false;
 		default:
 			return true;
@@ -563,6 +588,8 @@ TValue *map_get(void *node, TArgs *args, Context &context) {
 	
 	const char* name = args->value(0)->toStr();
 	if(strcmp(name, "_data_") == 0) {
+		if(cgWebSection() && !context.incomingArgs->empty())
+			return context.incomingArgs->value(0)->duplicate();
 		if(context.func && context.func->args->size() > 0)
 			return context.func->args->value(0)->duplicate();
 		return new TValue();
@@ -598,28 +625,43 @@ TValue *map_get(void *node, TArgs *args, Context &context) {
 	
 	// is element property
 	id_prop prop = cgt->getPropByName(context.element, name);
+	id_point point = cgt->elGetPtName(context.element, name);
+	if(cgWebSection()) {
+		auto *data = static_cast<ElementData *>(cgt->elGetData(context.element));
+		if(data && data->codeTree->elementVars.findVarByName(name)) {
+			auto *field = data->getField(name);
+			return (field ? field : data->addField(name))->duplicate();
+		}
+		if(point && cgt->ptGetType(point) == pt_Data) {
+			if(auto *link = rtcgRealLink(point)) return readPointValue(link);
+			if((!prop || cgt->isDefProp(context.element, prop)) && !context.incomingArgs->empty()) {
+				auto *payload = context.incomingArgs->value(0);
+				if(payload->getType() != DATA_NONE) return payload->duplicate();
+			}
+		}
+		// isset() requests lookup without inventing a runtime symbol for an absent variable.
+		const bool implicitSymbol = args->size() == 1;
+		if(implicitSymbol && !prop && !point && !cgSections[cgSection].mask.empty()) {
+			auto variable = cgSections[cgSection].mask;
+			if(const auto pos = variable.find("%n"); pos != std::string::npos) variable.replace(pos, 2, name);
+			if(const auto pos = variable.find("%i"); pos != std::string::npos)
+				variable.replace(pos, 2, std::to_string(cgt->elGetEID(context.element)));
+			return new TValue(variable.c_str(), true);
+		}
+	}
 	if(prop) {
 		return TValue::fromProperty(context.element, prop);
 	}
 
 	// is element point
-	id_point point = cgt->elGetPtName(context.element, name);
 	if(point) {
 		const int pointType = cgt->ptGetType(point);
-		if(pointType == pt_Event)
+		if(pointType == pt_Event || (cgWebSection() && (pointType == pt_Work || pointType == pt_Var)))
 			return new TValue(cgt->ptGetName(point));
 		if(pointType == pt_Data) {
 			id_point link = rtcgRealLink(point);
 			if(link) {
-				TArgs *linkArgs = new TArgs();
-				const char *event_name = cgt->pt_dpeGetName(link);
-				if(strlen(event_name) == 0) event_name = cgt->ptGetName(link);
-				else if(cgt->elGetClassIndex(cgt->ptGetParent(link)) == CI_DPLElement)
-					linkArgs->add(new TValue(cgt->ptGetName(link)));
-				else linkArgs->add(new TValue(cgt->ptGetIndex(link)));
-				TValue *ret = erun->run(cgt->ptGetParent(link), event_name, linkArgs);
-				delete linkArgs;
-				return ret;
+				return readPointValue(link);
 			}
 		}
 	}

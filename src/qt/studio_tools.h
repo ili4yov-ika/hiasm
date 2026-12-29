@@ -10,6 +10,7 @@ class QWidget;
 class SchemeEditor;
 
 QSettings studioSettings();
+inline constexpr char chatbotFullAccessSetting[] = "chat/fullToolAccess";
 
 struct CompilerProfile {
     QString id, name, extension, program, arguments;

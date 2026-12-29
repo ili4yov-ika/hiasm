@@ -188,6 +188,7 @@ QJsonObject legacySnapshot(const LegacyProject &project, const SchemeDiagram &di
         {"InlineCode", CI_InlineCode}, {"DrawElement", CI_DrawElement}, {"UseHiDLL", CI_UseHiDLL},
         {"HubEx", HubEx}, {"GetDataEx", GetDataEx}};
     const QFileInfo package(project.directory);
+    const bool globallyUniqueIds = !nativeAssembler && package.fileName().compare("web", Qt::CaseInsensitive) != 0;
     QHash<QString, ElementConfig> configs;
     QList<Element> elements;
     QList<int> owners(diagram.layers.size(), -1), offsets;
@@ -204,7 +205,7 @@ QJsonObject legacySnapshot(const LegacyProject &project, const SchemeDiagram &di
                 configs.insert(element.name, legacyElementConfig(package.absolutePath(), package.fileName(), element.name));
             auto config = configs.value(element.name);
             if (!config.error.isEmpty()) fail(config.error);
-            if (ids[layer].contains(element.id) || (!nativeAssembler && globalIds.contains(element.id)))
+            if (ids[layer].contains(element.id) || (globallyUniqueIds && globalIds.contains(element.id)))
                 fail(QStringLiteral("Duplicate element ID %1").arg(element.id));
             ids[layer].insert(element.id, int(elements.size()));
             globalIds.insert(element.id);

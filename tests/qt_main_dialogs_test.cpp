@@ -274,7 +274,7 @@ int testToolsMenu(const QTemporaryDir &temp, const QString &snapshotFolder) {
     };
     if (!run("actionStudioSettings", "studioPreferences", [&](QDialog &dialog) {
         auto *categories = dialog.findChild<QListWidget *>("settingsCategories");
-        if (!categories || categories->count() != 8 || categories->item(0)->icon().isNull()) return false;
+        if (!categories || categories->count() != 9 || categories->item(0)->icon().isNull()) return false;
         categories->setCurrentRow(1);
         snapshot(&dialog, "preferencesScheme");
         auto *zoom = dialog.findChild<QSpinBox *>("editor/initialZoom");
@@ -299,8 +299,15 @@ int testToolsMenu(const QTemporaryDir &temp, const QString &snapshotFolder) {
         const auto *format = dialog.findChild<QComboBox *>("form/editFormat");
         if (!format || format->currentData() != "fixed" || format->findData("floating") < 0 ||
             !dialog.findChild<QCheckBox *>("form/alignment")) return false;
+        categories->setCurrentRow(8);
+        const auto *mcp = dialog.findChild<QCheckBox *>("mcp/ideEnabled");
+        const auto *authoring = dialog.findChild<QCheckBox *>("mcp/packageAuthoring");
+        auto *fullAccess = dialog.findChild<QCheckBox *>(chatbotFullAccessSetting);
+        if (!mcp || mcp->isChecked() || !authoring || authoring->isChecked() || !fullAccess || fullAccess->isChecked()) return false;
+        fullAccess->setChecked(true);
         return true;
     }) || !initialViews->tabBar()->isVisible()) return fail("Environment settings dialog and editor tab visibility");
+    if (!studioSettings().value(chatbotFullAccessSetting).toBool()) return fail("Save full access for chatbot tools");
 
     QFile scheme(temp.filePath("Service.sha"));
     if (!scheme.open(QIODevice::WriteOnly)) return fail("Create statistics scheme");
@@ -768,6 +775,18 @@ int main(int argc, char **argv) {
     if (capture && translator.load(app.applicationDirPath() + "/src/qt/hiasm_ru.qm"))
         app.installTranslator(&translator);
     if (!capture) {
+        const auto openLabel = [] {
+            HiasmQtMainWindow window(nullptr, false);
+            const auto *action = window.findChild<QAction *>("actionOpen");
+            return action ? action->text() : QString();
+        };
+        if (openLabel() != "Open...") return fail("English application menu");
+        if (!translator.load(app.applicationDirPath() + "/src/qt/hiasm_ru.qm") || !app.installTranslator(&translator))
+            return fail("Russian application catalog");
+        if (!openLabel().startsWith(QStringLiteral("Открыть")) ||
+            QCoreApplication::translate("MainWindow", "HiAsm schemes (*.sha)") != QStringLiteral("Схемы HiAsm (*.sha)"))
+            return fail("Russian application menu and file filters");
+        app.removeTranslator(&translator);
         const auto install = temp.filePath("installation");
         qputenv("HIASM4_ROOTS", install.toUtf8() + ";" + install.toUtf8());
         const auto pack = install + "/Elements/CNET";
@@ -825,7 +844,7 @@ int main(int argc, char **argv) {
         return fail("The Edit menu must show disabled Undo and Redo for a fresh scheme");
 
     auto *catalog = window.findChild<QTreeWidget *>("projectCatalog");
-    if (window.dockCount() != 8 || !catalog || catalog->topLevelItemCount() < 4)
+    if (window.dockCount() != 9 || !catalog || catalog->topLevelItemCount() < 4)
         return fail("Workspace docks and package examples must be available");
     for (const auto *name : {"Core", "cpp", "fasm2", "web", "modules"}) {
         const auto packages = catalog->findItems(QString::fromLatin1(name), Qt::MatchExactly);

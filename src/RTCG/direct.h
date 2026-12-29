@@ -80,5 +80,6 @@ bool cgLoadSections(const char *codePath);
 int cgFindSection(const char *entry);
 int cgSectionByName(const char *name);
 void cgUseSection(int index);
+bool cgWebSection();
 
 #endif

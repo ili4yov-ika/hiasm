@@ -1,18 +1,26 @@
 section java
 
-func doInnerHTML(_data)
-  fvar(s, _obj)
-
+func Property()
+  fvar(_obj)
   _obj = Id
-  s = isdef(IdAsObject) ? ('document.getElementById(' && _obj && ')') : _obj && '.innerHTML'
-  println(s, ' = ', Text, ';')
+  if(isdef(IdAsObject))
+    _obj = 'document.getElementById(' && _obj && ')'
+  end
+  return(_obj && '.innerHTML')
+end
+
+func doInnerHTML(_data)
+  fvar(s, value)
+  s = Property()
+  value = Text
+  if(isnull(value))
+    value = ""
+  end
+  println(s, ' = ', value, ';')
   event(onInnerHTML, s)
 end
 
 func InnerHTML()
-  fvar(s, _obj)
-
-  _obj = Id
-  return(isdef(IdAsObject) ? ('document.getElementById(' && _obj && ')') : _obj && '.innerHTML')
+  return(Property())
 end
 

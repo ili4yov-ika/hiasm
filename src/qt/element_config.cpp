@@ -33,7 +33,9 @@ void load(ElementConfig &config, const QDir &packs, const QString &pack, const Q
         return;
     }
     if (visited.contains(name.toLower()) || !config.error.isEmpty()) return;
-    const auto directory = packageDirectory(packs.path(), pack);
+    auto directory = packageDirectory(packs.path(), pack);
+    const auto backend = legacy ? QString{} : rtcgPackageBackend(pack);
+    if (directory.isEmpty() && !backend.isEmpty()) directory = nativePackagePath(pack);
     auto fileStem = name;
     if (pack == "cpp" || pack == "fasm2")
         for (const auto *canonical : {"MemFifo", "Ini"})
@@ -47,7 +49,23 @@ void load(ElementConfig &config, const QDir &packs, const QString &pack, const Q
             return;
         }
     }
+    bool authored = false;
+    if (!file.exists() && !backend.isEmpty()) {
+        const auto definition = packageExtensionFile(pack, name, "element.ini");
+        if (!definition.isEmpty()) {
+            file.setFileName(definition);
+            authored = true;
+        }
+    }
+    if (!file.exists() && !backend.isEmpty() && backend != pack) {
+        const auto inherited = nativePackagePath(backend);
+        if (!inherited.isEmpty()) {
+            load(config, QFileInfo(inherited).absoluteDir(), backend, name, visited, false, language);
+            return;
+        }
+    }
     visited.insert(name.toLower());
+    if (authored && visited.size() == 1) config.custom = true;
     if (!file.exists() && pack == "cpp" && !legacy) {
         const auto custom = directory + "/user-elements/" + name + ".ini";
         if (QFileInfo::exists(custom)) {
@@ -91,7 +109,8 @@ void load(ElementConfig &config, const QDir &packs, const QString &pack, const Q
         if (equals <= 0 || entry.startsWith(';') || entry.startsWith('#')) continue;
         auto key = entry.left(equals).trimmed();
         const auto value = entry.mid(equals + 1);
-        if (section == "[type]" && key.toLower() == "class") ownClass = value.trimmed();
+        if (section == "[about]" && key.toLower() == "version" && visited.size() == 1) config.version = value.trimmed();
+        else if (section == "[type]" && key.toLower() == "class") ownClass = value.trimmed();
         else if (section == "[type]" && key.toLower() == "info" && visited.size() == 1)
             config.description = QString::fromUtf8(description(value.trimmed()));
         else if (section == "[edit]") {
@@ -440,4 +459,18 @@ QString editorPackRoot(const QString &pack) {
     for (const auto &dir : legacyPackDirectories())
         if (!dir.fileName().compare(pack, Qt::CaseInsensitive)) return dir.absolutePath();
     return {};
+}
+
+QString editorPackageDatabase(const QString &pack) {
+    const auto backend = rtcgPackageBackend(pack);
+    if (!backend.isEmpty() && backend != pack) return editorPackageDatabase(backend);
+    if (pack == "fasm2") {
+        const auto staged = packageDatabase(QCoreApplication::applicationDirPath() + "/packs/fasm2");
+        if (!staged.isEmpty()) return staged;
+    }
+    for (const auto &root : nativePackRoots()) {
+        const auto database = packageDatabase(packageDirectory(root, pack));
+        if (!database.isEmpty()) return database;
+    }
+    return packageDatabase(packageDirectory(editorPackRoot(pack), pack));
 }

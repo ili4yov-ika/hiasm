@@ -389,6 +389,8 @@ private:
                     names_->addItem(file.completeBaseName(), file.absoluteFilePath());
             }
         }
+        for (const auto &name : packageExtensionNames(pack))
+            names_->addItem(name, packageExtensionFile(pack, name, "element.ini"));
         auto index = names_->findText(element, Qt::MatchFixedString);
         if (index < 0 && pack == "cpp") index = names_->findText("MainForm");
         if (names_->count()) {
@@ -431,7 +433,8 @@ private:
         methods_->setEnabled(loaded);
         properties_->reload();
         methods_->reload();
-        setWindowTitle(loaded ? trElement("Element editor") + " — " + QFileInfo(document_.path).completeBaseName() : trElement("Element editor"));
+        const auto name = nameIndex_ < 0 ? QFileInfo(document_.path).completeBaseName() : names_->currentText();
+        setWindowTitle(loaded ? trElement("Element editor") + " — " + name : trElement("Element editor"));
     }
 
     void updateMappings() {
@@ -473,7 +476,9 @@ private:
         const QFileInfo definition(document_.path);
         const QDir code(definition.dir().filePath("../code"));
         const auto element = definition.completeBaseName();
-        auto path = code.filePath(element + ".hws");
+        const auto package = packs_->currentData().toString();
+        const auto authored = nameIndex_ >= 0 && document_.path == packageExtensionFile(package, names_->currentText(), "element.ini");
+        auto path = authored ? packageExtensionFile(package, names_->currentText(), "template.hws") : code.filePath(element + ".hws");
         if (!QFileInfo::exists(path)) path = code.filePath("hi" + element + ".hws");
         if (!QFileInfo::exists(path)) path = code.filePath("hi" + element + ".pas");
         QFile file(path);

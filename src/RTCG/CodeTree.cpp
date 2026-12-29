@@ -541,14 +541,11 @@ void _addValue(TValue *result, TValue *op1, TValue *op2) {
 			result->setValue(op1->toInt() + op2->toInt());
 			break;
 		case DATA_STR: {
-			const char *ch1 = op1->toCode();
-			const char *ch2 = op2->toCode();
-			int i = strlen(ch1);
-			char *c = new char[i + strlen(ch2) + 1];
-			strcpy(c, ch1);
-			strcpy(c + i, ch2);
-			result->setValueStr(c);
-			result->flags = op1->flags;
+			const auto flags = op1->flags;
+			std::string joined = cgWebSection() ? op1->toStr() : op1->toCode();
+			joined += cgWebSection() ? op2->toStr() : op2->toCode();
+			result->setValue(joined.c_str(), false);
+			result->flags = flags;
 			break;
 		}
 		case DATA_REAL:

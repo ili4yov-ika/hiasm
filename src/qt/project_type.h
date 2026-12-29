@@ -1,5 +1,6 @@
 #pragma once
 #include <QString>
+#include "package_paths.h"
 
 enum class ProjectType { Unknown, Console, Form, Worker, Library, WindowsLibrary, Plugin, WindowsService, ControlPanel, ComExtension, Html, Css, JavaScript, Php, HisScript, ModuleSource, FlatAsmApplication };
 
@@ -18,7 +19,10 @@ inline ProjectType projectType(const QString &entry, const QString &pack) {
         if (entry == "MakeEntryPoint") return ProjectType::ModuleSource;
         return ProjectType::Unknown;
     }
-    if (pack != "cpp") return ProjectType::Unknown;
+    if (pack != "cpp") {
+        const auto backend = rtcgPackageBackend(pack);
+        return backend.isEmpty() ? ProjectType::Unknown : projectType(entry, backend);
+    }
     if (entry == "Entry" || entry == "Console") return ProjectType::Console;
     if (entry == "MainForm") return ProjectType::Form;
     if (entry == "Daemon" || entry == "Service") return ProjectType::Worker;

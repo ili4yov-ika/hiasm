@@ -281,7 +281,7 @@ int compile(const QString &scheme, const QString &output, bool generateOnly, boo
     const auto package = resolveSchemePack(schemePackage(text));
     const auto name = QFileInfo(scheme).completeBaseName();
     if (package == "fasm2" && buildFasmScheme(text, name, output, generateOnly, debug)) return 0;
-    if (!package.isEmpty() && package != "cpp" && package != "_base" && package != "web" && package != "modules") {
+    if (!package.isEmpty() && package != "_base" && rtcgPackageBackend(package).isEmpty()) {
         const auto diagram = readSchemeDiagram(text);
         if (diagram.errorLine) fail(QStringLiteral("Invalid scheme at line %1").arg(diagram.errorLine));
         const auto legacy = legacyProject(package, diagram);

@@ -128,8 +128,9 @@ QList<CompilerProfile> nativeCompilerProfiles() {
 QList<CompilerProfile> packageCompilerProfiles(const QString &pack) {
     if (pack.isEmpty()) return {};
     if (pack == "fasm2" && !nativeFasm2Package().isEmpty()) return {{{}, QStringLiteral("RTCG / FASM2"), "asm", {}, {}, {}, true}};
-    if (pack == "web" || pack == "modules") return {{{}, trTools("Native RTCG generator"), {}, {}, {}, {}, true}};
-    auto profiles = pack == "cpp" || pack == "_base" ? nativeCompilerProfiles() : legacyCompilerProfiles(pack);
+    const auto backend = rtcgPackageBackend(pack);
+    if (backend == "web" || backend == "modules") return {{{}, trTools("Native RTCG generator"), {}, {}, {}, {}, true}};
+    auto profiles = backend == "cpp" || pack == "_base" ? nativeCompilerProfiles() : legacyCompilerProfiles(pack);
     const auto selected = compilerSelection(pack);
     if (std::any_of(profiles.cbegin(), profiles.cend(), [&](const auto &profile) { return profile.id == selected; }))
         for (auto &profile : profiles) profile.active = profile.id == selected;
@@ -177,12 +178,13 @@ bool editStudioPreferences(QWidget *parent) {
     auto *categories = new QListWidget(&dialog);
     categories->setObjectName("settingsCategories");
     categories->setMaximumWidth(180);
-    enum Category { General, Diagram, Source, Interface, Form, Integration, Debug, User };
+    enum Category { General, Diagram, Source, Interface, Form, Integration, Debug, User, Mcp };
     categories->addItems({trTools("General"), trTools("Scheme editor"), trTools("Code editor"), trTools("Interface"),
-                          trTools("Form editor"), trTools("Integration"), trTools("Debugging"), trTools("User")});
+                          trTools("Form editor"), trTools("Integration"), trTools("Debugging"), trTools("User"),
+                          trTools("MCP server and chatbot")});
     const QIcon icons[] = {settingsIcon, QIcon(":/hiasm/actions/connectpoint.png"), QIcon(":/hiasm/actions/editor.png"),
         QIcon(studioLogoPath()), QIcon(":/hiasm/actions/formedit.png"), QIcon(":/hiasm/actions/pack.png"),
-        QIcon(":/hiasm/actions/debug.png"), QIcon(":/hiasm/actions/about.png")};
+        QIcon(":/hiasm/actions/debug.png"), QIcon(":/hiasm/actions/about.png"), settingsIcon};
     categories->setIconSize(QSize(16, 16));
     for (int i = 0; i < categories->count(); ++i) categories->item(i)->setIcon(icons[i]);
     body->addWidget(categories);
@@ -223,6 +225,12 @@ bool editStudioPreferences(QWidget *parent) {
     const auto tabs = trTools("Tab manager"), properties = trTools("Property panel");
     const auto bind = alignment + '/' + trTools("Bindings");
     const QList<Field> fields{
+        {Mcp, "mcp/ideEnabled", trTools("Enable MCP connection to the IDE"), false,
+            trTools("Allow local MCP clients running under your account to open schemes and control runs and debugging.")},
+        {Mcp, "mcp/packageAuthoring", trTools("Allow MCP to create elements and packages"), false,
+            trTools("Publish new element definitions and RTCG templates in the user package library.")},
+        {Mcp, chatbotFullAccessSetting, trTools("Full access for chatbot tools"), false,
+            trTools("Allow the chatbot to use all available tools without confirmation, including file changes and running projects. Tool results are sent to the selected model.")},
         {General, "general/autosaveActiveOnly", trTools("Active document only"), false, {}, 0, 0, autosave},
         {General, "general/restoreDocuments", trTools("Restore open documents"), false, trTools("Reopen saved documents from the last session."), 0, 0, autosave},
         {General, "general/restoreActive", trTools("Restore active tab"), true, trTools("Select the last active document when restoring a session."), 0, 0, autosave},
@@ -699,6 +707,7 @@ bool editPackageCompilers(QWidget *parent, const QString &pack) {
         const QSignalBlocker blocker(profiles);
         profiles->clear();
         const auto id = packages->currentData().toString();
+        const auto backend = rtcgPackageBackend(id);
         const auto saved = selected.value(id, compilerSelection(id));
         const auto addChoice = [&](const QString &label, const QString &key, bool checked, bool editable = true) {
             auto *item = new QListWidgetItem(label, profiles);
@@ -708,9 +717,9 @@ bool editPackageCompilers(QWidget *parent, const QString &pack) {
         };
         if (id == "fasm2" && !nativeFasm2Package().isEmpty()) {
             addChoice(QStringLiteral("RTCG / FASM2"), {}, true, false);
-        } else if (id == "web" || id == "modules") {
+        } else if (backend == "web" || backend == "modules") {
             addChoice(trTools("Native RTCG generator"), {}, true, false);
-        } else if (id == "cpp" || id == "_base") {
+        } else if (backend == "cpp" || id == "_base") {
             const auto list = nativeCompilerProfiles();
             auto choice = saved;
             if (std::none_of(list.cbegin(), list.cend(), [&](const auto &profile) { return profile.id == saved; })) choice = "native";

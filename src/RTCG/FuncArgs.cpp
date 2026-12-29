@@ -424,11 +424,12 @@ void TArray::clear() {
 
 void TArray::add(TValue *item, bool concat) {
 	int index = size();
+	if(cgWebSection() && item->getType() == DATA_NONE) return;
 	if(item->isArray())
 		merge(item->toArr());
 	else
 		push_back(new TValue(item));
-	if(!concat) {
+	if(!concat && size() > index) {
 		TValue *v = at(index);
 		v->flags |= FLG_WO_OP;
 	}
@@ -542,6 +543,10 @@ TScriptProc::~TScriptProc() {
 		deleteObject((TScriptObject*)obj);
 }
 
+const char *TScriptProc::scriptName() const {
+	return type == PROC_SCRIPT ? static_cast<TFuncNode *>(obj)->name : nullptr;
+}
+
 TValue *TScriptProc::run(TTreeNode *node, TArgs *args, Context &context) {
 	CG_LOG_BEGIN
 
@@ -549,7 +554,8 @@ TValue *TScriptProc::run(TTreeNode *node, TArgs *args, Context &context) {
 	switch (type) {
 		case PROC_OBJECT: {
 			Context c(context.element, context.entry, args, context.func);
-		val = ((TScriptObject*)obj)->execMethod(node, static_cast<long>(reinterpret_cast<intptr_t>(proc)), c);
+			val = ((TScriptObject*)obj)->execMethod(node, static_cast<long>(reinterpret_cast<intptr_t>(proc)), c);
+			context.element = c.element;
 			break;
 		}
 		case PROC_INTERNAL:

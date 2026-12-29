@@ -79,6 +79,7 @@ class TParser {
     char *rtoken;
     TTreeNode *curNode;
     TFuncNode *curFunc;
+    bool legacyComparison = false;
 	const char *parsePath;
 	const char *parseFile;
     
@@ -148,7 +149,7 @@ class TParser {
 	 * all undefined names is here
      * @return error code
      */
-    int fvarLexem();
+    int fvarLexem(bool elementScope = false);
 	/**
 	 * gvar(var1,var2...varN)
 	 * this variables visible for all units
@@ -193,7 +194,7 @@ class TParser {
     int newLexem(TTreeNode **node);
     int argFuncLexem(TVarItem *value);
 	int argUserTypeLexem(TTreeNode **node, int type);
-    int argSection(TTreeNode **rnode);
+    int argSection(TTreeNode **rnode, bool evaluateInSection);
     int parseArgs(TTreeNode *node, int argsCount);
     int Parse();
 	

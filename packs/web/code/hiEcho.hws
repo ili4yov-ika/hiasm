@@ -1,5 +1,5 @@
 func doEcho(_data)
-  if(linked(Message) or isndef(Message) or not isset(_data))
+  if(linked('Message') or isndef(Message) or not isset(_data))
     println('echo ', d('Message'), ';')
   else
     println('echo ', _data, ';')

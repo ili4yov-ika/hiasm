@@ -75,8 +75,15 @@ cmake -DHIASM_BUILD_CGBRIDGE=ON -DHIASM4_TEST_ROOT="C:/Program Files (x86)/HiAsm
 ```powershell
 cmake --preset qt69-native-debug -DHIASM_BUILD_CGBRIDGE=ON "-DHIASM4_TEST_ROOT=C:/Program Files (x86)/HiAsm"
 cmake --build --preset qt69-native-debug --target hiasm qt_legacy_build_test qt_external_form_test
-ctest --preset qt69-native-debug -R '^qt_(legacy_build|external_form)$'
+ctest --preset qt69-native-debug -R '^qt_(legacy_build|legacy_web|external_form)$'
 ```
+
+Без `HIASM4_TEST_ROOT` тесты `qt_legacy_build` и `qt_legacy_web` ищут
+HiAsm 4 по тем же путям, что и IDE. При отсутствии установки CTest помечает их
+как пропущенные. В Windows Release GitHub Actions используется найденная
+установка или распакованный AltBuild 2050 с проверенной SHA-256. В копии из
+архива активируется каталог из `Int/hiasm_.db`. Установка проверяется
+в режиме чтения. Компиляторы и результаты работают во временной папке.
 
 Для Linux нужен Wine с поддержкой 32-битных Windows-приложений. Взяв `hiasm4_cgbridge.exe` из сборки Windows, положите его рядом с `hiasm` или укажите его путь в `HIASM4_CGBRIDGE`. В `HIASM4_ROOTS` укажите каталог установки HiAsm 4, доступный в Linux и в выбранном префиксе Wine. IDE использует `wine` и `winepath` из `PATH`. Их пути можно задать в `HIASM_WINE` и `HIASM_WINEPATH`, а префикс — в стандартной переменной `WINEPREFIX`.
 
@@ -97,11 +104,12 @@ ctest --preset qt69-native-debug -R '^qt_(legacy_build|external_form)$'
 | Пакет | Результат |
 | --- | --- |
 | FlatAsm | Шаблон `MainForm.sha` открывается в редакторе формы. Сборка через `FASM.EXE` проверена на Windows и под Wine. Файлы включения и ресурсы подготавливаются во временной папке. |
-| CNET | На Windows проверены форма примера `HelloWorld.sha` с подписями из `[Edit]` и сборка с MSBuild из .NET Framework. |
+| CNET | Пример `HelloWorld.sha` собирается с MSBuild из .NET Framework. Тест проверяет подпись кнопки в редакторе формы и появление диалога `Hello World!` при нажатии в собранной программе. |
+| Web | `qt_legacy_web` берёт 16 схем и `CodeGen.dll` из установленного пакета. Мост получает эталон, а `hiasm --generate` строит нативный результат RTCG. Тест сравнивает содержимое после нормализации кодировки, пробелов по краям строк, пустых строк, версии и имён автоматически пронумерованных переменных. Два исправления передачи аргументов проверяются явно. |
 | PocketPC | Шаблон `MainForm.sha` и пример `Simple/Demo.sha` собраны в EXE для ARM Windows CE. Сборка `Demo.sha` также проверена под Wine. Мост передаёт флаг родителя для элемента, заданного в `Sub` владельца вложенной схемы. |
-| PDA | Генерация работает. Для сборки в проверенной установке отсутствует `compiler/delphi_2.88/dcc32.exe`. |
+| PDA | Генерация работает. `PDA.his` указывает FPCARM, но `compiler/fpc_arm/ppcrossarm.exe` отсутствует. Активный Delphi отклоняет типы KOL в `Share.pas`. Альтернативный Delphi 2.88 также отсутствует. |
 | wxMSW | Каталог и схемы доступны. В проверенном `Int/hiasm.db` отсутствует запись проекта для сборки. |
-| QT из HiAsm 4 | Каталог и шаблон доступны. В пакете есть исходный генератор, но отсутствуют собранный `CodeGen.dll` и активная настройка компилятора. |
+| QT из HiAsm 4 | Каталог и шаблон доступны. Для `EntryPoint` отсутствует настройка сборки. Готового `CodeGen.dll` нет, а попытка собрать его поставляемым Delphi останавливается на ошибках в `direct.inc`. |
 
 ### Внешний редактор форм Delphi
 
@@ -109,7 +117,7 @@ ctest --preset qt69-native-debug -R '^qt_(legacy_build|external_form)$'
 
 ### Результаты проверки
 
-- Windows и настоящий HiAsm 4. `qt_legacy_build` собрал и запустил `Info.sha` и три примера FTCG из Delphi, а также `CNET/Example/HelloWorld.sha`. Проверены 4001 замена `abcdef` на `fedcba` в `ReplaceChars`, оба числовых результата `SpeedTest` и восемь типов замеров в `TechSpeedReport`. `Python/Example/HelloWorld.sha` собран в исходный сценарий.
+- Windows и настоящий HiAsm 4. `qt_legacy_build` собрал и запустил `Info.sha` и три примера FTCG из Delphi, шаблон FlatAsm с кнопкой и `CNET/Example/HelloWorld.sha`. Проверены 4001 замена `abcdef` на `fedcba` в `ReplaceChars`, оба числовых результата `SpeedTest` и восемь типов замеров в `TechSpeedReport`. Примеры Python и VBS проверяются по сгенерированным сценариям.
 - Linux, Ubuntu 24.04 и Wine 9.0. По F9 из нативной Qt IDE собрано и открыто окно `Delphi/Example/Info.sha`. Через этот же мост сгенерированы сценарии `Python/Example/HelloWorld.sha` и `vbs/Example/arr.sha`. Контрольные суммы файлов установки совпали до и после запуска.
 
 ## Ограничения

@@ -1,4 +1,4 @@
-func memoryName()
+func memoryName():java
   if(issec("php"))
     return('$val' && _id_)
   end

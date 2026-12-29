@@ -11,6 +11,10 @@
 #include "form_canvas.h"
 #include "package_paths.h"
 #include "package_manifest.h"
+#include "mcp_server.h"
+#include "chatbot_panel.h"
+#include <QLocalServer>
+#include <QUuid>
 #include "package_ports.h"
 #include "path_property.h"
 #include "legacy_build.h"
@@ -569,6 +573,7 @@ void HiasmQtMainWindow::applyCommandLayouts() {
 
 void HiasmQtMainWindow::updateStudioPreferences() {
     auto settings = studioSettings();
+    updateMcpConnection(settings.value("mcp/ideEnabled", false).toBool());
     const auto theme = settings.value("appearance/theme", "system").toString();
     if (auto *action = findChild<QAction *>("theme_" + theme); action && !action->isChecked()) action->trigger();
     ui_.menuBar->setVisible(settings.value("appearance/showMenu", true).toBool());
@@ -612,6 +617,160 @@ void HiasmQtMainWindow::updateStudioPreferences() {
     updateProperties();
     updateEditActions();
     updateProjectPanels();
+}
+
+void HiasmQtMainWindow::updateMcpConnection(bool enabled) {
+    if (!enabled) {
+        delete mcpConnection_;
+        mcpConnection_ = nullptr;
+    } else if (!mcpConnection_) {
+        mcpConnection_ = startMcpIdeBridge(this, [this](const QString &tool, const QJsonObject &args) {
+            return handleMcpIdeTool(tool, args);
+        });
+        if (!mcpConnection_) ui_.debugOutput->appendPlainText(trMain("Could not start the MCP connection."));
+    }
+}
+
+QJsonObject HiasmQtMainWindow::handleMcpIdeTool(const QString &tool, const QJsonObject &args) {
+    const auto error = [](const char *text) { return QJsonObject{{"error", QLatin1String(text)}}; };
+    if (tool == "ide_new") {
+        const auto pack = args.value("package").toString();
+        const auto entry = args.value("template").toString();
+        for (const auto &value : ProjectManagerDialog::projectCatalog()) {
+            const auto package = value.toObject();
+            if (package.value("id") != pack) continue;
+            for (const auto &item : package.value("projects").toArray()) {
+                const auto project = item.toObject();
+                if (project.value("id") != entry) continue;
+                QFile file(project.value("template").toString());
+                if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) return error("Could not open the project template.");
+                const auto contents = file.readAll();
+                if (file.error() != QFileDevice::NoError || contents.isEmpty()) return error("Could not read the project template.");
+                addEditor(new SchemeEditor(decodePackageText(contents), {}, {}, this));
+                return handleMcpIdeTool("ide_current", {});
+            }
+        }
+        return error("Project template not found.");
+    }
+    if (tool == "ide_refresh_packages") {
+        palettePack_.clear();
+        updatePalette();
+        for (int i = 0; i < ui_.tabs->count(); ++i)
+            if (auto *editor = qobject_cast<SchemeEditor *>(ui_.tabs->widget(i))) editor->reloadElementDefinitions();
+        updateProjectPanels();
+        return {{"accepted", true}};
+    }
+    if (tool == "ide_current" || tool == "ide_edit") {
+        auto *editor = currentEditor();
+        if (!editor) return error("No scheme is open.");
+        if (!editor->property("mcpDocument").isValid())
+            editor->setProperty("mcpDocument", QUuid::createUuid().toString(QUuid::WithoutBraces));
+        const auto documentId = editor->property("mcpDocument").toString();
+        try {
+            const auto source = editor->source();
+            auto result = mcpSchemeSnapshot(source, args.value("includeSource").toBool());
+            if (tool == "ide_edit") {
+                if (process_) return error("Stop the active build or program before editing.");
+                if (documentId != args.value("document").toString() || result.value("revision") != args.value("revision"))
+                    return error("The active scheme changed. Read the editor again.");
+                const auto updated = mcpEditedSource(source, args);
+                result = mcpSchemeSnapshot(updated, false);
+                if (updated != source) {
+                    QTextCursor cursor(editor->document());
+                    cursor.beginEditBlock();
+                    cursor.select(QTextCursor::Document);
+                    cursor.insertText(updated);
+                    cursor.endEditBlock();
+                }
+            }
+            result["path"] = editor->fileName();
+            result["document"] = documentId;
+            result["unsaved"] = editor->document()->isModified();
+            return result;
+        } catch (const std::exception &exception) {
+            return {{"error", QString::fromUtf8(exception.what())}};
+        }
+    }
+    if (tool == "ide_trace") {
+        QJsonArray rows, errors;
+        const auto after = args.value("after").toInteger();
+        const auto limit = qBound(1, args.value("limit").toInt(100), 500);
+        for (int i = 0; i < ui_.debugTrace->topLevelItemCount() && rows.size() < limit; ++i) {
+            const auto *item = ui_.debugTrace->topLevelItem(i);
+            const auto sequence = item->text(0).toLongLong();
+            if (sequence > after) rows.append(QJsonObject{{"sequence", sequence}, {"from", item->text(1)}, {"to", item->text(2)},
+                {"fromId", item->data(1, Qt::UserRole).toInt()}, {"toId", item->data(2, Qt::UserRole).toInt()}});
+        }
+        for (int i = 0; i < qMin(100, ui_.errors->topLevelItemCount()); ++i) {
+            const auto *item = ui_.errors->topLevelItem(i);
+            errors.append(QJsonObject{{"scheme", item->text(0)}, {"line", item->text(1).toInt()}, {"message", item->text(2)}});
+        }
+        return {{"running", process_ != nullptr}, {"paused", debugPaused_}, {"records", rows},
+            {"errors", errors}, {"log", ui_.debugOutput->toPlainText().right(16000)}};
+    }
+    if (tool == "ide_debug_control") {
+        const auto action = args.value("action").toString();
+        if (action == "stop" && ui_.actionStop->isEnabled()) ui_.actionStop->trigger();
+        else if ((action == "continue" || action == "step") && debugPaused_) resumeDebugging(action == "step");
+        else return error("The debugger cannot perform this action in its current state.");
+        return {{"accepted", true}};
+    }
+    if (tool != "ide_open" && tool != "ide_run") return error("Unknown IDE tool.");
+    const auto launch = [&](SchemeEditor *editor) {
+        if (!editor) return error("No scheme is open.");
+        if (process_) return error("A build or program is already active.");
+        if (!editor->fileName().isEmpty() && editor->document()->isModified())
+            return error("Save the changes in the open editor before building.");
+        const auto mode = args.value("mode").toString("run");
+        const QHash<QString, LaunchMode> modes{{"build", LaunchMode::Build}, {"run", LaunchMode::Run},
+            {"debug", LaunchMode::Debug}, {"animated", LaunchMode::Animated}, {"trace", LaunchMode::Trace}};
+        if (!modes.contains(mode)) return error("Unknown run mode.");
+        if (tracedRun(modes.value(mode)) && !editor->supportsSchemeDebugging())
+            return error("This scheme does not support debugging in HiAsm.");
+        const auto path = editor->fileName();
+        startBuild(modes.value(mode));
+        if (!process_) return error("The build could not start. Inspect the IDE diagnostics.");
+        return QJsonObject{{"accepted", true}, {"mode", mode}, {"path", path}};
+    };
+    if (tool == "ide_run" && !args.contains("path")) return launch(currentEditor());
+    const auto info = QFileInfo(args.value("path").toString());
+    const auto fileName = info.canonicalFilePath();
+    if (fileName.isEmpty() || !info.isFile() || info.suffix().compare("sha", Qt::CaseInsensitive) != 0)
+        return error("Expected an existing .sha file.");
+    if (tool == "ide_run" && process_) return error("A build or program is already active.");
+    SchemeEditor *editor = nullptr;
+    for (int i = 0; i < ui_.tabs->count(); ++i) {
+        auto *candidate = qobject_cast<SchemeEditor *>(ui_.tabs->widget(i));
+        if (candidate && QFileInfo(candidate->fileName()).canonicalFilePath() == fileName) {
+            editor = candidate;
+            break;
+        }
+    }
+    if (!editor) {
+        if (!openScheme(fileName)) return error("Could not open the scheme.");
+        editor = currentEditor();
+    } else {
+        if (editor->document()->isModified()) {
+            if (tool == "ide_run") return error("Save the changes in the open editor before running.");
+        } else {
+            QFile file(fileName);
+            if (!file.open(QIODevice::ReadOnly) || file.size() > 2 * 1024 * 1024) return error("Could not reload the scheme.");
+            const auto bytes = file.readAll();
+            const auto format = schemeFileFormat(bytes);
+            if (bytes.contains('\0') || (format.utf8Bom && format.windows1251)) return error("Invalid scheme encoding.");
+            const auto text = decodePackageText(bytes).replace("\r\n", "\n").replace(u'\r', u'\n');
+            if (text != editor->source()) {
+                QTextCursor cursor(editor->document());
+                cursor.select(QTextCursor::Document);
+                cursor.insertText(text);
+                editor->setSavedFile(fileName, format);
+                editor->document()->setModified(false);
+            }
+        }
+        ui_.tabs->setCurrentWidget(editor);
+    }
+    if (tool == "ide_open") return {{"path", fileName}, {"unsaved", editor->document()->isModified()}};
+    return launch(editor);
 }
 
 void HiasmQtMainWindow::restoreStudioSession() {
@@ -1093,7 +1252,7 @@ void HiasmQtMainWindow::createDocks() {
     buildLayout->addLayout(compilerRow);
     const auto saveCompiler = [this, compiler] {
         const auto pack = currentEditor() ? currentEditor()->packName() : QString();
-        if (pack != "cpp" && pack != "_base") return;
+        if (rtcgPackageBackend(pack) != "cpp" && pack != "_base") return;
         auto profile = selectedNativeCompiler(pack);
         if (profile.program == compiler->text().trimmed()) return;
         profile.program = compiler->text().trimmed();
@@ -1155,8 +1314,23 @@ void HiasmQtMainWindow::createDocks() {
     });
     for (auto *dock : {ui_.catalogDock, ui_.repositoryDock, ui_.buildSettingsDock})
         tabifyDockWidget(ui_.propertyDock, dock);
+    auto *chat = new QDockWidget(trMain("Chatbot"), this);
+    chat->setObjectName("chatbotDock");
+    chat->toggleViewAction()->setObjectName("actionChatbot");
+    chat->setWidget(new ChatbotPanel(
+        [this] {
+            const auto *editor = currentEditor();
+            return editor ? editor->source() : QString();
+        },
+        [this] {
+            const auto *editor = currentEditor();
+            return editor && !editor->fileName().isEmpty() ? QFileInfo(editor->fileName()).dir().canonicalPath() : QString();
+        },
+        [this](const QString &tool, const QJsonObject &args) { return handleMcpIdeTool(tool, args); }, chat));
+    addDockWidget(Qt::RightDockWidgetArea, chat);
+    tabifyDockWidget(ui_.propertyDock, chat);
     setTabPosition(Qt::RightDockWidgetArea, QTabWidget::East);
-    ui_.propertyDock->raise();
+    chat->raise();
     tabifyDockWidget(ui_.debugDock, ui_.errorsDock);
     tabifyDockWidget(ui_.debugDock, ui_.terminalDock);
     for (auto *dock : findChildren<QDockWidget *>(QString(), Qt::FindDirectChildrenOnly)) {
@@ -1171,7 +1345,7 @@ void HiasmQtMainWindow::createDocks() {
         updateTitle();
     }
     ui_.debugDock->raise();
-    resizeDocks({ui_.paletteDock, ui_.propertyDock}, {242, 300}, Qt::Horizontal);
+    resizeDocks({ui_.paletteDock, chat}, {242, 385}, Qt::Horizontal);
     resizeDocks({ui_.debugDock}, {180}, Qt::Vertical);
 }
 
@@ -1196,14 +1370,7 @@ void HiasmQtMainWindow::updatePalette() {
     loadQuickPanels(validPack ? pack : QString());
     if (!validPack) return;
     const auto root = editorPackRoot(pack);
-    QString catalog;
-    if (pack == "fasm2")
-        catalog = packageDatabase(QCoreApplication::applicationDirPath() + "/packs/fasm2");
-    for (const auto &nativeRoot : nativePackRoots()) {
-        if (!catalog.isEmpty()) break;
-        catalog = packageDatabase(QDir(nativeRoot).filePath(pack));
-    }
-    if (catalog.isEmpty()) catalog = packageDatabase(packageDirectory(root, pack));
+    const auto catalog = editorPackageDatabase(pack);
     if (catalog.isEmpty()) {
         ui_.debugOutput->appendPlainText(trMain("Element catalog not found for %1.").arg(pack));
         return;
@@ -1248,6 +1415,15 @@ void HiasmQtMainWindow::updatePalette() {
                     if (config.custom && config.error.isEmpty())
                         rows.append({-2, trMain("Custom elements"), name, config.description});
                 }
+            }
+            auto extensions = packageExtensionNames(pack);
+            const auto base = rtcgPackageBackend(pack);
+            if (!base.isEmpty() && base != pack) extensions.append(packageExtensionNames(base));
+            extensions.removeDuplicates();
+            for (const auto &name : extensions) {
+                const auto config = elementConfig(root, pack, name);
+                if (config.custom && config.error.isEmpty())
+                    rows.append({-2, trMain("Custom elements"), name, config.description});
             }
             for (const auto &[id, groupName, name, description] : rows) {
                 if (lastGroup != id) {
@@ -2181,7 +2357,8 @@ void HiasmQtMainWindow::updateBuildSettings() {
     const auto *editor = currentEditor();
     const auto pack = editor ? editor->packName() : QString();
     const auto mode = editor ? editor->buildMode() : std::nullopt;
-    const bool native = pack == "cpp" || pack == "_base" || pack == "web" || pack == "modules";
+    const auto backend = rtcgPackageBackend(pack);
+    const bool native = pack == "_base" || !backend.isEmpty();
     buildPackage_->setText(pack.isEmpty() ? trMain("No package selected") :
         trMain("Package: %1").arg(pack) + (native ? QString() :
         '\n' + trMain("Building %1 requires the HiAsm 4 compiler bridge.").arg(pack)));
@@ -2189,7 +2366,7 @@ void HiasmQtMainWindow::updateBuildSettings() {
     buildMode_->setCurrentIndex(mode ? qBound(0, *mode, 1) : -1);
     buildButton_->setEnabled(editor && !process_ && !pack.isEmpty());
     auto *compilerField = findChild<QLineEdit *>("buildCompiler");
-    const bool nativeCompiler = pack == "cpp" || pack == "_base";
+    const bool nativeCompiler = backend == "cpp" || pack == "_base";
     compilerField->setReadOnly(!nativeCompiler);
     findChild<QPushButton *>("browseBuildCompiler")->setEnabled(nativeCompiler);
     if (!compilerField->hasFocus()) compilerField->setText(nativeCompiler ? selectedNativeCompiler(pack).program : QString());
@@ -2320,8 +2497,9 @@ void HiasmQtMainWindow::startBuild(LaunchMode mode) {
     }
     const QFileInfo scheme(input);
     const auto sourceDir = protectedDraft ? QFileInfo(fileName).absoluteDir() : scheme.absoluteDir();
-    if (pack == "cpp") PackagePorts::pruneInactivePlatformSchemes(diagram);
-    const bool webWidgets = pack == "cpp" && schemeWebWidgets(diagram).needsWebEngine();
+    const bool cppBackend = rtcgPackageBackend(pack) == "cpp";
+    if (cppBackend) PackagePorts::pruneInactivePlatformSchemes(diagram);
+    const bool webWidgets = cppBackend && schemeWebWidgets(diagram).needsWebEngine();
 #ifdef Q_OS_WIN
     const QString webBuildDir = QStringLiteral("build/qt-webview2");
 #else
@@ -2421,7 +2599,7 @@ void HiasmQtMainWindow::startProcess(const QString &program, const QStringList &
     else if (QDir(appDir + "/platforms").exists()) env.insert("QT_PLUGIN_PATH", appDir);
     if (building && currentEditor()) {
         const auto pack = currentEditor()->packName();
-        if (pack == "cpp" || pack == "_base") {
+        if (rtcgPackageBackend(pack) == "cpp" || pack == "_base") {
             const auto compiler = selectedNativeCompiler(pack);
             if (!compiler.program.isEmpty()) env.insert("CXX", compiler.program);
             if (!compiler.arguments.isEmpty()) env.insert("HIASM_CXX_FLAGS", compiler.arguments);

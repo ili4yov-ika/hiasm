@@ -30,8 +30,14 @@ if(HIASM_BUILD_FTCG)
 endif()
 
 if(BUILD_TESTING)
+    add_test(NAME qt_mcp COMMAND Python3::Interpreter
+        "${PROJECT_SOURCE_DIR}/tests/qt_mcp_test.py" "$<TARGET_FILE:hiasm>")
+    set_tests_properties(qt_mcp PROPERTIES TIMEOUT 250)
     add_test(NAME qt_native_projects COMMAND Python3::Interpreter
         "${PROJECT_SOURCE_DIR}/tests/qt_native_projects_test.py" "$<TARGET_FILE:hiasm>" "${PROJECT_SOURCE_DIR}")
+    add_test(NAME qt_core_lessons COMMAND Python3::Interpreter
+        "${PROJECT_SOURCE_DIR}/tests/qt_core_lessons_test.py" "$<TARGET_FILE:hiasm>" "${PROJECT_SOURCE_DIR}")
+    set_tests_properties(qt_core_lessons PROPERTIES TIMEOUT 360)
     add_test(NAME qt_fasm_package COMMAND Python3::Interpreter
         "${PROJECT_SOURCE_DIR}/tests/qt_fasm_package_test.py" "$<TARGET_FILE:hiasm>" "${PROJECT_SOURCE_DIR}"
         "$<TARGET_FILE:Qt6::lrelease>")

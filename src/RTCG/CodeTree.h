@@ -85,6 +85,7 @@ class TUnitNode : public TTreeNode {
 public:
 	TCode *codeTree;
 	TVarsList *langVars;
+	TVarsList elementVars;
 	
 	TUnitNode(TCode *_codeTree);
 	~TUnitNode();

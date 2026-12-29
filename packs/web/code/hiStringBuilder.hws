@@ -1,10 +1,9 @@
 func doBuild(_data):php,java,html
   fvar(s, r, p, pname, i, t)
   
-  if(issec("php") or issec("java"))
-    r = '""'
-  end
   s = Mask
+  s = replace(s, "\\r", "\r")
+  s = replace(s, "\\n", "\n")
   i = pos(s, '%')
   while(i >= 0)
     p = copy(s,0,i) 
@@ -29,6 +28,9 @@ func doBuild(_data):php,java,html
     r &= s
   end
 
+  if(isnull(r))
+    r = ""
+  end
   if(linked(Result))
     println('$str' && _id_, ' = ', r, ';')
     event(onBuild, '$str' && _id_)

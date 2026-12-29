@@ -6,7 +6,7 @@
    <rect><x>0</x><y>0</y><width>1280</width><height>820</height></rect>
   </property>
   <property name="windowTitle">
-   <string>HiAsm</string>
+   <string notr="true">HiAsm</string>
   </property>
   <widget class="QWidget" name="centralWidget">
    <layout class="QVBoxLayout" name="centralLayout">
@@ -187,13 +187,13 @@
    <addaction name="actionStudioSettings"/><addaction name="actionHelp"/><addaction name="actionAbout"/>
   </widget>
   <widget class="QStatusBar" name="statusBar"/>
-  <action name="actionNew"><property name="text"><string>New</string></property><property name="shortcut"><string>Ctrl+N</string></property></action>
-  <action name="actionOpen"><property name="text"><string>Open...</string></property><property name="shortcut"><string>Ctrl+O</string></property></action>
-  <action name="actionSave"><property name="text"><string>Save</string></property><property name="shortcut"><string>Ctrl+S</string></property></action>
-  <action name="actionSaveAs"><property name="text"><string>Save as...</string></property><property name="shortcut"><string>Ctrl+Shift+S</string></property></action>
-  <action name="actionClose"><property name="text"><string>Close</string></property><property name="shortcut"><string>Ctrl+W</string></property></action>
+  <action name="actionNew"><property name="text"><string>New</string></property><property name="shortcut"><string notr="true">Ctrl+N</string></property></action>
+  <action name="actionOpen"><property name="text"><string>Open...</string></property><property name="shortcut"><string notr="true">Ctrl+O</string></property></action>
+  <action name="actionSave"><property name="text"><string>Save</string></property><property name="shortcut"><string notr="true">Ctrl+S</string></property></action>
+  <action name="actionSaveAs"><property name="text"><string>Save as...</string></property><property name="shortcut"><string notr="true">Ctrl+Shift+S</string></property></action>
+  <action name="actionClose"><property name="text"><string>Close</string></property><property name="shortcut"><string notr="true">Ctrl+W</string></property></action>
   <action name="actionProjectManager"><property name="text"><string>Project manager...</string></property></action>
-  <action name="actionExit"><property name="text"><string>Exit</string></property><property name="shortcut"><string>Ctrl+Q</string></property></action>
+  <action name="actionExit"><property name="text"><string>Exit</string></property><property name="shortcut"><string notr="true">Ctrl+Q</string></property></action>
   <action name="actionUndo"><property name="text"><string>Undo</string></property><property name="enabled"><bool>false</bool></property></action>
   <action name="actionRedo"><property name="text"><string>Redo</string></property><property name="enabled"><bool>false</bool></property></action>
   <action name="actionCut"><property name="text"><string>Cut</string></property><property name="icon"><iconset><normaloff>:/hiasm/actions/cut.png</normaloff>:/hiasm/actions/cut.png</iconset></property></action>
@@ -234,14 +234,14 @@
   <action name="actionBindPadding"><property name="text"><string>Snap to spacing</string></property><property name="checkable"><bool>true</bool></property><property name="enabled"><bool>false</bool></property></action>
   <action name="actionParentComponent"><property name="text"><string>Return to parent component</string></property><property name="enabled"><bool>false</bool></property></action>
   <action name="actionEditComponent"><property name="text"><string>Edit composite component</string></property><property name="enabled"><bool>false</bool></property></action>
-  <action name="actionBuild"><property name="text"><string>Compile</string></property><property name="shortcut"><string>F7</string></property></action>
-  <action name="actionRun"><property name="text"><string>Run</string></property><property name="shortcut"><string>F9</string></property></action>
+  <action name="actionBuild"><property name="text"><string>Compile</string></property><property name="shortcut"><string notr="true">F7</string></property></action>
+  <action name="actionRun"><property name="text"><string>Run</string></property><property name="shortcut"><string notr="true">F9</string></property></action>
   <action name="actionDebug"><property name="text"><string>Debug mode</string></property></action>
   <action name="actionAnimatedDebug"><property name="text"><string>Animated debugging</string></property></action>
   <action name="actionTrace"><property name="text"><string>Trace</string></property></action>
-  <action name="actionStop"><property name="text"><string>Stop execution</string></property><property name="enabled"><bool>false</bool></property><property name="shortcut"><string>Shift+F9</string></property></action>
+  <action name="actionStop"><property name="text"><string>Stop execution</string></property><property name="enabled"><bool>false</bool></property><property name="shortcut"><string notr="true">Shift+F9</string></property></action>
   <action name="actionAbout"><property name="text"><string>About HiAsm</string></property></action>
-  <action name="actionHelp"><property name="text"><string>Help contents</string></property><property name="shortcut"><string>F1</string></property></action>
+  <action name="actionHelp"><property name="text"><string>Help contents</string></property><property name="shortcut"><string notr="true">F1</string></property></action>
   <action name="actionStudioSettings"><property name="text"><string>Settings</string></property></action>
   <action name="actionCommandEditor"><property name="text"><string>Command editor</string></property></action>
   <action name="actionCompilers"><property name="text"><string>Compilers</string></property></action>

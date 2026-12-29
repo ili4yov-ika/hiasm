@@ -3,6 +3,10 @@
 <TS version="2.1" language="ru_RU" sourcelanguage="en">
 <context>
     <name>MainWindow</name>
+    <message><source>Chatbot</source><translation>Чат-бот</translation></message>
+    <message><source>Could not start the MCP connection.</source><translation>Не удалось запустить подключение MCP.</translation></message>
+    <message><source>HiAsm schemes (*.sha)</source><translation>Схемы HiAsm (*.sha)</translation></message>
+    <message><source>Images (*.ico *.png *.bmp *.jpg *.jpeg *.gif *.webp);;All files (*)</source><translation>Изображения (*.ico *.png *.bmp *.jpg *.jpeg *.gif *.webp);;Все файлы (*)</translation></message>
     <message><source>Could not create the autosave folder.</source><translation>Не удалось создать папку автосохранения.</translation></message>
     <message><source>Could not write an autosave copy.</source><translation>Не удалось записать копию для восстановления.</translation></message>
     <message><source>Startup restored %1 scheme(s).</source><translation>Схемы, открытые при запуске (%1).</translation></message>
@@ -429,6 +433,13 @@ Double-click to open the nested scheme</source><translation>%1 (%2)
 </context>
 <context>
     <name>StudioTools</name>
+    <message><source>MCP server and chatbot</source><translation>MCP-сервер и чат-бот</translation></message>
+    <message><source>Enable MCP connection to the IDE</source><translation>Разрешить MCP-подключение к IDE</translation></message>
+    <message><source>Allow MCP to create elements and packages</source><translation>Разрешить MCP создавать элементы и пакеты</translation></message>
+    <message><source>Full access for chatbot tools</source><translation>Полное разрешение для инструментов чат-бота</translation></message>
+    <message><source>Allow the chatbot to use all available tools without confirmation, including file changes and running projects. Tool results are sent to the selected model.</source><translation>Разрешает чат-боту использовать все доступные инструменты без подтверждения, включая изменение файлов и запуск проектов. Результаты отправляются выбранной модели.</translation></message>
+    <message><source>Publish new element definitions and RTCG templates in the user package library.</source><translation>Сохраняет новые определения элементов и шаблоны RTCG в пользовательской библиотеке пакетов.</translation></message>
+    <message><source>Allow local MCP clients running under your account to open schemes and control runs and debugging.</source><translation>Разрешает локальным MCP-клиентам вашей учётной записи открывать и редактировать схемы, управлять запуском и отладкой.</translation></message>
     <message><source>Saving</source><translation>Сохранение</translation></message>
     <message><source>Save changes on close</source><translation>Сохранять изменения при закрытии</translation></message>
     <message><source>Save named schemes when closing them. Unsaved schemes still ask for a file name.</source><translation>Именованные схемы сохраняются при закрытии. Для безымянной схемы по-прежнему запрашивается имя файла.</translation></message>
@@ -685,5 +696,43 @@ Double-click to open the nested scheme</source><translation>%1 (%2)
     <message><source>File saved.</source><translation>Файл сохранён.</translation></message>
     <message><source>%1 entries</source><translation>Записей: %1</translation></message>
     <message><source>The FTP operation failed.</source><translation>Не удалось выполнить операцию FTP.</translation></message>
+</context>
+<context>
+    <name>ChatbotPanel</name>
+    <message><source>Full access for chatbot tools</source><translation>Полное разрешение для инструментов чат-бота</translation></message>
+    <message><source>Allow the chatbot to use all available tools without confirmation, including file changes and running projects. Tool results are sent to the selected model.</source><translation>Разрешает чат-боту использовать все доступные инструменты без подтверждения, включая изменение файлов и запуск проектов. Результаты отправляются выбранной модели.</translation></message>
+    <message><source>Send</source><translation>Отправить</translation></message>
+    <message><source>Cancel</source><translation>Отмена</translation></message>
+    <message><source>New chat</source><translation>Новый чат</translation></message>
+    <message><source>Include the current scheme with this message</source><translation>Включить текущую схему в это сообщение</translation></message>
+    <message><source>Select a model</source><translation>Выберите модель</translation></message>
+    <message><source>Model settings</source><translation>Настройки моделей</translation></message>
+    <message><source>Message</source><translation>Сообщение</translation></message>
+    <message><source>Model</source><translation>Модель</translation></message>
+    <message><source>Custom endpoint</source><translation>Другой сервер</translation></message>
+    <message><source>Saved models</source><translation>Сохранённые модели</translation></message>
+    <message><source>Optional, kept for this session</source><translation>Необязательно, хранится до закрытия IDE</translation></message>
+    <message><source>Provider</source><translation>Провайдер</translation></message>
+    <message><source>API base URL</source><translation>Базовый адрес API</translation></message>
+    <message><source>Model ID</source><translation>Идентификатор модели</translation></message>
+    <message><source>API key</source><translation>Ключ API</translation></message>
+    <message><source>Add or update</source><translation>Добавить или обновить</translation></message>
+    <message><source>Remove</source><translation>Удалить</translation></message>
+    <message><source>Refresh local models</source><translation>Обновить список локальных моделей</translation></message>
+    <message><source>Enter a model ID and an HTTPS or local HTTP API URL.</source><translation>Укажите идентификатор модели и адрес HTTPS или локальный адрес HTTP.</translation></message>
+    <message><source>Model saved.</source><translation>Модель сохранена.</translation></message>
+    <message><source>Detected models appear in the chat model list.</source><translation>Найденные модели появятся в выпадающем списке чата.</translation></message>
+    <message><source>The message is too long.</source><translation>Сообщение слишком длинное.</translation></message>
+    <message><source>The scheme is too large to attach.</source><translation>Схема слишком большая для вложения.</translation></message>
+    <message><source>Waiting for the model…</source><translation>Ожидание ответа модели…</translation></message>
+    <message><source>Request canceled.</source><translation>Запрос отменён.</translation></message>
+    <message><source>This model does not support tools.</source><translation>Эта модель не поддерживает вызов инструментов.</translation></message>
+    <message><source>The model returned an empty response.</source><translation>Модель вернула пустой ответ.</translation></message>
+    <message><source>Tool call limit reached.</source><translation>Достигнут предел вызовов инструментов.</translation></message>
+    <message><source>The model returned an invalid tool call.</source><translation>Модель вернула некорректный вызов инструмента.</translation></message>
+    <message><source>HiAsm tool: %1</source><translation>Инструмент HiAsm — %1</translation></message>
+    <message><source>HiAsm tool</source><translation>Инструмент HiAsm</translation></message>
+    <message><source>Allow %1 to use %2?</source><translation>Разрешить модели %1 вызвать %2?</translation></message>
+    <message><source>The tool result will be sent to %1.</source><translation>Результат вызова будет отправлен на %1.</translation></message>
 </context>
 </TS>

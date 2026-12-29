@@ -1,13 +1,11 @@
 <h1 align="center">HiAsm Studio</h1>
 
-<!--
 <p align="center">
-  <a href="README.md">English</a> |
+  <a href="README.md">Русский</a> |
+  <a href="README.en.md">English</a> |
   <a href="README.zh.md">简体中文</a> |
-  <a href="README.ja.md">日本語</a> |
-  <a href="README.ru.md">Русский</a>
+  <a href="README.ja.md">日本語</a>
 </p>
--->
 
 [![Windows CI](https://github.com/ili4yov-ika/hiasm/actions/workflows/ci.yml/badge.svg)](https://github.com/ili4yov-ika/hiasm/actions/workflows/ci.yml)
 [![Linux CI](https://github.com/ili4yov-ika/hiasm/actions/workflows/ci-linux.yml/badge.svg)](https://github.com/ili4yov-ika/hiasm/actions/workflows/ci-linux.yml)
@@ -73,6 +71,8 @@ start "" /b /wait build\Windows_LLVM-MinGW-x64-Release\hiasm.exe --generate pack
 - **Установщик Windows** собирается командой `tools\build_windows.bat installer`. Для неё нужен NSIS 3. Результат — `build\HiAsm_Setup-x64.exe`. Установщик включает Qt, компилятор C++, пакеты и загрузчик Microsoft Edge WebView2 Runtime.
 
 Инструкции по путям SDK, переносимой установке и тестам приведены в [руководстве по сборке](MARKDOWN/BUILD_WINDOWS.md). Возможности пакета описаны в [документации C++](docs/cpp.md), состояние переноса — в [чеклисте](MARKDOWN/CHECKLIST.md).
+
+Внешние клиенты могут создавать и редактировать схемы, собирать их и читать трассировку через MCP. «Чат-бот» открыт по умолчанию в правом доке. Он автоматически показывает модели запущенных Ollama, LM Studio и Strata и позволяет добавить OpenAI и другие совместимые серверы через настройки моделей. [Подключение MCP и чат-бота](docs/MCP.md)
 
 ## Linux и macOS
 

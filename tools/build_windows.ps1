@@ -10,6 +10,7 @@ param(
     [switch]$SkipBuild,
     [switch]$SkipTests,
     [switch]$RtcgOnly,
+    [switch]$LegacyBridge,
     [switch]$RunIde,
     [switch]$Check
 )
@@ -82,6 +83,7 @@ try {
         else {
             $configureArgs += @('-DHIASM_BUILD_RTCG_ONLY=OFF',
                 '-DBUILD_TESTING=ON', "-DCMAKE_PREFIX_PATH=$QtDir")
+            if ($LegacyBridge) { $configureArgs += '-DHIASM_BUILD_CGBRIDGE=ON' }
         }
         Invoke-Tool $CMake $configureArgs
         $buildArgs = @('--build', $BuildDir, '--parallel', '6')

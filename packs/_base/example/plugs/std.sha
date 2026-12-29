@@ -9,7 +9,7 @@ Add(Counter,2,56,150)
  Max=5
  Step=1
  Default=0
- link(onNext,9:doExecute,[])
+ link(onNext,9:Report,[])
 }
 Add(Button,3,56,240)
 {
@@ -26,7 +26,7 @@ Add(Button,4,56,330)
  Top=20
  Width=110
  Height=26
- Caption="Mobius strip"
+ Caption="Back"
  link(onClick,2:doPrev,[])
 }
 Add(Button,5,56,420)
@@ -46,13 +46,14 @@ Add(CheckBox,10,56,510)
  Height=20
  Caption="Show Log"
  Checked=0
- link(onCheck,11:doExecute,[])
+ link(onCheck,11:SetVisible,[])
 }
-Add(Code,9,56,600)
+Add(InlineCode,9,56,600)
 {
- Code=#65:const std::string counter_line = "Счётчик: " + hiasm_text(input);|
- Expression=counter_line
- link(onResult,7:doAdd,[])
+ WorkPoints=#6:Report|
+ EventPoints=#6:Result|
+ link(Result,7:doAdd,[])
+ Code=#69:emitEvent("Result", QStringLiteral("Counter: %1").arg(data.toInt()));|
 }
 Add(Memo,7,56,690)
 {
@@ -63,9 +64,10 @@ Add(Memo,7,56,690)
  ScrollBars=2
  ReadOnly=0
 }
-Add(Code,11,56,780)
+Add(InlineCode,11,56,780)
 {
- Code=#64:gtk_widget_set_visible(hiasm_widget("Memo7").get(), input != 0);|
+ WorkPoints=#10:SetVisible|
+ Code=#82:script->parent()->findChild<QPlainTextEdit *>("Memo7")->setVisible(data.toBool());|
 }
 Add(Label,12,56,870)
 {

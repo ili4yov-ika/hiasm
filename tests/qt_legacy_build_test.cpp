@@ -1,5 +1,9 @@
 #include "main_window.h"
 #include "scheme_editor.h"
+#include "legacy_build.h"
+#include "legacy_snapshot.h"
+#include "package_paths.h"
+#include "scheme_diagram.h"
 
 #include <QApplication>
 #include <QDir>
@@ -7,7 +11,9 @@
 #include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonDocument>
 #include <QProcess>
+#include <QRegularExpression>
 #include <QTemporaryDir>
 #include <QThread>
 #include <QTimer>
@@ -55,7 +61,8 @@ BOOL CALLBACK findWindow(HWND window, LPARAM data) {
     auto &search = *reinterpret_cast<WindowSearch *>(data);
     DWORD pid = 0;
     GetWindowThreadProcessId(window, &pid);
-    if (pid != search.pid || !IsWindowVisible(window) || windowText(window) != search.title) return TRUE;
+    if (pid != search.pid || !IsWindowVisible(window) ||
+        (!search.title.isNull() && windowText(window) != search.title)) return TRUE;
     wchar_t cls[32]{};
     GetClassNameW(window, cls, 32);
     const auto windowClass = QString::fromWCharArray(cls);
@@ -256,23 +263,164 @@ QStringList installationFiles(const QString &root) {
     result.sort();
     return result;
 }
+
+QString installedHiAsm(const QString &configured) {
+    const auto roots = configured.isEmpty() ? legacyInstallationRoots() : QStringList{configured};
+    for (const auto &path : roots) {
+        const QDir root(path);
+        if (QFileInfo(root.filePath("Int/hiasm.db")).isFile() &&
+            !packageDirectory(root.absolutePath(), "Elements").isEmpty())
+            return root.absolutePath();
+    }
+    return {};
+}
+
+bool runGenerator(const QString &program, const QStringList &arguments, const QString &work) {
+    QProcess process;
+    process.setWorkingDirectory(work);
+    process.start(program, arguments);
+    if (process.waitForStarted() && process.waitForFinished(30000) && process.exitStatus() == QProcess::NormalExit &&
+        process.exitCode() == 0) return true;
+    std::fprintf(stderr, "%s: %s\n%s\n%s\n", qPrintable(program), qPrintable(process.errorString()),
+                 process.readAllStandardOutput().constData(), process.readAllStandardError().constData());
+    return false;
+}
+
+QStringList normalizedWebOutput(const QByteArray &output) {
+    auto text = decodePackageText(output);
+    text.replace(QRegularExpression(R"regex(made by "?HiAsm [^\r\n]*? build (?:%bl|\d+)"?)regex"), "made by HiAsm VERSION");
+    text.replace(QRegularExpression(R"(\$curl_id(?=\d))"), "$curlHandle");
+    text.replace(QRegularExpression(R"(\$result(?=\d))"), "$curlResult");
+    // FTCG numbers symbols in traversal order. RTCG uses the saved element ID.
+    const QRegularExpression symbols(R"(\b(multi_call|timer|res|curlHandle|curlResult|val|i)\d+\b)");
+    QHash<QString, QString> names;
+    QHash<QString, int> counts;
+    QString normalized;
+    qsizetype start = 0;
+    for (const auto &match : symbols.globalMatch(text)) {
+        const auto token = match.captured();
+        const auto prefix = match.captured(1);
+        const auto name = names.contains(token) ? names.value(token)
+            : names.insert(token, prefix + QString::number(++counts[prefix])).value();
+        normalized += QStringView(text).mid(start, match.capturedStart() - start);
+        normalized += name;
+        start = match.capturedEnd();
+    }
+    normalized += QStringView(text).mid(start);
+    QStringList lines;
+    for (const auto &line : normalized.split(u'\n')) {
+        if (const auto content = line.trimmed(); !content.isEmpty()) lines.append(content);
+    }
+    return lines;
+}
+
+bool webOutputMatches(const QString &path, const QByteArray &legacy, const QByteArray &native) {
+    auto expected = normalizedWebOutput(legacy);
+    const auto actual = normalizedWebOutput(native);
+    // These scripts intentionally keep two connected arguments that FTCG drops.
+    if (path == "JavaScript/DynImg.sha") {
+        const auto index = expected.indexOf(QStringLiteral(R"(document.getElementById("line").innerHTML = document.getElementById("line").innerHTML + "<img src=\"\">";)"));
+        CHECK(index >= 0);
+        expected[index].replace(QStringLiteral(R"(src=\"\">)"), QStringLiteral(R"(src=\"" + arg1 + "\">)"));
+    } else if (path == "tutorial/Step2/Chapter_3.sha") {
+        int returns = 0;
+        for (auto &line : expected) {
+            if (!line.startsWith(QStringLiteral("return(\"<"))) continue;
+            line.insert(7, QStringLiteral("arg1 + "));
+            ++returns;
+        }
+        CHECK(returns == 2);
+    }
+    if (!expected.isEmpty() && expected == actual) return true;
+    qsizetype line = 0;
+    while (line < expected.size() && line < actual.size() && expected.at(line) == actual.at(line)) ++line;
+    std::fprintf(stderr, "%s:%lld\n  expected: %s\n    actual: %s\n", qPrintable(path),
+        static_cast<long long>(line + 1), qPrintable(expected.value(line)), qPrintable(actual.value(line)));
+    return false;
+}
+
+int checkLegacyWeb(const QDir &root, const QString &app, const QString &work) {
+    const QDir package(root.filePath("Elements/web"));
+    const auto bridge = legacyCodegenBridge();
+    const auto codegen = package.filePath("CodeGen.dll");
+    const QDir source(package.filePath("code")), stage(QDir(work).filePath("code"));
+    CHECK(!bridge.isEmpty() && QFileInfo(codegen).isFile() && source.exists());
+    QDirIterator files(source.path(), QDir::Files, QDirIterator::Subdirectories);
+    while (files.hasNext()) {
+        const auto path = files.next();
+        const auto copy = stage.filePath(source.relativeFilePath(path));
+        CHECK(QDir().mkpath(QFileInfo(copy).absolutePath()) && QFile::copy(path, copy));
+    }
+    const auto examples = package.filePath("Example");
+    QDirIterator schemes(examples, {"*.sha"}, QDir::Files, QDirIterator::Subdirectories);
+    int count = 0;
+    while (schemes.hasNext()) {
+        const auto scheme = schemes.next();
+        const auto path = QDir(examples).relativeFilePath(scheme);
+        std::fprintf(stderr, "Web: %s\n", qPrintable(path));
+        auto sourceText = decodePackageText(contents(scheme));
+        sourceText.replace("\r\n", "\n").replace(u'\r', u'\n');
+        const auto diagram = readSchemeDiagram(sourceText);
+        CHECK(!diagram.errorLine && !diagram.layers.isEmpty());
+        const auto &elements = diagram.layers.first().elements;
+        const auto entry = std::find_if(elements.cbegin(), elements.cend(), [](const auto &element) {
+            return element.name.endsWith("EntryPoint");
+        });
+        CHECK(entry != elements.cend());
+        const auto name = QFileInfo(scheme).completeBaseName();
+        const QDir fixture(QDir(work).filePath(path));
+        CHECK(QDir().mkpath(fixture.path()));
+        QFile snapshot(fixture.filePath("scheme.json"));
+        const auto bytes = QJsonDocument(legacySnapshot({package.path(), root.path(), entry->name}, diagram,
+            name, QDir::toNativeSeparators(fixture.path()))).toJson(QJsonDocument::Compact);
+        CHECK(snapshot.open(QIODevice::WriteOnly) && snapshot.write(bytes) == bytes.size());
+        snapshot.close();
+        const auto legacy = fixture.filePath("legacy.txt");
+        const auto native = fixture.filePath("native.txt");
+        CHECK(runGenerator(bridge, {"--codegen", codegen, "--code", stage.path(), "--result", legacy,
+                                    "--work", fixture.path(), "--scheme", snapshot.fileName()}, fixture.path()));
+        CHECK(runGenerator(app, {"--generate", scheme, native}, fixture.path()));
+        CHECK(webOutputMatches(path, contents(legacy), contents(native)));
+        ++count;
+    }
+    CHECK(count >= 16);
+    return 0;
+}
 }
 
 int main(int argc, char **argv) {
     QApplication::setAttribute(Qt::AA_DontUseNativeDialogs);
     QApplication app(argc, argv);
     const auto args = app.arguments();
-    if (args.size() < 3 || args.at(2).isEmpty()) return 77;
-    const QDir root(args.at(2));
-    const auto info = root.filePath("Elements/Delphi/Example/Info.sha");
-    const auto speed = root.filePath("Elements/Delphi/Example/FTCG/SpeedTest.sha");
-    CHECK(QFileInfo::exists(info) && QFileInfo::exists(speed));
+    const bool web = args.contains("--web");
+    const auto configured = args.value(2);
+    const auto installation = installedHiAsm(configured == "--web" ? QString{} : configured);
+    if (installation.isEmpty()) {
+        std::puts("HiAsm 4 installation not found. Set HIASM4_ROOTS or HIASM4_TEST_ROOT.");
+        return 77;
+    }
+    const QDir root(installation);
     qputenv("HIASM4_ROOTS", root.absolutePath().toUtf8());
-    qputenv("HIASM_FASM_LEGACY", "1");
-    qunsetenv("HIASM4_CGBRIDGE");
     QTemporaryDir temp;
     CHECK(temp.isValid());
     const auto before = installationFiles(root.absolutePath());
+    if (web) {
+        const auto diagnostics = qEnvironmentVariable("HIASM_WEB_PARITY_DIR");
+        const auto work = diagnostics.isEmpty() ? temp.path() : diagnostics;
+        try {
+            const auto result = checkLegacyWeb(root, args.at(1), work);
+            CHECK(installationFiles(root.absolutePath()) == before);
+            return result;
+        } catch (const std::exception &error) {
+            std::fprintf(stderr, "%s\n", error.what());
+            return 1;
+        }
+    }
+    const auto info = root.filePath("Elements/Delphi/Example/Info.sha");
+    const auto speed = root.filePath("Elements/Delphi/Example/FTCG/SpeedTest.sha");
+    CHECK(QFileInfo::exists(info) && QFileInfo::exists(speed));
+    qputenv("HIASM_FASM_LEGACY", "1");
+    qunsetenv("HIASM4_CGBRIDGE");
     const auto cli = [&](const QStringList &command, const char *bridgeOverride = nullptr) {
         QProcess process;
         auto env = QProcessEnvironment::systemEnvironment();
@@ -308,7 +456,26 @@ int main(int argc, char **argv) {
         CHECK(ideRun(ide, scheme, "Form", temp.filePath("build/" + QString::fromLatin1(example) + ".exe"), verify));
     }
     const auto cnet = root.filePath("Elements/CNET/Example/HelloWorld.sha");
-    CHECK(ideRun(ide, cnet, "Hello world", {}, [](HWND window) { return control(window, "Button", "Push Me ;)") != nullptr; }));
+    CHECK(ideRun(ide, cnet, "Hello world", {}, [](HWND window) {
+        DWORD pid;
+        GetWindowThreadProcessId(window, &pid);
+        WindowSearch message{pid, {}, true};
+        const auto button = control(window, "Button", "Push Me ;)");
+        if (!button || !PostMessageW(GetParent(button), WM_COMMAND, MAKEWPARAM(GetDlgCtrlID(button), BN_CLICKED), LPARAM(button)) ||
+            !waitFor([&] {
+                EnumWindows(findWindow, reinterpret_cast<LPARAM>(&message));
+                return message.result != nullptr;
+            }, 5000)) return false;
+        const auto caption = windowText(message.result).remove(u'"');
+        bool expectedText = false;
+        EnumChildWindows(message.result, [](HWND child, LPARAM data) -> BOOL {
+            if (!controlText(child).contains("Hello World!")) return TRUE;
+            *reinterpret_cast<bool *>(data) = true;
+            return FALSE;
+        }, LPARAM(&expectedText));
+        PostMessageW(message.result, WM_CLOSE, 0, 0);
+        return caption == "Message" && expectedText && waitFor([&] { return !IsWindow(message.result); });
+    }));
     auto *tabs = ide.findChild<QTabWidget *>("tabs");
     auto *editor = qobject_cast<SchemeEditor *>(tabs->currentWidget());
     editor->setFormView(true);
@@ -358,6 +525,9 @@ int main(int argc, char **argv) {
     const auto python = temp.filePath("HelloWorld.py");
     CHECK(cli({"--build", root.filePath("Elements/Python/Example/HelloWorld.sha"), python}).first == 0 &&
         contents(python).contains("Hello, World!"));
+    const auto vbs = temp.filePath("arr.vbs");
+    CHECK(cli({"--build", root.filePath("Elements/vbs/Example/arr.sha"), vbs}).first == 0 &&
+        contents(vbs).contains("ArrayToString"));
     CHECK(installationFiles(root.absolutePath()) == before);
     return 0;
 }

@@ -35,18 +35,18 @@ end
 section html
 
 func doFor
-  var(i,_end_)
+  var(counter,_end_)
   _end_ = End
-  for(i = Start; (Step > 0) ? (i < _end_) : (i > _end_) ; i += Step)
-    event(onEvent,i)
+  for(counter = Start; (Step > 0) ? (counter < _end_) : (counter > _end_) ; counter += Step)
+    event(onEvent,counter)
   end
   event(onStop)
 end
 
 func doStop
-  i = _end_
+  counter = _end_
 end
 
 func Position
-  return(i)
+  return(counter)
 end

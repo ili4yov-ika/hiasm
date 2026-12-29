@@ -197,13 +197,18 @@ void TBlockItemObject::print(TArgs *args) {
 		block->addValue(new TValue(level.c_str(), true));
 		firstPrint = false;
 	}
-	for(TArgs::iterator a = args->begin(); a != args->end(); a++)
-		block->addValue(new TValue((*a)->value));
+	const bool web = cgWebSection();
+	const bool htmlFragment = web && !levelEnabled && cgSections[cgSection].name == "html";
+	for(TArgs::iterator a = args->begin(); a != args->end(); a++) {
+		auto *value = (*a)->value;
+		// Web blocks can be copied into an HTML result after the JS section has ended.
+		block->addValue(web && !htmlFragment ? new TValue(value->toCode(), true) : new TValue(value));
+	}
 }
 
 void TBlockItemObject::println(TArgs *args) {
 	print(args);
-	block->addValue(new TValue(_NEW_LINE_, true));
+	if(levelEnabled || !cgWebSection()) block->addValue(new TValue(_NEW_LINE_, true));
 	firstPrint = true;
 }
 
@@ -222,6 +227,32 @@ void TBlockItemObject::copyTo(TArgs *args) {
 	if(!blk || blk == this) return;
 	for(int i = 0; i < block->count; i++)
 		blk->block->addValue(block->items[i]->duplicate());
+}
+
+// Convert a captured HTML fragment to a string expression in the calling section.
+static TValue *htmlValue(const TBlockItem *block) {
+	auto *result = new TValue();
+	result->makeArray();
+	const auto append = [result](TValue *piece) {
+		if(piece->flags & FLG_WEB_EXPRESSION)
+			result->toArr()->add(piece, true);
+		else if(*piece->toStr()) {
+			TValue literal(piece->toStr());
+			result->toArr()->add(&literal, true);
+		}
+	};
+	if(block) {
+		for(int i = 0; i < block->count; ++i) {
+			auto *part = block->items[i];
+			if(part->isArray()) {
+				for(auto *piece : *part->toArr()) append(piece);
+			} else {
+				append(part);
+			}
+		}
+	}
+	if(result->toArr()->empty()) result->setValue("");
+	return result;
 }
 
 void TBlockItemObject::mergeFrom(TArgs *args) {
@@ -355,7 +386,7 @@ TBlockObject::TBlockObject() : TScriptObject("block") {
 	CG_LOG_BEGIN
 
 	ref = -1;
-	count = 20;
+	count = 21;
 	current = NULL;
 	mtdNames = (TSORecord*) malloc(sizeof (TSORecord) * count);
 	mtdNames[0] = makeMethod("reg", 1);
@@ -378,6 +409,7 @@ TBlockObject::TBlockObject() : TScriptObject("block") {
 	mtdNames[17] = makeMethod("astext", 0);
 	mtdNames[18] = makeMethod("ascode", 0);
 	mtdNames[19] = makeMethod("save", 1);
+	mtdNames[20] = makeMethod("htmlvalue", 0);
 	
 	regIndex = 1;
 }
@@ -438,12 +470,12 @@ TValue *TBlockObject::execMethod(TTreeNode *node, long index, Context &context) 
 			CG_LOG_RETURN(new TValue(0))
 		}
 		case 4: {
-			TValue *old = current ? current->getName()->duplicate() : new TValue("");
+			TValue *old = current ? new TValue(current->getName()) : new TValue("");
 			selectBlock(args->value(0)->toStr());
 			CG_LOG_RETURN(old)
 		}
 		case 5:
-			CG_LOG_RETURN(current ? current->getName() : new TValue(""))
+			CG_LOG_RETURN(current ? new TValue(current->getName()) : new TValue(""))
 		case 6:
 			if(current) current->copyTo(args);
 			break;
@@ -482,6 +514,8 @@ TValue *TBlockObject::execMethod(TTreeNode *node, long index, Context &context) 
 		case 19:
 			if(current) current->saveToFile(args->value(0)->toStr(), true);
 			break;
+		case 20:
+			return htmlValue(current ? current->block : nullptr);
 	}
 
 	CG_LOG_RETURN(new TValue(this))
@@ -577,13 +611,13 @@ TValue *TCGTObject::execMethod(TTreeNode *node, long index, Context &context) {
 		}
 		case 13: {
 			id_sdk sdk = cgt->elGetSDK(context.element);
-			id_element e = cgt->sdkGetElement(sdk, args->value(0)->toInt());
-			return new TValue(cgt->elGetEID(e));
+			const int index = args->value(0)->toInt();
+			id_element e = sdk && index >= 0 && index < cgt->sdkGetCount(sdk) ? cgt->sdkGetElement(sdk, index) : nullptr;
+			return new TValue(static_cast<void *>(e));
 		}
 		case 14: {
-			id_sdk sdk = cgt->elGetSDK(context.element);
-			id_element e = cgt->sdkGetParent(sdk);
-			return new TValue(cgt->elGetEID(e));
+			id_sdk sdk = cgt->elGetParent(context.element);
+			return new TValue(static_cast<void *>(sdk ? cgt->sdkGetParent(sdk) : nullptr));
 		}
 		case 15: {
 			id_element e = (id_element)args->value(0)->toIntPtr();
@@ -757,8 +791,12 @@ TValue *TSysObject::execMethod(TTreeNode *node, long index, Context &context) {
 		switch(index) {
 			case 0:
 				CG_LOG_RETURN(new TValue(root->count))
-			case 1:
-				CG_LOG_RETURN(new TValue(0))
+			case 1: {
+				auto previous = context.element;
+				auto selected = reinterpret_cast<id_element>(context.args->value(0)->toIntPtr());
+				if(selected && !erun->init(selected)) context.element = selected;
+				CG_LOG_RETURN(new TValue(static_cast<void *>(previous)))
+			}
 			case 2:
 				CG_LOG_RETURN(new TValue((void *)context.element))
 			case 3: {

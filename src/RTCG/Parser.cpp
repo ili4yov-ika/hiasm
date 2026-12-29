@@ -466,10 +466,12 @@ int TParser::level_compare(TTreeNode *node, TTreeNode **rnode) { // =,<,>,<=,>=,
 	TTreeNode *op = NULL;
 	int ret = level_addsub(node, rnode);
 	if (ret & EXP_ERROR) CG_LOG_RETURN(EXP_ERROR)
-	while ((tokType == TokSymEq && node) || tokType == TokSymLesThen || tokType == TokSymSmalThen ||
+	while ((tokType == TokSymEq && node) || (legacyComparison && tokType == TokAssign) ||
+			tokType == TokSymLesThen || tokType == TokSymSmalThen ||
 			tokType == TokSymLesThenEq || tokType == TokSymSmalThenEq || tokType == TokSymNEq) {
 		op = *rnode;
 		switch (tokType) {
+			case TokAssign:
 			case TokSymEq: *rnode = new TEqNode();
 				break; // =
 			case TokSymSmalThen: *rnode = new TSmallNode();
@@ -883,9 +885,30 @@ int TParser::level_var(TTreeNode *node, TTreeNode **rnode) {
 	CG_LOG_RETURN(ret)
 }
 
-// A call argument may name the language section its point runs in: event(name:java, args).
-// The argument becomes map_section_arg(value, "java"); the event then runs in that section.
-int TParser::argSection(TTreeNode **rnode) {
+namespace {
+class SectionExpression final : public TTreeNode {
+    int section;
+public:
+    SectionExpression(int index, TTreeNode *value) : TTreeNode(ND_BLOCK), section(index) { addNode(value); }
+    TValue *run(Context &context) override {
+        struct RestoreSection { int saved; ~RestoreSection() { cgUseSection(saved); } } restore{cgSection};
+        const bool captureExpression = cgWebSection() && cgSections[cgSection].name == "html";
+        cgUseSection(section);
+        auto *value = childs[0]->run(context);
+        if(value && captureExpression && cgSections[cgSection].name != "html" &&
+           ((value->flags & FLG_CODE) || value->isArray())) {
+            auto *expression = new TValue(value->toCode(), true);
+            expression->flags |= FLG_WEB_EXPRESSION;
+            TValue::free(value);
+            return expression;
+        }
+        return value;
+    }
+};
+}
+
+// event(name:java) qualifies the destination. return(point(name):php) qualifies the expression itself.
+int TParser::argSection(TTreeNode **rnode, bool evaluateInSection) {
 	CG_LOG_BEGIN
 
 	if (getToken()) {
@@ -897,7 +920,13 @@ int TParser::argSection(TTreeNode **rnode) {
 		CG_LOG_RETURN(0)
 	}
 	if (getToken() || tokType != TokName) CG_LOG_RETURN(SYN_ARGS_SYNTAX)
-	if (cgSectionByName(token) < 0) CG_LOG_RETURN(SYN_ARGS_SYNTAX)
+	const int section = cgSectionByName(token);
+	if (section < 0) CG_LOG_RETURN(SYN_ARGS_SYNTAX)
+	if (evaluateInSection) {
+		*rnode = new SectionExpression(section, *rnode);
+		token = rtoken;
+		CG_LOG_RETURN(0)
+	}
 	TCallNode *call = new TCallNode(curLine);
 	call->addNode(new TProcNode(new TScriptProc(map_section_arg)));
 	call->addNode(*rnode);
@@ -917,7 +946,7 @@ int TParser::parseArgs(TTreeNode *node, int argsCount) {
 	if (ret & EXP_ERROR)
 		CG_LOG_RETURN(SYN_ARGS_FAILED)
 	else if (!(ret & EXP_EMPTY)) {
-		if (int r = argSection(&rnode)) CG_LOG_RETURN(r)
+		if (int r = argSection(&rnode, node->nodeType == ND_RETURN)) CG_LOG_RETURN(r)
 		node->addNode(rnode);
 	}
 	while (!getToken() && (tokType != TokSymbol || token[0] != ')')) {
@@ -925,7 +954,7 @@ int TParser::parseArgs(TTreeNode *node, int argsCount) {
 		if (tokType == TokSymbol && token[0] == ',') {
 			if (level1(node, &rnode) & (EXP_ERROR | EXP_EMPTY))
 				CG_LOG_RETURN(SYN_ARGS_FAILED)
-			if (int r = argSection(&rnode)) CG_LOG_RETURN(r)
+			if (int r = argSection(&rnode, node->nodeType == ND_RETURN)) CG_LOG_RETURN(r)
 			node->addNode(rnode);
 		} else
 			CG_LOG_RETURN(SYN_ARGS_SYNTAX)
@@ -969,7 +998,7 @@ int TParser::Parse() {
 		} else if (strcmp(token, "fvar") == 0) {
 			if ((ret = fvarLexem())) break;
 		} else if (strcmp(token, "var") == 0) {
-			if ((ret = fvarLexem())) break;
+			if ((ret = fvarLexem(cgWebSection()))) break;
 		} else if (strcmp(token, "gvar") == 0) {
 			if ((ret = gvarLexem())) break;
 		} else if (strcmp(token, "return") == 0) {
@@ -1183,7 +1212,10 @@ int TParser::ifLexem() {
 	CG_LOG_BEGIN
 
 	curNode = curNode->addNode(new TIfNode());
+	const bool previous = legacyComparison;
+	legacyComparison = cgWebSection();
 	int ret = parseArgs(curNode, -1);
+	legacyComparison = previous;
 	curNode = curNode->addNode(new TBlockNode());
 
 	CG_LOG_RETURN(ret)
@@ -1205,13 +1237,16 @@ int TParser::elseIfLexem() {
 	if (curNode->parent->nodeType != ND_IF) CG_LOG_RETURN(SYN_IF_EXT)
 
 	curNode = curNode->parent->addNode(new TIfNode());
+	const bool previous = legacyComparison;
+	legacyComparison = cgWebSection();
 	int ret = parseArgs(curNode, -1);
+	legacyComparison = previous;
 	curNode = curNode->addNode(new TBlockNode());
 
 	CG_LOG_RETURN(ret)
 }
 
-int TParser::fvarLexem() {
+int TParser::fvarLexem(bool elementScope) {
 	CG_LOG_BEGIN
 
 	if (!curFunc) CG_LOG_RETURN(SYN_ERROR)
@@ -1220,7 +1255,11 @@ int TParser::fvarLexem() {
 
 	do {
 		if (getToken()) CG_LOG_RETURN(SYN_ARGS_FAILED)
-		curFunc->addVar(token);
+		if (elementScope) {
+			static_cast<TUnitNode *>(curNode->getRoot())->elementVars.add(token);
+		} else {
+			curFunc->addVar(token);
+		}
 		token = rtoken;
 		if (getToken()) CG_LOG_RETURN(SYN_ARGS_FAILED)
 		if (tokType != TokSymbol || (*rtoken != ')' && *rtoken != ',')) CG_LOG_RETURN(SYN_ARGS_SYNTAX)
@@ -1377,12 +1416,14 @@ int TParser::issetLexem(TTreeNode **node, bool negate) {
 	char *name = strdup(token);
 	TVarItem *it = NULL;
 	bool known = (curFunc && (isArgLexem(name, &it) || isVarLexem(name, &it))) || isGVarLexem(name, &it);
-	if(known)
+	if(known && !cgWebSection())
 		*node = new TIntegerNode(negate ? 0 : 1);
 	else {
 		TCallNode *get = new TCallNode(curLine);
 		get->addNode(new TProcNode(new TScriptProc(map_get)));
 		get->addNode(new TStringNode(strdup(name)));
+		if(cgWebSection())
+			get->addNode(new TIntegerNode(0));
 		TCallNode *call = new TCallNode(curLine);
 		call->addNode(new TProcNode(new TScriptProc(negate ? map_isnset : map_isset)));
 		call->addNode(get);

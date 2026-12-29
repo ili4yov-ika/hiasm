@@ -604,6 +604,49 @@ static bool canCreateChild(const QString &pack, const SchemeElement &element) {
                                  PackagePorts::nestedPanel(pack, element.name));
 }
 
+QString initialElementSource(const QString &pack, const QString &name, const ElementConfig &config, int ownerId,
+                             const QPoint &position, std::optional<QPoint> formPosition,
+                             const std::function<int()> &allocateId) {
+    QString entry;
+    const auto placement = formPosition ? QStringLiteral(" Left=%1\n Top=%2\n")
+        .arg(formPosition->x()).arg(formPosition->y()) : QString();
+    const bool pageControl = pack == "cpp" && PackagePorts::pageContainer(name.toUtf8());
+    const bool polymorph = (pack == "cpp" || pack == "fasm2") && name == "PolymorphMulti";
+    const bool directPlacement = config.sub.isEmpty() || pageControl ||
+        PackagePorts::designerWidget(pack, name.toUtf8());
+    auto initial = directPlacement ? placement : QString();
+    if (pageControl) initial += QStringLiteral(" Childrens=#4:Page|\n Selected=\"Page\"\n");
+    if (polymorph) initial += QStringLiteral(" Childrens=#5:Class|\n Selected=\"base\"\n");
+    if (name == "LineBreak") initial += QStringLiteral(" Primary=[%1,-70,0]\n").arg(allocateId());
+    entry += QStringLiteral("Add(%1,%2,%3,%4)\n{\n%5}\n")
+        .arg(name).arg(ownerId).arg(position.x()).arg(position.y()).arg(initial);
+    if (pack == "cpp" && name == "DockWidget") {
+        const int frame = allocateId();
+        entry += dockSdk(frame, allocateId());
+    } else if (pageControl || polymorph) {
+        const auto frame = [&](int id) {
+            return QStringLiteral("BEGIN_SDK\n  Add(EditPolyMulti,%1,14,14)\n  {\n   WorkCount=#5:##add|8:##select|8:##delete|7:##clear|\n   VarCount=#7:##count|7:##index|\n  }\n").arg(id);
+        };
+        entry += frame(allocateId()) + QStringLiteral("END_SDK\n");
+        entry += frame(allocateId());
+        if (pageControl)
+            entry += QStringLiteral("  Add(PagePanel,%1,56,56)\n  {\n   Caption=\"Page\"\n  }\n").arg(allocateId());
+        entry += QStringLiteral("END_SDK\n");
+    } else if (name == "DocumentTemplate" || name == "ActionSkin" ||
+               ((pack == "cpp" || pack == "_base") && (name == "ViewSHA" || name == "ImageMulti"))) {
+        entry += QStringLiteral("BEGIN_SDK\nEND_SDK\n");
+    } else if (config.createsSdkOnInsertion()) {
+        QByteArray frame = config.editClass;
+        if (frame.isEmpty()) frame = config.className == "MultiElementEx" ? "EditMultiEx" :
+                                     config.className == "HCMultiElement" ? "hcEditMulti" : "EditMulti";
+        entry += QStringLiteral("BEGIN_SDK\n  Add(%1,%2,14,14)\n  {\n  }\n").arg(QString::fromUtf8(frame)).arg(allocateId());
+        if (!config.sub.isEmpty())
+            entry += QStringLiteral("  Add(%1,%2,56,56)\n  {\n%3  }\n").arg(QString::fromUtf8(config.sub)).arg(allocateId()).arg(placement);
+        entry += QStringLiteral("END_SDK\n");
+    }
+    return entry;
+}
+
 bool SchemeEditor::insertElement(const QString &name, std::optional<QPoint> at) {
     if (ui_.editorViews->currentWidget() == ui_.sourcePage || diagramDirty_ || diagram_.errorLine) return false;
     const auto &layer = diagram_.layers.at(navigation_.last().layer);
@@ -643,42 +686,7 @@ bool SchemeEditor::insertElement(const QString &name, std::optional<QPoint> at) 
     cursor.setPosition(int(layer.insertionOffset));
     QString entry;
     if (!cursor.atBlockStart()) entry += u'\n';
-    const auto placement = formPosition ? QStringLiteral(" Left=%1\n Top=%2\n")
-        .arg(formPosition->x()).arg(formPosition->y()) : QString();
-    const bool pageControl = packName() == "cpp" && PackagePorts::pageContainer(name.toUtf8());
-    const bool polymorph = (pack == "cpp" || pack == "fasm2") && name == "PolymorphMulti";
-    const bool directPlacement = config.sub.isEmpty() || pageControl ||
-        PackagePorts::designerWidget(pack, name.toUtf8());
-    auto initial = directPlacement ? placement : QString();
-    if (pageControl) initial += QStringLiteral(" Childrens=#4:Page|\n Selected=\"Page\"\n");
-    if (polymorph) initial += QStringLiteral(" Childrens=#5:Class|\n Selected=\"base\"\n");
-    if (name == "LineBreak") initial += QStringLiteral(" Primary=[%1,-70,0]\n").arg(allocateId());
-    entry += QStringLiteral("Add(%1,%2,%3,%4)\n{\n%5}\n")
-        .arg(name).arg(ownerId).arg(position.x()).arg(position.y()).arg(initial);
-    if (pack == "cpp" && name == "DockWidget") {
-        const int frame = allocateId();
-        entry += dockSdk(frame, allocateId());
-    } else if (pageControl || polymorph) {
-        const auto frame = [&](int id) {
-            return QStringLiteral("BEGIN_SDK\n  Add(EditPolyMulti,%1,14,14)\n  {\n   WorkCount=#5:##add|8:##select|8:##delete|7:##clear|\n   VarCount=#7:##count|7:##index|\n  }\n").arg(id);
-        };
-        entry += frame(allocateId()) + QStringLiteral("END_SDK\n");
-        entry += frame(allocateId());
-        if (pageControl)
-            entry += QStringLiteral("  Add(PagePanel,%1,56,56)\n  {\n   Caption=\"Page\"\n  }\n").arg(allocateId());
-        entry += QStringLiteral("END_SDK\n");
-    } else if (name == "DocumentTemplate" || name == "ActionSkin" ||
-               ((pack == "cpp" || pack == "_base") && (name == "ViewSHA" || name == "ImageMulti"))) {
-        entry += QStringLiteral("BEGIN_SDK\nEND_SDK\n");
-    } else if (config.createsSdkOnInsertion()) {
-        QByteArray frame = config.editClass;
-        if (frame.isEmpty()) frame = config.className == "MultiElementEx" ? "EditMultiEx" :
-                                     config.className == "HCMultiElement" ? "hcEditMulti" : "EditMulti";
-        entry += QStringLiteral("BEGIN_SDK\n  Add(%1,%2,14,14)\n  {\n  }\n").arg(QString::fromUtf8(frame)).arg(allocateId());
-        if (!config.sub.isEmpty())
-            entry += QStringLiteral("  Add(%1,%2,56,56)\n  {\n%3  }\n").arg(QString::fromUtf8(config.sub)).arg(allocateId()).arg(placement);
-        entry += QStringLiteral("END_SDK\n");
-    }
+    entry += initialElementSource(pack, name, config, ownerId, position, formPosition, allocateId);
     cursor.insertText(entry);
     scene_->clearSelection();
     const auto &updated = diagram_.layers.at(navigation_.last().layer).elements;
@@ -1931,12 +1939,13 @@ void SchemeEditor::showSourceLine(int line) {
 }
 
 std::optional<int> SchemeEditor::buildMode() const {
-    if (packName() != "cpp") return {};
+    const auto pack = packName();
+    if (rtcgPackageBackend(pack) != "cpp") return {};
     const auto diagram = readSchemeDiagram(source());
     if (diagram.errorLine || diagram.layers.isEmpty()) return {};
     for (const auto &element : diagram.layers.first().elements) {
         if (projectType(element.name, "cpp") == ProjectType::Unknown) continue;
-        const auto config = elementConfig(editorPackRoot("cpp"), "cpp", element.name);
+        const auto config = elementConfig(editorPackRoot(pack), pack, element.name);
         for (const auto &p : config.properties) {
             if (p.name != "BuildMode") continue;
             for (const auto &[name, value] : element.properties)
@@ -1950,7 +1959,7 @@ std::optional<int> SchemeEditor::buildMode() const {
 
 bool SchemeEditor::supportsSchemeDebugging() const {
     const auto pack = packName();
-    if (pack != "cpp" && pack != "_base" && pack != "delphi" && pack != "fasm") return false;
+    if (rtcgPackageBackend(pack) != "cpp" && pack != "_base" && pack != "delphi" && pack != "fasm") return false;
     const auto updated = diagramDirty_ ? readSchemeDiagram(source()) : SchemeDiagram{};
     const auto &diagram = diagramDirty_ ? updated : diagram_;
     if (diagram.errorLine || diagram.layers.isEmpty()) return false;

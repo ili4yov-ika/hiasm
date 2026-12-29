@@ -14,7 +14,8 @@ add_library(hiasm-qt-window OBJECT appearance.h array_editor.cpp array_editor.h 
     form_canvas.cpp form_canvas.h element_config.cpp main_window.cpp main_window.h scheme_editor.cpp scheme_editor.h scheme_edit.cpp source_editor.h
     legacy_build.cpp legacy_snapshot.cpp legacy_debug.cpp legacy_debug.h external_form_editor.cpp studio_tools.cpp studio_tools.h element_editor.cpp
     scheme_diagram.cpp scheme_diagram.h workspace_panels.cpp workspace_panels.h quick_panels.cpp core_editor_script.cpp core_editor_script.h
-    core_ftp_dialog.cpp core_ftp_dialog.h ${HIASM_MAIN_WINDOW_UI}
+    core_ftp_dialog.cpp core_ftp_dialog.h mcp_server.cpp mcp_server.h package_authoring.cpp package_authoring.h
+    chatbot_panel.cpp chatbot_panel.h ${HIASM_MAIN_WINDOW_UI}
     "${PROJECT_SOURCE_DIR}/resources/qt_ide.qrc")
 set_target_properties(hiasm-qt-window PROPERTIES
     AUTOUIC OFF
@@ -130,6 +131,13 @@ if(BUILD_TESTING)
         "${PROJECT_SOURCE_DIR}/packs/_base/example/tutorial/Index.sha")
     find_package(Qt6 6.9 REQUIRED COMPONENTS Test)
     qt_add_executable(qt_main_dialogs_test "${PROJECT_SOURCE_DIR}/tests/qt_main_dialogs_test.cpp")
+    qt_add_executable(qt_mcp_ide_test "${PROJECT_SOURCE_DIR}/tests/qt_mcp_ide_test.cpp")
+    target_link_libraries(qt_mcp_ide_test PRIVATE hiasm-qt-window)
+    add_dependencies(qt_mcp_ide_test hiasm)
+    add_test(NAME qt_mcp_ide COMMAND qt_mcp_ide_test)
+    set_tests_properties(qt_mcp_ide PROPERTIES TIMEOUT 80 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+    add_test(NAME qt_mcp_authoring COMMAND qt_mcp_ide_test --authoring)
+    set_tests_properties(qt_mcp_authoring PROPERTIES TIMEOUT 120 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
     target_include_directories(qt_main_dialogs_test PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(qt_main_dialogs_test PRIVATE hiasm-qt-window Qt6::Test)
     add_test(NAME qt_main_dialogs COMMAND qt_main_dialogs_test)
@@ -172,8 +180,9 @@ if(BUILD_TESTING)
         target_link_libraries(qt_legacy_build_test PRIVATE hiasm-qt-window user32)
         add_dependencies(qt_legacy_build_test hiasm)
         add_test(NAME qt_legacy_build COMMAND qt_legacy_build_test "$<TARGET_FILE:hiasm>" "${HIASM4_TEST_ROOT}")
-        set_tests_properties(qt_legacy_build PROPERTIES TIMEOUT 120 SKIP_RETURN_CODE 77 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
-        list(APPEND qt_tests qt_legacy_build)
+        add_test(NAME qt_legacy_web COMMAND qt_legacy_build_test "$<TARGET_FILE:hiasm>" "${HIASM4_TEST_ROOT}" --web)
+        set_tests_properties(qt_legacy_build qt_legacy_web PROPERTIES TIMEOUT 120 SKIP_RETURN_CODE 77 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+        list(APPEND qt_tests qt_legacy_build qt_legacy_web)
     endif()
     set_tests_properties(qt_build_console qt_build_draft qt_build_form qt_build_core qt_build_debug PROPERTIES TIMEOUT 100 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
     list(APPEND qt_tests qt_build_console qt_build_draft qt_build_form qt_build_core qt_build_debug)

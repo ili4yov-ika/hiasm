@@ -18,13 +18,14 @@ Add(Button,3,56,240)
  Width=110
  Height=26
  Caption="Отправить"
- link(onClick,4:doExecute,[])
+ link(onClick,4:Send,[])
 }
-Add(Code,4,56,330)
+Add(InlineCode,4,56,330)
 {
- Code=#108:const std::string chat_line = std::string(gtk_editable_get_text(GTK_EDITABLE(hiasm_widget("Edit2").get())));|44:const auto chat_colon = chat_line.find(':');|65:const std::string chat_command = chat_line.substr(0, chat_colon);|116:const std::string chat_payload = chat_colon == std::string::npos ? std::string() : chat_line.substr(chat_colon + 1);|24:std::string chat_result;|71:if(chat_command == "#REG") chat_result = "Registered: " + chat_payload;|73:else if(chat_command == "#JOIN") chat_result = "Joined: " + chat_payload;|74:else if(chat_command == "#TEXT") chat_result = "Message: " + chat_payload;|54:else chat_result = "Unknown command: " + chat_command;|
- Expression=chat_result
- link(onResult,5:doAdd,[])
+ WorkPoints=#4:Send|
+ EventPoints=#6:Result|
+ link(Result,5:doAdd,[])
+ Code=#76:const auto line = script->parent()->findChild<QLineEdit *>("Edit2")->text();|47:const auto separator = line.indexOf(QChar(58));|42:const auto command = line.left(separator);|73:const auto payload = separator < 0 ? QString() : line.mid(separator + 1);|15:QString result;|78:if (command == "#REG") result = QStringLiteral("Зарегистрирован: ") + payload;|83:else if (command == "#JOIN") result = QStringLiteral("Вход в комнату: ") + payload;|78:else if (command == "#TEXT") result = QStringLiteral("Сообщение: ") + payload;|64:else result = QStringLiteral("Неизвестная команда: ") + command;|28:emitEvent("Result", result);|
 }
 Add(Memo,5,56,420)
 {

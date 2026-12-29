@@ -55,7 +55,11 @@ bool cgLoadSections(const char *codePath) {
         if(key == "entry") current.entry = value;
         else if(key == "name") current.name = value;
         else if(key == "quote") current.quote = value;
-        else if(key == "concat") current.concat = value;
+        else if(key == "concat") {
+            std::string raw(line);
+            raw.erase(raw.find_last_not_of("\r\n") + 1);
+            current.concat = raw.substr(raw.find('=') + 1);
+        }
         else if(key == "mask") current.mask = value;
         else if(key == "escape") current.escape = value;
     }
@@ -84,6 +88,12 @@ int cgSectionByName(const char *name) {
     for(size_t i = 0; i < cgSections.size(); i++)
         if(lower(cgSections[i].name) == wanted) return static_cast<int>(i);
     return -1;
+}
+
+bool cgWebSection() {
+    if (cgSections.empty()) return false;
+    const auto &name = cgSections[cgSection].name;
+    return name == "html" || name == "java" || name == "php";
 }
 
 void cgUseSection(int index) {

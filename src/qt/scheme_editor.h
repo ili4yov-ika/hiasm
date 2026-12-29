@@ -7,6 +7,7 @@
 #include <QPen>
 #include <QPointer>
 #include <QSet>
+#include <functional>
 #include "scheme_diagram.h"
 #include "ui_SchemeEditor.h"
 
@@ -17,6 +18,10 @@ class FormCanvas;
 class ExternalFormEditor;
 class QNetworkAccessManager;
 struct ElementConfig;
+
+QString initialElementSource(const QString &pack, const QString &name, const ElementConfig &config, int ownerId,
+                             const QPoint &position, std::optional<QPoint> formPosition,
+                             const std::function<int()> &allocateId);
 
 struct SchemeEditState {
     bool cut = false;

@@ -20,6 +20,7 @@ typedef enum {
 #define FLG_CODE  1
 // concat string wo language concatenation (such as 'run'( && 1 && ')' )
 #define FLG_WO_OP 2
+#define FLG_WEB_EXPRESSION 4
 
 typedef int script_proc;
 class TValue;
@@ -179,6 +180,7 @@ public:
 	TScriptProc(internal_proc _proc);
 	TScriptProc(TTreeNode *node);
 	~TScriptProc();
+	const char *scriptName() const;
 	
 	TValue *run(TTreeNode *node, TArgs *args, Context &context);
 	TValue *read(TTreeNode *node, Context &context);

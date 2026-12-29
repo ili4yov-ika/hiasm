@@ -10,7 +10,7 @@ func doPosition(_data)
   fvar(s, _obj)
 
   s = readObj(_data) && '.style.' + lower(Place)
-  println(s, ' = (', Value, ').toString() + ' + Metric + ';')
+  println(s, ' = (', Value, ').toString() + ', Metric, ';')
   event(onPosition, s)
 end
 

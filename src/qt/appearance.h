@@ -1,10 +1,12 @@
 #pragma once
 
 #include <QIcon>
+#include <QGuiApplication>
 #include <QSettings>
 #include "../../packs/cpp/qt/widget_theme_colors.h"
 
 inline QString studioLogoPath() {
+    if (!qobject_cast<QGuiApplication *>(QCoreApplication::instance())) return QStringLiteral(":/hiasm/logo.svg");
     static const auto path = [] {
         const auto svg = QStringLiteral(":/hiasm/logo.svg");
         return QIcon(svg).pixmap(32, 32).isNull() ? QStringLiteral(":/hiasm/logo.png") : svg;

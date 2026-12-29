@@ -42,6 +42,7 @@ struct ElementConfig {
     QByteArray className;
     QByteArray interfaces;
     QByteArray inherit;
+    QByteArray version;
     QString description;
     bool custom = false;
     bool defined = false;
@@ -80,3 +81,4 @@ QString encodeSchemeArray(const QList<SchemeArrayItem> &items);
 QIcon elementIcon(const QString &packs, const QString &pack, const QString &name);
 QCursor elementPlacementCursor(const QIcon &icon, const QPalette &palette);
 QString editorPackRoot(const QString &pack);
+QString editorPackageDatabase(const QString &pack);

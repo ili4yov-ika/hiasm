@@ -1,4 +1,5 @@
 #include "package_paths.h"
+#include "package_manifest.h"
 #include "../../packs/cpp/qt/legacy_text.h"
 
 #include <QCoreApplication>
@@ -41,6 +42,54 @@ QString resolveSchemePack(const QString &id) {
         nativePackagePath(id).isEmpty() && !nativeFasm2Package().isEmpty())
         return QStringLiteral("fasm2");
     return id;
+}
+
+QString rtcgPackageBackend(const QString &id) {
+    if (id == "cpp" || id == "web" || id == "modules") return id;
+    if (id.isEmpty() || id == "_base" || id == "fasm" || id == "fasm2") return {};
+    const auto path = nativePackagePath(id);
+    if (path.isEmpty()) return {};
+    const QDir folder(path);
+    const auto manifests = folder.entryList({"*.his"}, QDir::Files);
+    if (manifests.size() != 1) return {};
+    try {
+        const auto manifest = readPackageManifest(folder.filePath(manifests.first()));
+        if (manifest.id != id || !manifest.compiler.startsWith("RTCG:")) return {};
+        const auto backend = manifest.compiler.mid(5);
+        if (backend == "cpp" || backend == "web" || backend == "modules") return backend;
+    } catch (const std::exception &) {
+        // Packages with an invalid manifest are handled by the normal build diagnostics.
+    }
+    return {};
+}
+
+QString packageExtensionRoot(const QString &id) {
+    const auto backend = rtcgPackageBackend(id);
+    if (backend.isEmpty()) return {};
+    const auto directory = nativePackagePath(id);
+    const auto root = QFileInfo(userPackRoot()).canonicalFilePath();
+    const auto installed = QFileInfo(directory).canonicalFilePath();
+    if (backend != id && !root.isEmpty() && installed == QDir(root).filePath(id))
+        return QDir(installed).filePath("user-elements");
+    return QDir(userPackRoot()).filePath(".extensions/" + id);
+}
+
+QString packageExtensionFile(const QString &id, const QString &name, const QString &file) {
+    const auto root = packageExtensionRoot(id);
+    if (root.isEmpty()) return {};
+    const auto directory = packageDirectory(root, name);
+    if (directory.isEmpty()) return {};
+    const auto result = QDir(directory).filePath(file);
+    return QFileInfo(result).isFile() ? result : QString();
+}
+
+QStringList packageExtensionNames(const QString &id) {
+    const auto root = packageExtensionRoot(id);
+    if (root.isEmpty()) return {};
+    QStringList names;
+    for (const auto &directory : QDir(root).entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name))
+        if (QFileInfo(QDir(directory.filePath()).filePath("element.ini")).isFile()) names.append(directory.fileName());
+    return names;
 }
 
 QString codePackRoot() {

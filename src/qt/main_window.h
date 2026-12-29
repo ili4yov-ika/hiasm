@@ -20,6 +20,7 @@ class QTemporaryDir;
 class QToolButton;
 class QToolBar;
 class QTimer;
+class QLocalServer;
 
 class HiasmQtMainWindow final : public QMainWindow {
     Q_OBJECT
@@ -61,6 +62,8 @@ private:
     void initializeCommandLayouts();
     void applyCommandLayouts();
     void updateStudioPreferences();
+    void updateMcpConnection(bool enabled);
+    QJsonObject handleMcpIdeTool(const QString &tool, const QJsonObject &args);
     void captureScreenshot();
     void restoreStudioSession();
     void saveStudioSession();
@@ -155,4 +158,5 @@ private:
     QToolButton *propertySystem_ = nullptr;
     QLabel *propertyDescription_ = nullptr;
     quint64 propertyRevision_ = 0;
+    QLocalServer *mcpConnection_ = nullptr;
 };

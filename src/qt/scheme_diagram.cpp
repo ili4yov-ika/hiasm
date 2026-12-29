@@ -1,4 +1,5 @@
 #include "scheme_diagram.h"
+#include "package_paths.h"
 #include "path_property.h"
 #include "../SchemeSyntax.h"
 
@@ -83,6 +84,7 @@ SchemeDiagram readSchemeDiagram(const QString &source, const QString &defaultPac
         auto &layer = diagram.layers[stack.last()];
         if (directive.startsWith(QStringLiteral("Make("))) {
             pack = directive.mid(5, directive.size() - 6).trimmed().toLower();
+            if (const auto backend = rtcgPackageBackend(pack); !backend.isEmpty()) pack = backend;
             if (pack == "fasm" && defaultPack.compare("fasm2", Qt::CaseInsensitive) == 0) pack = "fasm2";
         } else if (directive.startsWith(QStringLiteral("Add("))) {
             const auto match = add.match(directive);

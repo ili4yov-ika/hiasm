@@ -70,6 +70,38 @@ jobs:
           "HIASM_CMAKE=$cmake" >> $env:GITHUB_ENV
           "HIASM_NINJA=$ninja" >> $env:GITHUB_ENV
 
+      - name: Prepare HiAsm 4 compatibility fixtures
+        if: matrix.configuration == 'Release'
+        run: |
+          $candidates = ($env:HIASM4_ROOTS -split ';') + @("${env:ProgramFiles(x86)}/HiAsm", "$env:APPDATA/HiAsm_AltBuild")
+          $installed = $candidates |
+              Where-Object { $_ -and (Test-Path -LiteralPath "$_/Int/hiasm.db" -PathType Leaf) -and
+                             (Test-Path -LiteralPath "$_/Elements" -PathType Container) } |
+              Select-Object -First 1
+          if (!$installed) {
+              $installer = Join-Path $env:RUNNER_TEMP 'HiAsm_4_05b186_AltBuild_v2050_28-11-15_01.exe'
+              $fixtures = Join-Path $env:RUNNER_TEMP 'hiasm4-fixtures'
+              curl.exe --fail --silent --show-error --location --retry 2 --retry-max-time 720 --connect-timeout 30 --max-time 600 --output $installer 'https://archive.org/download/hi-asm-4-05b-186-alt-build-v-2050-28-11-15-01/HiAsm_4_05b186_AltBuild_v2050_28-11-15_01.exe'
+              if ($LASTEXITCODE -eq 0) {
+                  $expected = '1F503C5A7B0373B43A81EA2E5CFEB8A816A0582F9A14F804B698428FB852BE80'
+                  if ((Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash -ne $expected) {
+                      throw 'HiAsm 4 archive SHA-256 mismatch'
+                  }
+                  & "$env:ProgramFiles/7-Zip/7z.exe" x -y "-o$fixtures" $installer | Out-Null
+                  if ($LASTEXITCODE -eq 0) {
+                      # EndInstallation normally initializes the active catalog from this seed.
+                      Copy-Item -LiteralPath "$fixtures/Int/hiasm_.db" -Destination "$fixtures/Int/hiasm.db"
+                      $installed = $fixtures
+                  }
+              }
+          }
+          if (!$installed) {
+              Write-Output '::warning::HiAsm 4 installation unavailable. Skipping legacy package tests.'
+              exit 0
+          }
+          ./tools/setup_fpc_windows.ps1
+          "HIASM4_ROOTS=$installed" >> $env:GITHUB_ENV
+
       - name: Validate package databases
         if: matrix.configuration == 'Debug'
         run: ./tools/validate_databases.ps1 -Python python
@@ -77,7 +109,8 @@ jobs:
       - name: Build and test
         env:
           HIASM_CONFIGURATION: ${{ matrix.configuration }}
-        run: ./tools/build_windows.ps1 -Configuration $env:HIASM_CONFIGURATION -BuildDir build/ci
+        run: |
+          ./tools/build_windows.ps1 -Configuration $env:HIASM_CONFIGURATION -BuildDir build/ci -LegacyBridge:([bool]$env:HIASM4_ROOTS)
 
       - name: Verify WebBrowser and Flash with LLVM-MinGW
         if: matrix.configuration == 'Release'

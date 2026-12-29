@@ -20,13 +20,14 @@ Add(Button,3,56,240)
  Width=110
  Height=26
  Caption="Check"
- link(onClick,4:doExecute,[])
+ link(onClick,4:Check,[])
 }
-Add(Code,4,56,330)
+Add(InlineCode,4,56,330)
 {
- Code=#109:const std::string panex_path = std::string(gtk_editable_get_text(GTK_EDITABLE(hiasm_widget("Edit2").get())));|25:std::string panex_status;|28:std::error_code panex_error;|54:if(panex_path.empty()) panex_status = "Путь не задан";|101:else if(!std::filesystem::exists(panex_path, panex_error)) panex_status = "Не найден: " + panex_path;|108:else if(!std::filesystem::is_regular_file(panex_path, panex_error)) panex_status = "Не файл: " + panex_path;|131:else panex_status = "Найден: " + panex_path + ", " + std::to_string(std::filesystem::file_size(panex_path, panex_error)) + " байт";|
- Expression=panex_status
- link(onResult,5:doAdd,[])
+ WorkPoints=#5:Check|
+ EventPoints=#6:Result|
+ link(Result,5:doAdd,[])
+ Code=#76:const auto path = script->parent()->findChild<QLineEdit *>("Edit2")->text();|27:const QFileInfo file(path);|15:QString result;|65:if (path.isEmpty()) result = QStringLiteral("Enter a file path");|76:else if (!file.exists()) result = QStringLiteral("Not found: %1").arg(path);|77:else if (!file.isFile()) result = QStringLiteral("Not a file: %1").arg(path);|79:else result = QStringLiteral("Found: %1, %2 bytes").arg(path).arg(file.size());|28:emitEvent("Result", result);|
 }
 Add(Memo,5,56,420)
 {
@@ -44,11 +45,12 @@ Add(Button,6,56,510)
  Width=110
  Height=26
  Caption="Reset"
- link(onClick,7:doExecute,[])
+ link(onClick,7:Reset,[])
 }
-Add(Code,7,56,600)
+Add(InlineCode,7,56,600)
 {
- Code=#69:gtk_editable_set_text(GTK_EDITABLE(hiasm_widget("Edit2").get()), "");|63:hiasm_text_set(GTK_TEXT_VIEW(hiasm_widget("Memo5").get()), "");|
+ WorkPoints=#5:Reset|
+ Code=#59:script->parent()->findChild<QLineEdit *>("Edit2")->clear();|64:script->parent()->findChild<QPlainTextEdit *>("Memo5")->clear();|
 }
 Add(Label,8,56,690)
 {

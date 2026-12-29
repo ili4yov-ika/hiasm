@@ -6,7 +6,7 @@ func Init()
    var(tfunc)
    fvar(old,s)
 
-   tfunc = isdef(AutoStop) ? 'setInterval' : 'setTimeout' + '("' + timer + '()",' && Interval && ');'
+   tfunc = 'setTimeout(' && str(timer + '()') && ',' && Interval && ');'
 
    old = block.select(block.reggen())
    if(linked(doStop) or cgt.el_link_is())
@@ -59,7 +59,14 @@ func doTimer(_data)
    if(cgt.get_point_id("TimerCode") > 0)
      println(isdef(AutoStop) ? 'setInterval' : 'setTimeout', '(', TimerCode, ',' && Interval && ');')
    else
-     println(isdef(AutoStop) ? 'setInterval' : 'setTimeout' + '(', str(timer + '(') & _data_ & ")", ',' && Interval && ');')
+     fvar(action, call)
+     action = isdef(AutoStop) ? 'setInterval' : 'setTimeout'
+     if(isnull(_data))
+       call = str(timer + '()')
+     else
+       call = str(timer + '(' + _data + ')')
+     end
+     println(action, '(', call, ',', Interval, ');')
    end
 end
 

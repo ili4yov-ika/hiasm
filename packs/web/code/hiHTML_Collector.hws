@@ -24,7 +24,7 @@ func doWork(_data, index):java,html
   event(cgt.pt_get_name_byid(cgt.pt_arr_event(index)):html)
   sys.selectElement(cgt.el_get_parent_id())
   
-  _body = block.astext()
+  _body = block.htmlvalue()
   block.delete(block.select(BLK_HEAD)) 
   _head = block.astext()
   

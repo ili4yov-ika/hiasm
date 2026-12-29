@@ -11,12 +11,14 @@
 
 #include <QColor>
 #include <QDir>
+#include <QDirIterator>
 #include <QFile>
 #include <QLibrary>
 #include <QRegularExpression>
 #include <QtMath>
 #include <QSet>
 #include <QStringDecoder>
+#include <QTemporaryDir>
 #include <QXmlStreamReader>
 
 #include "../RTCG/CGTShare.h"
@@ -1076,15 +1078,16 @@ void expandSchemeLinks(SchemeDiagram &diagram, bool coreProject) {
 
 GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
                                   const QString &library, const QString &projectName, bool trace, bool windowsTarget) {
-    static const QRegularExpression make(QStringLiteral(R"(^\s*Make\((cpp|_base|web|modules)\)\s*$)"),
+    static const QRegularExpression make(QStringLiteral(R"(^\s*Make\(([a-zA-Z0-9_]+)\)\s*$)"),
                                          QRegularExpression::MultilineOption);
-    const auto pack = make.match(source).captured(1);
+    const auto package = make.match(source).captured(1).toLower();
+    const auto pack = package == "_base" ? package : rtcgPackageBackend(package);
     if (pack.isEmpty()) fail(QStringLiteral("Unknown scheme package"));
     const bool coreProject = pack == "_base";
     static const QRegularExpression externalElement(QStringLiteral(R"(^\s*MakeExt\()"),
         QRegularExpression::MultilineOption);
     if (externalElement.match(source).hasMatch()) fail(QStringLiteral("External elements are not supported yet."));
-    auto diagram = readSchemeDiagram(source);
+    auto diagram = readSchemeDiagram(source, pack);
     if (diagram.errorLine) fail(QStringLiteral("Invalid scheme at line %1").arg(diagram.errorLine));
     expandSchemeLinks(diagram, coreProject);
     const auto unfiltered = diagram;
@@ -1103,7 +1106,34 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
     if (coreProject) return generateCoreScheme(diagram, packs, trace);
     Model model;
     const QDir packDir(packs);
-    model.codePath = (packDir.absoluteFilePath(pack + "/code") + '/').toUtf8();
+    const QDir baseCode(packDir.absoluteFilePath(pack + "/code"));
+    QHash<QString, QString> scripts;
+    for (const auto &layer : diagram.layers) {
+        for (const auto &element : layer.elements) {
+            if (scripts.contains(element.name)) continue;
+            auto path = packageExtensionFile(package, element.name, "template.hws");
+            if (path.isEmpty() && pack != package) path = packageExtensionFile(pack, element.name, "template.hws");
+            if (!path.isEmpty() && elementConfig(packs, package, element.name).custom)
+                scripts.insert(element.name, path);
+        }
+    }
+    std::unique_ptr<QTemporaryDir> staged;
+    if (!scripts.isEmpty()) {
+        staged = std::make_unique<QTemporaryDir>(QDir::temp().filePath("hiasm-rtcg-XXXXXX"));
+        if (!staged->isValid()) fail(staged->errorString());
+        const QDir code(staged->path());
+        QDirIterator files(baseCode.path(), QDir::Files, QDirIterator::Subdirectories);
+        while (files.hasNext()) {
+            const auto path = files.next();
+            const auto relative = baseCode.relativeFilePath(path);
+            if (!code.mkpath(QFileInfo(relative).path()) || !QFile::copy(path, code.filePath(relative)))
+                fail(QStringLiteral("Could not stage RTCG template %1").arg(relative));
+        }
+        for (auto it = scripts.cbegin(); it != scripts.cend(); ++it)
+            if (!QFile::copy(it.value(), code.filePath(it.key() + ".hws")))
+                fail(QStringLiteral("Could not stage user RTCG template %1").arg(it.key()));
+    }
+    model.codePath = ((staged ? staged->path() : baseCode.absolutePath()) + '/').toUtf8();
     model.project = projectName.toUtf8();
     if (model.codePath.size() >= 256 || model.project.size() >= 256) fail(QStringLiteral("RTCG path exceeds its ABI limit."));
     QList<QHash<int, Node *>> layerIds(diagram.layers.size());
@@ -1140,7 +1170,7 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         n.parent = &sdks[li];
         n.parent->elements.append(&n);
         if (!n.parent->host && n.parent->hostClass == n.name) n.parent->host = &n;
-        const auto config = elementConfig(packs, pack, e.name);
+        const auto config = elementConfig(packs, package, e.name);
         if (!config.error.isEmpty()) fail(config.error);
         if (pack == "cpp" && graphicsChild(n.name))
             fail(QStringLiteral("Place %1 inside a graphics container").arg(e.name));
@@ -1256,6 +1286,14 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         if (n.name == "MenuEx" || n.name == "PopupMenuEx")
             n.props.push_back({"qtExtendedMainMenu", data_int, {}, n.name == "MenuEx" ? "1" : "0", {}});
         for (const auto &p : elementPorts(config, e.properties)) {
+            if (pack == "web" && p.optional && !e.explicitPorts.contains(QString::fromUtf8(p.name), Qt::CaseInsensitive)) {
+                const auto &layer = diagram.layers.at(li);
+                const bool used = std::any_of(layer.connections.cbegin(), layer.connections.cend(), [&](const auto &wire) {
+                    return (layer.elements.at(wire.source).id == e.id && wire.sourcePoint.toUtf8() == p.name) ||
+                           (wire.targetId == e.id && wire.targetPoint.toUtf8() == p.name);
+                });
+                if (!used) continue;
+            }
             const auto name = p.name == "doStart" && PackagePorts::systemWorkStart(n.name) ? QByteArray("doStartWork") : p.name;
             n.ports.push_back({name, &n, p.kind, p.type});
             if (n.name == "EditPolyMulti" && n.parent->polyContainer) {
@@ -1325,6 +1363,11 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
                     // Forward the frame points while preserving the widget's own points.
                     n.ports.back().mirror = &owner->ports.back();
                     owner->ports.back().mirror = &n.ports.back();
+                } else if (pack == "web" && config.className == "EditMulti") {
+                    static const QByteArray frameMethods[] = {"", "onEvent", "doWork", "Data", "Var"};
+                    static const QByteArray ownerMethods[] = {"", "doWork", "onEvent", "Var", "Data"};
+                    n.ports.back().dynamicName = frameMethods[p.kind];
+                    owner->ports.back().dynamicName = ownerMethods[mirror];
                 } else if (config.className == "EditMultiEx") {
                     static const QByteArray methods[] = {"", "doWork", "onEvent", "getVar", "_Data"};
                     n.ports.back().dynamicName = methods[p.kind];
@@ -1524,7 +1567,7 @@ GeneratedScheme generateCppScheme(const QString &source, const QString &packs,
         static const QList<QByteArray> gui{"DoData", "Hub", "BoxDrawManager", "DS_StaticData", "DS_UserData", "GetIndexData", "FormatStr", "ODialog", "SDialog", "MReadWrite", "MEnumerator", "MListBox", "CtrlPalette", "MenuEx", "PopupMenuEx", "MainForm", "Button", "BitBtn", "Edit", "Label", "CheckBox", "Panel", "ChildPanel", "GroupBox", "ChildForm", "WebBrowser", "Flash",
                                              "ChildGroupBox", "ChildPanelEx", "ChildFormEx", "RadioButton", "TrackBar", "ProgressBar", "ProgressBarRush", "ScrollBar", "UpDown", "ComboBox", "ListBox", "Memo", "HilightMemo", "LED", "FontBox", "ToolBar", "TreeView", "TreeViewEx", "StringTable", "StringTableMT",
                                              "LedNumber", "LedLadder", "StatusBar", "DatePicker", "Image", "AlphaImage", "ImgBtn", "GProgressBar", "Grapher", "Plotter", "PlotLines", "PlotPoints", "PlotHistogram", "VisualShape", "PaintBox", "DriveBox", "ColorBox", "TabControl", "ChildScrollBox", "ScrollBox", "ScrollBarEx", "MultiElement", "MultiElementEx", "EditMulti", "EditMultiEx", "VideoPlayer"};
-        static const QList<QByteArray> console{"Entry", "DoData", "hcConsole", "MultiElement", "EditMulti", "MultiElementEx", "EditMultiEx", "Hub", "Data", "Write", "Print", "Math", "Memory", "If", "For", "Counter", "StrCat", "HubEx", "GetDataEx", "Debug"};
+        static const QList<QByteArray> console{"Entry", "DoData", "hcConsole", "MultiElement", "EditMulti", "MultiElementEx", "EditMultiEx", "Hub", "Data", "Write", "Print", "Math", "Memory", "If", "For", "Counter", "StrCat", "HubEx", "GetDataEx", "Debug", "Code"};
         static const QList<QByteArray> guiUtilities{"Counter", "StrList", "MT_String", "MT_IndexToChanel", "GetDataEx", "HubEx",
             "Case", "Memory", "Switch", "IndexToChanel", "ChanelToIndex", "Registry",
             "BlockFind", "DirTools", "FileSearch", "FileAttributes", "PointXY",

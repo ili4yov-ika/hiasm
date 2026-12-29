@@ -9,6 +9,7 @@
 #include <QListWidget>
 #include "appearance.h"
 #include "main_window.h"
+#include "mcp_server.h"
 #include "package_manifest.h"
 #include "scheme_build.h"
 #include <QTextStream>
@@ -42,6 +43,12 @@ static void installStudioTranslation(QCoreApplication &app, QTranslator &transla
 }
 
 int main(int argc, char **argv) {
+    if (argc > 1 && qstrcmp(argv[1], "--mcp") == 0) {
+        QCoreApplication app(argc, argv);
+        QTranslator translator;
+        installStudioTranslation(app, translator);
+        return runMcpServer(app.arguments().mid(2));
+    }
     if (argc > 1 && qstrcmp(argv[1], "--install-package") == 0) {
 #ifdef Q_OS_WIN
         attachBuildConsole();
@@ -79,7 +86,8 @@ int main(int argc, char **argv) {
     QCommandLineParser parser;
     parser.setApplicationDescription(QStringLiteral("HiAsm IDE\n"
         "  hiasm --build <scheme.sha> <program>\n  hiasm --build-debug <scheme.sha> <program>\n"
-        "  hiasm --generate <scheme.sha> <source.cpp>"));
+        "  hiasm --generate <scheme.sha> <source.cpp>\n"
+        "  hiasm --mcp [--workspace <directory>] [--allow-build]"));
     parser.addHelpOption();
     parser.addOption({QStringLiteral("check"), QStringLiteral("Check startup and exit.")});
     parser.addPositionalArgument(QStringLiteral("scheme"),
@@ -106,7 +114,7 @@ int main(int argc, char **argv) {
     if (splash.isVisible()) splash.finish(&window);
     if (check) {
         app.processEvents();
-        return defaultCatalogLoaded && failed.isEmpty() && window.editorCount() == paths.size() + 1 && window.dockCount() == 8
+        return defaultCatalogLoaded && failed.isEmpty() && window.editorCount() == paths.size() + 1 && window.dockCount() == 9
             && window.findChild<QTabWidget *>(QStringLiteral("tabs"))
             && window.findChild<QDockWidget *>(QStringLiteral("paletteDock"))
             && window.findChild<QDockWidget *>(QStringLiteral("propertyDock"))
