@@ -102,7 +102,7 @@ py -3 tools/package_cpp_windows.py --executable Project.exe --runtime "C:/Progra
 
 Код прежней IDE и её тесты сохранены для сверки поведения при переносе. Их отдельная точка конфигурации — `cmake/gtk-reference/`. История платформенных исправлений находится в [отчёте GTK4](GTK4_RUNTIME_FIXES.md). Для повседневной разработки Qt используется корневой CMake-проект.
 
-Сценарии `build_gtk4_runtime.ps1`, `check_gtk4_contract.ps1`, `deploy_gtk_runtime.ps1`, `update_cpp_runtime.ps1`, `setup_cpp_linux.sh` и `test_cpp_package.sh` относятся к прежнему рантайму. Для упаковки старого приложения через `package_cpp_windows.py` укажите `--legacy-gtk4`.
+Сценарии `build_gtk4_runtime.ps1`, `deploy_gtk_runtime.ps1`, `update_cpp_runtime.ps1`, `setup_cpp_linux.sh` и `test_cpp_package.sh` относятся к прежнему рантайму. Для упаковки старого приложения через `package_cpp_windows.py` укажите `--legacy-gtk4`.
 
 `tools/setup_wsl.ps1 -Gui -QtDir /путь/к/Qt` проверяет комплект Qt 6.9+ и CMake 3.22+ внутри дистрибутива WSL. `-VerifyGui` также компилирует и открывает тестовое окно. `-InstallDependencies` устанавливает системные инструменты сборки, путь к Qt SDK задаётся отдельно. Wine используется для запуска прежних пакетов HiAsm 4.
 

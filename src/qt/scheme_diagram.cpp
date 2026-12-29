@@ -1,5 +1,7 @@
 #include "scheme_diagram.h"
+#ifndef HIASM_STANDALONE_SDK_CONTROL
 #include "package_paths.h"
+#endif
 #include "path_property.h"
 #include "../SchemeSyntax.h"
 
@@ -84,7 +86,9 @@ SchemeDiagram readSchemeDiagram(const QString &source, const QString &defaultPac
         auto &layer = diagram.layers[stack.last()];
         if (directive.startsWith(QStringLiteral("Make("))) {
             pack = directive.mid(5, directive.size() - 6).trimmed().toLower();
+#ifndef HIASM_STANDALONE_SDK_CONTROL
             if (const auto backend = rtcgPackageBackend(pack); !backend.isEmpty()) pack = backend;
+#endif
             if (pack == "fasm" && defaultPack.compare("fasm2", Qt::CaseInsensitive) == 0) pack = "fasm2";
         } else if (directive.startsWith(QStringLiteral("Add("))) {
             const auto match = add.match(directive);

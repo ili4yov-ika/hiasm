@@ -983,6 +983,7 @@ int main(int argc, char **argv) {
     // Reproduce the ChildPanel workflow using the same palette and mouse gestures as the IDE.
     HiasmQtMainWindow nestedWindow;
     nestedWindow.findChild<QAction *>("theme_dark")->trigger();
+    nestedWindow.resize(1440, 900);
     nestedWindow.show();
     app.processEvents();
     auto *childEditor = qobject_cast<SchemeEditor *>(nestedWindow.findChild<QTabWidget *>("tabs")->currentWidget());
@@ -1044,6 +1045,7 @@ int main(int argc, char **argv) {
     const auto buttonCenter = element(childScene,3)->sceneBoundingRect().center();
     drag(buttonCenter, buttonCenter + QPointF(28,42));
     const auto beforeLinks = childEditor->source();
+    CHECK(view->viewport()->rect().contains(view->mapFromScene(QPointF(378,85))));
     drag(port(2,"onClick")->scenePos(), QPointF(378,85));
     CHECK(port(0,"onEvent1") && port(0,"onEvent1")->pos() == QPointF(364,6));
     CHECK(childEditor->source().contains("link(onClick,3:onEvent1,[])"));

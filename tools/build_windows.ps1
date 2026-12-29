@@ -16,7 +16,11 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-if (!$BuildDir) { $BuildDir = Join-Path $root "build/Windows_LLVM-MinGW-x64-$Configuration" }
+if (!$BuildDir) {
+    $buildName = if ($RtcgOnly) { "rtcg-windows-mingw_x64-$($Configuration.ToLowerInvariant())" }
+                  else { "Windows_LLVM-MinGW-x64-$Configuration" }
+    $BuildDir = Join-Path $root "build/$buildName"
+}
 if ($RtcgOnly -and $InstallDir) { throw 'InstallDir requires a complete Qt build' }
 if ($RtcgOnly -and $RunIde) { throw 'Launching an application requires the Qt build' }
 if ($Check -and !$RunIde) { throw 'Check requires RunIde' }
