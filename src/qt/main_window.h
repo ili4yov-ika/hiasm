@@ -13,6 +13,7 @@
 class SchemeEditor;
 class TerminalPanel;
 class RepositoryPanel;
+class ProjectTree;
 class QLabel;
 class QComboBox;
 class QPushButton;
@@ -107,6 +108,7 @@ private:
                   const QString &sourceName = {}, const QString &targetName = {});
     void focusTrace(QTreeWidgetItem *item);
     void showBuildError(const QString &scheme, const QString &message, int line = 0);
+    void updateProjectCatalog();
     void updateProjectPanels();
     bool openFromPanel(const QString &path);
 
@@ -144,6 +146,7 @@ private:
     QAction *hideQuickPanelsAction_ = nullptr;
     TerminalPanel *terminal_ = nullptr;
     RepositoryPanel *repository_ = nullptr;
+    ProjectTree *projectCatalog_ = nullptr;
     QLabel *buildPackage_ = nullptr;
     QComboBox *buildMode_ = nullptr;
     QTimer *autosave_ = nullptr;

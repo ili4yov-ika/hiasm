@@ -65,6 +65,8 @@ start "" /b /wait build\Windows_LLVM-MinGW-x64-Release\hiasm.exe --generate pack
 
 Для установки дополнительных пакетов откройте **Сервис → Установить пакет…** и выберите манифест `.his` или ZIP-архив `.hiz`. Пакет FASM2 использует форму `MainForm` и собирает приложения Windows x64 через RTCG и FASM2. [Пакет FASM2 и формат HIZ](packs/fasm2/README.md)
 
+Папку с уже распакованными пакетами можно подключить через **Сервис → Настройка → Интеграция → Дополнительная папка пакетов**. Выберите папку, которая содержит каталоги отдельных пакетов. HiAsm также ищет пакеты в каталоге фактической установки и в стандартном месте (`C:\Program Files\HiAsm Studio\packs` в Windows, `/opt/hiasm/packs` в Linux). Пустое поле возвращает стандартные пути поиска.
+
 - **Qt Creator** открывает корневой `CMakeLists.txt` или `HiAsm.pro`. Выберите комплект Qt 6.9 и цель запуска `hiasm`.
 - **VS Code** использует задачу `HiAsm: build Qt Debug` и профиль `HiAsm: Debug Qt` с GDB из Qt SDK.
 - **Zed** использует задачу `HiAsm: build Qt Debug` и профиль `HiAsm Qt (Debug)` с CodeLLDB.

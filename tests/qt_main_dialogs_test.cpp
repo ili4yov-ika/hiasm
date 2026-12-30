@@ -1,6 +1,7 @@
 #include "legacy_build.h"
 #include "main_window.h"
 #include "package_paths.h"
+#include "project_manager_dialog.h"
 #include "scheme_editor.h"
 
 #include <QApplication>
@@ -256,6 +257,28 @@ int testToolsMenu(const QTemporaryDir &temp, const QString &snapshotFolder) {
     if (!initialViews->tabBar()->isHidden() || !projects->tabBar()->isVisible())
         return fail("Editor tabs are hidden by default while project tabs are visible");
 
+    const auto additionalPacks = temp.filePath("Shared packs");
+    const auto sharedPack = additionalPacks + "/shared_demo";
+    for (const auto *directory : {"conf", "new", "example", "user-elements/SharedRelay"})
+        if (!QDir().mkpath(QDir(sharedPack).filePath(directory))) return fail("Create additional package");
+    QFile manifest(sharedPack + "/shared_demo.his");
+    if (!manifest.open(QIODevice::WriteOnly)) return fail("Create additional package manifest");
+    manifest.write("function run() {\n"
+                   "  sys.addpack(\"shared_demo\",\"Shared demo\",\"\",\"hws\");\n"
+                   "  sys.addproject(\"shared_demo\",\"Entry\",\"Console\",\"\",\"\",\"\");\n"
+                   "  sys.setcompiler(\"shared_demo\",\"RTCG:cpp\");\n}\n");
+    manifest.close();
+    QFile sharedScheme(sharedPack + "/new/Entry.sha");
+    if (!sharedScheme.open(QIODevice::WriteOnly)) return fail("Create additional package template");
+    sharedScheme.write("Make(shared_demo)\nAdd(Entry,1,0,0)\n{\n}\n");
+    sharedScheme.close();
+    if (!QFile::copy(sharedScheme.fileName(), sharedPack + "/example/Example.sha"))
+        return fail("Create additional package example");
+    QFile sharedElement(sharedPack + "/user-elements/SharedRelay/element.ini");
+    if (!sharedElement.open(QIODevice::WriteOnly)) return fail("Create additional package element");
+    sharedElement.write("[Type]\nClass=Element\nInfo=Shared relay\n");
+    sharedElement.close();
+
     const auto snapshot = [&](QWidget *widget, const QString &name) {
         if (!snapshotFolder.isEmpty()) widget->grab().save(QDir(snapshotFolder).filePath(name + ".png"));
     };
@@ -299,6 +322,12 @@ int testToolsMenu(const QTemporaryDir &temp, const QString &snapshotFolder) {
         const auto *format = dialog.findChild<QComboBox *>("form/editFormat");
         if (!format || format->currentData() != "fixed" || format->findData("floating") < 0 ||
             !dialog.findChild<QCheckBox *>("form/alignment")) return false;
+        categories->setCurrentRow(5);
+        auto *packsDirectory = dialog.findChild<QLineEdit *>(additionalPacksSetting);
+        if (!packsDirectory || !packsDirectory->text().isEmpty() ||
+            !dialog.findChild<QPushButton *>("browseAdditionalPacksDirectory")) return false;
+        packsDirectory->setText(QDir::toNativeSeparators(additionalPacks));
+        snapshot(&dialog, "preferencesIntegration");
         categories->setCurrentRow(8);
         const auto *mcp = dialog.findChild<QCheckBox *>("mcp/ideEnabled");
         const auto *authoring = dialog.findChild<QCheckBox *>("mcp/packageAuthoring");
@@ -308,6 +337,24 @@ int testToolsMenu(const QTemporaryDir &temp, const QString &snapshotFolder) {
         return true;
     }) || !initialViews->tabBar()->isVisible()) return fail("Environment settings dialog and editor tab visibility");
     if (!studioSettings().value(chatbotFullAccessSetting).toBool()) return fail("Save full access for chatbot tools");
+    const auto catalog = ProjectManagerDialog::projectCatalog();
+    auto *examples = window.findChild<QTreeWidget *>("projectCatalog");
+    if (nativePackagePath("shared_demo") != sharedPack || rtcgPackageBackend("shared_demo") != "cpp" ||
+        nativePackagePath("cpp").isEmpty() || codePackRoot().isEmpty() ||
+        packageExtensionFile("shared_demo", "SharedRelay", "element.ini") != sharedElement.fileName() ||
+        !packageExtensionNames("shared_demo").contains("SharedRelay") ||
+        !std::any_of(catalog.begin(), catalog.end(), [](const auto &item) {
+            return item.toObject().value("id") == "shared_demo";
+        }) || !examples || examples->findItems("shared_demo", Qt::MatchExactly).size() != 1)
+        return fail("Use additional packs for project templates, examples and code generation");
+    if (!run("actionStudioSettings", "studioPreferences", [](QDialog &dialog) {
+        dialog.findChild<QListWidget *>("settingsCategories")->setCurrentRow(5);
+        auto *directory = dialog.findChild<QLineEdit *>(additionalPacksSetting);
+        if (!directory || directory->text().isEmpty()) return false;
+        directory->clear();
+        return true;
+    }) || !nativePackagePath("shared_demo").isEmpty() || !examples->findItems("shared_demo", Qt::MatchExactly).isEmpty())
+        return fail("Clear the additional packs directory and refresh examples");
 
     QFile scheme(temp.filePath("Service.sha"));
     if (!scheme.open(QIODevice::WriteOnly)) return fail("Create statistics scheme");

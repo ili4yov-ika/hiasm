@@ -2,14 +2,13 @@
 
 #include <QHash>
 #include <QList>
-#include <QSettings>
+#include "studio_settings.h"
 #include <QStringList>
 
 class QAction;
 class QWidget;
 class SchemeEditor;
 
-QSettings studioSettings();
 inline constexpr char chatbotFullAccessSetting[] = "chat/fullToolAccess";
 
 struct CompilerProfile {

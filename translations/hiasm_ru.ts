@@ -586,6 +586,8 @@ Double-click to open the nested scheme</source><translation>%1 (%2)
     <message><source>Set the application colours.</source><translation>Задаёт цвета интерфейса.</translation></message>
     <message><source>Start terminal in project directory</source><translation>Открывать терминал в папке проекта</translation></message>
     <message><source>Use the active scheme folder when opening a shell.</source><translation>Использовать папку активной схемы при открытии оболочки.</translation></message>
+    <message><source>Additional packs directory</source><translation>Дополнительная папка пакетов</translation></message>
+    <message><source>Choose a folder containing package subdirectories. Leave it empty to use the standard search paths.</source><translation>Выберите папку, в которой лежат каталоги пакетов. Пустое поле оставляет стандартные пути поиска.</translation></message>
     <message><source>Animation delay (ms)</source><translation>Задержка анимации (мс)</translation></message>
     <message><source>Delay between highlighted transitions.</source><translation>Время между подсвечиваемыми переходами.</translation></message>
     <message><source>Author</source><translation>Автор</translation></message>

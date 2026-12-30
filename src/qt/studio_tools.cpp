@@ -14,6 +14,7 @@
 #include <QComboBox>
 #include <QDialog>
 #include <QDialogButtonBox>
+#include <QDir>
 #include <QFileDialog>
 #include <QFormLayout>
 #include <QGroupBox>
@@ -104,8 +105,6 @@ QList<QPair<QString, QString>> packageChoices() {
     return choices;
 }
 }
-
-QSettings studioSettings() { return QSettings(QSettings::defaultFormat(), QSettings::UserScope, "HiAsm", "Studio"); }
 
 QString compilerSelection(const QString &pack) { return studioSettings().value("build/packCompiler/" + pack).toString(); }
 
@@ -318,6 +317,8 @@ bool editStudioPreferences(QWidget *parent) {
         {Form, "form/bindPadding", trTools("Snap with padding"), false, {}, 0, 0, bind},
 
         {Integration, "integration/projectTerminal", trTools("Start terminal in project directory"), true, trTools("Use the active scheme folder when opening a shell.")},
+        {Integration, additionalPacksSetting, trTools("Additional packs directory"), QString(),
+            trTools("Choose a folder containing package subdirectories. Leave it empty to use the standard search paths.")},
         {Debug, "debug/animationMs", trTools("Animation delay (ms)"), 180, trTools("Delay between highlighted transitions."), 20, 2000},
         {User, "user/name", trTools("Author"), QString(), trTools("Default author for new element definitions.")},
         {User, "user/email", trTools("E-mail"), QString(), trTools("Default e-mail for new element definitions.")}
@@ -413,6 +414,25 @@ bool editStudioPreferences(QWidget *parent) {
                 auto *text = new QLineEdit(value.toString(), tree);
                 QObject::connect(text, &QLineEdit::textChanged, &dialog, [&, key = field.key](const QString &v) { values[key] = v; });
                 control = text;
+                if (field.key == additionalPacksSetting) {
+                    text->setObjectName(field.key);
+                    text->setAccessibleName(field.label);
+                    text->setClearButtonEnabled(true);
+                    auto *picker = new QWidget(tree);
+                    auto *rowLayout = new QHBoxLayout(picker);
+                    rowLayout->setContentsMargins(0, 0, 0, 0);
+                    rowLayout->setSpacing(4);
+                    rowLayout->addWidget(text, 1);
+                    auto *browse = new QPushButton(trTools("Browse..."), picker);
+                    browse->setObjectName("browseAdditionalPacksDirectory");
+                    rowLayout->addWidget(browse);
+                    QObject::connect(browse, &QPushButton::clicked, &dialog, [&dialog, text] {
+                        const auto path = QFileDialog::getExistingDirectory(&dialog, trTools("Additional packs directory"),
+                            text->text().isEmpty() ? QDir::homePath() : text->text());
+                        if (!path.isEmpty()) text->setText(QDir::toNativeSeparators(path));
+                    });
+                    control = picker;
+                }
             }
             control->setObjectName(field.key);
             control->setAccessibleName(field.label);
@@ -455,6 +475,8 @@ bool editStudioPreferences(QWidget *parent) {
     });
     categories->setCurrentRow(0);
     if (dialog.exec() != QDialog::Accepted) return false;
+    const auto additionalPacks = values.value(additionalPacksSetting).toString().trimmed();
+    values[additionalPacksSetting] = additionalPacks.isEmpty() ? QString() : QDir(additionalPacks).absolutePath();
     for (auto it = values.cbegin(); it != values.cend(); ++it) {
         if (bindings.contains(it.key())) FormCanvas::setBinding(bindings.value(it.key()), it.value().toBool());
         else settings.setValue(it.key(), it.value());

@@ -1,5 +1,6 @@
 #include "package_paths.h"
 #include "package_manifest.h"
+#include "studio_settings.h"
 #include "../../packs/cpp/qt/legacy_text.h"
 
 #include <QCoreApplication>
@@ -10,11 +11,28 @@
 #include <QStandardPaths>
 #include <QStringDecoder>
 
-QStringList nativePackRoots() {
+static QStringList runtimePackRoots() {
     const QDir app(QCoreApplication::applicationDirPath());
-    QStringList roots{qEnvironmentVariable("HIASM_PACKS_DIR"), userPackRoot(), app.absoluteFilePath("packs"),
-                      app.absoluteFilePath("../packs"), QStringLiteral(HIASM_SOURCE_PACKS)};
+    QStringList roots{app.filePath("packs"), app.filePath("../packs"), QStringLiteral(HIASM_SOURCE_PACKS)};
+#ifdef Q_OS_WIN
+    const auto programFiles = qEnvironmentVariable("ProgramW6432", qEnvironmentVariable("ProgramFiles", "C:/Program Files"));
+    roots.append(QDir(programFiles).filePath("HiAsm Studio/packs"));
+#elif defined(Q_OS_LINUX)
+    roots.append(QStringLiteral("/opt/hiasm/packs"));
+#endif
+    roots.append(studioSettings().value(additionalPacksSetting).toString());
     roots.removeAll(QString());
+    for (auto &path : roots) path = QDir(path).absolutePath();
+    roots.removeDuplicates();
+    return roots;
+}
+
+QStringList nativePackRoots() {
+    QStringList roots{qEnvironmentVariable("HIASM_PACKS_DIR"), userPackRoot()};
+    roots.removeAll(QString());
+    for (auto &path : roots) path = QDir(path).absolutePath();
+    roots.append(runtimePackRoots());
+    roots.removeDuplicates();
     return roots;
 }
 
@@ -74,31 +92,45 @@ QString packageExtensionRoot(const QString &id) {
     return QDir(userPackRoot()).filePath(".extensions/" + id);
 }
 
-QString packageExtensionFile(const QString &id, const QString &name, const QString &file) {
+static QStringList packageExtensionDirectories(const QString &id) {
     const auto root = packageExtensionRoot(id);
     if (root.isEmpty()) return {};
-    const auto directory = packageDirectory(root, name);
-    if (directory.isEmpty()) return {};
-    const auto result = QDir(directory).filePath(file);
-    return QFileInfo(result).isFile() ? result : QString();
+    QStringList directories{root};
+    const auto package = nativePackagePath(id);
+    if (!package.isEmpty()) {
+        const auto bundled = QDir(package).filePath("user-elements");
+        if (bundled != root) directories.append(bundled);
+    }
+    return directories;
+}
+
+QString packageExtensionFile(const QString &id, const QString &name, const QString &file) {
+    for (const auto &root : packageExtensionDirectories(id)) {
+        const auto directory = packageDirectory(root, name);
+        if (directory.isEmpty()) continue;
+        const auto path = QDir(directory).filePath(file);
+        if (QFileInfo(path).isFile()) return path;
+    }
+    return {};
 }
 
 QStringList packageExtensionNames(const QString &id) {
-    const auto root = packageExtensionRoot(id);
-    if (root.isEmpty()) return {};
     QStringList names;
-    for (const auto &directory : QDir(root).entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name))
-        if (QFileInfo(QDir(directory.filePath()).filePath("element.ini")).isFile()) names.append(directory.fileName());
+    for (const auto &root : packageExtensionDirectories(id)) {
+        for (const auto &directory : QDir(root).entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name)) {
+            const auto name = directory.fileName();
+            if (!names.contains(name, Qt::CaseInsensitive) &&
+                QFileInfo(QDir(directory.filePath()).filePath("element.ini")).isFile()) names.append(name);
+        }
+    }
     return names;
 }
 
 QString codePackRoot() {
     const auto configured = qEnvironmentVariable("HIASM_PACKS_DIR");
     if (!configured.isEmpty()) return configured;
-    const QDir app(QCoreApplication::applicationDirPath());
-    for (const auto &path : {app.absoluteFilePath("packs"), app.absoluteFilePath("../packs"),
-                             QStringLiteral(HIASM_SOURCE_PACKS)})
-        if (QFileInfo::exists(path + "/cpp/code/codegen.ini")) return QDir(path).absolutePath();
+    for (const auto &path : runtimePackRoots())
+        if (QFileInfo::exists(path + "/cpp/code/codegen.ini")) return path;
     return {};
 }
 

@@ -423,7 +423,10 @@ void HiasmQtMainWindow::createToolsMenu() {
     ui_.actionSchemeStatistics->setIcon(QIcon(":/hiasm/actions/stinfo.png"));
     ui_.actionScreenshot->setIcon(QIcon(":/hiasm/actions/capture.png"));
     connect(ui_.actionStudioSettings, &QAction::triggered, this, [this] {
-        if (editStudioPreferences(this)) updateStudioPreferences();
+        const auto previous = studioSettings().value(additionalPacksSetting).toString();
+        if (!editStudioPreferences(this)) return;
+        if (studioSettings().value(additionalPacksSetting).toString() != previous) updateProjectCatalog();
+        updateStudioPreferences();
     });
     connect(ui_.actionCommandEditor, &QAction::triggered, this, [this] {
         QList<CommandTarget> targets;
@@ -450,6 +453,7 @@ void HiasmQtMainWindow::createToolsMenu() {
         if (file.isEmpty()) return;
         try {
             const auto path = installPackage(file);
+            updateProjectCatalog();
             QMessageBox::information(this, trMain("Install package…"), trMain("Package installed in %1").arg(path));
         } catch (const std::exception &error) {
             QMessageBox::warning(this, trMain("Install package…"), QString::fromUtf8(error.what()));
@@ -653,6 +657,7 @@ QJsonObject HiasmQtMainWindow::handleMcpIdeTool(const QString &tool, const QJson
         return error("Project template not found.");
     }
     if (tool == "ide_refresh_packages") {
+        updateProjectCatalog();
         palettePack_.clear();
         updatePalette();
         for (int i = 0; i < ui_.tabs->count(); ++i)
@@ -1198,28 +1203,16 @@ void HiasmQtMainWindow::createDocks() {
     connect(ui_.debugStep, &QToolButton::clicked, this, [this] { resumeDebugging(true); });
     connect(ui_.debugTrace, &QTreeWidget::itemActivated, this, [this](QTreeWidgetItem *item) { focusTrace(item); });
 
-    auto *catalog = new ProjectTree(this);
-    catalog->setObjectName("projectCatalog");
+    projectCatalog_ = new ProjectTree(ui_.catalogDockContents);
+    projectCatalog_->setObjectName("projectCatalog");
     const auto openFromPanel = [this](const QString &path) {
         if (!this->openFromPanel(path)) statusBar()->showMessage(trMain("The scheme could not be opened."), 5000);
     };
-    catalog->openScheme = openFromPanel;
+    projectCatalog_->openScheme = openFromPanel;
     auto *catalogLayout = new QVBoxLayout(ui_.catalogDockContents);
     catalogLayout->setContentsMargins(0, 0, 0, 0);
-    catalogLayout->addWidget(catalog);
-    for (const auto &pack : {"_base", "cpp", "fasm2", "web", "modules"}) {
-        for (const auto &root : nativePackRoots()) {
-            const auto package = packageDirectory(root, pack);
-            const auto examples = packageDirectory(package, "example");
-            if (examples.isEmpty()) continue;
-            const auto name = QString::fromLatin1(pack);
-            catalog->addExamples(name == "_base" ? QStringLiteral("Core") : name, examples,
-                                 packageDirectory(QDir(package).filePath("lang/ru"), "example"));
-            break;
-        }
-    }
-    for (const auto &pack : legacyPackDirectories())
-        catalog->addDirectory(pack.fileName(), packageDirectory(pack.filePath(), "example"));
+    catalogLayout->addWidget(projectCatalog_);
+    updateProjectCatalog();
 
     repository_ = new RepositoryPanel(ui_.repositoryDockContents);
     repository_->openScheme = openFromPanel;
@@ -2342,6 +2335,35 @@ void HiasmQtMainWindow::runCurrent() {
 
 void HiasmQtMainWindow::buildCurrent() {
     startBuild(LaunchMode::Build);
+}
+
+void HiasmQtMainWindow::updateProjectCatalog() {
+    projectCatalog_->clear();
+    const auto roots = nativePackRoots();
+    QSet<QString> seen;
+    const auto addNative = [&](const QString &id) {
+        if (seen.contains(id)) return;
+        seen.insert(id);
+        for (const auto &root : roots) {
+            const auto package = packageDirectory(root, id);
+            const auto examples = packageDirectory(package, "example");
+            if (examples.isEmpty()) continue;
+            projectCatalog_->addExamples(id == "_base" ? QStringLiteral("Core") : id, examples,
+                packageDirectory(QDir(package).filePath("lang/ru"), "example"));
+            break;
+        }
+    };
+    for (const auto *id : {"_base", "cpp", "fasm2", "web", "modules"}) addNative(QString::fromLatin1(id));
+    for (const auto &root : roots) {
+        for (const auto &dir : QDir(root).entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot)) {
+            const auto id = dir.fileName().toLower();
+            if (seen.contains(id) || !QFileInfo(QDir(dir.filePath()).filePath("conf")).isDir()) continue;
+            if (id == "fasm" && nativePackagePath(id).isEmpty()) continue;
+            addNative(id);
+        }
+    }
+    for (const auto &pack : legacyPackDirectories())
+        projectCatalog_->addDirectory(pack.fileName(), packageDirectory(pack.filePath(), "example"));
 }
 
 void HiasmQtMainWindow::updateProjectPanels() {
