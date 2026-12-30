@@ -4,6 +4,11 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      package:
+        description: Build the Ubuntu installation package
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -19,3 +24,4 @@ jobs:
       runner: ubuntu-24.04
       qt-host: linux
       qt-arch: linux_gcc_64
+      package: ${{ inputs.package == true }}

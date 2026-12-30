@@ -12,6 +12,9 @@ on:
       qt-arch:
         required: true
         type: string
+      package:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -75,22 +78,36 @@ jobs:
           cmake --build build/ci --parallel 4
 
       - name: Download legacy HiAsm installer
+        if: ${{ !inputs.package }}
         run: |
           installer="$RUNNER_TEMP/HiAsm_4_05b186_AltBuild_v2050_28-11-15_01.exe"
           curl --fail --silent --show-error --location --retry 3 --connect-timeout 30 --max-time 300 --output "$installer" 'https://archive.org/download/hi-asm-4-05b-186-alt-build-v-2050-28-11-15-01/HiAsm_4_05b186_AltBuild_v2050_28-11-15_01.exe'
           test -s "$installer"
           echo "HIASM_LEGACY_INSTALLER=$installer" >> "$GITHUB_ENV"
 
-      - name: Run CTest
-        env:
-          QT_QPA_PLATFORM: offscreen
-        run: ctest --test-dir build/ci --output-on-failure --no-tests=error
-
       - name: Prepare the Ruffle smoke test
         run: |
           python -m pip install websocket-client==1.8.0
           python tools/fetch_ruffle_web.py "$RUNNER_TEMP/ruffle"
           echo "HIASM_RUFFLE_DIR=$RUNNER_TEMP/ruffle" >> "$GITHUB_ENV"
+
+      - name: Build and verify the installation package
+        if: inputs.package
+        run: bash tools/build_unix_installer.sh build/ci "$QT_ROOT_DIR" build/ci-installers
+
+      - name: Upload the installation package
+        if: inputs.package
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: hiasm-installer-${{ runner.os }}-${{ runner.arch }}
+          path: build/ci-installers/
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Run CTest
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: ctest --test-dir build/ci --output-on-failure --no-tests=error
 
       - name: Verify WebBrowser and Flash
         run: |

@@ -4,6 +4,11 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      package:
+        description: Build the macOS installation package on an Intel runner
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -16,6 +21,7 @@ jobs:
   macos:
     uses: ./.github/workflows/qt-unix.yml
     with:
-      runner: macos-15
+      runner: ${{ inputs.package && 'macos-15-intel' || 'macos-15' }}
       qt-host: mac
       qt-arch: clang_64
+      package: ${{ inputs.package == true }}
